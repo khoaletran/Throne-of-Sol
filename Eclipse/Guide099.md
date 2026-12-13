@@ -16,8 +16,9 @@
 ## 2. Khởi đầu & Hệ thống phím tắt
 - **Sổ Hành Hương (FTB Quests):** Mở mục **`00 • Tu Viện Quang Miện`** để chọn **1 trong 6 vũ khí khởi đầu Epic Fight** (Trường Kiếm, Thái Đao, Đại Kiếm, Trường Thương, Đoản Đao hoặc Uchigatana).
 - **Phím `K` (Bảng Nhân Vật):**
+  - Trong profile mới, bảng quản trị Cinematic Dialogue không gán phím mặc định để dành K cho bảng nhân vật.
   - **Chỉ số:** Cộng điểm Sinh lực, Sức mạnh, Giáp, Trí lực (`+3` điểm mỗi cấp).
-  - **Cửu Tộc & Tiến Hóa:** Xem thông tin, quay/chốt 1 trong **9 Chủng Tộc** (3 lượt quay, tỉ lệ đều `1/9`), và **Tiến hóa 3 cấp (Cơ bản → Trung cấp → Cao cấp)** với **ngoại hình 3D riêng** (tai dài Tinh Linh, cánh Điểu Tộc, sừng & cánh dơi Ác Quỷ, sừng & cánh rồng Long Tộc, râu Người Lùn...).
+  - **Cửu Tộc & Tiến Hóa:** Xem thông tin, chọn trực tiếp 1 trong **9 Chủng Tộc** sau khi xem nhân vật và phụ kiện. Kéo mô hình để xoay. Chỉ nút xác nhận mới ghi lựa chọn. Nhân vật mới được đổi thêm hai lần ngoài giao tranh qua **K → Cửu Tộc → Đổi tộc**. **Tiến hóa 3 cấp (Cơ bản → Trung cấp → Cao cấp)** với **ngoại hình 3D riêng** (tai dài Tinh Linh, cánh Điểu Tộc, sừng & cánh dơi Ác Quỷ, sừng & cánh rồng Long Tộc, râu Người Lùn...).
   - **Passive & Awakening:** Nâng cấp hiệu ứng Parry/Né chuẩn và mở bảng Awakening.
 - **Chủng tộc** có đặc tính bị động theo cấp tiến hóa. Thánh Vật ghi nhận cấp huyết thống. Hồi lực dùng cho hồi máu trong bảng K.
 - **Alt + 1–5** chọn kỹ năng The Awakening. Nhấn hoặc giữ **R** để sử dụng. Thanh xanh dương hiển thị Mana của The Awakening. Phím dấu huyền dưới Esc đổi chế độ Epic Fight.

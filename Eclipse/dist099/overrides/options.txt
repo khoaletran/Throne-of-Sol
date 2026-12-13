@@ -6,3 +6,4 @@ key_key.epicfight.switch_mode:key.keyboard.grave.accent
 key_key.awakened.activate:key.keyboard.r
 key_gui.xaero_new_waypoint:key.keyboard.right.bracket
 tutorialStep:none
+key_key.cinematicdialogue.open_panel:key.keyboard.unknown

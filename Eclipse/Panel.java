@@ -57,11 +57,9 @@ public class Panel extends Screen {
         {"Sừng rồng xuôi + Đuôi gai", "Sừng vàng-đỏ + Cánh rồng + Vảy vai", "Đại sừng Chân Long + Đại cánh + Đuôi giáp"}
     };
     static KeyMapping key;
-    static long until;
     static boolean compact;
     static final int GOLD = 0xffffcf78, INK = 0xee10121e, W = 340, H = 222;
     int tab, x, y, inspect, inspectTier;
-    boolean confirm;
     static boolean returning;
 
     Panel(int tab) { super(Component.literal("Thái Dương")); this.tab = tab; }
@@ -96,23 +94,24 @@ public class Panel extends Screen {
     static void accept(String data) {
         if (data.startsWith("!")) { Choice.receive(data); return; }
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
-        if (state != null && state[2] != next[2]) until = System.currentTimeMillis() + 1150;
         state = next;
         var m = Minecraft.getInstance();
-        if (m.screen instanceof Panel p) p.rebuildWidgets();
+        if (m.screen instanceof Choice c && c.races && next[1] != c.original) {
+            m.setScreen(c.original == 0 ? null : new Panel(1));
+        } else if (m.screen instanceof Panel p) p.rebuildWidgets();
     }
 
     static void client(ClientTickEvent.Post e) {
         var m = Minecraft.getInstance();
-        if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; until = 0; returning = false; return; }
+        if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; returning = false; return; }
         if (Choice.pending && m.screen == null) { Choice.pending=false; m.setScreen(new Choice()); return; }
         if (Choice.selected <= 0 || state == null || !m.player.isAlive()) return;
         if (returning && m.screen == null) { returning = false; m.setScreen(new Panel(0)); return; }
         if (m.screen == null) {
-            if (state[1] == 0 || key.consumeClick()) m.setScreen(new Panel(state[1] == 0 ? -1 : 0));
+            if (state[1] == 0) m.setScreen(new Choice(0));
+            else if (key.consumeClick()) m.setScreen(new Panel(0));
 
         }
-        if (m.screen instanceof Panel p && p.tab == -1 && p.children().isEmpty() && System.currentTimeMillis() >= until) p.rebuildWidgets();
     }
 
     static void hide(RenderGuiLayerEvent.Pre e) {
@@ -135,25 +134,30 @@ public class Panel extends Screen {
     }
 
     void press(int k) { minecraft.player.connection.sendCommand("trigger choice set " + ((state[12] + 1) * 100 + k)); }
-    void button(int u, int v, int w, String s, Runnable r) { addRenderableWidget(Button.builder(Component.literal(s), b -> r.run()).bounds(x + u, y + v, w, 17).build()); }
+    private final class HubButton extends Button {
+        final boolean current;
+        HubButton(int u, int v, int w, String text, Runnable action) {
+            super(Panel.this.x+u,Panel.this.y+v,w,17,Component.literal(text),b->action.run(),DEFAULT_NARRATION);
+            current = (v==25 && u==8+82*tab) || text.startsWith("• ") ||
+                (tab==1 && (v==46 || v==65) && text.equals(shortNames[inspect>0?inspect:state[1]]));
+        }
+        protected void renderWidget(GuiGraphics g,int mx,int my,float tick) {
+            int a=getX(),b=getY(),w=getWidth();
+            Choice.cut(g,a,b,w,17,current?Choice.JADE:isHoveredOrFocused()?GOLD:Choice.LINE);
+            Choice.cut(g,a+1,b+1,w-2,15,current?0xff153932:isHoveredOrFocused()?0xff393022:0xff24211f);
+            g.drawCenteredString(font,getMessage(),a+w/2,b+5,current?Choice.JADE:Choice.PALE);
+        }
+    }
+    void button(int u,int v,int w,String s,Runnable r){addRenderableWidget(new HubButton(u,v,w,s,r));}
 
     protected void init() {
         x = (width - W) / 2; y = (height - H) / 2;
         if (state == null) return;
-        if (tab < 0) {
-            if (System.currentTimeMillis() < until) return;
-            if (state[1] != 0) button(94, 182, 152, "Vào Tu Viện", this::onClose);
-            else {
-                button(36, 182, 128, state[2] == 0 ? "Quay tộc" : "Quay lại", () -> press(1));
-                if (state[3] > 0) button(176, 182, 128, "Giữ tộc", () -> press(2));
-            }
-            return;
-        }
         for (int i = 0; i < 4; i++) {
             int j = i;
             button(8 + 82 * i, 25, 80, new String[]{"Chỉ số", "Cửu Tộc", "Passive", "Awakening"}[i], () -> {
                 if (j == 3) { returning = true; minecraft.setScreen(new com.awakenedmod.awakened.client.screen.CharacterScreen()); }
-                else { tab = j; confirm = false; inspect = 0; inspectTier = 0; rebuildWidgets(); }
+                else { tab = j; inspect = 0; inspectTier = 0; rebuildWidgets(); }
             });
         }
         if (tab == 0) {
@@ -167,11 +171,11 @@ public class Panel extends Screen {
             // 2 rows of race buttons: Row 1 (1..5), Row 2 (6..9)
             for (int i = 1; i <= 5; i++) {
                 int j = i;
-                button(10 + (i - 1) * 64, 46, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; confirm = false; rebuildWidgets(); });
+                button(10 + (i - 1) * 64, 46, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; rebuildWidgets(); });
             }
             for (int i = 6; i <= 9; i++) {
                 int j = i;
-                button(42 + (i - 6) * 64, 65, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; confirm = false; rebuildWidgets(); });
+                button(42 + (i - 6) * 64, 65, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; rebuildWidgets(); });
             }
             int r = inspect == 0 ? state[1] : inspect;
             for (int t = 1; t <= 3; t++) {
@@ -179,7 +183,7 @@ public class Panel extends Screen {
                 button(230 + (t - 1) * 33, 86, 31, "C" + t, () -> { inspectTier = tt; rebuildWidgets(); });
             }
             if (state[20] == 0 && inspect == 0) {
-                if (state[2] < 3) button(10, 193, 114, confirm ? "Chắc chắn đổi?" : "Quay lại (" + (3 - state[2]) + ")", () -> { if (confirm) { press(40); confirm = false; } else confirm = true; rebuildWidgets(); });
+                if (state[2] < 3) button(10, 193, 114, "Đổi tộc (" + (3 - state[2]) + ")", () -> minecraft.setScreen(new Choice(state[1])));
                 int curT = tierOf(state, state[1]);
                 if (curT < 3) {
                     int needE = curT == 1 ? 4 : 8;
@@ -209,21 +213,12 @@ public class Panel extends Screen {
     public void render(GuiGraphics g, int mx, int my, float t) {
         if (state == null) return;
         g.fill(0, 0, width, height, 0x99060813);
-        g.fill(x, y, x + W, y + H, GOLD);
-        g.fill(x + 1, y + 1, x + W - 1, y + H - 1, 0xff141623);
-        label(g, 9, tab == -1 ? "✦   KHẾ ƯỚC CỬU TỘC   ✦" : "HỒ SƠ TRO TÀN     /     CẤP " + state[4], GOLD);
+        Choice.cut(g,x,y,W,H,Choice.LINE);
+        Choice.cut(g,x+1,y+1,W-2,H-2,0xff1c1918);
+        for(int a:new int[]{x+4,x+W-5})for(int b:new int[]{y+4,y+H-5})Choice.gem(g,a,b,GOLD);
+        label(g, 9, "HỒ SƠ TRO TÀN     /     CẤP " + state[4], GOLD);
+        if (tab == 0) {
 
-        if (tab < 0) {
-            int r = System.currentTimeMillis() < until ? 1 + (int) (System.currentTimeMillis() / 90 % 9) : state[3];
-            label(g, 36, "Lượt đã dùng   " + state[2] + " / 3    •    Tỉ lệ đều 1/9", 0xffccbcaa);
-            label(g, 62, r > 0 ? names[r] + " — " + tierTitles[r][0] : names[0], GOLD);
-            label(g, 82, archetypes[r], 0xff9ad8ff);
-            label(g, 102, r > 0 ? tierTraits[r][0] : "Bấm Quay tộc để rút huyết thống", -1);
-            if (r > 0) {
-                label(g, 120, "Ngoại hình 3D: " + visualDesc[r][0], 0xffd7c2f7);
-            }
-            label(g, 158, state[1] > 0 ? "Đã chốt  •  K mở bảng nhân vật" : "Quay lại thay kết quả cũ. Lượt 3 tự chốt.", 0xffb9bfdb);
-        } else if (tab == 0) {
             label(g, 50, "Điểm " + state[5] + "  •  +3 mỗi cấp  •  Hồi lực tối đa " + maxManaClient(state), GOLD);
             for (int i = 0; i < 4; i++) {
                 g.drawString(font, new String[]{"Sinh lực   +1 HP", "Sức mạnh   +0.25 công", "Giáp   +0.5 giáp", "Trí lực   +4 Hồi lực"}[i] + "      " + state[i == 3 ? 18 : 7 + i] + " / " + Sol.caps[i], x + 18, y + 72 + i * 22, -1);
@@ -237,9 +232,9 @@ public class Panel extends Screen {
             String mode = inspect == 0 ? "Đang dùng C" + ownTier : "Tra cứu";
             g.drawString(font, names[r] + " • " + tierTitles[r][showTier - 1] + " (" + mode + ")", x + 12, y + 90, GOLD);
             g.drawString(font, archetypes[r], x + 12, y + 106, 0xff9ad8ff);
-            g.drawString(font, "C" + showTier + ": " + tierTraits[r][showTier - 1], x + 12, y + 120, -1);
-            g.drawString(font, "3D: " + visualDesc[r][showTier - 1], x + 12, y + 134, 0xffd7c2f7);
-            g.drawString(font, "Tinh chất: " + state[21] + "  •  C2: 4 TC + Hồi I (td>=30/Lv12)  •  C3: 8 TC + Hồi II", x + 12, y + 164, 0xffccbcaa);
+            g.drawWordWrap(font,Component.literal("C" + showTier + " • " + tierTraits[r][showTier - 1]), x + 12, y + 120, W-24,-1);
+            g.drawString(font, "3D: " + visualDesc[r][showTier - 1], x + 12, y + 143, 0xffd7c2f7);
+            label(g, 164, "Tinh chất "+state[21]+"  •  C2 cần 4  •  C3 cần 8", Choice.MUTED);
             if (state[20] > 0) label(g, 178, "Đang giao tranh — tạm khóa đổi/tiến hóa", GOLD);
         } else {
             label(g, 50, "Đột phá " + state[6] + "   •   1 điểm mỗi 5 cấp", GOLD);
@@ -254,7 +249,7 @@ public class Panel extends Screen {
     }
 
     public boolean isPauseScreen() { return false; }
-    public boolean shouldCloseOnEsc() { return tab >= 0 || state[1] > 0; }
+    public boolean shouldCloseOnEsc() { return true; }
     public boolean keyPressed(int k, int s, int m) {
         if (tab >= 0 && key.matches(k, s)) { onClose(); return true; }
         return super.keyPressed(k, s, m);

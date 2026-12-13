@@ -55,6 +55,15 @@ public class Sol {
     };
     static final int[] caps = {50, 40, 40, 50};
     static final int RACE_COUNT = 9;
+    static final int[][] RUINS = {{384,128},{-480,256},{192,-640},{720,430},{-820,-320},{-210,920},{970,-610},{-1100,620}};
+    static final int[] CD_IDXS = {20, 28, 29, 30, 31};
+    static final ResourceLocation[] SIDE_ADVS = {
+        ResourceLocation.parse("sol:side0"), ResourceLocation.parse("sol:side1"),
+        ResourceLocation.parse("sol:side2"), ResourceLocation.parse("sol:side3"),
+        ResourceLocation.parse("sol:side4"), ResourceLocation.parse("sol:side5"),
+        ResourceLocation.parse("sol:side6"), ResourceLocation.parse("sol:side7")
+    };
+    static final Set<Scoreboard> checkedBoards = Collections.newSetFromMap(new WeakHashMap<>());
     static final String[] names = {
         "Chưa có tộc", "Người", "Điểu Tộc", "Người Lùn", "Tộc Băng",
         "Thạch Tộc", "Triều Tộc", "Tinh Linh", "Ác Quỷ", "Long Tộc"
@@ -240,13 +249,14 @@ public class Sol {
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
         if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
-        for (int[] xy : new int[][]{{384,128},{-480,256},{192,-640},{720,430},{-820,-320},{-210,920},{970,-610},{-1100,620}})
+        for (int[] xy : RUINS)
             if (Math.abs(x - xy[0]) <= 16 && Math.abs(z - xy[1]) <= 16) return true;
         return false;
     }
 
     static void ensureObjectives(ServerPlayer p) {
         var b = p.getScoreboard();
+        if (!checkedBoards.add(b)) return;
         for (String k : keys) {
             if (b.getObjective(k) == null) {
                 b.addObjective(k, ObjectiveCriteria.DUMMY, Component.literal(k), ObjectiveCriteria.RenderType.INTEGER, false, null);
@@ -260,7 +270,9 @@ public class Sol {
 
     static int[] readState(ServerPlayer p) {
         ensureObjectives(p);
-        return Arrays.stream(keys).mapToInt(k -> score(p, k).get()).toArray();
+        int[] v = new int[keys.length];
+        for (int i = 0; i < keys.length; i++) v[i] = score(p, keys[i]).get();
+        return v;
     }
 
     void writeState(ServerPlayer p, int[] v, boolean dirty) {
@@ -497,7 +509,7 @@ public class Sol {
         if (lock.get() > 0 && p.tickCount % 5 == 0) lock.set(lock.get() - 1);
 
         if (p.tickCount % 5 == 0) {
-            for (int i : new int[]{20, 28, 29, 30, 31}) if (v[i] > 0) v[i]--;
+            for (int i : CD_IDXS) if (v[i] > 0) v[i]--;
             if (p.tickCount % 20 == 0) {
                 int r = v[1];
                 int t = (r >= 1 && r <= RACE_COUNT) ? Math.clamp(v[lineageIdx(r)], 1, 3) : 1;
@@ -510,15 +522,11 @@ public class Sol {
         if (a > 0 && a / 100 == v[12] + 1 && lock.get() == 0 && p.isAlive()) {
             int k = a % 100;
             if (v[1] == 0) {
-                if (k == 1 && v[2] < 3) {
-                    int next = p.getRandom().nextInt(RACE_COUNT) + 1;
-                    if (next == v[3]) next = (next % RACE_COUNT) + 1;
-                    v[3] = next;
-                    if (++v[2] == 3) v[1] = v[3];
+                if (k >= 61 && k <= 60 + RACE_COUNT) {
+                    v[1] = k - 60;
+                    v[2] = 1;
+                    v[3] = 0;
                     lock.set(5);
-                    dirty = true;
-                } else if (k == 2 && v[3] > 0) {
-                    v[1] = v[3];
                     dirty = true;
                 }
                 if (v[1] > 0) {
@@ -534,10 +542,9 @@ public class Sol {
             } else if (k == 50 && v[19] >= 20 && v[29] == 0 && p.getHealth() < p.getMaxHealth()) {
                 v[19] -= 20; v[29] = 40; p.heal(5); dirty = true;
             } else if (v[20] == 0) {
-                if (k == 40 && v[2] < 3) {
-                    int next = p.getRandom().nextInt(RACE_COUNT) + 1;
-                    if (next == v[1]) next = (next % RACE_COUNT) + 1;
-                    v[3] = v[1] = next;
+                if (k >= 71 && k <= 70 + RACE_COUNT && v[2] < 3 && k - 70 != v[1]) {
+                    v[1] = k - 70;
+                    v[3] = 0;
                     v[2]++;
                     v[lineageIdx(v[1])] = Math.max(1, v[lineageIdx(v[1])]);
                     giveRelic(p, v[1], v[lineageIdx(v[1])]);
@@ -587,8 +594,8 @@ public class Sol {
             v[li] = Math.clamp(v[li], 1, 3);
             v[4] = Math.max(1, v[4]);
             int extras = 0;
-            for (int i = 0; i < 8; i++) {
-                var adv = p.server.getAdvancements().get(ResourceLocation.parse("sol:side" + i));
+            for (int i = 0; i < SIDE_ADVS.length; i++) {
+                var adv = p.server.getAdvancements().get(SIDE_ADVS[i]);
                 if (adv != null && p.getAdvancements().getOrStartProgress(adv).isDone()) extras++;
             }
             int target = Math.min(50, 1 + v[0] / 2 + extras + (v[0] >= 81 ? 1 : 0));

@@ -1,0 +1,4 @@
+tp @s 1600.5 -37 93.5 180 0
+scoreboard players set @s heat 0
+title @s title {"text":"Mạch nước rễ cổ","color":"gold"}
+tellraw @s {"text":"Chạm hai bệ ở cánh tây và đông, rồi lên cầu thang bắc để nhận thưởng. Bệ về ở sau lưng.","color":"gold"}

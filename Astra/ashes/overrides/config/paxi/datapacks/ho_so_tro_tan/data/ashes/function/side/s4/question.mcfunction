@@ -1,0 +1,4 @@
+tellraw @s {"text":"Bia có nhánh lá quay vào trong. Lời cổ dặn rào để giữ thứ nguy hiểm bên trong. Cần làm gì?","color":"yellow"}
+tellraw @s {"text":"[1] Dẫn dân ngang lõi sân","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 30"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}
+tellraw @s {"text":"[2] Rút người khỏi sân rồi phá vòng trói","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 31"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}
+tellraw @s {"text":"[3] Lấy lời thề cũ làm bẫy người đi đường","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 32"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}

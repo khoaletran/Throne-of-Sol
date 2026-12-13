@@ -1,0 +1,1 @@
+give @s minecraft:tripwire_hook[minecraft:custom_model_data=63816,minecraft:custom_name="{\"text\":\"Chìa Cổng Sao Hải Vương\",\"color\":\"aqua\",\"italic\":false}",minecraft:custom_data={hs_planet_key:7}]

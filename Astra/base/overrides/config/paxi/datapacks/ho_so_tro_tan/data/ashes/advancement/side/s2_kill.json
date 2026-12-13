@@ -1,0 +1,1 @@
+{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ancient_remnant"}}}},"rewards":{"function":"ashes:side/s2/kill"}}

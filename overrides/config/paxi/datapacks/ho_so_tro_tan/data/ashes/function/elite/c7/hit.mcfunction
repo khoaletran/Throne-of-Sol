@@ -1,0 +1,23 @@
+particle minecraft:bubble ~2.50 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~2.38 ~0.6 ~0.77 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~2.02 ~0.6 ~1.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~1.47 ~0.6 ~2.02 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~0.77 ~0.6 ~2.38 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~0.00 ~0.6 ~2.50 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-0.77 ~0.6 ~2.38 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-1.47 ~0.6 ~2.02 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-2.02 ~0.6 ~1.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-2.38 ~0.6 ~0.77 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-2.50 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-2.38 ~0.6 ~-0.77 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-2.02 ~0.6 ~-1.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-1.47 ~0.6 ~-2.02 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-0.77 ~0.6 ~-2.38 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~-0.00 ~0.6 ~-2.50 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~0.77 ~0.6 ~-2.38 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~1.47 ~0.6 ~-2.02 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~2.02 ~0.6 ~-1.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+particle minecraft:bubble ~2.38 ~0.6 ~-0.77 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=7}]
+execute as @a[distance=0..5,scores={hs_stage=7},gamemode=!creative,gamemode=!spectator] run damage @s 7 minecraft:magic
+execute as @a[distance=0..5,scores={hs_stage=7},gamemode=!creative,gamemode=!spectator] run effect give @s minecraft:mining_fatigue 4 0 true
+scoreboard players set @s hs_guard_clock 0

@@ -1,0 +1,23 @@
+particle minecraft:falling_honey ~6.50 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~6.18 ~0.6 ~2.01 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~5.26 ~0.6 ~3.82 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~3.82 ~0.6 ~5.26 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~2.01 ~0.6 ~6.18 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~0.00 ~0.6 ~6.50 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-2.01 ~0.6 ~6.18 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-3.82 ~0.6 ~5.26 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-5.26 ~0.6 ~3.82 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-6.18 ~0.6 ~2.01 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-6.50 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-6.18 ~0.6 ~-2.01 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-5.26 ~0.6 ~-3.82 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-3.82 ~0.6 ~-5.26 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-2.01 ~0.6 ~-6.18 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~-0.00 ~0.6 ~-6.50 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~2.01 ~0.6 ~-6.18 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~3.82 ~0.6 ~-5.26 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~5.26 ~0.6 ~-3.82 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+particle minecraft:falling_honey ~6.18 ~0.6 ~-2.01 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=2}]
+execute as @a[distance=4..9,scores={hs_stage=2},gamemode=!creative,gamemode=!spectator] run damage @s 5 minecraft:magic
+execute as @a[distance=4..9,scores={hs_stage=2},gamemode=!creative,gamemode=!spectator] run effect give @s minecraft:poison 3 0 true
+scoreboard players set @s hs_guard_clock 0

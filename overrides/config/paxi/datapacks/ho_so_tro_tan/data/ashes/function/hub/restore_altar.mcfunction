@@ -1,0 +1,20 @@
+execute if score @s hs_stage matches 2.. run function ashes:hub/orbit/1_on
+execute unless score @s hs_stage matches 2.. run function ashes:hub/orbit/1_off
+execute if score @s hs_stage matches 3.. run function ashes:hub/orbit/2_on
+execute unless score @s hs_stage matches 3.. run function ashes:hub/orbit/2_off
+execute if score @s hs_stage matches 4.. run function ashes:hub/orbit/3_on
+execute unless score @s hs_stage matches 4.. run function ashes:hub/orbit/3_off
+execute if score @s hs_stage matches 5.. run function ashes:hub/orbit/4_on
+execute unless score @s hs_stage matches 5.. run function ashes:hub/orbit/4_off
+execute if score @s hs_stage matches 6.. run function ashes:hub/orbit/5_on
+execute unless score @s hs_stage matches 6.. run function ashes:hub/orbit/5_off
+execute if score @s hs_stage matches 7.. run function ashes:hub/orbit/6_on
+execute unless score @s hs_stage matches 7.. run function ashes:hub/orbit/6_off
+execute if score @s hs_stage matches 8.. run function ashes:hub/orbit/7_on
+execute unless score @s hs_stage matches 8.. run function ashes:hub/orbit/7_off
+execute if score @s hs_stage matches 9.. run function ashes:hub/orbit/8_on
+execute unless score @s hs_stage matches 9.. run function ashes:hub/orbit/8_off
+execute if score @s hs_stage matches ..8 run function ashes:hub/sun_dark
+execute if score @s hs_stage matches 9 run function ashes:hub/sun_live
+execute if score @s hs_stage matches 10.. run function ashes:hub/sun_quiet
+scoreboard players operation #solar_stage hs_wait = @s hs_stage

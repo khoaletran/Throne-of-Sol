@@ -1,0 +1,101 @@
+scoreboard players get @s rank
+scoreboard players get @s points
+scoreboard players get @s stars
+scoreboard players get @s rolls
+scoreboard players get @s race
+scoreboard players get @s epoch
+scoreboard players get @s mana
+scoreboard players set @s td 81
+advancement grant @s only sol:side0
+advancement grant @s only sol:side1
+advancement grant @s only sol:side2
+advancement grant @s only sol:side3
+advancement grant @s only sol:side4
+advancement grant @s only sol:side5
+advancement grant @s only sol:side6
+advancement grant @s only sol:side7
+wait 25
+scoreboard players get @s rank
+scoreboard players get @s points
+scoreboard players get @s stars
+trigger choice set 313
+wait 15
+scoreboard players get @s mind
+scoreboard players get @s points
+trigger choice set 420
+wait 8
+trigger choice set 530
+wait 8
+trigger choice set 621
+wait 8
+trigger choice set 733
+wait 8
+scoreboard players get @s mend
+scoreboard players get @s breath
+scoreboard players get @s swift
+scoreboard players get @s heart
+scoreboard players get @s stars
+scoreboard players set @s combat 24
+trigger choice set 831
+wait 10
+scoreboard players get @s swift
+scoreboard players get @s epoch
+scoreboard players set @s combat 0
+scoreboard players set @s rewardcd 12
+trigger choice set 831
+wait 5
+scoreboard players get @s swift
+scoreboard players get @s rewardcd
+scoreboard players get @s mend
+scoreboard players set @s essence 4
+trigger choice set 941
+wait 8
+scoreboard players get @s lineage6
+trigger choice set 1040
+wait 30
+scoreboard players get @s rolls
+scoreboard players get @s race
+trigger choice set 1140
+wait 32
+trigger choice set 1240
+wait 12
+scoreboard players get @s rolls
+scoreboard players get @s epoch
+scoreboard players get @s race
+scoreboard players get @s td
+gamemode survival
+damage @s 8 minecraft:magic
+wait 10
+trigger choice set 1250
+wait 5
+scoreboard players get @s mana
+scoreboard players get @s castcd
+wait 60
+scoreboard players get @s mana
+gamemode spectator
+clean
+execute in minecraft:overworld at @e[tag=hub,limit=1] run tp @s ~ ~56 ~84 180 19
+wait 64
+shot
+execute in minecraft:overworld at @e[tag=hub,limit=1] run tp @s ~ ~74 ~7 180 78
+wait 34
+shot
+execute in sol:tho run tp @s 32 34 -81 138 10
+wait 72
+shot
+execute in sol:hai run tp @s 32 24 -81 138 10
+wait 68
+shot
+execute in sol:kim run tp @s 0 109 -6 180 -9
+wait 68
+shot
+execute in sol:thuy run tp @s 0 112 -6 180 -7
+wait 68
+shot
+execute in sol:thuy run tp @s 0 87 -76 180 -4
+wait 44
+shot
+execute in minecraft:overworld at @e[tag=hub,limit=1] run tp @s ~ ~ ~7 180 0
+wait 45
+show
+gamemode creative

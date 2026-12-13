@@ -1,0 +1,4 @@
+version:3955
+key_key.epicfight.skill_gui:key.keyboard.u
+key_key.awakened.open_screen:key.keyboard.unknown
+onboardAccessibility:false

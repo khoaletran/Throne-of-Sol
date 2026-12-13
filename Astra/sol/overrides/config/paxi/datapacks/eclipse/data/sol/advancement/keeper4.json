@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ancient_remnant","nbt":"{Tags:[\"keeper4\"]}","location":{"dimension":"sol:tho"}}}}},"rewards":{"function":"sol:keeper4"}}

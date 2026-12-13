@@ -1,0 +1,2 @@
+execute if dimension sol:moc if score @s td matches 39 if entity @e[tag=court3,distance=..68] unless entity @e[tag=keeper3] unless entity @e[tag=keyboss3] at @e[tag=court3,limit=1] if entity @s[tag=seal3] run function sol:crown/king3
+execute if dimension sol:moc if score @s td matches 39 if entity @e[tag=court3,distance=..68] unless entity @e[tag=keeper3] unless entity @e[tag=keyboss3] at @e[tag=court3,limit=1] unless entity @s[tag=seal3] run function sol:crown/mini3

@@ -1,0 +1,225 @@
+wait 140
+scoreboard players set @s race 1
+dismiss
+gamemode creative
+clean
+wait 35
+execute if entity @e[tag=aurelius] run say STORY_OK
+execute in sol:thuy run tp @s 0 83 -90 180 0
+wait 53
+execute at @e[tag=court0,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 9
+function sol:touch/retry0
+wait 9
+execute if entity @e[tag=keyboss0] unless entity @e[tag=keeper0] run say MINI0
+data get entity @e[tag=keyboss0,limit=1] Health
+damage @e[tag=keyboss0,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal0] if score @s td matches 9 run say SEAL0
+kill @e[tag=keyboss0]
+tag @s add seal0
+function sol:touch/retry0
+wait 15
+execute if entity @e[tag=keeper0] run say KING0
+data get entity @e[tag=keeper0,limit=1] Health
+shot
+data modify entity @e[tag=keeper0,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort0] run say WAVE0
+damage @e[tag=keeper0,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 10 run say WON0
+execute in sol:kim run tp @s 0 8 -90 180 0
+wait 53
+execute at @e[tag=court1,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 19
+function sol:touch/retry1
+wait 9
+execute if entity @e[tag=keyboss1] unless entity @e[tag=keeper1] run say MINI1
+data get entity @e[tag=keyboss1,limit=1] Health
+damage @e[tag=keyboss1,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal1] if score @s td matches 19 run say SEAL1
+kill @e[tag=keyboss1]
+tag @s add seal1
+function sol:touch/retry1
+wait 15
+execute if entity @e[tag=keeper1] run say KING1
+data get entity @e[tag=keeper1,limit=1] Health
+shot
+data modify entity @e[tag=keeper1,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort1] run say WAVE1
+damage @e[tag=keeper1,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 20 run say WON1
+execute in sol:hoa run tp @s 0 174 -90 180 0
+wait 53
+execute at @e[tag=court2,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 29
+function sol:touch/retry2
+wait 9
+execute if entity @e[tag=keyboss2] unless entity @e[tag=keeper2] run say MINI2
+data get entity @e[tag=keyboss2,limit=1] Health
+damage @e[tag=keyboss2,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal2] if score @s td matches 29 run say SEAL2
+kill @e[tag=keyboss2]
+tag @s add seal2
+function sol:touch/retry2
+wait 15
+execute if entity @e[tag=keeper2] run say KING2
+data get entity @e[tag=keeper2,limit=1] Health
+shot
+data modify entity @e[tag=keeper2,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort2] run say WAVE2
+damage @e[tag=keeper2,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 30 run say WON2
+execute in sol:moc run tp @s 0 89 -90 180 0
+wait 53
+execute at @e[tag=court3,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 39
+function sol:touch/retry3
+wait 9
+execute if entity @e[tag=keyboss3] unless entity @e[tag=keeper3] run say MINI3
+data get entity @e[tag=keyboss3,limit=1] Health
+damage @e[tag=keyboss3,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal3] if score @s td matches 39 run say SEAL3
+kill @e[tag=keyboss3]
+tag @s add seal3
+function sol:touch/retry3
+wait 15
+execute if entity @e[tag=keeper3] run say KING3
+data get entity @e[tag=keeper3,limit=1] Health
+shot
+data modify entity @e[tag=keeper3,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort3] run say WAVE3
+damage @e[tag=keeper3,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 40 run say WON3
+execute in sol:tho run tp @s 0 165 -90 180 0
+wait 53
+execute at @e[tag=court4,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 49
+function sol:touch/retry4
+wait 9
+execute if entity @e[tag=keyboss4] unless entity @e[tag=keeper4] run say MINI4
+data get entity @e[tag=keyboss4,limit=1] Health
+damage @e[tag=keyboss4,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal4] if score @s td matches 49 run say SEAL4
+kill @e[tag=keyboss4]
+tag @s add seal4
+function sol:touch/retry4
+wait 15
+execute if entity @e[tag=keeper4] run say KING4
+data get entity @e[tag=keeper4,limit=1] Health
+shot
+data modify entity @e[tag=keeper4,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort4] run say WAVE4
+damage @e[tag=keeper4,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 50 run say WON4
+execute in sol:bang run tp @s 0 95 -90 180 0
+wait 53
+execute at @e[tag=court5,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 59
+function sol:touch/retry5
+wait 9
+execute if entity @e[tag=keyboss5] unless entity @e[tag=keeper5] run say MINI5
+data get entity @e[tag=keyboss5,limit=1] Health
+damage @e[tag=keyboss5,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal5] if score @s td matches 59 run say SEAL5
+kill @e[tag=keyboss5]
+tag @s add seal5
+function sol:touch/retry5
+wait 15
+execute if entity @e[tag=keeper5] run say KING5
+data get entity @e[tag=keeper5,limit=1] Health
+shot
+data modify entity @e[tag=keeper5,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort5] run say WAVE5
+damage @e[tag=keeper5,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 60 run say WON5
+execute in sol:hai run tp @s 0 8 -90 180 0
+wait 53
+execute at @e[tag=court6,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 69
+function sol:touch/retry6
+wait 9
+execute if entity @e[tag=keyboss6] unless entity @e[tag=keeper6] run say MINI6
+data get entity @e[tag=keyboss6,limit=1] Health
+damage @e[tag=keyboss6,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal6] if score @s td matches 69 run say SEAL6
+kill @e[tag=keyboss6]
+tag @s add seal6
+function sol:touch/retry6
+wait 15
+execute if entity @e[tag=keeper6] run say KING6
+data get entity @e[tag=keeper6,limit=1] Health
+shot
+data modify entity @e[tag=keeper6,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort6] run say WAVE6
+damage @e[tag=keeper6,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 70 run say WON6
+execute in minecraft:overworld run tp @s 1600 91 -90 180 0
+wait 53
+execute at @e[tag=court7,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 79
+function sol:touch/retry7
+wait 9
+execute if entity @e[tag=keyboss7] unless entity @e[tag=keeper7] run say MINI7
+data get entity @e[tag=keyboss7,limit=1] Health
+damage @e[tag=keyboss7,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal7] if score @s td matches 79 run say SEAL7
+kill @e[tag=keyboss7]
+tag @s add seal7
+function sol:touch/retry7
+wait 15
+execute if entity @e[tag=keeper7] run say KING7
+data get entity @e[tag=keeper7,limit=1] Health
+shot
+data modify entity @e[tag=keeper7,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort7] run say WAVE7
+damage @e[tag=keeper7,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 80 run say WON7
+execute in sol:nhat run tp @s 0 83 -73 180 0
+wait 53
+execute at @e[tag=court8,limit=1] run tp @s ~ ~1 ~16 180 0
+scoreboard players set @s td 80
+function sol:touch/solar
+wait 9
+execute if entity @e[tag=keyboss8] unless entity @e[tag=keeper8] run say MINI8
+data get entity @e[tag=keyboss8,limit=1] Health
+damage @e[tag=keyboss8,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if entity @s[tag=seal8] if score @s td matches 80 run say SEAL8
+kill @e[tag=keyboss8]
+tag @s add seal8
+function sol:touch/solar
+wait 15
+execute if entity @e[tag=keeper8] run say KING8
+data get entity @e[tag=keeper8,limit=1] Health
+shot
+data modify entity @e[tag=keeper8,limit=1] Health set value 25f
+wait 10
+execute if entity @e[tag=cohort8] run say WAVE8
+damage @e[tag=keeper8,limit=1] 10000 minecraft:generic_kill by @s
+wait 25
+execute if score @s td matches 81 run say WON8
+wait 50
+stop

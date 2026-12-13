@@ -1,0 +1,2 @@
+execute if dimension sol:bang if score @s td matches 59 if entity @e[tag=court5,distance=..68] unless entity @e[tag=keeper5] unless entity @e[tag=keyboss5] at @e[tag=court5,limit=1] if entity @s[tag=seal5] run function sol:crown/king5
+execute if dimension sol:bang if score @s td matches 59 if entity @e[tag=court5,distance=..68] unless entity @e[tag=keeper5] unless entity @e[tag=keyboss5] at @e[tag=court5,limit=1] unless entity @s[tag=seal5] run function sol:crown/mini5

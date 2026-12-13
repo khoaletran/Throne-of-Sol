@@ -1,0 +1,2 @@
+execute if dimension minecraft:overworld if score @s td matches 79 if entity @e[tag=court7,distance=..68] unless entity @e[tag=keeper7] unless entity @e[tag=keyboss7] at @e[tag=court7,limit=1] if entity @s[tag=seal7] run function sol:crown/king7
+execute if dimension minecraft:overworld if score @s td matches 79 if entity @e[tag=court7,distance=..68] unless entity @e[tag=keeper7] unless entity @e[tag=keyboss7] at @e[tag=court7,limit=1] unless entity @s[tag=seal7] run function sol:crown/mini7

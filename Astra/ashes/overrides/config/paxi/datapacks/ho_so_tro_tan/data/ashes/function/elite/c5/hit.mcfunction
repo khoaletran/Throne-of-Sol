@@ -1,0 +1,23 @@
+particle minecraft:wax_on ~9.00 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~8.56 ~0.6 ~2.78 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~7.28 ~0.6 ~5.29 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~5.29 ~0.6 ~7.28 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~2.78 ~0.6 ~8.56 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~0.00 ~0.6 ~9.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-2.78 ~0.6 ~8.56 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-5.29 ~0.6 ~7.28 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-7.28 ~0.6 ~5.29 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-8.56 ~0.6 ~2.78 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-9.00 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-8.56 ~0.6 ~-2.78 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-7.28 ~0.6 ~-5.29 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-5.29 ~0.6 ~-7.28 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-2.78 ~0.6 ~-8.56 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~-0.00 ~0.6 ~-9.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~2.78 ~0.6 ~-8.56 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~5.29 ~0.6 ~-7.28 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~7.28 ~0.6 ~-5.29 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+particle minecraft:wax_on ~8.56 ~0.6 ~-2.78 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=5}]
+execute as @a[distance=5..13,scores={hs_stage=5},gamemode=!creative,gamemode=!spectator] run damage @s 7 minecraft:magic
+execute as @a[distance=5..13,scores={hs_stage=5},gamemode=!creative,gamemode=!spectator] run effect give @s minecraft:weakness 3 0 true
+scoreboard players set @s hs_guard_clock 0

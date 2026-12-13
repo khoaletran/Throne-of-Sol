@@ -1,0 +1,2 @@
+execute if dimension sol:thuy if score @s td matches 9 if entity @e[tag=court0,distance=..68] unless entity @e[tag=keeper0] unless entity @e[tag=keyboss0] at @e[tag=court0,limit=1] if entity @s[tag=seal0] run function sol:crown/king0
+execute if dimension sol:thuy if score @s td matches 9 if entity @e[tag=court0,distance=..68] unless entity @e[tag=keeper0] unless entity @e[tag=keyboss0] at @e[tag=court0,limit=1] unless entity @s[tag=seal0] run function sol:crown/mini0

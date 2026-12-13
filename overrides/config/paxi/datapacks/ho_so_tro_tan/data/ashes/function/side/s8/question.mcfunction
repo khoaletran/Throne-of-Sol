@@ -1,0 +1,4 @@
+tellraw @s {"text":"Nếu Rồng đã bị hạ, đặt End Crystal quanh cổng thoát tại đảo trung tâm để hồi sinh. Nên chuẩn bị gì ở mép đảo?","color":"yellow"}
+tellraw @s {"text":"[1] Xô nước, chỗ nấp và đường lui","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 42"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}
+tellraw @s {"text":"[2] Bỏ hết giáp để nhẹ người","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 43"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}
+tellraw @s {"text":"[3] Đặt tất cả rương sát pha lê","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/trigger hs_side set 44"},"hoverEvent":{"action":"show_text","contents":"Bấm để chọn"}}

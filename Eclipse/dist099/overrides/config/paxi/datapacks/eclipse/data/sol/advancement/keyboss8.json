@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ignis","nbt":"{Tags:[\"keyboss8\"]}","location":{"dimension":"sol:nhat"}}}}},"rewards":{"function":"sol:keyboss8"}}

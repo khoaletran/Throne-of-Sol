@@ -1,0 +1,2 @@
+execute if dimension sol:kim if score @s td matches 19 if entity @e[tag=court1,distance=..68] unless entity @e[tag=keeper1] unless entity @e[tag=keyboss1] at @e[tag=court1,limit=1] if entity @s[tag=seal1] run function sol:crown/king1
+execute if dimension sol:kim if score @s td matches 19 if entity @e[tag=court1,distance=..68] unless entity @e[tag=keeper1] unless entity @e[tag=keyboss1] at @e[tag=court1,limit=1] unless entity @s[tag=seal1] run function sol:crown/mini1

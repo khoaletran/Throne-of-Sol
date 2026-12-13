@@ -1,0 +1,1 @@
+{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"twilightforest:naga"}}}},"rewards":{"function":"ashes:side/s4/kill"}}

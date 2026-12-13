@@ -1,0 +1,2 @@
+execute if dimension sol:hoa if score @s td matches 29 if entity @e[tag=court2,distance=..68] unless entity @e[tag=keeper2] unless entity @e[tag=keyboss2] at @e[tag=court2,limit=1] if entity @s[tag=seal2] run function sol:crown/king2
+execute if dimension sol:hoa if score @s td matches 29 if entity @e[tag=court2,distance=..68] unless entity @e[tag=keeper2] unless entity @e[tag=keyboss2] at @e[tag=court2,limit=1] unless entity @s[tag=seal2] run function sol:crown/mini2

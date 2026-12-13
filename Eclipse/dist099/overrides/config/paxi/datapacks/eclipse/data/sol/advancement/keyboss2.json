@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"awakened:varkos","nbt":"{Tags:[\"keyboss2\"]}","location":{"dimension":"sol:hoa"}}}}},"rewards":{"function":"sol:keyboss2"}}

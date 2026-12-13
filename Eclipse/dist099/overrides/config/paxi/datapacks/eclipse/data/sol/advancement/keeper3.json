@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"bosses_of_mass_destruction:lich","nbt":"{Tags:[\"keeper3\"]}","location":{"dimension":"sol:moc"}}}}},"rewards":{"function":"sol:keeper3"}}

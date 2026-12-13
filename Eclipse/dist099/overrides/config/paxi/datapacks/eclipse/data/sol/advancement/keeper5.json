@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"mowziesmobs:frostmaw","nbt":"{Tags:[\"keeper5\"]}","location":{"dimension":"sol:bang"}}}}},"rewards":{"function":"sol:keeper5"}}

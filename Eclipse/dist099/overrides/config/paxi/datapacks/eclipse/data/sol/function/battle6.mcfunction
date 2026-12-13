@@ -1,0 +1,2 @@
+execute if dimension sol:hai if score @s td matches 69 if entity @e[tag=court6,distance=..68] unless entity @e[tag=keeper6] unless entity @e[tag=keyboss6] at @e[tag=court6,limit=1] if entity @s[tag=seal6] run function sol:crown/king6
+execute if dimension sol:hai if score @s td matches 69 if entity @e[tag=court6,distance=..68] unless entity @e[tag=keeper6] unless entity @e[tag=keyboss6] at @e[tag=court6,limit=1] unless entity @s[tag=seal6] run function sol:crown/mini6

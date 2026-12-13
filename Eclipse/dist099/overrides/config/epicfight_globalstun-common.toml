@@ -1,0 +1,5 @@
+[general]
+mode = "WHITELIST"
+[short_stun]
+entityIds = ["awakened:overseer","awakened:varkos","awakened:leviathan","awakened:arbiter","bosses_of_mass_destruction:gauntlet","mowziesmobs:ferrous_wroughtnaut","bosses_of_mass_destruction:lich","bosses_of_mass_destruction:obsidilith","mowziesmobs:frostmaw","bosses_of_mass_destruction:void_blossom","mowziesmobs:umvuthi"]
+applyToProjectiles = false

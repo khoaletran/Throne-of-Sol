@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ignited_revenant","nbt":"{Tags:[\"exile2\"]}","location":{"dimension":"sol:hoa"}}}}},"rewards":{"function":"sol:exile2"}}

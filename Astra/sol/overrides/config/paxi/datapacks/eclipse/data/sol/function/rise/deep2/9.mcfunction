@@ -1,0 +1,421 @@
+fill ~-12 ~-7 ~-22 ~12 ~-1 ~-22 red_sandstone
+fill ~-12 ~-7 ~-21 ~12 ~-1 ~-21 red_sandstone
+fill ~-12 ~-7 ~-20 ~12 ~-1 ~-20 red_sandstone
+fill ~-11 ~-7 ~-19 ~11 ~-1 ~-19 red_sandstone
+fill ~-10 ~-7 ~-18 ~10 ~-1 ~-18 red_sandstone
+fill ~-9 ~-7 ~-17 ~9 ~-1 ~-17 red_sandstone
+fill ~-8 ~-7 ~-16 ~8 ~-1 ~-16 red_sandstone
+fill ~-7 ~-7 ~-15 ~7 ~-1 ~-15 red_sandstone
+fill ~-5 ~-7 ~-14 ~5 ~-1 ~-14 red_sandstone
+fill ~0 ~-7 ~-13 ~0 ~-1 ~-13 red_sandstone
+fill ~0 ~-1 ~-40 ~0 ~6 ~-40 red_sandstone
+fill ~-5 ~-1 ~-39 ~5 ~6 ~-39 red_sandstone
+fill ~-7 ~-1 ~-38 ~7 ~6 ~-38 red_sandstone
+fill ~-9 ~-1 ~-37 ~9 ~6 ~-37 red_sandstone
+fill ~-10 ~-1 ~-36 ~10 ~6 ~-36 red_sandstone
+fill ~-11 ~-1 ~-35 ~11 ~6 ~-35 red_sandstone
+fill ~-11 ~-1 ~-34 ~11 ~6 ~-34 red_sandstone
+fill ~-12 ~-1 ~-33 ~12 ~6 ~-33 red_sandstone
+fill ~-13 ~-1 ~-32 ~13 ~6 ~-32 red_sandstone
+fill ~-13 ~-1 ~-31 ~13 ~6 ~-31 red_sandstone
+fill ~-13 ~-1 ~-30 ~13 ~6 ~-30 red_sandstone
+fill ~-14 ~-1 ~-29 ~14 ~6 ~-29 red_sandstone
+fill ~-14 ~-1 ~-28 ~14 ~6 ~-28 red_sandstone
+fill ~-14 ~-1 ~-27 ~14 ~6 ~-27 red_sandstone
+fill ~-14 ~-1 ~-26 ~14 ~6 ~-26 red_sandstone
+fill ~-14 ~-1 ~-25 ~14 ~6 ~-25 red_sandstone
+fill ~-14 ~-1 ~-24 ~14 ~6 ~-24 red_sandstone
+fill ~-14 ~-1 ~-23 ~14 ~6 ~-23 red_sandstone
+fill ~-13 ~-1 ~-22 ~13 ~6 ~-22 red_sandstone
+fill ~-13 ~-1 ~-21 ~13 ~6 ~-21 red_sandstone
+fill ~-13 ~-1 ~-20 ~13 ~6 ~-20 red_sandstone
+fill ~-12 ~-1 ~-19 ~12 ~6 ~-19 red_sandstone
+fill ~-11 ~-1 ~-18 ~11 ~6 ~-18 red_sandstone
+fill ~-11 ~-1 ~-17 ~11 ~6 ~-17 red_sandstone
+fill ~-10 ~-1 ~-16 ~10 ~6 ~-16 red_sandstone
+fill ~-9 ~-1 ~-15 ~9 ~6 ~-15 red_sandstone
+fill ~-7 ~-1 ~-14 ~7 ~6 ~-14 red_sandstone
+fill ~-5 ~-1 ~-13 ~5 ~6 ~-13 red_sandstone
+fill ~0 ~-1 ~-12 ~0 ~6 ~-12 red_sandstone
+setblock ~13 ~6 ~-26 smooth_sandstone
+setblock ~13 ~6 ~-25 smooth_sandstone
+setblock ~13 ~6 ~-24 smooth_sandstone
+setblock ~13 ~6 ~-23 smooth_sandstone
+setblock ~12 ~6 ~-22 smooth_sandstone
+setblock ~12 ~6 ~-21 smooth_sandstone
+setblock ~12 ~6 ~-20 smooth_sandstone
+setblock ~11 ~6 ~-19 smooth_sandstone
+setblock ~10 ~6 ~-18 smooth_sandstone
+setblock ~9 ~6 ~-17 smooth_sandstone
+setblock ~8 ~6 ~-16 smooth_sandstone
+setblock ~7 ~6 ~-15 smooth_sandstone
+setblock ~6 ~6 ~-15 smooth_sandstone
+setblock ~6 ~6 ~-14 smooth_sandstone
+setblock ~5 ~6 ~-14 smooth_sandstone
+setblock ~4 ~6 ~-14 smooth_sandstone
+setblock ~3 ~6 ~-13 smooth_sandstone
+setblock ~2 ~6 ~-13 smooth_sandstone
+setblock ~1 ~6 ~-13 smooth_sandstone
+setblock ~0 ~6 ~-13 smooth_sandstone
+setblock ~-1 ~6 ~-13 smooth_sandstone
+setblock ~-2 ~6 ~-13 smooth_sandstone
+setblock ~-3 ~6 ~-13 smooth_sandstone
+setblock ~-4 ~6 ~-14 smooth_sandstone
+setblock ~-5 ~6 ~-14 smooth_sandstone
+setblock ~-6 ~6 ~-14 smooth_sandstone
+setblock ~-6 ~6 ~-15 smooth_sandstone
+setblock ~-7 ~6 ~-15 smooth_sandstone
+setblock ~-8 ~6 ~-16 smooth_sandstone
+setblock ~-9 ~6 ~-16 smooth_sandstone
+setblock ~-9 ~6 ~-17 smooth_sandstone
+setblock ~-10 ~6 ~-17 smooth_sandstone
+setblock ~-10 ~6 ~-18 smooth_sandstone
+setblock ~-11 ~6 ~-18 smooth_sandstone
+setblock ~-11 ~6 ~-19 smooth_sandstone
+setblock ~-11 ~6 ~-20 smooth_sandstone
+setblock ~-12 ~6 ~-20 smooth_sandstone
+setblock ~-12 ~6 ~-21 smooth_sandstone
+setblock ~-12 ~6 ~-22 smooth_sandstone
+setblock ~-13 ~6 ~-23 smooth_sandstone
+setblock ~-13 ~6 ~-24 smooth_sandstone
+setblock ~-13 ~6 ~-25 smooth_sandstone
+setblock ~-13 ~6 ~-26 smooth_sandstone
+setblock ~-13 ~6 ~-27 smooth_sandstone
+setblock ~-13 ~6 ~-28 smooth_sandstone
+setblock ~-13 ~6 ~-29 smooth_sandstone
+setblock ~-12 ~6 ~-30 smooth_sandstone
+setblock ~-12 ~6 ~-31 smooth_sandstone
+setblock ~-12 ~6 ~-32 smooth_sandstone
+setblock ~-11 ~6 ~-32 smooth_sandstone
+setblock ~-11 ~6 ~-33 smooth_sandstone
+setblock ~-11 ~6 ~-34 smooth_sandstone
+setblock ~-10 ~6 ~-34 smooth_sandstone
+setblock ~-10 ~6 ~-35 smooth_sandstone
+setblock ~-9 ~6 ~-35 smooth_sandstone
+setblock ~-9 ~6 ~-36 smooth_sandstone
+setblock ~-8 ~6 ~-36 smooth_sandstone
+setblock ~-7 ~6 ~-37 smooth_sandstone
+setblock ~-6 ~6 ~-38 smooth_sandstone
+setblock ~-5 ~6 ~-38 smooth_sandstone
+setblock ~-4 ~6 ~-38 smooth_sandstone
+setblock ~-3 ~6 ~-39 smooth_sandstone
+setblock ~-2 ~6 ~-39 smooth_sandstone
+setblock ~-1 ~6 ~-39 smooth_sandstone
+setblock ~0 ~6 ~-39 smooth_sandstone
+setblock ~1 ~6 ~-39 smooth_sandstone
+setblock ~2 ~6 ~-39 smooth_sandstone
+setblock ~3 ~6 ~-39 smooth_sandstone
+setblock ~4 ~6 ~-38 smooth_sandstone
+setblock ~5 ~6 ~-38 smooth_sandstone
+setblock ~6 ~6 ~-38 smooth_sandstone
+setblock ~6 ~6 ~-37 smooth_sandstone
+setblock ~7 ~6 ~-37 smooth_sandstone
+setblock ~8 ~6 ~-36 smooth_sandstone
+setblock ~9 ~6 ~-35 smooth_sandstone
+setblock ~10 ~6 ~-34 smooth_sandstone
+setblock ~11 ~6 ~-33 smooth_sandstone
+setblock ~12 ~6 ~-32 smooth_sandstone
+setblock ~12 ~6 ~-31 smooth_sandstone
+setblock ~12 ~6 ~-30 smooth_sandstone
+setblock ~13 ~6 ~-29 smooth_sandstone
+setblock ~13 ~6 ~-28 smooth_sandstone
+setblock ~13 ~6 ~-27 smooth_sandstone
+setblock ~11 ~6 ~-26 ochre_froglight
+setblock ~11 ~6 ~-25 ochre_froglight
+setblock ~11 ~6 ~-24 ochre_froglight
+setblock ~11 ~6 ~-23 ochre_froglight
+setblock ~10 ~6 ~-23 ochre_froglight
+setblock ~10 ~6 ~-22 ochre_froglight
+setblock ~10 ~6 ~-21 ochre_froglight
+setblock ~9 ~6 ~-20 ochre_froglight
+setblock ~9 ~6 ~-19 ochre_froglight
+setblock ~8 ~6 ~-19 ochre_froglight
+setblock ~8 ~6 ~-18 ochre_froglight
+setblock ~7 ~6 ~-18 ochre_froglight
+setblock ~7 ~6 ~-17 ochre_froglight
+setblock ~6 ~6 ~-17 ochre_froglight
+setblock ~5 ~6 ~-16 ochre_froglight
+setblock ~4 ~6 ~-16 ochre_froglight
+setblock ~3 ~6 ~-15 ochre_froglight
+setblock ~2 ~6 ~-15 ochre_froglight
+setblock ~1 ~6 ~-15 ochre_froglight
+setblock ~0 ~6 ~-15 ochre_froglight
+setblock ~-1 ~6 ~-15 ochre_froglight
+setblock ~-2 ~6 ~-15 ochre_froglight
+setblock ~-3 ~6 ~-15 ochre_froglight
+setblock ~-4 ~6 ~-16 ochre_froglight
+setblock ~-5 ~6 ~-16 ochre_froglight
+setblock ~-6 ~6 ~-17 ochre_froglight
+setblock ~-7 ~6 ~-17 ochre_froglight
+setblock ~-7 ~6 ~-18 ochre_froglight
+setblock ~-8 ~6 ~-18 ochre_froglight
+setblock ~-8 ~6 ~-19 ochre_froglight
+setblock ~-9 ~6 ~-19 ochre_froglight
+setblock ~-9 ~6 ~-20 ochre_froglight
+setblock ~-10 ~6 ~-21 ochre_froglight
+setblock ~-10 ~6 ~-22 ochre_froglight
+setblock ~-11 ~6 ~-23 ochre_froglight
+setblock ~-11 ~6 ~-24 ochre_froglight
+setblock ~-11 ~6 ~-25 ochre_froglight
+setblock ~-11 ~6 ~-26 ochre_froglight
+setblock ~-11 ~6 ~-27 ochre_froglight
+setblock ~-11 ~6 ~-28 ochre_froglight
+setblock ~-11 ~6 ~-29 ochre_froglight
+setblock ~-10 ~6 ~-30 ochre_froglight
+setblock ~-10 ~6 ~-31 ochre_froglight
+setblock ~-9 ~6 ~-32 ochre_froglight
+setblock ~-9 ~6 ~-33 ochre_froglight
+setblock ~-8 ~6 ~-33 ochre_froglight
+setblock ~-8 ~6 ~-34 ochre_froglight
+setblock ~-7 ~6 ~-34 ochre_froglight
+setblock ~-7 ~6 ~-35 ochre_froglight
+setblock ~-6 ~6 ~-35 ochre_froglight
+setblock ~-6 ~6 ~-36 ochre_froglight
+setblock ~-5 ~6 ~-36 ochre_froglight
+setblock ~-4 ~6 ~-36 ochre_froglight
+setblock ~-3 ~6 ~-37 ochre_froglight
+setblock ~-2 ~6 ~-37 ochre_froglight
+setblock ~-1 ~6 ~-37 ochre_froglight
+setblock ~0 ~6 ~-37 ochre_froglight
+setblock ~1 ~6 ~-37 ochre_froglight
+setblock ~2 ~6 ~-37 ochre_froglight
+setblock ~3 ~6 ~-37 ochre_froglight
+setblock ~4 ~6 ~-36 ochre_froglight
+setblock ~5 ~6 ~-36 ochre_froglight
+setblock ~6 ~6 ~-35 ochre_froglight
+setblock ~7 ~6 ~-35 ochre_froglight
+setblock ~7 ~6 ~-34 ochre_froglight
+setblock ~8 ~6 ~-34 ochre_froglight
+setblock ~8 ~6 ~-33 ochre_froglight
+setblock ~9 ~6 ~-33 ochre_froglight
+setblock ~9 ~6 ~-32 ochre_froglight
+setblock ~10 ~6 ~-31 ochre_froglight
+setblock ~10 ~6 ~-30 ochre_froglight
+setblock ~10 ~6 ~-29 ochre_froglight
+setblock ~11 ~6 ~-29 ochre_froglight
+setblock ~11 ~6 ~-28 ochre_froglight
+setblock ~11 ~6 ~-27 ochre_froglight
+setblock ~7 ~6 ~-26 smooth_sandstone
+setblock ~7 ~6 ~-25 smooth_sandstone
+setblock ~7 ~6 ~-24 smooth_sandstone
+setblock ~6 ~6 ~-23 smooth_sandstone
+setblock ~6 ~6 ~-22 smooth_sandstone
+setblock ~5 ~6 ~-22 smooth_sandstone
+setblock ~5 ~6 ~-21 smooth_sandstone
+setblock ~4 ~6 ~-21 smooth_sandstone
+setblock ~4 ~6 ~-20 smooth_sandstone
+setblock ~3 ~6 ~-20 smooth_sandstone
+setblock ~3 ~6 ~-19 smooth_sandstone
+setblock ~2 ~6 ~-19 smooth_sandstone
+setblock ~1 ~6 ~-19 smooth_sandstone
+setblock ~0 ~6 ~-19 smooth_sandstone
+setblock ~-1 ~6 ~-19 smooth_sandstone
+setblock ~-2 ~6 ~-19 smooth_sandstone
+setblock ~-3 ~6 ~-20 smooth_sandstone
+setblock ~-4 ~6 ~-20 smooth_sandstone
+setblock ~-5 ~6 ~-21 smooth_sandstone
+setblock ~-6 ~6 ~-22 smooth_sandstone
+setblock ~-6 ~6 ~-23 smooth_sandstone
+setblock ~-7 ~6 ~-24 smooth_sandstone
+setblock ~-7 ~6 ~-25 smooth_sandstone
+setblock ~-7 ~6 ~-26 smooth_sandstone
+setblock ~-7 ~6 ~-27 smooth_sandstone
+setblock ~-7 ~6 ~-28 smooth_sandstone
+setblock ~-6 ~6 ~-29 smooth_sandstone
+setblock ~-6 ~6 ~-30 smooth_sandstone
+setblock ~-5 ~6 ~-31 smooth_sandstone
+setblock ~-4 ~6 ~-32 smooth_sandstone
+setblock ~-3 ~6 ~-32 smooth_sandstone
+setblock ~-2 ~6 ~-33 smooth_sandstone
+setblock ~-1 ~6 ~-33 smooth_sandstone
+setblock ~0 ~6 ~-33 smooth_sandstone
+setblock ~1 ~6 ~-33 smooth_sandstone
+setblock ~2 ~6 ~-33 smooth_sandstone
+setblock ~3 ~6 ~-33 smooth_sandstone
+setblock ~3 ~6 ~-32 smooth_sandstone
+setblock ~4 ~6 ~-32 smooth_sandstone
+setblock ~4 ~6 ~-31 smooth_sandstone
+setblock ~5 ~6 ~-31 smooth_sandstone
+setblock ~5 ~6 ~-30 smooth_sandstone
+setblock ~6 ~6 ~-30 smooth_sandstone
+setblock ~6 ~6 ~-29 smooth_sandstone
+setblock ~7 ~6 ~-28 smooth_sandstone
+setblock ~7 ~6 ~-27 smooth_sandstone
+setblock ~11 ~7 ~-20 red_sandstone_wall
+setblock ~11 ~8 ~-20 lantern
+setblock ~7 ~7 ~-15 red_sandstone_wall
+setblock ~7 ~8 ~-15 lantern
+setblock ~-6 ~7 ~-15 red_sandstone_wall
+setblock ~-6 ~8 ~-15 lantern
+setblock ~-11 ~7 ~-20 red_sandstone_wall
+setblock ~-11 ~8 ~-20 lantern
+setblock ~-11 ~7 ~-32 red_sandstone_wall
+setblock ~-11 ~8 ~-32 lantern
+setblock ~-7 ~7 ~-37 red_sandstone_wall
+setblock ~-7 ~8 ~-37 lantern
+setblock ~7 ~7 ~-37 red_sandstone_wall
+setblock ~7 ~8 ~-37 lantern
+setblock ~11 ~7 ~-33 red_sandstone_wall
+setblock ~11 ~8 ~-33 lantern
+fill ~-18 ~-7 ~-33 ~-12 ~0 ~-18 red_sandstone
+setblock ~-18 ~1 ~-19 red_sandstone
+setblock ~-18 ~1 ~-18 red_sandstone
+setblock ~-18 ~2 ~-19 smooth_sandstone
+setblock ~-18 ~2 ~-18 red_sandstone_wall
+setblock ~-18 ~3 ~-19 red_sandstone
+setblock ~-18 ~3 ~-18 red_sandstone_wall
+setblock ~-18 ~4 ~-19 red_sandstone
+setblock ~-18 ~4 ~-18 red_sandstone_wall
+setblock ~-18 ~5 ~-19 red_sandstone
+setblock ~-18 ~5 ~-18 red_sandstone_wall
+setblock ~-18 ~6 ~-19 red_sandstone
+setblock ~-18 ~6 ~-18 red_sandstone_wall
+setblock ~-18 ~7 ~-19 red_sandstone
+setblock ~-18 ~7 ~-18 red_sandstone_wall
+setblock ~-18 ~8 ~-19 smooth_sandstone
+setblock ~-18 ~8 ~-18 red_sandstone
+setblock ~-18 ~9 ~-19 red_sandstone
+setblock ~-18 ~9 ~-18 red_sandstone_wall
+setblock ~-17 ~8 ~-19 red_sandstone_stairs[half=top,facing=east]
+setblock ~-17 ~9 ~-19 red_sandstone
+setblock ~-17 ~9 ~-18 red_sandstone_stairs[facing=east]
+setblock ~-17 ~10 ~-19 red_sandstone_slab
+setblock ~-16 ~9 ~-19 red_sandstone_stairs[half=top,facing=east]
+setblock ~-16 ~10 ~-19 red_sandstone
+setblock ~-16 ~10 ~-18 red_sandstone_stairs[facing=east]
+setblock ~-16 ~11 ~-19 red_sandstone_slab
+setblock ~-15 ~10 ~-19 red_sandstone_stairs[half=top,facing=east]
+setblock ~-15 ~11 ~-19 red_sandstone
+setblock ~-15 ~11 ~-18 smooth_sandstone
+setblock ~-15 ~12 ~-19 red_sandstone_slab
+setblock ~-12 ~1 ~-19 red_sandstone
+setblock ~-12 ~1 ~-18 red_sandstone
+setblock ~-12 ~2 ~-19 smooth_sandstone
+setblock ~-12 ~2 ~-18 red_sandstone_wall
+setblock ~-12 ~3 ~-19 red_sandstone
+setblock ~-12 ~3 ~-18 red_sandstone_wall
+setblock ~-12 ~4 ~-19 red_sandstone
+setblock ~-12 ~4 ~-18 red_sandstone_wall
+setblock ~-12 ~5 ~-19 red_sandstone
+setblock ~-12 ~5 ~-18 red_sandstone_wall
+setblock ~-12 ~6 ~-19 red_sandstone
+setblock ~-12 ~6 ~-18 red_sandstone_wall
+setblock ~-12 ~7 ~-19 red_sandstone
+setblock ~-12 ~7 ~-18 red_sandstone_wall
+setblock ~-12 ~8 ~-19 smooth_sandstone
+setblock ~-12 ~8 ~-18 red_sandstone
+setblock ~-12 ~9 ~-19 red_sandstone
+setblock ~-12 ~9 ~-18 red_sandstone_wall
+setblock ~-13 ~8 ~-19 red_sandstone_stairs[half=top,facing=west]
+setblock ~-13 ~9 ~-19 red_sandstone
+setblock ~-13 ~9 ~-18 red_sandstone_stairs[facing=west]
+setblock ~-13 ~10 ~-19 red_sandstone_slab
+setblock ~-14 ~9 ~-19 red_sandstone_stairs[half=top,facing=west]
+setblock ~-14 ~10 ~-19 red_sandstone
+setblock ~-14 ~10 ~-18 red_sandstone_stairs[facing=west]
+setblock ~-14 ~11 ~-19 red_sandstone_slab
+setblock ~-15 ~10 ~-19 red_sandstone_stairs[half=top,facing=west]
+setblock ~-15 ~11 ~-19 red_sandstone
+setblock ~-15 ~11 ~-18 smooth_sandstone
+setblock ~-15 ~12 ~-19 red_sandstone_slab
+setblock ~-15 ~9 ~-19 chain
+setblock ~-15 ~8 ~-19 lantern[hanging=true]
+setblock ~-15 ~12 ~-19 ochre_froglight
+setblock ~-15 ~13 ~-19 red_sandstone_wall
+setblock ~-18 ~1 ~-30 red_sandstone
+setblock ~-18 ~1 ~-29 red_sandstone
+setblock ~-18 ~2 ~-30 smooth_sandstone
+setblock ~-18 ~2 ~-29 red_sandstone_wall
+setblock ~-18 ~3 ~-30 red_sandstone
+setblock ~-18 ~3 ~-29 red_sandstone_wall
+setblock ~-18 ~4 ~-30 red_sandstone
+setblock ~-18 ~4 ~-29 red_sandstone_wall
+setblock ~-18 ~5 ~-30 red_sandstone
+setblock ~-18 ~5 ~-29 red_sandstone_wall
+setblock ~-18 ~6 ~-30 red_sandstone
+setblock ~-18 ~6 ~-29 red_sandstone_wall
+setblock ~-18 ~7 ~-30 red_sandstone
+setblock ~-18 ~7 ~-29 red_sandstone_wall
+setblock ~-18 ~8 ~-30 smooth_sandstone
+setblock ~-18 ~8 ~-29 red_sandstone
+setblock ~-18 ~9 ~-30 red_sandstone
+setblock ~-18 ~9 ~-29 red_sandstone_wall
+setblock ~-17 ~8 ~-30 red_sandstone_stairs[half=top,facing=east]
+setblock ~-17 ~9 ~-30 red_sandstone
+setblock ~-17 ~9 ~-29 red_sandstone_stairs[facing=east]
+setblock ~-17 ~10 ~-30 red_sandstone_slab
+setblock ~-16 ~9 ~-30 red_sandstone_stairs[half=top,facing=east]
+setblock ~-16 ~10 ~-30 red_sandstone
+setblock ~-16 ~10 ~-29 red_sandstone_stairs[facing=east]
+setblock ~-16 ~11 ~-30 red_sandstone_slab
+setblock ~-15 ~10 ~-30 red_sandstone_stairs[half=top,facing=east]
+setblock ~-15 ~11 ~-30 red_sandstone
+setblock ~-15 ~11 ~-29 smooth_sandstone
+setblock ~-15 ~12 ~-30 red_sandstone_slab
+setblock ~-16 ~2 ~-31 orange_stained_glass
+setblock ~-16 ~3 ~-31 orange_stained_glass
+setblock ~-16 ~4 ~-31 orange_stained_glass
+setblock ~-16 ~5 ~-31 ochre_froglight
+setblock ~-16 ~6 ~-31 orange_stained_glass
+setblock ~-16 ~7 ~-31 orange_stained_glass
+setblock ~-16 ~8 ~-31 orange_stained_glass
+setblock ~-16 ~9 ~-31 ochre_froglight
+setblock ~-17 ~2 ~-31 orange_stained_glass
+setblock ~-17 ~3 ~-31 orange_stained_glass
+setblock ~-17 ~4 ~-31 orange_stained_glass
+setblock ~-17 ~5 ~-31 ochre_froglight
+setblock ~-17 ~6 ~-31 orange_stained_glass
+setblock ~-17 ~7 ~-31 orange_stained_glass
+setblock ~-17 ~8 ~-31 orange_stained_glass
+setblock ~-12 ~1 ~-30 red_sandstone
+setblock ~-12 ~1 ~-29 red_sandstone
+setblock ~-12 ~2 ~-30 smooth_sandstone
+setblock ~-12 ~2 ~-29 red_sandstone_wall
+setblock ~-12 ~3 ~-30 red_sandstone
+setblock ~-12 ~3 ~-29 red_sandstone_wall
+setblock ~-12 ~4 ~-30 red_sandstone
+setblock ~-12 ~4 ~-29 red_sandstone_wall
+setblock ~-12 ~5 ~-30 red_sandstone
+setblock ~-12 ~5 ~-29 red_sandstone_wall
+setblock ~-12 ~6 ~-30 red_sandstone
+setblock ~-12 ~6 ~-29 red_sandstone_wall
+setblock ~-12 ~7 ~-30 red_sandstone
+setblock ~-12 ~7 ~-29 red_sandstone_wall
+setblock ~-12 ~8 ~-30 smooth_sandstone
+setblock ~-12 ~8 ~-29 red_sandstone
+setblock ~-12 ~9 ~-30 red_sandstone
+setblock ~-12 ~9 ~-29 red_sandstone_wall
+setblock ~-13 ~8 ~-30 red_sandstone_stairs[half=top,facing=west]
+setblock ~-13 ~9 ~-30 red_sandstone
+setblock ~-13 ~9 ~-29 red_sandstone_stairs[facing=west]
+setblock ~-13 ~10 ~-30 red_sandstone_slab
+setblock ~-14 ~9 ~-30 red_sandstone_stairs[half=top,facing=west]
+setblock ~-14 ~10 ~-30 red_sandstone
+setblock ~-14 ~10 ~-29 red_sandstone_stairs[facing=west]
+setblock ~-14 ~11 ~-30 red_sandstone_slab
+setblock ~-15 ~10 ~-30 red_sandstone_stairs[half=top,facing=west]
+setblock ~-15 ~11 ~-30 red_sandstone
+setblock ~-15 ~11 ~-29 smooth_sandstone
+setblock ~-15 ~12 ~-30 red_sandstone_slab
+setblock ~-14 ~2 ~-31 orange_stained_glass
+setblock ~-14 ~3 ~-31 orange_stained_glass
+setblock ~-14 ~4 ~-31 orange_stained_glass
+setblock ~-14 ~5 ~-31 ochre_froglight
+setblock ~-14 ~6 ~-31 orange_stained_glass
+setblock ~-14 ~7 ~-31 orange_stained_glass
+setblock ~-14 ~8 ~-31 orange_stained_glass
+setblock ~-14 ~9 ~-31 ochre_froglight
+setblock ~-13 ~2 ~-31 orange_stained_glass
+setblock ~-13 ~3 ~-31 orange_stained_glass
+setblock ~-13 ~4 ~-31 orange_stained_glass
+setblock ~-13 ~5 ~-31 ochre_froglight
+setblock ~-13 ~6 ~-31 orange_stained_glass
+setblock ~-13 ~7 ~-31 orange_stained_glass
+setblock ~-13 ~8 ~-31 orange_stained_glass
+setblock ~-15 ~1 ~-31 red_sandstone_wall
+setblock ~-15 ~2 ~-31 red_sandstone_wall
+setblock ~-15 ~3 ~-31 red_sandstone_wall
+setblock ~-15 ~4 ~-31 red_sandstone_wall
+setblock ~-15 ~5 ~-31 red_sandstone_wall
+setblock ~-15 ~6 ~-31 red_sandstone_wall
+scoreboard players set #deep2 lift 10

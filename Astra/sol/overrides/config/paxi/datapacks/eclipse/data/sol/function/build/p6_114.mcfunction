@@ -1,0 +1,359 @@
+setblock ~-53 ~-3 ~-83 sea_lantern
+fill ~-77 ~-2 ~-77 ~-77 ~-1 ~-75 purple_stained_glass
+setblock ~-77 ~-3 ~-77 sea_lantern
+fill ~-65 ~-2 ~-77 ~-65 ~-1 ~-75 purple_stained_glass
+setblock ~-65 ~-3 ~-77 sea_lantern
+fill ~-53 ~-2 ~-77 ~-53 ~-1 ~-75 purple_stained_glass
+setblock ~-53 ~-3 ~-77 sea_lantern
+fill ~-65 ~-59 ~-112 ~-65 ~-1 ~-112 cyan_stained_glass
+fill ~-68 ~-59 ~-111 ~-62 ~-1 ~-111 cyan_stained_glass
+fill ~-68 ~-59 ~-110 ~-62 ~-1 ~-110 cyan_stained_glass
+fill ~-69 ~-59 ~-109 ~-61 ~-1 ~-109 cyan_stained_glass
+fill ~-69 ~-59 ~-108 ~-61 ~-1 ~-108 cyan_stained_glass
+fill ~-69 ~-59 ~-107 ~-61 ~-1 ~-107 cyan_stained_glass
+fill ~-68 ~-59 ~-106 ~-62 ~-1 ~-106 cyan_stained_glass
+fill ~-68 ~-59 ~-105 ~-62 ~-1 ~-105 cyan_stained_glass
+fill ~-65 ~-59 ~-104 ~-65 ~-1 ~-104 cyan_stained_glass
+fill ~-65 ~-59 ~-111 ~-65 ~-1 ~-111 water
+fill ~-67 ~-59 ~-110 ~-63 ~-1 ~-110 water
+fill ~-68 ~-59 ~-109 ~-62 ~-1 ~-109 water
+fill ~-68 ~-59 ~-108 ~-62 ~-1 ~-108 water
+fill ~-68 ~-59 ~-107 ~-62 ~-1 ~-107 water
+fill ~-67 ~-59 ~-106 ~-63 ~-1 ~-106 water
+fill ~-65 ~-59 ~-105 ~-65 ~-1 ~-105 water
+setblock ~-61 ~-60 ~-108 sea_lantern
+setblock ~-61 ~-60 ~-107 sea_lantern
+setblock ~-62 ~-60 ~-106 sea_lantern
+setblock ~-62 ~-60 ~-105 sea_lantern
+setblock ~-63 ~-60 ~-105 sea_lantern
+setblock ~-64 ~-60 ~-104 sea_lantern
+setblock ~-65 ~-60 ~-104 sea_lantern
+setblock ~-66 ~-60 ~-104 sea_lantern
+setblock ~-67 ~-60 ~-105 sea_lantern
+setblock ~-68 ~-60 ~-105 sea_lantern
+setblock ~-68 ~-60 ~-106 sea_lantern
+setblock ~-69 ~-60 ~-107 sea_lantern
+setblock ~-69 ~-60 ~-108 sea_lantern
+setblock ~-69 ~-60 ~-109 sea_lantern
+setblock ~-68 ~-60 ~-110 sea_lantern
+setblock ~-68 ~-60 ~-111 sea_lantern
+setblock ~-67 ~-60 ~-111 sea_lantern
+setblock ~-66 ~-60 ~-112 sea_lantern
+setblock ~-65 ~-60 ~-112 sea_lantern
+setblock ~-64 ~-60 ~-112 sea_lantern
+setblock ~-63 ~-60 ~-111 sea_lantern
+setblock ~-62 ~-60 ~-111 sea_lantern
+setblock ~-62 ~-60 ~-110 sea_lantern
+setblock ~-61 ~-60 ~-109 sea_lantern
+setblock ~-61 ~-55 ~-108 sea_lantern
+setblock ~-61 ~-55 ~-107 sea_lantern
+setblock ~-62 ~-55 ~-106 sea_lantern
+setblock ~-62 ~-55 ~-105 sea_lantern
+setblock ~-63 ~-55 ~-105 sea_lantern
+setblock ~-64 ~-55 ~-104 sea_lantern
+setblock ~-65 ~-55 ~-104 sea_lantern
+setblock ~-66 ~-55 ~-104 sea_lantern
+setblock ~-67 ~-55 ~-105 sea_lantern
+setblock ~-68 ~-55 ~-105 sea_lantern
+setblock ~-68 ~-55 ~-106 sea_lantern
+setblock ~-69 ~-55 ~-107 sea_lantern
+setblock ~-69 ~-55 ~-108 sea_lantern
+setblock ~-69 ~-55 ~-109 sea_lantern
+setblock ~-68 ~-55 ~-110 sea_lantern
+setblock ~-68 ~-55 ~-111 sea_lantern
+setblock ~-67 ~-55 ~-111 sea_lantern
+setblock ~-66 ~-55 ~-112 sea_lantern
+setblock ~-65 ~-55 ~-112 sea_lantern
+setblock ~-64 ~-55 ~-112 sea_lantern
+setblock ~-63 ~-55 ~-111 sea_lantern
+setblock ~-62 ~-55 ~-111 sea_lantern
+setblock ~-62 ~-55 ~-110 sea_lantern
+setblock ~-61 ~-55 ~-109 sea_lantern
+setblock ~-61 ~-50 ~-108 sea_lantern
+setblock ~-61 ~-50 ~-107 sea_lantern
+setblock ~-62 ~-50 ~-106 sea_lantern
+setblock ~-62 ~-50 ~-105 sea_lantern
+setblock ~-63 ~-50 ~-105 sea_lantern
+setblock ~-64 ~-50 ~-104 sea_lantern
+setblock ~-65 ~-50 ~-104 sea_lantern
+setblock ~-66 ~-50 ~-104 sea_lantern
+setblock ~-67 ~-50 ~-105 sea_lantern
+setblock ~-68 ~-50 ~-105 sea_lantern
+setblock ~-68 ~-50 ~-106 sea_lantern
+setblock ~-69 ~-50 ~-107 sea_lantern
+setblock ~-69 ~-50 ~-108 sea_lantern
+setblock ~-69 ~-50 ~-109 sea_lantern
+setblock ~-68 ~-50 ~-110 sea_lantern
+setblock ~-68 ~-50 ~-111 sea_lantern
+setblock ~-67 ~-50 ~-111 sea_lantern
+setblock ~-66 ~-50 ~-112 sea_lantern
+setblock ~-65 ~-50 ~-112 sea_lantern
+setblock ~-64 ~-50 ~-112 sea_lantern
+setblock ~-63 ~-50 ~-111 sea_lantern
+setblock ~-62 ~-50 ~-111 sea_lantern
+setblock ~-62 ~-50 ~-110 sea_lantern
+setblock ~-61 ~-50 ~-109 sea_lantern
+setblock ~-61 ~-45 ~-108 sea_lantern
+setblock ~-61 ~-45 ~-107 sea_lantern
+setblock ~-62 ~-45 ~-106 sea_lantern
+setblock ~-62 ~-45 ~-105 sea_lantern
+setblock ~-63 ~-45 ~-105 sea_lantern
+setblock ~-64 ~-45 ~-104 sea_lantern
+setblock ~-65 ~-45 ~-104 sea_lantern
+setblock ~-66 ~-45 ~-104 sea_lantern
+setblock ~-67 ~-45 ~-105 sea_lantern
+setblock ~-68 ~-45 ~-105 sea_lantern
+setblock ~-68 ~-45 ~-106 sea_lantern
+setblock ~-69 ~-45 ~-107 sea_lantern
+setblock ~-69 ~-45 ~-108 sea_lantern
+setblock ~-69 ~-45 ~-109 sea_lantern
+setblock ~-68 ~-45 ~-110 sea_lantern
+setblock ~-68 ~-45 ~-111 sea_lantern
+setblock ~-67 ~-45 ~-111 sea_lantern
+setblock ~-66 ~-45 ~-112 sea_lantern
+setblock ~-65 ~-45 ~-112 sea_lantern
+setblock ~-64 ~-45 ~-112 sea_lantern
+setblock ~-63 ~-45 ~-111 sea_lantern
+setblock ~-62 ~-45 ~-111 sea_lantern
+setblock ~-62 ~-45 ~-110 sea_lantern
+setblock ~-61 ~-45 ~-109 sea_lantern
+setblock ~-61 ~-40 ~-108 sea_lantern
+setblock ~-61 ~-40 ~-107 sea_lantern
+setblock ~-62 ~-40 ~-106 sea_lantern
+setblock ~-62 ~-40 ~-105 sea_lantern
+setblock ~-63 ~-40 ~-105 sea_lantern
+setblock ~-64 ~-40 ~-104 sea_lantern
+setblock ~-65 ~-40 ~-104 sea_lantern
+setblock ~-66 ~-40 ~-104 sea_lantern
+setblock ~-67 ~-40 ~-105 sea_lantern
+setblock ~-68 ~-40 ~-105 sea_lantern
+setblock ~-68 ~-40 ~-106 sea_lantern
+setblock ~-69 ~-40 ~-107 sea_lantern
+setblock ~-69 ~-40 ~-108 sea_lantern
+setblock ~-69 ~-40 ~-109 sea_lantern
+setblock ~-68 ~-40 ~-110 sea_lantern
+setblock ~-68 ~-40 ~-111 sea_lantern
+setblock ~-67 ~-40 ~-111 sea_lantern
+setblock ~-66 ~-40 ~-112 sea_lantern
+setblock ~-65 ~-40 ~-112 sea_lantern
+setblock ~-64 ~-40 ~-112 sea_lantern
+setblock ~-63 ~-40 ~-111 sea_lantern
+setblock ~-62 ~-40 ~-111 sea_lantern
+setblock ~-62 ~-40 ~-110 sea_lantern
+setblock ~-61 ~-40 ~-109 sea_lantern
+setblock ~-61 ~-35 ~-108 sea_lantern
+setblock ~-61 ~-35 ~-107 sea_lantern
+setblock ~-62 ~-35 ~-106 sea_lantern
+setblock ~-62 ~-35 ~-105 sea_lantern
+setblock ~-63 ~-35 ~-105 sea_lantern
+setblock ~-64 ~-35 ~-104 sea_lantern
+setblock ~-65 ~-35 ~-104 sea_lantern
+setblock ~-66 ~-35 ~-104 sea_lantern
+setblock ~-67 ~-35 ~-105 sea_lantern
+setblock ~-68 ~-35 ~-105 sea_lantern
+setblock ~-68 ~-35 ~-106 sea_lantern
+setblock ~-69 ~-35 ~-107 sea_lantern
+setblock ~-69 ~-35 ~-108 sea_lantern
+setblock ~-69 ~-35 ~-109 sea_lantern
+setblock ~-68 ~-35 ~-110 sea_lantern
+setblock ~-68 ~-35 ~-111 sea_lantern
+setblock ~-67 ~-35 ~-111 sea_lantern
+setblock ~-66 ~-35 ~-112 sea_lantern
+setblock ~-65 ~-35 ~-112 sea_lantern
+setblock ~-64 ~-35 ~-112 sea_lantern
+setblock ~-63 ~-35 ~-111 sea_lantern
+setblock ~-62 ~-35 ~-111 sea_lantern
+setblock ~-62 ~-35 ~-110 sea_lantern
+setblock ~-61 ~-35 ~-109 sea_lantern
+setblock ~-61 ~-30 ~-108 sea_lantern
+setblock ~-61 ~-30 ~-107 sea_lantern
+setblock ~-62 ~-30 ~-106 sea_lantern
+setblock ~-62 ~-30 ~-105 sea_lantern
+setblock ~-63 ~-30 ~-105 sea_lantern
+setblock ~-64 ~-30 ~-104 sea_lantern
+setblock ~-65 ~-30 ~-104 sea_lantern
+setblock ~-66 ~-30 ~-104 sea_lantern
+setblock ~-67 ~-30 ~-105 sea_lantern
+setblock ~-68 ~-30 ~-105 sea_lantern
+setblock ~-68 ~-30 ~-106 sea_lantern
+setblock ~-69 ~-30 ~-107 sea_lantern
+setblock ~-69 ~-30 ~-108 sea_lantern
+setblock ~-69 ~-30 ~-109 sea_lantern
+setblock ~-68 ~-30 ~-110 sea_lantern
+setblock ~-68 ~-30 ~-111 sea_lantern
+setblock ~-67 ~-30 ~-111 sea_lantern
+setblock ~-66 ~-30 ~-112 sea_lantern
+setblock ~-65 ~-30 ~-112 sea_lantern
+setblock ~-64 ~-30 ~-112 sea_lantern
+setblock ~-63 ~-30 ~-111 sea_lantern
+setblock ~-62 ~-30 ~-111 sea_lantern
+setblock ~-62 ~-30 ~-110 sea_lantern
+setblock ~-61 ~-30 ~-109 sea_lantern
+setblock ~-61 ~-25 ~-108 sea_lantern
+setblock ~-61 ~-25 ~-107 sea_lantern
+setblock ~-62 ~-25 ~-106 sea_lantern
+setblock ~-62 ~-25 ~-105 sea_lantern
+setblock ~-63 ~-25 ~-105 sea_lantern
+setblock ~-64 ~-25 ~-104 sea_lantern
+setblock ~-65 ~-25 ~-104 sea_lantern
+setblock ~-66 ~-25 ~-104 sea_lantern
+setblock ~-67 ~-25 ~-105 sea_lantern
+setblock ~-68 ~-25 ~-105 sea_lantern
+setblock ~-68 ~-25 ~-106 sea_lantern
+setblock ~-69 ~-25 ~-107 sea_lantern
+setblock ~-69 ~-25 ~-108 sea_lantern
+setblock ~-69 ~-25 ~-109 sea_lantern
+setblock ~-68 ~-25 ~-110 sea_lantern
+setblock ~-68 ~-25 ~-111 sea_lantern
+setblock ~-67 ~-25 ~-111 sea_lantern
+setblock ~-66 ~-25 ~-112 sea_lantern
+setblock ~-65 ~-25 ~-112 sea_lantern
+setblock ~-64 ~-25 ~-112 sea_lantern
+setblock ~-63 ~-25 ~-111 sea_lantern
+setblock ~-62 ~-25 ~-111 sea_lantern
+setblock ~-62 ~-25 ~-110 sea_lantern
+setblock ~-61 ~-25 ~-109 sea_lantern
+setblock ~-61 ~-20 ~-108 sea_lantern
+setblock ~-61 ~-20 ~-107 sea_lantern
+setblock ~-62 ~-20 ~-106 sea_lantern
+setblock ~-62 ~-20 ~-105 sea_lantern
+setblock ~-63 ~-20 ~-105 sea_lantern
+setblock ~-64 ~-20 ~-104 sea_lantern
+setblock ~-65 ~-20 ~-104 sea_lantern
+setblock ~-66 ~-20 ~-104 sea_lantern
+setblock ~-67 ~-20 ~-105 sea_lantern
+setblock ~-68 ~-20 ~-105 sea_lantern
+setblock ~-68 ~-20 ~-106 sea_lantern
+setblock ~-69 ~-20 ~-107 sea_lantern
+setblock ~-69 ~-20 ~-108 sea_lantern
+setblock ~-69 ~-20 ~-109 sea_lantern
+setblock ~-68 ~-20 ~-110 sea_lantern
+setblock ~-68 ~-20 ~-111 sea_lantern
+setblock ~-67 ~-20 ~-111 sea_lantern
+setblock ~-66 ~-20 ~-112 sea_lantern
+setblock ~-65 ~-20 ~-112 sea_lantern
+setblock ~-64 ~-20 ~-112 sea_lantern
+setblock ~-63 ~-20 ~-111 sea_lantern
+setblock ~-62 ~-20 ~-111 sea_lantern
+setblock ~-62 ~-20 ~-110 sea_lantern
+setblock ~-61 ~-20 ~-109 sea_lantern
+setblock ~-61 ~-15 ~-108 sea_lantern
+setblock ~-61 ~-15 ~-107 sea_lantern
+setblock ~-62 ~-15 ~-106 sea_lantern
+setblock ~-62 ~-15 ~-105 sea_lantern
+setblock ~-63 ~-15 ~-105 sea_lantern
+setblock ~-64 ~-15 ~-104 sea_lantern
+setblock ~-65 ~-15 ~-104 sea_lantern
+setblock ~-66 ~-15 ~-104 sea_lantern
+setblock ~-67 ~-15 ~-105 sea_lantern
+setblock ~-68 ~-15 ~-105 sea_lantern
+setblock ~-68 ~-15 ~-106 sea_lantern
+setblock ~-69 ~-15 ~-107 sea_lantern
+setblock ~-69 ~-15 ~-108 sea_lantern
+setblock ~-69 ~-15 ~-109 sea_lantern
+setblock ~-68 ~-15 ~-110 sea_lantern
+setblock ~-68 ~-15 ~-111 sea_lantern
+setblock ~-67 ~-15 ~-111 sea_lantern
+setblock ~-66 ~-15 ~-112 sea_lantern
+setblock ~-65 ~-15 ~-112 sea_lantern
+setblock ~-64 ~-15 ~-112 sea_lantern
+setblock ~-63 ~-15 ~-111 sea_lantern
+setblock ~-62 ~-15 ~-111 sea_lantern
+setblock ~-62 ~-15 ~-110 sea_lantern
+setblock ~-61 ~-15 ~-109 sea_lantern
+setblock ~-61 ~-10 ~-108 sea_lantern
+setblock ~-61 ~-10 ~-107 sea_lantern
+setblock ~-62 ~-10 ~-106 sea_lantern
+setblock ~-62 ~-10 ~-105 sea_lantern
+setblock ~-63 ~-10 ~-105 sea_lantern
+setblock ~-64 ~-10 ~-104 sea_lantern
+setblock ~-65 ~-10 ~-104 sea_lantern
+setblock ~-66 ~-10 ~-104 sea_lantern
+setblock ~-67 ~-10 ~-105 sea_lantern
+setblock ~-68 ~-10 ~-105 sea_lantern
+setblock ~-68 ~-10 ~-106 sea_lantern
+setblock ~-69 ~-10 ~-107 sea_lantern
+setblock ~-69 ~-10 ~-108 sea_lantern
+setblock ~-69 ~-10 ~-109 sea_lantern
+setblock ~-68 ~-10 ~-110 sea_lantern
+setblock ~-68 ~-10 ~-111 sea_lantern
+setblock ~-67 ~-10 ~-111 sea_lantern
+setblock ~-66 ~-10 ~-112 sea_lantern
+setblock ~-65 ~-10 ~-112 sea_lantern
+setblock ~-64 ~-10 ~-112 sea_lantern
+setblock ~-63 ~-10 ~-111 sea_lantern
+setblock ~-62 ~-10 ~-111 sea_lantern
+setblock ~-62 ~-10 ~-110 sea_lantern
+setblock ~-61 ~-10 ~-109 sea_lantern
+setblock ~-61 ~-5 ~-108 sea_lantern
+setblock ~-61 ~-5 ~-107 sea_lantern
+setblock ~-62 ~-5 ~-106 sea_lantern
+setblock ~-62 ~-5 ~-105 sea_lantern
+setblock ~-63 ~-5 ~-105 sea_lantern
+setblock ~-64 ~-5 ~-104 sea_lantern
+setblock ~-65 ~-5 ~-104 sea_lantern
+setblock ~-66 ~-5 ~-104 sea_lantern
+setblock ~-67 ~-5 ~-105 sea_lantern
+setblock ~-68 ~-5 ~-105 sea_lantern
+setblock ~-68 ~-5 ~-106 sea_lantern
+setblock ~-69 ~-5 ~-107 sea_lantern
+setblock ~-69 ~-5 ~-108 sea_lantern
+setblock ~-69 ~-5 ~-109 sea_lantern
+setblock ~-68 ~-5 ~-110 sea_lantern
+setblock ~-68 ~-5 ~-111 sea_lantern
+setblock ~-67 ~-5 ~-111 sea_lantern
+setblock ~-66 ~-5 ~-112 sea_lantern
+setblock ~-65 ~-5 ~-112 sea_lantern
+setblock ~-64 ~-5 ~-112 sea_lantern
+setblock ~-63 ~-5 ~-111 sea_lantern
+setblock ~-62 ~-5 ~-111 sea_lantern
+setblock ~-62 ~-5 ~-110 sea_lantern
+setblock ~-61 ~-5 ~-109 sea_lantern
+fill ~-32 ~-6 ~-14 ~0 ~-6 ~-12 dark_prismarine
+fill ~-32 ~-5 ~-14 ~0 ~-2 ~-12 air
+fill ~-33 ~-5 ~-14 ~-31 ~-2 ~-12 air
+setblock ~-32 ~-5 ~-13 lectern
+setblock ~-30 ~-6 ~-13 sea_lantern
+setblock ~-26 ~-6 ~-13 sea_lantern
+setblock ~-22 ~-6 ~-13 sea_lantern
+setblock ~-18 ~-6 ~-13 sea_lantern
+setblock ~-14 ~-6 ~-13 sea_lantern
+setblock ~-10 ~-6 ~-13 sea_lantern
+setblock ~-6 ~-6 ~-13 sea_lantern
+setblock ~-2 ~-6 ~-13 sea_lantern
+fill ~0 ~-6 ~-9 ~47 ~-6 ~-7 dark_prismarine
+fill ~0 ~-5 ~-9 ~47 ~-2 ~-7 air
+fill ~46 ~-5 ~-9 ~48 ~-2 ~-7 air
+setblock ~47 ~-5 ~-8 barrel
+setblock ~2 ~-6 ~-8 sea_lantern
+setblock ~6 ~-6 ~-8 sea_lantern
+setblock ~10 ~-6 ~-8 sea_lantern
+setblock ~14 ~-6 ~-8 sea_lantern
+setblock ~18 ~-6 ~-8 sea_lantern
+setblock ~22 ~-6 ~-8 sea_lantern
+setblock ~26 ~-6 ~-8 sea_lantern
+setblock ~30 ~-6 ~-8 sea_lantern
+setblock ~34 ~-6 ~-8 sea_lantern
+setblock ~38 ~-6 ~-8 sea_lantern
+setblock ~42 ~-6 ~-8 sea_lantern
+setblock ~46 ~-6 ~-8 sea_lantern
+fill ~0 ~-6 ~-29 ~33 ~-6 ~-27 dark_prismarine
+fill ~0 ~-5 ~-29 ~33 ~-2 ~-27 air
+fill ~32 ~-5 ~-29 ~34 ~-2 ~-27 air
+setblock ~33 ~-5 ~-28 anvil
+setblock ~2 ~-6 ~-28 sea_lantern
+setblock ~6 ~-6 ~-28 sea_lantern
+setblock ~10 ~-6 ~-28 sea_lantern
+setblock ~14 ~-6 ~-28 sea_lantern
+setblock ~18 ~-6 ~-28 sea_lantern
+setblock ~22 ~-6 ~-28 sea_lantern
+setblock ~26 ~-6 ~-28 sea_lantern
+setblock ~30 ~-6 ~-28 sea_lantern
+scoreboard players set #p6 td 1
+scoreboard players set #p6 bell 0
+forceload remove -96 -176 95 31
+forceload add 0 5
+forceload add 0 -90
+forceload add 0 66
+tellraw @a {"text":"Cổng đã mở.","color":"aqua"}
+forceload add 44 -136

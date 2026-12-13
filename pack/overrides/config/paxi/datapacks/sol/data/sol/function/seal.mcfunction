@@ -1,0 +1,2 @@
+execute unless items entity @s container.* minecraft:carrot_on_a_stick[custom_data~{tdseal:1b}] run give @s carrot_on_a_stick[custom_data={tdseal:1b},custom_name='{"text":"Ấn hạt tro","color":"gold"}']
+tellraw @s ["", {"text": " [Xin ấn] ", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/trigger tdmenu set 5"}}, {"text": " [Tắt dấu] ", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/trigger tdmenu set 6"}}, {"text": " [Xin chìa] ", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/trigger tdmenu set 7"}}]

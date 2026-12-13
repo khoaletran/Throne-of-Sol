@@ -1,0 +1,36 @@
+# Local Minecraft test instances & downloaded dependencies
+.deps/
+Lab/
+worldedit.jar
+
+# Astra runtime / QA test instances & compiled classes
+Astra/QA/
+Astra/QB/
+Astra/RPG/
+Astra/Travel/
+Astra/World/
+Astra/classes/
+
+# Eclipse runtime / Test instances, downloaded jars, old builds & handover archives
+Eclipse/Test/
+Eclipse/Test095/
+Eclipse/Test096/
+Eclipse/Test097/
+Eclipse/Test099/
+Eclipse/jars99/
+Eclipse/cache99/
+Eclipse/Before/
+Eclipse/Ban-giao-*/
+Eclipse/dist/
+Eclipse/dist095/
+Eclipse/dist096/
+Eclipse/dist097/
+Eclipse/dist098/
+Eclipse/bin/
+
+# Python / Java caches, logs & locks
+__pycache__/
+*.pyc
+classes/
+*.log
+StudioSource/session.lock

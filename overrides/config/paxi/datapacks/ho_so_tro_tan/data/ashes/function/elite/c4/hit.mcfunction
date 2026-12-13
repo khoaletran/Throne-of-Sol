@@ -1,0 +1,23 @@
+particle minecraft:electric_spark ~11.00 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~10.46 ~0.6 ~3.40 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~8.90 ~0.6 ~6.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~6.47 ~0.6 ~8.90 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~3.40 ~0.6 ~10.46 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~0.00 ~0.6 ~11.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-3.40 ~0.6 ~10.46 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-6.47 ~0.6 ~8.90 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-8.90 ~0.6 ~6.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-10.46 ~0.6 ~3.40 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-11.00 ~0.6 ~0.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-10.46 ~0.6 ~-3.40 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-8.90 ~0.6 ~-6.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-6.47 ~0.6 ~-8.90 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-3.40 ~0.6 ~-10.46 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~-0.00 ~0.6 ~-11.00 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~3.40 ~0.6 ~-10.46 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~6.47 ~0.6 ~-8.90 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~8.90 ~0.6 ~-6.47 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+particle minecraft:electric_spark ~10.46 ~0.6 ~-3.40 0.18 0.35 0.18 0.03 14 force @a[distance=..38,scores={hs_stage=4}]
+execute as @a[distance=8..14,scores={hs_stage=4},gamemode=!creative,gamemode=!spectator] run damage @s 7 minecraft:magic
+execute as @a[distance=8..14,scores={hs_stage=4},gamemode=!creative,gamemode=!spectator] run effect give @s minecraft:slowness 2 0 true
+scoreboard players set @s hs_guard_clock 0

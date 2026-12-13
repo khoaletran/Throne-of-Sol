@@ -1,0 +1,23 @@
+scoreboard players set @s hn_use 0
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:1}] run return run function ashes:nav/try_1
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:11}] run return run function ashes:nav/try_11
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:21}] run return run function ashes:nav/try_21
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:2}] run return run function ashes:nav/try_2
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:12}] run return run function ashes:nav/try_12
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:22}] run return run function ashes:nav/try_22
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:3}] run return run function ashes:nav/try_3
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:13}] run return run function ashes:nav/try_13
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:23}] run return run function ashes:nav/try_23
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:4}] run return run function ashes:nav/try_4
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:14}] run return run function ashes:nav/try_14
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:24}] run return run function ashes:nav/try_24
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:5}] run return run function ashes:nav/try_5
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:15}] run return run function ashes:nav/try_15
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:25}] run return run function ashes:nav/try_25
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:6}] run return run function ashes:nav/try_6
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:16}] run return run function ashes:nav/try_16
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:26}] run return run function ashes:nav/try_26
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:7}] run return run function ashes:nav/try_7
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:17}] run return run function ashes:nav/try_17
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:27}] run return run function ashes:nav/try_27
+execute if items entity @s weapon.mainhand minecraft:goat_horn[minecraft:custom_data~{hs_nav:8}] run return run function ashes:nav/try_8

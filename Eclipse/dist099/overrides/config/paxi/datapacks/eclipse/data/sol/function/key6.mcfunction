@@ -1,0 +1,1 @@
+execute unless items entity @s container.* tripwire_hook[custom_data~{key6:1b}] run give @s tripwire_hook[custom_data={key6:1b},custom_name='{"text":"Chìa • Sao Hải Vương","color":"gold","italic":false}']

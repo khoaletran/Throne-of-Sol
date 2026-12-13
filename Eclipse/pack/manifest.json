@@ -1,0 +1,89 @@
+{
+  "minecraft": {
+    "version": "1.21.1",
+    "modLoaders": [
+      {
+        "id": "neoforge-21.1.265",
+        "primary": true
+      }
+    ]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "Hồ Sơ Tro Tàn • Lò chuông (Sao Thủy)",
+  "version": "0.7.0-slice.1",
+  "author": "Khoa & Bo Sua",
+  "files": [
+    {
+      "projectID": 1565092,
+      "fileID": 10179623,
+      "required": true
+    },
+    {
+      "projectID": 309927,
+      "fileID": 9806453,
+      "required": true
+    },
+    {
+      "projectID": 1283899,
+      "fileID": 8674792,
+      "required": true
+    },
+    {
+      "projectID": 1015157,
+      "fileID": 6485740,
+      "required": true
+    },
+    {
+      "projectID": 1015100,
+      "fileID": 8894736,
+      "required": true
+    },
+    {
+      "projectID": 419699,
+      "fileID": 8492726,
+      "required": true
+    },
+    {
+      "projectID": 289412,
+      "fileID": 10134835,
+      "required": true
+    },
+    {
+      "projectID": 404465,
+      "fileID": 10116940,
+      "required": true
+    },
+    {
+      "projectID": 404468,
+      "fileID": 9434081,
+      "required": true
+    },
+    {
+      "projectID": 405076,
+      "fileID": 8175609,
+      "required": true
+    },
+    {
+      "projectID": 1304607,
+      "fileID": 8671097,
+      "required": true
+    },
+    {
+      "projectID": 422301,
+      "fileID": 10219337,
+      "required": true
+    },
+    {
+      "projectID": 618298,
+      "fileID": 10157968,
+      "required": true
+    },
+    {
+      "projectID": 225608,
+      "fileID": 5830452,
+      "required": true
+    }
+  ],
+  "overrides": "overrides"
+}

@@ -1,0 +1,32 @@
+name: Publish Throne Of Sol 0.9.9 alpha
+on:
+  push:
+    tags: ['v0.9.9-alpha']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/tags/v0.9.9-alpha'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify campaign, archive and checksum
+        run: |
+          python3 Eclipse/checkstory99.py
+          cd Eclipse/Throne-Of-Sol-099
+          sha256sum -c SHA256.txt
+          unzip -tq Throne-Of-Sol-0.9.9-alpha.zip
+      - name: Publish CurseForge import package
+        working-directory: Eclipse/Throne-Of-Sol-099
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "Throne Of Sol 0.9.9-alpha" \
+            --notes-file ../Release099.md \
+            Throne-Of-Sol-0.9.9-alpha.zip SHA256.txt Huong-dan.md

@@ -13,8 +13,8 @@ if not s.exists():
  d['DataPacks']['Enabled']=n.List[n.String]([n.String(x) for x in ('vanilla','mod_data','mod/yungsapi:locate_replacer','eclipse')])
  d['WorldGenSettings']['dimensions'].pop('sol:thuy',None)
  a.save(s/'level.dat')
-shutil.copytree(r/('dist099' if (r/'dist099/manifest.json').exists() else 'dist098')/'overrides',t,dirs_exist_ok=True)
 shutil.copytree(old/'mods',t/'mods',dirs_exist_ok=True)
+shutil.copytree(r/('storybuild' if '--story-build' in sys.argv else 'dist099' if (r/'dist099/manifest.json').exists() else 'dist098')/'overrides',t,dirs_exist_ok=True)
 for jar in (r/'jars99').glob('*.jar'):
  if not jar.name.startswith('mowzies') or jar.name.endswith('-1.8.2.jar'):shutil.copyfile(jar,t/'mods'/jar.name)
 (t/'args99.txt').write_text((old/'args98.txt').read_text().replace('Test097','Test099').replace('"WildTest"',f'"{world}"').replace('-Xmx5G','-Xmx6G'))
@@ -26,4 +26,3 @@ else:
   c += [f'summon {typ} 12 212 127 {{Tags:["test99"]}}','wait 15','data get entity @e[tag=test99,limit=1]','kill @e[tag=test99]','wait 8']
  c+=['stop']
 (t/'probe.txt').write_text('\n'.join(c))
-

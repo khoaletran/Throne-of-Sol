@@ -1,0 +1,45 @@
+wait 160
+scoreboard players set @s race 1
+dismiss
+gamemode creative
+function sol:abbey97
+wait 60
+execute in sol:tuvien at @e[tag=hub,limit=1] run tp @s ~ ~ ~4
+scoreboard players set @s td 0
+function sol:touch/guide
+wait 12
+trigger solstory set 4
+wait 8
+trigger solstory set 47
+wait 8
+trigger solstory set 71
+wait 8
+say BEFORE40
+scoreboard players set @s td 40
+trigger solstory set 4
+wait 12
+trigger solstory set 5
+wait 12
+trigger solstory set 1
+wait 12
+trigger solstory set 6
+wait 10
+trigger solstory set 40
+wait 8
+scoreboard players set @s td 81
+trigger solstory set 7
+wait 12
+trigger solstory set 71
+wait 8
+say BEFORELETTERS
+advancement grant @s only sol:side0
+advancement grant @s only sol:side1
+advancement grant @s only sol:side2
+advancement grant @s only sol:side3
+advancement grant @s only sol:side4
+advancement grant @s only sol:side5
+advancement grant @s only sol:side6
+advancement grant @s only sol:side7
+trigger solstory set 71
+wait 16
+stop

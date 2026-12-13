@@ -33,11 +33,18 @@ tellraw @s {"text":"Đã nhận Bộ Trang Bị Khởi Đầu! Hãy mở Sổ H�
 tick99 = get98('tick')
 tick_anchor = 'execute if score #ready td matches 1'
 assert tick_anchor in tick99, 'Missing #ready td anchor in tick.mcfunction'
-fn('tick', tick99.replace(
+tick99 = tick99.replace(
     tick_anchor,
     'execute if score #hub td matches 1 as @a[tag=!abbey_born] run function sol:abbey_enter\n' + tick_anchor,
     1
-))
+)
+tick_kept, tick_moved = [], []
+for l in tick99.splitlines():
+    if ' if loaded ' in l:
+        tick_moved.append(l)
+    else:
+        tick_kept.append(l)
+fn('tick', '\n'.join(tick_kept))
 
 fn('start', """function sol:abbey97
 execute in sol:tuvien run spawnpoint @s 0 121 7 180
@@ -67,7 +74,7 @@ execute as @a[scores={race=8,lineage8=2..}] at @s store result score #time_day t
 execute as @a[scores={race=8,lineage8=2..}] if score #time_day temp matches 13000..23500 run effect give @s speed 3 0 true
 execute as @a[scores={race=8,lineage8=3}] run effect give @s fire_resistance 4 0 true
 execute as @a[scores={race=9,lineage9=2..}] run effect give @s fire_resistance 4 0 true"""
-fn('second', '\n'.join(sec_lines) + '\n' + race_env_mc)
+fn('second', '\n'.join(sec_lines + tick_moved) + '\n' + race_env_mc)
 
 load99 = get98('load')
 for obj_new in ('lineage7', 'lineage8', 'lineage9'):

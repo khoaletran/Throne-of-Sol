@@ -11,8 +11,7 @@ execute as @a[tag=heard99] at @s unless entity @e[tag=aurelius,distance=..10] ru
 '''
 fn('second',sec)
 fn('touch/guide',get98('touch/guide')+'function sol:story/menu')
-fn('story/tools',"""execute if entity @s[gamemode=creative] run give @s nexnpc:wand
-execute if entity @s[gamemode=creative] run give @s npscenes:wand""")
+fn('story/tools',"# Dev NPC tools disabled for release\n")
 # Wild packs keep the three original guard positions and add a habitat-specific elite.
 for i,pair in enumerate([('c.the_watcher','v.silverfish'),('v.blaze','v.magma_cube'),('v.husk','c.koboleton'),('v.breeze','v.breeze'),('v.shulker','c.endermaptera'),('v.stray','c.draugr'),('c.deepling_angler','c.deepling_brute'),('v.spider','v.cave_spider'),('v.blaze','c.ignited_berserker'),('v.vex','v.silverfish')]):
  for layer,raw in zip(('sky','deep'),pair):

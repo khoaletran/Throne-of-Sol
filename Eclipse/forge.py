@@ -623,7 +623,7 @@ if wild:html=html.replace('<ul>','<title>Throne Of Sol</title><h1>Throne Of Sol<
 wr(out/'modlist.html',re.sub('<li>[^<]*<a [^>]*8671097.*?</li>','',html).replace('</ul>','</ul>' if crown else ''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('lendercataclysm',8931182),('lionfish-api',8345326)])+'</ul>'))
 (ov/'mods').mkdir(exist_ok=True,parents=True)
 shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
-assert len(m['files'])==(79 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
+assert len(m['files'])==(81 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
 if crown:
  from rpg99 import integrate
  integrate(R,out)

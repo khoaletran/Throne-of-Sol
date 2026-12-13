@@ -32,15 +32,15 @@ with ZipFile(target) as f:
     manifest = json.loads(f.read('manifest.json'))
     assert manifest['name'] == 'Throne Of Sol'
     assert manifest['version'] == '0.9.9-alpha'
-    assert len(manifest['files']) == 92, f"Expected 92 mods, got {len(manifest['files'])}"
+    assert len(manifest['files']) == 94, f"Expected 94 mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
     pids = set(fid_map.keys())
-    assert len(pids) == 92, 'Duplicate projectID found in manifest'
-    for excl_pid in (1495375, 225608, 1304607):
+    assert len(pids) == 94, 'Duplicate projectID found in manifest'
+    for excl_pid in (1495375, 225608, 1304607, 1728155, 1863322):
         assert excl_pid not in pids, f'Excluded projectID {excl_pid} should not be in manifest'
-    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420):
+    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 429235, 790626, 448233):
         assert req_pid in pids, f'Missing projectID {req_pid} in manifest'
-    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447}.items():
+    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 10139633, 429235: 7524151, 790626: 9861439, 448233: 10144400}.items():
         assert fid_map.get(pid) == exp_fid, f'Expected {pid} -> {exp_fid}, got {fid_map.get(pid)}'
 
     jar_bytes = f.read('overrides/mods/solrpg.jar')

@@ -1,12 +1,13 @@
 # Executed by forge.py --crown, after temple and district generation.
 mods99={
- 'nexnpc':(1728155,10253760),'npscenes':(1863322,10162155),'geckolib':(388172,9939003),
+ 'geckolib':(388172,9939003),
  'easy-npc':(559312,10066346),'easy-npc-core':(1308987,10066297),'easy-npc-config-ui':(1214728,10066329),
  'combat-evolution':(1377795,10081971),'epicfight-posture-integration':(1699806,9983207),
  'epicfight-global-stun':(1654577,9089713),'cataclysm-epicfight-stun-compat':(1690660,8855757),
  'mowzies-mobs':(250498,7760267),'mutant-monsters':(852665,7232511),'puzzles-lib':(495476,9331322),
  'bosses-of-mass-destruction-forge':(941573,8448640),'cerbons-api':(955605,6483943),'cloth-config':(348521,10271212),
  'accessories':(938917,9216447),
+ 'sodium':(394468,10139633),'ferritecore':(429235,7524151),'modernfix':(790626,9861439),'entityculling':(448233,10144400),
  'patchouli':(306770,7730942),'travelers-titles-neoforge':(1015155,6294123),'cinematic-dialogue':(1763398,9355234)}
 links99=''
 for slug,(pid,fid) in mods99.items():

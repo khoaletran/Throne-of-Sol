@@ -14,7 +14,7 @@ def integrate(project, out):
  for pid,fid,slug in EXTRA:
   manifest['files'].append(dict(projectID=pid,fileID=fid,required=True))
   html=html.replace('</ul>',f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug}</a></li></ul>')
- assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==92
+ assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==94
  put(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  put(out/'modlist.html',html)
  def fn(n):return o/'config/paxi/datapacks/eclipse/data/sol/function'/(n+'.mcfunction')

@@ -7,3 +7,4 @@ execute as @e[tag=keeper1,limit=1] run attribute @s minecraft:generic.max_health
 execute as @e[tag=keeper1,limit=1] run data modify entity @s Health set value 450f
 title @s title {"text":"Nether Gauntlet • Quả đấm địa nhiệt","color":"gold"}
 tellraw @s {"text":"Giữ lối ra phía nam trống. Khi cánh tay lao tới, né sang một bên.","color":"gold"}
+tellraw @s {"text":"Nether Gauntlet • Đôi tay này từng đẩy van cứu cả thành phố. Giờ ngươi đến tháo nốt nó ra sao?","color":"gold"}

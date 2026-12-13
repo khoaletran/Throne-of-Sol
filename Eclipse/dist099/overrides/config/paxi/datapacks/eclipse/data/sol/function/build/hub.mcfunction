@@ -9385,7 +9385,7 @@ setblock ~0 ~0 ~-18 shroomlight
 fill ~-4 ~0 ~-17 ~4 ~0 ~-17 polished_blackstone
 setblock ~0 ~0 ~-17 shroomlight
 summon marker ~0 ~1 ~0 {Tags:["hub"]}
-summon villager ~ ~1 ~-4 {NoAI:1b,Silent:1b,Invulnerable:1b,CustomName:'{"text":"Hộ Vệ Dẫn Đường"}',CustomNameVisible:1b}
+summon villager ~ ~1 ~-4 {Tags:["guide_actor"],VillagerData:{profession:"minecraft:cleric",type:"minecraft:desert",level:5},NoAI:1b,Silent:1b,Invulnerable:1b,CustomName:'{"text":"Hộ Vệ Dẫn Đường"}',CustomNameVisible:1b}
 summon text_display ~0 ~2.6 ~-2 {alignment:"center",billboard:"center",text:'{"text":"Lời thề","color":"gold"}'}
 summon interaction ~0 ~1 ~-2 {Tags:["guide"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 setblock ~-4 ~1 ~0 smithing_table

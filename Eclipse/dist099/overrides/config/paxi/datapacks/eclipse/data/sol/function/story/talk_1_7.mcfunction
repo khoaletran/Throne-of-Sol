@@ -1,0 +1,3 @@
+dialogue Dan_Duong Bảy tiếng gọi đi, không một tiếng quay về... Phải, vì ta không cho chúng quay về. Nếu để chúng tản ra, ta sẽ tắt ngay đêm nay. Chỉ còn một chiếc neo cuối cùng ở Trái Đất. Mang nó về đây — và ta hứa, ngươi cùng ngôi nhà nhỏ của ngươi sẽ được sống mãi dưới mái vòm Tu Viện này, không bao giờ phải thấy đêm tối.
+tellraw @s {"text":"Dẫn Đường • Bảy tiếng gọi đi, không một tiếng quay về... Phải, vì ta không cho chúng quay về. Nếu để chúng tản ra, ta sẽ tắt ngay đêm nay. Chỉ còn một chiếc neo cuối cùng ở Trái Đất. Mang nó về đây — và ta hứa, ngươi cùng ngôi nhà nhỏ của ngươi sẽ được sống mãi dưới mái vòm Tu Viện này, không bao giờ phải thấy đêm tối.","color":"gold"}
+function sol:story/menu

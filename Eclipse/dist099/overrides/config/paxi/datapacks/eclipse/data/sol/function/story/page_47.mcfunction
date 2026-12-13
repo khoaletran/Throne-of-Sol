@@ -1,0 +1,2 @@
+tellraw @s {"text":"Hộ Vệ Trái Đất • Cảm ơn ngươi đã cắt bỏ thứ ký sinh ấy. Giờ hãy nghe trọn sự thật: Dẫn Đường chính là Sol-Aureon — Mặt Trời đang tắt dần. Hắn lừa ngươi gom tám Huy Hiệu để rút cạn tám cõi, đốt thành một bình minh ích kỷ cho riêng mình. Ta trao ngươi Huy Hiệu Thứ Tám không phải để nộp cho hắn, mà để ngươi giữ quyền cắt lệnh. Cẩn thận — tám chiếc chuông vừa đủ bộ, hắn đang kéo cả Tu Viện sang cõi lửa rồi!","color":"aqua"}
+tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

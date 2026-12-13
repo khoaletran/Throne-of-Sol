@@ -18,7 +18,7 @@ devices=[
  ('Đêm cực/Thiên cầu/Bình minh','Tích hai lần bình minh để tan băng.','Thiên cầu chỉ xoay khi hai ô đã tan.','Sau khi xoay hãy trả ánh sáng cho đêm cực.'),
  ('Cửa tây/Cân áp/Cửa đông','Quan sát luồng gió ở sân.','Mở cửa đón gió tây rồi đón gió đông.','Chỉ cân áp trong khoảng lặng.'),
  ('Gieo hạt/Kênh nước/Thu quả','Mở dòng nước trước mùa gieo.','Gieo rồi tưới lần nữa để cây ra hoa.','Thu quả khi tán lá nở hồng.')]
-for n,(labels,*hints) in enumerate(devices):stories[n]=(*hints,labels,0,stories[n][5])
+for n,(labels,*hints) in enumerate(devices):stories[n]=(*(stories[n][:3] if crown else hints),labels,0,stories[n][5])
 
 def console95(i):
  for j in range(3):

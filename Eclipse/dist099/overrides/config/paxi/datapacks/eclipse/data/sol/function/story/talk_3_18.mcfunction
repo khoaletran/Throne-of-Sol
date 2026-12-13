@@ -1,0 +1,3 @@
+dialogue Kael Ngươi vừa hạ đám Kẻ Giữ Ấn ở Mộc và Thổ à? Để ta xem vết chém trên khiên ngươi... Chết tiệt. Đòn bổ chéo này là kiếm pháp cấm vệ của Tu Viện năm xưa — đội quân đã mất tích từ ngày Mặt Trời bắt đầu yếu đi. Hóa ra họ không chết. Họ bị rèn lại thành khóa sắt giữ cửa cho chủ cũ.
+tellraw @s {"text":"Kael • Ngươi vừa hạ đám Kẻ Giữ Ấn ở Mộc và Thổ à? Để ta xem vết chém trên khiên ngươi... Chết tiệt. Đòn bổ chéo này là kiếm pháp cấm vệ của Tu Viện năm xưa — đội quân đã mất tích từ ngày Mặt Trời bắt đầu yếu đi. Hóa ra họ không chết. Họ bị rèn lại thành khóa sắt giữ cửa cho chủ cũ.","color":"gold"}
+function sol:story/menu

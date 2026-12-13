@@ -1,0 +1,2 @@
+tellraw @s {"text":"Dẫn Đường • Hai ngọn đèn. Hơi ấm đã chạm tới tường đông của Tu Viện rồi đấy. Hộ Vệ Sao Kim nói ta cân từng giọt nước bốc hơi ư? Phải, ta từng cân — để chia đều cho tám cõi khỏi cạn kiệt. Kẻ ích kỷ nhìn phép đo nào cũng ra lòng tham thôi. Nghỉ một chút, rồi hãy tới Sao Hỏa.","color":"gold"}
+tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

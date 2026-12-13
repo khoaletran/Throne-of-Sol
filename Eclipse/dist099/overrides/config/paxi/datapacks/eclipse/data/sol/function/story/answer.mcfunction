@@ -1,13 +1,28 @@
-execute if score @s solstory matches 1 run tellraw @s {"text":"Aurelius • Người giữ ấn từng là chủ điện. Đánh bại họ, giữ lấy ấn rồi chạm bệ lần nữa. Nếu gục ngã, ấn vẫn theo con.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 0..9 run tellraw @s {"text":"Sao Thủy • Overseer giữ ấn. Harbinger • Vệ tinh cháy. Bám sát chân tháp để tránh tia quét. Mang theo cung khi vệ tinh lên cao.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 10..19 run tellraw @s {"text":"Sao Kim • Netherite Monstrosity giữ ấn. Nether Gauntlet • Quả đấm địa nhiệt. Giữ lối ra phía nam trống. Khi cánh tay lao tới, né sang một bên.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 20..29 run tellraw @s {"text":"Sao Hỏa • Varkos giữ ấn. Wroughtnaut • Thiết giáp sa mạc. Chờ cú bổ nặng ghim xuống đất rồi vòng ra sau đánh vào lưng.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 30..39 run tellraw @s {"text":"Sao Mộc • Ender Guardian giữ ấn. Night Lich • Chủ nhân mắt bão. Mang cung và nhiều tên. Dịch chuyển ngang khi thấy sao chổi.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 40..49 run tellraw @s {"text":"Sao Thổ • Ancient Remnant giữ ấn. Obsidilith • Trụ vành đai. Khi lõi khép lại, phá các trụ phụ trước. Để ý mặt sàn phát sáng.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 50..59 run tellraw @s {"text":"Sao Thiên Vương • Maledictus giữ ấn. Frostmaw • Hàm băng. Tránh đứng thẳng trước luồng băng. Dùng cột đá cắt đường ngắm của xạ thủ.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 60..69 run tellraw @s {"text":"Sao Hải Vương • Leviathan giữ ấn. Scylla • Nữ chúa vực sâu. Di chuyển chéo qua sóng. Chừa khoảng trống phía sau khi sét đánh.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 70..79 run tellraw @s {"text":"Trái Đất • Arbiter giữ ấn. Void Blossom • Đóa hoa ký sinh. Phá chồi hồi máu, sau đó tập trung vào hoa mẹ. Đừng đứng yên giữa bào tử.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 80..80 run tellraw @s {"text":"Mặt Trời • Ignis giữ ấn. Umvuthi • Vua nhật thực. Ưu tiên hạ người chữa trị. Khi ánh sáng tụ vào tâm, rời xa ngai.","color":"gold"}
-execute if score @s solstory matches 2 if score @s td matches 81.. run tellraw @s {"text":"Aurelius • Tám chiếc chuông đã ngừng điểm. Con có nghe tiếng chim ngoài hiên không?","color":"gold"}
-execute if score @s solstory matches 3 run tellraw @s {"text":"Kael • Còn nửa sinh lực, Hộ Vệ gọi hai cánh quân. Khi chuông reo, tránh cả vòng sáng lẫn đường chéo qua chỗ con vừa đứng.","color":"gold"}
-tellraw @s [{"text":"Aurelius  ","color":"gold"},{"text":"[Vì sao có hai kẻ giữ điện?]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 1"}},{"text":"[Ta sắp gặp ai?]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 2"}},{"text":"[Hỏi Kael về thế đánh]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 3"}}]
+execute if score @s solstory matches 1 if score @s td matches 0..9 run function sol:story/talk_1_0
+execute if score @s solstory matches 1 if score @s td matches 10..19 run function sol:story/talk_1_1
+execute if score @s solstory matches 1 if score @s td matches 20..29 run function sol:story/talk_1_2
+execute if score @s solstory matches 1 if score @s td matches 30..39 run function sol:story/talk_1_3
+execute if score @s solstory matches 1 if score @s td matches 40..49 run function sol:story/talk_1_4
+execute if score @s solstory matches 1 if score @s td matches 50..59 run function sol:story/talk_1_5
+execute if score @s solstory matches 1 if score @s td matches 60..69 run function sol:story/talk_1_6
+execute if score @s solstory matches 1 if score @s td matches 70..79 run function sol:story/talk_1_7
+execute if score @s solstory matches 2 if score @s td matches 0..9 run function sol:story/talk_2_8
+execute if score @s solstory matches 2 if score @s td matches 10..19 run function sol:story/talk_2_9
+execute if score @s solstory matches 2 if score @s td matches 20..29 run function sol:story/talk_2_10
+execute if score @s solstory matches 2 if score @s td matches 30..39 run function sol:story/talk_2_11
+execute if score @s solstory matches 2 if score @s td matches 40..49 run function sol:story/talk_2_12
+execute if score @s solstory matches 2 if score @s td matches 50..59 run function sol:story/talk_2_13
+execute if score @s solstory matches 2 if score @s td matches 60..69 run function sol:story/talk_2_14
+execute if score @s solstory matches 2 if score @s td matches 70..79 run function sol:story/talk_2_15
+execute if score @s solstory matches 2 if score @s td matches 80..80 run function sol:story/talk_2_16
+execute if score @s solstory matches 3 if score @s td matches ..49 run function sol:story/talk_3_17
+execute if score @s solstory matches 3 if score @s td matches 50..59 run function sol:story/talk_3_18
+execute if score @s solstory matches 3 if score @s td matches 60..80 run function sol:story/talk_3_19
+execute if score @s solstory matches 3 if score @s td matches 81.. run function sol:story/talk_3_20
+execute if score @s solstory matches 7 if score @s td matches ..9 run function sol:story/talk_7_21
+execute if score @s solstory matches 7 if score @s td matches 10..59 run function sol:story/talk_7_22
+execute if score @s solstory matches 7 if score @s td matches 60..69 run function sol:story/talk_7_23
+execute if score @s solstory matches 7 if score @s td matches 70..79 run function sol:story/talk_7_24
+execute if score @s solstory matches 7 if score @s td matches 81.. run function sol:story/talk_7_25
+execute if score @s solstory matches 5 if score @s td matches 40..79 run function sol:story/talk_5_26
+execute if score @s solstory matches 4 if score @s td matches 40..79 run function sol:story/talk_4_27

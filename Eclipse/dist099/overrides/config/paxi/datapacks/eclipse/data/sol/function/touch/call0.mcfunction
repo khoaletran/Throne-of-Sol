@@ -1,1 +1,1 @@
-execute if dimension minecraft:overworld if score @s td matches 3 unless entity @e[tag=warden0,distance=..100] at @e[tag=ruin0,limit=1] positioned ~4 ~ ~ run summon minecraft:vindicator ~ ~1 ~ {Tags:["warden0"],PersistenceRequired:1b}
+execute if dimension minecraft:overworld if score @s td matches 3 unless entity @e[tag=warden0,distance=..100] at @e[tag=ruin0,limit=1] positioned ~4 ~ ~ run function sol:story/warden0

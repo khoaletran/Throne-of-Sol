@@ -2,3 +2,7 @@ version:3955
 key_key.epicfight.skill_gui:key.keyboard.u
 key_key.awakened.open_screen:key.keyboard.unknown
 onboardAccessibility:false
+key_key.epicfight.switch_mode:key.keyboard.grave.accent
+key_key.awakened.activate:key.keyboard.r
+key_gui.xaero_new_waypoint:key.keyboard.right.bracket
+tutorialStep:none

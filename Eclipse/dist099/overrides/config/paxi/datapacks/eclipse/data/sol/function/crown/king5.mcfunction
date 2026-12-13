@@ -7,3 +7,4 @@ execute as @e[tag=keeper5,limit=1] run attribute @s minecraft:generic.max_health
 execute as @e[tag=keeper5,limit=1] run data modify entity @s Health set value 540f
 title @s title {"text":"Frostmaw • Hàm băng","color":"gold"}
 tellraw @s {"text":"Tránh đứng thẳng trước luồng băng. Dùng cột đá cắt đường ngắm của xạ thủ.","color":"gold"}
+tellraw @s {"text":"Frostmaw • Tiếng gầm xé băng — Kẻ mang hơi ấm ăn cắp! Ta sẽ đông cứng ngươi tại đây!","color":"gold"}

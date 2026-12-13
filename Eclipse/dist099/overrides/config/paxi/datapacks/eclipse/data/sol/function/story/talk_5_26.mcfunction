@@ -1,0 +1,3 @@
+dialogue Aurelius Lữ hành, lại gần đây. Đêm qua ta soi nét khắc tên thứ hai trên chuông bằng kính lúp... và đối chiếu với sổ ký nhận của Dẫn Đường. Nét chữ giống nhau từng đường dao. Không phải kẻ thù ngoài kia thả quái vật vào điện thờ — chính người đứng giữa sảnh kia đã gửi lũ Vỏ Ấn đó đi khóa miệng các Hộ Vệ!
+tellraw @s {"text":"Aurelius • Lữ hành, lại gần đây. Đêm qua ta soi nét khắc tên thứ hai trên chuông bằng kính lúp... và đối chiếu với sổ ký nhận của Dẫn Đường. Nét chữ giống nhau từng đường dao. Không phải kẻ thù ngoài kia thả quái vật vào điện thờ — chính người đứng giữa sảnh kia đã gửi lũ Vỏ Ấn đó đi khóa miệng các Hộ Vệ!","color":"gold"}
+function sol:story/menu

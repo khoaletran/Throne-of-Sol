@@ -1,0 +1,3 @@
+dialogue Aurelius Ta là Aurelius, người chép biên niên cho Tu Viện. Đêm qua có chuyện rất lạ: trên chiếc chuông đồng ta đã chép tên tám Hộ Vệ, sáng nay lại hiện thêm một dòng chữ lạ khắc đè ngay bên dưới từng tên. Nét khắc cháy sém như bị nung bằng lửa mặt trời. Lữ hành cẩn thận — trong mỗi điện thờ giờ đây có tới hai kẻ canh giữ.
+tellraw @s {"text":"Aurelius • Ta là Aurelius, người chép biên niên cho Tu Viện. Đêm qua có chuyện rất lạ: trên chiếc chuông đồng ta đã chép tên tám Hộ Vệ, sáng nay lại hiện thêm một dòng chữ lạ khắc đè ngay bên dưới từng tên. Nét khắc cháy sém như bị nung bằng lửa mặt trời. Lữ hành cẩn thận — trong mỗi điện thờ giờ đây có tới hai kẻ canh giữ.","color":"gold"}
+function sol:story/menu

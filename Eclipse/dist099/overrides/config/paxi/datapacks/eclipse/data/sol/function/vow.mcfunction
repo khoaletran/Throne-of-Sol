@@ -1,3 +1,15 @@
 scoreboard players set @s td 1
 advancement grant @s only sol:q1
-tellraw @s {"text":"Dẫn Đường • Im chuông rồi, người ở mỏ sẽ chết giữa trưa. Đem tiếng chuông về, ta sẽ giữ hộ. Nhận đồ FTB, chạm Bàn tập phía tây.","color":"gold"}
+
+dialogue Dan_Duong Chào kẻ lữ hành. Ngươi có cảm thấy cái lạnh đang bò dưới sàn đá này không? Mặt Trời đang tắt dần. Tám chiếc chuông neo giữ hơi ấm cho tám cõi đã đồng loạt câm lặng, còn các Hộ Vệ thì khóa cổng, ôm khư khư phần lửa cuối cho riêng mình. Ta bị trói bởi lời thề cũ, không thể rời Tu Viện. Hãy tìm tám chiếc chìa ở thế giới ngoài kia, bước qua tám cánh cổng, mang tám Huy Hiệu Chuông về đây. Ta sẽ giữ hộ — để thắp lại bình minh cho tất cả.
+tellraw @s {"text":"Dẫn Đường • Chào kẻ lữ hành. Ngươi có cảm thấy cái lạnh đang bò dưới sàn đá này không? Mặt Trời đang tắt dần. Tám chiếc chuông neo giữ hơi ấm cho tám cõi đã đồng loạt câm lặng, còn các Hộ Vệ thì khóa cổng, ôm khư khư phần lửa cuối cho riêng mình. Ta bị trói bởi lời thề cũ, không thể rời Tu Viện. Hãy tìm tám chiếc chìa ở thế giới ngoài kia, bước qua tám cánh cổng, mang tám Huy Hiệu Chuông về đây. Ta sẽ giữ hộ — để thắp lại bình minh cho tất cả.","color":"gold"}
+execute if score @s race matches 1 run tellraw @s {"text":"Dẫn Đường • Máu phàm nhân không có cánh cũng không có vảy, nhưng chính đôi tay không mang ấn thiên thể ấy mới chạm được vào tám chiếc khóa.","color":"gold"}
+execute if score @s race matches 2 run tellraw @s {"text":"Dẫn Đường • Đôi cánh của tộc ngươi từng chạm mây Sao Mộc. Nếu lửa tắt, gió trên cao sẽ hóa thành dao băng. Hãy mang hơi ấm về cho bầu trời.","color":"gold"}
+execute if score @s race matches 3 run tellraw @s {"text":"Dẫn Đường • Tổ tiên ngươi đã đúc tám chiếc chuông này bằng mồ hôi dưới hầm sâu. Nay chuông câm cả rồi — còn ai xứng đi gọi chúng dậy hơn người thợ rèn?","color":"gold"}
+execute if score @s race matches 4 run tellraw @s {"text":"Dẫn Đường • Đừng ngại ngọn lửa trong Tu Viện này. Thứ ngươi sợ là lửa thiêu, nhưng thứ đang giết tộc ngươi ngoài kia là cái lạnh không bao giờ tan.","color":"gold"}
+execute if score @s race matches 5 run tellraw @s {"text":"Dẫn Đường • Đá không biết nói dối và cũng không biết sợ nóng. Tám hành tinh đang nứt vỡ như chính lớp vỏ của ngươi — hãy giúp ta giữ chúng lại.","color":"gold"}
+execute if score @s race matches 6 run tellraw @s {"text":"Dẫn Đường • Nước chỉ còn chảy khi còn hơi ấm từ trên cao. Biển của tộc ngươi đã bắt đầu đông cứng từ đáy — ngươi biết mình phải làm gì.","color":"gold"}
+execute if score @s race matches 7 run tellraw @s {"text":"Dẫn Đường • Đôi tai dài của tộc ngươi nghe được cả tiếng rễ cây khô khát. Hãy cứu lấy tán rừng trước khi ánh sáng cuối cùng biến mất.","color":"gold"}
+execute if score @s race matches 8 run tellraw @s {"text":"Dẫn Đường • Lửa đen của tộc ngươi từng cháy rực dưới địa cung Sao Kim. Ta không phán xét huyết thống — chỉ cần ngươi mang ánh sáng về.","color":"gold"}
+execute if score @s race matches 9 run tellraw @s {"text":"Dẫn Đường • Huyết mạch Cổ Long không thể cúi đầu trước bóng đêm. Hãy dùng hơi thở rồng của ngươi đốt tan băng giá trên tám chiếc chuông.","color":"gold"}
+tellraw @s {"text":"Nhận đồ trong Sổ Hành Hương rồi chạm Bàn tập phía tây.","color":"gold"}

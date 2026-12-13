@@ -7,3 +7,4 @@ execute as @e[tag=keeper4,limit=1] run attribute @s minecraft:generic.max_health
 execute as @e[tag=keeper4,limit=1] run data modify entity @s Health set value 500f
 title @s title {"text":"Obsidilith • Trụ vành đai","color":"gold"}
 tellraw @s {"text":"Khi lõi khép lại, phá các trụ phụ trước. Để ý mặt sàn phát sáng.","color":"gold"}
+tellraw @s {"text":"Obsidilith • Mảnh khuyết của ta đang cháy trong sảnh của hắn! Ngươi còn định lấy nốt phần lõi này sao?","color":"gold"}

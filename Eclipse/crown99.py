@@ -5,7 +5,9 @@ mods99={
  'combat-evolution':(1377795,10081971),'epicfight-posture-integration':(1699806,9983207),
  'epicfight-global-stun':(1654577,9089713),'cataclysm-epicfight-stun-compat':(1690660,8855757),
  'mowzies-mobs':(250498,7760267),'mutant-monsters':(852665,7232511),'puzzles-lib':(495476,9331322),
- 'bosses-of-mass-destruction-forge':(941573,8448640),'cerbons-api':(955605,6483943),'cloth-config':(348521,5729127)}
+ 'bosses-of-mass-destruction-forge':(941573,8448640),'cerbons-api':(955605,6483943),'cloth-config':(348521,10271212),
+ 'accessories':(938917,9216447),
+ 'patchouli':(306770,7730942),'travelers-titles-neoforge':(1015155,6294123),'cinematic-dialogue':(1763398,9355234)}
 links99=''
 for slug,(pid,fid) in mods99.items():
  m['files'].append(dict(projectID=pid,fileID=fid,required=True))

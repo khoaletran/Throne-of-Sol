@@ -1,0 +1,3 @@
+dialogue Dan_Duong Ba ngọn đèn. Bão cát ở Sao Hỏa đã che mắt họ quá lâu, đến mức cờ chỉ đường về nhà họ cũng tưởng là cạm bẫy. Ta biết con đường này mệt mỏi... nhưng ngươi có thấy không, mỗi lần ngươi trở về, Tu Viện lại sáng hơn một chút. Đừng dừng lại khi bình minh đã gần kề.
+tellraw @s {"text":"Dẫn Đường • Ba ngọn đèn. Bão cát ở Sao Hỏa đã che mắt họ quá lâu, đến mức cờ chỉ đường về nhà họ cũng tưởng là cạm bẫy. Ta biết con đường này mệt mỏi... nhưng ngươi có thấy không, mỗi lần ngươi trở về, Tu Viện lại sáng hơn một chút. Đừng dừng lại khi bình minh đã gần kề.","color":"gold"}
+function sol:story/menu

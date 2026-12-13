@@ -59,3 +59,31 @@ scoreboard objectives add district dummy
 scoreboard players set #size district 384
 scoreboard objectives add crown dummy
 scoreboard objectives add solstory trigger
+
+scoreboard objectives add lineage7 dummy
+scoreboard objectives add lineage8 dummy
+scoreboard objectives add lineage9 dummy
+scoreboard objectives add temp dummy
+
+scoreboard objectives add pack98 dummy
+
+scoreboard objectives add voyage dummy
+scoreboard objectives add trail dummy
+scoreboard objectives add direct dummy
+scoreboard objectives add attempt dummy
+scoreboard objectives add landX0 dummy
+scoreboard objectives add landX1 dummy
+scoreboard objectives add landX2 dummy
+scoreboard objectives add landX3 dummy
+scoreboard objectives add landX4 dummy
+scoreboard objectives add landX5 dummy
+scoreboard objectives add landX6 dummy
+scoreboard objectives add landX7 dummy
+scoreboard objectives add landZ0 dummy
+scoreboard objectives add landZ1 dummy
+scoreboard objectives add landZ2 dummy
+scoreboard objectives add landZ3 dummy
+scoreboard objectives add landZ4 dummy
+scoreboard objectives add landZ5 dummy
+scoreboard objectives add landZ6 dummy
+scoreboard objectives add landZ7 dummy

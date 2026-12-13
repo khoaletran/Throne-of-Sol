@@ -1,0 +1,2 @@
+tellraw @s {"text":"Thư của Miên (3/8) • Mẹ ơi, hôm nay con suýt lạc trong bão cát. Con đi theo hàng cờ đỏ ven đường, đi mãi mới nhận ra ai đó đã khâu ngược hết vải cờ — chúng cứ dắt con quay vòng lại cánh cổng cũ. Con phải xé một góc áo làm dấu riêng để đi tiếp.","color":"aqua"}
+tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

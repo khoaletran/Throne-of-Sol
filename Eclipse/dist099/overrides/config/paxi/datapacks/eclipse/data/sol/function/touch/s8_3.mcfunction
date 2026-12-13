@@ -1,1 +1,1 @@
-tellraw @s {"text":"Bức thư bỏ trống ngày trở về.","color":"gold"}
+execute if dimension sol:nhat if score @s td matches 80.. run function sol:story/echo3

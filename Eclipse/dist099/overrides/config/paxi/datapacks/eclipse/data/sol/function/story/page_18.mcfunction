@@ -1,0 +1,8 @@
+execute if score @s td matches 80.. run tellraw @s ["",{"text":"[Bóng Cũ] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 60"}}]
+execute if entity @s[tag=echo99_0] run tellraw @s ["",{"text":"[Vọng âm 1] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 61"}}]
+execute if entity @s[tag=echo99_1] run tellraw @s ["",{"text":"[Vọng âm 2] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 62"}}]
+execute if entity @s[tag=echo99_2] run tellraw @s ["",{"text":"[Vọng âm 3] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 63"}}]
+execute if entity @s[tag=echo99_3] run tellraw @s ["",{"text":"[Vọng âm 4] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 64"}}]
+execute if score @s td matches 81.. run tellraw @s ["",{"text":"[Bình Minh Tự Do] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 70"}}]
+execute if score @s td matches 81.. if entity @s[advancements={sol:side0=true,sol:side1=true,sol:side2=true,sol:side3=true,sol:side4=true,sol:side5=true,sol:side6=true,sol:side7=true}] run tellraw @s ["",{"text":"[Mẩu giấy của Miên] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 71"}}]
+tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

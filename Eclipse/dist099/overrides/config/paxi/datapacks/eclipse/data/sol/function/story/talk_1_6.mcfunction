@@ -1,0 +1,3 @@
+dialogue Dan_Duong Sáu ngọn đèn. Ngươi trách ta làm một ngôi làng quên mất bình minh... Ngươi chưa từng nếm trải cảm giác tự mình lạnh dần từ trong lõi tim đâu. Mỗi đêm ta đều nghe tiếng tro rơi trong ngực mình. Chỉ còn Hải Vương và Trái Đất thôi. Đi đi — hoặc tự tay dập tắt ngọn lửa cuối cùng này.
+tellraw @s {"text":"Dẫn Đường • Sáu ngọn đèn. Ngươi trách ta làm một ngôi làng quên mất bình minh... Ngươi chưa từng nếm trải cảm giác tự mình lạnh dần từ trong lõi tim đâu. Mỗi đêm ta đều nghe tiếng tro rơi trong ngực mình. Chỉ còn Hải Vương và Trái Đất thôi. Đi đi — hoặc tự tay dập tắt ngọn lửa cuối cùng này.","color":"gold"}
+function sol:story/menu

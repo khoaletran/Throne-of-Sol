@@ -1,0 +1,7 @@
+[hud]
+abilityHud = false
+abilityIcon = false
+powerHud = false
+[input]
+quickKeyMode = false
+abilityWheel = false

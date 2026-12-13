@@ -1,3 +1,11 @@
+execute if dimension sol:thuy if score @s td matches 5.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:1}] run return run function sol:travel/toggle0
+execute if dimension sol:kim if score @s td matches 15.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:2}] run return run function sol:travel/toggle1
+execute if dimension sol:hoa if score @s td matches 25.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:3}] run return run function sol:travel/toggle2
+execute if dimension sol:moc if score @s td matches 35.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:4}] run return run function sol:travel/toggle3
+execute if dimension sol:tho if score @s td matches 45.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:5}] run return run function sol:travel/toggle4
+execute if dimension sol:bang if score @s td matches 55.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:6}] run return run function sol:travel/toggle5
+execute if dimension sol:hai if score @s td matches 65.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:7}] run return run function sol:travel/toggle6
+execute if dimension minecraft:overworld if score @s td matches 75.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{tr_seal:8}] run return run function sol:travel/toggle7
 execute unless dimension minecraft:overworld run tellraw @s {"text":"Chỉ dùng ấn trong Overworld.","color":"gold"}
 execute if dimension minecraft:overworld if score @s td matches 2..3 if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{seal0:1b}] at @e[tag=ruin0,type=marker,limit=1] if entity @e[tag=call0,type=interaction,distance=..2] run function sol:found0
 execute if dimension minecraft:overworld if score @s td matches 12..13 if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{seal1:1b}] at @e[tag=ruin1,type=marker,limit=1] if entity @e[tag=call1,type=interaction,distance=..2] run function sol:found1

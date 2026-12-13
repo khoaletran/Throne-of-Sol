@@ -1,0 +1,2 @@
+tellraw @s {"text":"Kael • Ta là Kael. Đừng tin vào phép màu — tin vào bước chân và lưỡi kiếm. R để đổi thế chiến đấu, Guard để đỡ, Roll để lách, Parrying đúng nhịp mới giữ nổi mạng. Nhớ kỹ: khi Chủ Điện xuống nửa sinh lực, chúng sẽ hú gọi viện binh từ hai cánh và khóa cả đường cắt chéo qua chân ngươi. Khi chuông reo, di chuyển vuông góc khỏi vệt sáng.","color":"gold"}
+tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

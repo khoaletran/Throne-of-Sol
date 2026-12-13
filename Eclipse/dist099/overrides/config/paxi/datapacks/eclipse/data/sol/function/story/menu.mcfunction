@@ -1,3 +1,6 @@
 tag @s add heard99
-tellraw @s {"text":"Aurelius • Ta đã chép tên tám Hộ Vệ lên chuông. Đêm qua có kẻ khắc thêm một cái tên dưới mỗi dòng.","color":"gold"}
-tellraw @s [{"text":"Aurelius  ","color":"gold"},{"text":"[Vì sao có hai kẻ giữ điện?]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 1"}},{"text":"[Ta sắp gặp ai?]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 2"}},{"text":"[Hỏi Kael về thế đánh]  ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 3"}}]
+execute if score @s td matches ..79 run tellraw @s ["",{"text":"[Dẫn Đường] ","color":"yellow","clickEvent":{"action":"run_command","value":"/trigger solstory set 1"}}]
+execute unless score @s td matches 80 run tellraw @s ["",{"text":"[Aurelius] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 7"}},{"text":"[Kael] ","color":"green","clickEvent":{"action":"run_command","value":"/trigger solstory set 3"}}]
+tellraw @s ["",{"text":"[Hồi Âm] ","color":"gold","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]
+execute if score @s td matches ..80 run tellraw @s ["",{"text":"[Ai giữ điện?] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 2"}}]
+execute if score @s td matches 40..79 run tellraw @s ["",{"text":"[Đối chất] ","color":"red","clickEvent":{"action":"run_command","value":"/trigger solstory set 4"}},{"text":"[Hỏi kín Aurelius] ","color":"light_purple","clickEvent":{"action":"run_command","value":"/trigger solstory set 5"}}]

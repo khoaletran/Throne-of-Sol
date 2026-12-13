@@ -8,7 +8,7 @@ wild='--wild' in sys.argv or crown
 temples='--temples' in sys.argv or wild
 if temples:out=R/'dist097'
 if wild:out=R/'dist098'
-if crown:out=R/'dist099'
+if crown:out=R/('storybuild' if '--story-build' in sys.argv else 'cache99/stage99' if '--stage99' in sys.argv else 'dist099')
 ov=out/'overrides'
 dp=ov/'config/paxi/datapacks/eclipse'
 root=dp/'data/sol'
@@ -596,19 +596,42 @@ if wild:
  for project,file in [(245755,10031522),(531761,10032224)]:
   m['files'].append(dict(projectID=project,fileID=file,required=True))
 if crown:exec((R/'crown99.py').read_text(encoding='utf-8-sig'))
-m['files']=[f for f in m['files'] if f['fileID']!=8671097]
-m['files']+= [f for f in json.loads((R.parent/'manifest.json').read_text())['files'] if f['fileID'] in [8931182,8345326]]
+excluded_pids={1495375,225608,1304607} if crown else {1304607}
+m['files']=[f for f in m['files'] if f['projectID'] not in excluded_pids]
+extra_root_links=''
+if crown:
+ root_mf=json.loads((R.parent/'manifest.json').read_text(encoding='utf8'))['files']
+ root_lis=re.findall(r'<li>.*?</li>', (R.parent/'modlist.html').read_text(encoding='utf8'))
+ seen_pids={f['projectID'] for f in m['files']}
+ for idx_r,rf in enumerate(root_mf):
+  pid_r=rf['projectID']
+  if pid_r not in seen_pids and pid_r not in excluded_pids:
+   m['files'].append(rf);seen_pids.add(pid_r)
+   if idx_r<len(root_lis):extra_root_links+=root_lis[idx_r]
+ latest_fids={1565092:10256760,419699:9608861,348521:10271212,532610:9215303,1750057:10265851,938917:9216447}
+ for entry_m in m['files']:
+  if entry_m['projectID'] in latest_fids:entry_m['fileID']=latest_fids[entry_m['projectID']]
+else:
+ m['files']+= [f for f in json.loads((R.parent/'manifest.json').read_text())['files'] if f['fileID'] in [8931182,8345326]]
 wr(out/'manifest.json',js(m))
 html=(R/'pack/modlist.html').read_text(encoding='utf8')
-if crown:html=html.replace('</ul>',links99+'</ul>')
+if crown:
+ html=re.sub(r'<li>[^<]*<a [^>]*5830452.*?</li>','',html).replace('</ul>',links99+extra_root_links+'</ul>')
+ for old_f,new_f in [('6785734','9215303'),('10176568','10265851'),('10179623','10256760'),('8492726','9608861')]:
+  html=html.replace('/files/'+old_f,'/files/'+new_f)
 if wild:html=html.replace('<ul>','<title>Throne Of Sol</title><h1>Throne Of Sol</h1><img src="overrides/icon.gif" width="184" alt="Throne Of Sol"><ul>').replace('</ul>',''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('waystones',10031522),('balm',10032224)])+'</ul>')
-wr(out/'modlist.html',re.sub('<li>[^<]*<a [^>]*8671097.*?</li>','',html).replace('</ul>',''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('lendercataclysm',8931182),('lionfish-api',8345326)])+'</ul>'))
+wr(out/'modlist.html',re.sub('<li>[^<]*<a [^>]*8671097.*?</li>','',html).replace('</ul>','</ul>' if crown else ''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('lendercataclysm',8931182),('lionfish-api',8345326)])+'</ul>'))
 (ov/'mods').mkdir(exist_ok=True,parents=True)
 shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
-assert len(m['files'])==(17+len(mods99) if crown else 17 if wild else 15)
+assert len(m['files'])==(79 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
+if crown:
+ from rpg99 import integrate
+ integrate(R,out)
 for f in root.rglob('*.mcfunction'):
  for t in re.findall(r'function sol:([a-z_0-9/]+)',f.read_text(encoding='utf8')):assert (root/f'function/{t}.mcfunction').exists(),t
 print(len(quests),len(list(root.rglob('*.mcfunction'))))
+
+
 
 
 

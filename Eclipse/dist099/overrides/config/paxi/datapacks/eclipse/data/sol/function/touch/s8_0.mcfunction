@@ -1,1 +1,1 @@
-tellraw @s {"text":"Cả kho chứa những lưỡi chuông.","color":"gold"}
+execute if dimension sol:nhat if score @s td matches 80.. run function sol:story/echo0

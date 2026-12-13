@@ -1,7 +1,9 @@
+execute unless score #astra_mode td matches 1..4 run return 0
 scoreboard players add #clock district 1
 execute if score #clock district matches 21.. run scoreboard players set #clock district 1
 execute unless score #ready td matches 1 run function sol:setup
 execute unless score #ready td matches 1 run effect give @a resistance 5 4 true
+execute if score #hub td matches 1 as @a[tag=!abbey_born] run function sol:abbey_enter
 execute if score #ready td matches 1 as @a at @s unless score @s td matches 0.. run function sol:start
 scoreboard players enable @a choice
 scoreboard players enable @a tdmenu
@@ -60,6 +62,12 @@ execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode
 execute in minecraft:overworld as @e[type=marker,tag=field98] at @s if loaded ~-56 64 ~-46 if loaded ~-56 64 ~-30 if loaded ~-56 64 ~-14 if loaded ~-56 64 ~2 if loaded ~-56 64 ~18 if loaded ~-56 64 ~34 if loaded ~-56 64 ~46 if loaded ~-40 64 ~-46 if loaded ~-40 64 ~-30 if loaded ~-40 64 ~-14 if loaded ~-40 64 ~2 if loaded ~-40 64 ~18 if loaded ~-40 64 ~34 if loaded ~-40 64 ~46 if loaded ~-24 64 ~-46 if loaded ~-24 64 ~-30 if loaded ~-24 64 ~-14 if loaded ~-24 64 ~2 if loaded ~-24 64 ~18 if loaded ~-24 64 ~34 if loaded ~-24 64 ~46 if loaded ~-8 64 ~-46 if loaded ~-8 64 ~-30 if loaded ~-8 64 ~-14 if loaded ~-8 64 ~2 if loaded ~-8 64 ~18 if loaded ~-8 64 ~34 if loaded ~-8 64 ~46 if loaded ~8 64 ~-46 if loaded ~8 64 ~-30 if loaded ~8 64 ~-14 if loaded ~8 64 ~2 if loaded ~8 64 ~18 if loaded ~8 64 ~34 if loaded ~8 64 ~46 if loaded ~24 64 ~-46 if loaded ~24 64 ~-30 if loaded ~24 64 ~-14 if loaded ~24 64 ~2 if loaded ~24 64 ~18 if loaded ~24 64 ~34 if loaded ~24 64 ~46 if loaded ~40 64 ~-46 if loaded ~40 64 ~-30 if loaded ~40 64 ~-14 if loaded ~40 64 ~2 if loaded ~40 64 ~18 if loaded ~40 64 ~34 if loaded ~40 64 ~46 if loaded ~56 64 ~-46 if loaded ~56 64 ~-30 if loaded ~56 64 ~-14 if loaded ~56 64 ~2 if loaded ~56 64 ~18 if loaded ~56 64 ~34 if loaded ~56 64 ~46 run function sol:wild/step
 execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:nhat run function sol:wild/scan8
 execute in sol:nhat as @e[type=marker,tag=field98] at @s if loaded ~-56 64 ~-46 if loaded ~-56 64 ~-30 if loaded ~-56 64 ~-14 if loaded ~-56 64 ~2 if loaded ~-56 64 ~18 if loaded ~-56 64 ~34 if loaded ~-56 64 ~46 if loaded ~-40 64 ~-46 if loaded ~-40 64 ~-30 if loaded ~-40 64 ~-14 if loaded ~-40 64 ~2 if loaded ~-40 64 ~18 if loaded ~-40 64 ~34 if loaded ~-40 64 ~46 if loaded ~-24 64 ~-46 if loaded ~-24 64 ~-30 if loaded ~-24 64 ~-14 if loaded ~-24 64 ~2 if loaded ~-24 64 ~18 if loaded ~-24 64 ~34 if loaded ~-24 64 ~46 if loaded ~-8 64 ~-46 if loaded ~-8 64 ~-30 if loaded ~-8 64 ~-14 if loaded ~-8 64 ~2 if loaded ~-8 64 ~18 if loaded ~-8 64 ~34 if loaded ~-8 64 ~46 if loaded ~8 64 ~-46 if loaded ~8 64 ~-30 if loaded ~8 64 ~-14 if loaded ~8 64 ~2 if loaded ~8 64 ~18 if loaded ~8 64 ~34 if loaded ~8 64 ~46 if loaded ~24 64 ~-46 if loaded ~24 64 ~-30 if loaded ~24 64 ~-14 if loaded ~24 64 ~2 if loaded ~24 64 ~18 if loaded ~24 64 ~34 if loaded ~24 64 ~46 if loaded ~40 64 ~-46 if loaded ~40 64 ~-30 if loaded ~40 64 ~-14 if loaded ~40 64 ~2 if loaded ~40 64 ~18 if loaded ~40 64 ~34 if loaded ~40 64 ~46 if loaded ~56 64 ~-46 if loaded ~56 64 ~-30 if loaded ~56 64 ~-14 if loaded ~56 64 ~2 if loaded ~56 64 ~18 if loaded ~56 64 ~34 if loaded ~56 64 ~46 run function sol:wild/step
-execute as @a[scores={solstory=1..3}] at @s if dimension sol:tuvien if entity @e[tag=aurelius,distance=..10] run function sol:story/answer
-scoreboard players set @a[scores={solstory=1..}] solstory 0
+execute as @a[scores={solstory=1..5}] at @s if dimension sol:tuvien if entity @e[tag=hub,distance=..14] run function sol:story/answer
+execute as @a[scores={solstory=7}] at @s if dimension sol:tuvien if entity @e[tag=hub,distance=..14] run function sol:story/answer
+execute as @a[scores={solstory=6}] run function sol:story/index
+execute as @a[scores={solstory=8..71}] run function sol:story/archive
+scoreboard players reset @a[scores={solstory=..-1}] solstory
+scoreboard players reset @a[scores={solstory=1..}] solstory
 scoreboard players enable @a solstory
+
+execute as @a[tag=starter_kit,tag=!sol_pack98,gamemode=!spectator] run function sol:starter_pack

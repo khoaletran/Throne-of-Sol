@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"awakened:overseer","nbt":"{Tags:[\"keeper0\"]}","location":{"dimension":"sol:thuy"}}}}},"rewards":{"function":"sol:keeper0"}}

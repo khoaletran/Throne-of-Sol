@@ -103,6 +103,7 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 ---
 
 ## 2. Aurelius • Người Chép Sử (`easy_npc:humanoid`, `PROFESSOR_01`)
+> **Ghi chú bản `0.9.9-alpha`:** NPC Aurelius đã được gỡ khỏi Tu Viện; toàn bộ chức năng **Hồi Âm** và **Nhận ấn tiếp theo** được hợp nhất vào **Hộ Vệ Dẫn Đường**.
 - **Vai trò:** Người nối mạch trinh thám, giải thích hiện tượng 2 boss, và là **nhân chứng cùng người chơi vỡ lẽ sự thật** từ Hồi I sang Hồi III.
 - **Lộ trình thoại theo từng chương:**
 
@@ -138,6 +139,8 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 ---
 
 # PHẦN IV. CHI TIẾT 8 LẦN LẤY CHÌA (OVERWORLD) & 8 HÀNH TINH
+
+> **Bản thử cảnh quan, chỉ thế giới mới.** Các tọa độ cố định của [KEY-01] đến [KEY-08] trong từng chương và bảng Phần VI là mốc của save cũ. Ở thế giới mới, tám phế tích được chọn theo seed, cách gốc, điểm sinh Overworld và nhau ít nhất 800 khối theo mặt phẳng XZ. Theo Ấn của đúng chương đến trụ. Vị trí đã chọn được giữ lại trong thế giới đó. Không di chuyển đền hành tinh, Tu Viện hoặc Thánh Đường Mộc Tâm.
 
 > **Quy tắc thiết kế cho Agent:**  
 > - Mỗi chương gồm **2 chặng rõ rệt**: **(A) Săn Chìa ở Overworld** (có bối cảnh di tích, điều kiện/manh mối riêng và thoại riêng của Kẻ Gác Chìa) → **(B) Hành Tinh** (có sinh thái riêng, **3 trạm Sổ/Bia/Giếng kể chuyện trinh thám**, **1 cơ chế giải đố sân trước riêng biệt**, **1 lá thư của Miên**, **1 cặp Boss 2 tầng có thoại theo Phase**, và **1 Lời chứng hậu chiến**).  

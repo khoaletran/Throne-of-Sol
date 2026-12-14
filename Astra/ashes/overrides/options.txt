@@ -1,2 +1,0 @@
-
-resourcePacks:["vanilla","mod_resources","file/Astra.zip"]

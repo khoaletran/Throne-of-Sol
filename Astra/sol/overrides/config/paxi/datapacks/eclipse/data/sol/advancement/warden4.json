@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ignited_revenant","nbt":"{Tags:[\"warden4\"]}","location":{"dimension":"minecraft:overworld"}}}}},"rewards":{"function":"sol:warden4"}}

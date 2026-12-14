@@ -67,7 +67,7 @@ def apply(out):
         s=re.sub(r'Về bệ X0 Z0[^"]*|Về Tu Viện mở (?:cánh )?cổng[^"]*','Cầm chìa ở tay chính và nhấn chuột phải để đến hành tinh. Dùng Waystone cho các chuyến trở lại.',s)
         s=s.replace('chọn Hạ giới rồi dùng','chọn Làng Hạ giới rồi dùng')
         s=s.replace('Chạm Hộ Vệ Dẫn Đường giữa đại sảnh.', 'Nhấn chuột phải vào Dẫn Đường giữa sảnh. Chọn Lập lời thề.')
-        s=re.sub(r'(Về Tu Viện|về Tu Viện)([^"]*?) và nhận Ấn (Sao |cuối cùng)',r'\1\2. Gặp Aurelius và chọn Nhận ấn tiếp theo để lấy Ấn \3',s)
+        s=re.sub(r'(Về Tu Viện|về Tu Viện)([^"]*?) và nhận Ấn (Sao |cuối cùng)',r'\1\2. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn \3',s)
         s=s.replace('Dẫn Đường giữa sảnh (X 0, Z -4).','Dẫn Đường giữa sảnh.')
         if s!=text:p.write_text(s,'utf8')
 if __name__=='__main__':

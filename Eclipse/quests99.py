@@ -21,12 +21,10 @@ effect give @s resistance 5 4 true
 effect give @s slow_falling 3 0 true""")
 
 fn('starter_kit', """tag @s add starter_kit
-give @s epicfight:iron_longsword 1
 function sol:starter_pack
 give @s minecraft:cooked_beef 32
-give @s waystones:waystone 1
-give @s minecraft:iron_chestplate 1
-tellraw @s {"text":"Đã nhận trang bị tân thủ: 1 Kiếm, 1 Balô, 32 Thịt, 1 Waystone và 1 Áo Giáp!","color":"aqua"}""")
+give @s waystones:warp_stone 1
+tellraw @s {"text":"Dẫn Đường đã trao cho bạn: 1 Balô, 32 Thịt và 1 Đá Dịch Chuyển (Warp Stone - hồi 15 giây)!","color":"aqua"}""")
 
 tick99 = get98('tick')
 tick_anchor = 'execute if score #ready td matches 1'
@@ -38,11 +36,13 @@ tick99 = tick99.replace(
     1
 ).replace(
     'execute if score #ready td matches 1 as @a at @s unless score @s td matches 0.. run function sol:start',
-    'execute if score #ready td matches 1 as @a[tag=!sol_started] at @s run function sol:start\nexecute if score #ready td matches 1 as @a[tag=!starter_kit] at @s run function sol:starter_kit',
+    'execute if score #ready td matches 1 as @a[tag=!sol_started] at @s run function sol:start',
     1
 )
 tick_kept, tick_moved = [], []
 for l in tick99.splitlines():
+    if 'y=-128,dy=152' in l:
+        continue
     if ' if loaded ' in l:
         tick_moved.append(l)
     else:
@@ -58,8 +58,7 @@ scoreboard players set @s race 0
 scoreboard players set @s nav 0
 scoreboard players enable @s tdmenu
 advancement grant @s only sol:spawn_abbey
-execute unless entity @s[tag=starter_kit] run function sol:starter_kit
-tellraw @s {"text":"Chào mừng tới Tu Viện Quang Miện. Chốt Khế Ước tộc rồi gặp Hộ Vệ Dẫn Đường.","color":"gold"}""")
+tellraw @s {"text":"Chào mừng tới Tu Viện Quang Miện. Chốt Khế Ước tộc rồi nói chuyện với Hộ Vệ Dẫn Đường để nhận trang bị hành trình.","color":"gold"}""")
 
 sec_lines = [
     l for l in get98('second').splitlines()
@@ -88,9 +87,11 @@ for obj_new in ('lineage7', 'lineage8', 'lineage9'):
         load99 += f'\nscoreboard objectives add {obj_new} dummy'
 if 'scoreboard objectives add temp dummy' not in load99:
     load99 += '\nscoreboard objectives add temp dummy'
+if 'gamerule keepInventory true' not in load99:
+    load99 += '\ngamerule keepInventory true'
 fn('load', load99)
 
-fn('vow', advance(1) + tell('Dẫn Đường • Mặt Trời đang tắt dần và tám chiếc chuông đã câm lặng. Hãy dùng Waystone xuống Làng Hạ giới gặp Thầy Kael để tập chiến đấu rồi mang tám Huy Hiệu Chuông về Tu Viện.'))
+fn('vow', advance(1) + 'execute unless entity @s[tag=starter_kit] run function sol:starter_kit\n' + tell('Dẫn Đường • Mặt Trời đang tắt dần và tám chiếc chuông đã câm lặng. Hãy dùng Đá Dịch Chuyển xuống Làng Hạ giới gặp Thầy Kael để tập chiến đấu rồi mang tám Huy Hiệu Chuông về Tu Viện.'))
 
 fn('learn', advance(2) + """epicfight skill add @s guard epicfight:guard
 epicfight skill add @s dodge epicfight:roll
@@ -321,9 +322,8 @@ write_chapter(
         mk_quest(
             'spawn_abbey', 'Đặt chân tới Tu Viện Quang Miện',
             [
-                'Bạn tỉnh dậy giữa Tu Viện Quang Miện trên tầng mây.',
-                'Trang bị tân thủ đã được trao: 1 Kiếm, 1 Balô, 32 Thịt, 1 Waystone và 1 Áo Giáp.',
-                'Nếu muốn đổi sang loại binh khí Epic Fight khác, bấm vào phần thưởng Chọn Vũ Khí Khởi Đầu bên phải.'
+                'Bạn tỉnh dậy giữa Tu Viện Quang Miện trên tầng mây với hai bàn tay trắng.',
+                'Hãy chọn 1 vũ khí khởi đầu ở phần thưởng bên phải, sau đó chốt Khế Ước và nói chuyện với Hộ Vệ Dẫn Đường để nhận Balô, 32 Thịt và Đá Dịch Chuyển (Warp Stone).'
             ],
             'ftbquests:book', 0.0, 0.0,
             [('__choice__', STARTER_TABLE_INT)],
@@ -336,7 +336,7 @@ write_chapter(
                 'Mỗi tộc có 3 cấp tiến hóa (Cơ bản → Trung cấp → Cao cấp), ngoại hình 3D V3.2 riêng, Thánh Vật Tộc và đặc tính bị động.'
             ],
             'solrpg:vow_rebind_scroll', 2.5, 0.0,
-            [('cataclysm:belt_of_beginner', 1), ('solrpg:vow_rebind_scroll', 1), ('solrpg:stat_reset_ash', 1), ('experience_bottle', 8)],
+            [('experience_bottle', 4)],
             deps=('spawn_abbey',), shape='diamond'
         ),
         mk_quest(
@@ -364,23 +364,22 @@ write_chapter(
         mk_quest(
             'q1', 'Lời Thề Dưới Mái Quang Miện',
             [
-                'Chạm Hộ Vệ Dẫn Đường giữa đại sảnh.',
-                "Mặt Trời đang tắt dần và tám chiếc chuông neo đã im tiếng. Hắn nhờ bạn thu hồi tám Huy Hiệu Chuông để 'giữ hộ' bình minh.",
-                'Đừng quên nói chuyện với Aurelius ở bên cạnh.'
+                'Nói chuyện với Hộ Vệ Dẫn Đường giữa đại sảnh và chọn Lập lời thề.',
+                "Mặt Trời đang tắt dần và tám chiếc chuông neo đã im tiếng. Hắn trao cho bạn Balô, 32 Thịt và Đá Dịch Chuyển (Warp Stone)."
             ],
             'bell', 5.0, 0.0,
-            [('iron_helmet', 1), ('iron_boots', 1), ('sophisticatedbackpacks:pickup_upgrade', 1), ('torch', 16)],
+            [('experience_bottle', 4)],
             deps=('pledge',), shape='rsquare'
         ),
         mk_quest(
             'q2', 'Giữ Thế Cùng Kael',
             [
-                'Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) để xuống Làng Hạ giới tại Overworld.',
-                'Nói chuyện với Kael để tập 3 bài thực hành: Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử cùng Thầy Kael.',
+                'Dùng Đá Dịch Chuyển (Warp Stone) hoặc Waystone Tu Viện để xuống Làng Hạ giới tại Overworld.',
+                'Từ Làng Hạ giới, đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Thầy Kael để tập Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử.',
                 'Hoàn tất huấn luyện để nhận Ấn Sao Thủy.'
             ],
             'epicfight:iron_tachi', 7.5, 0.0,
-            [('iron_leggings', 1), ('bow', 1), ('arrow', 32), ('golden_carrot', 4)],
+            [('golden_apple', 2)],
             deps=('q1',), shape='rsquare'
         ),
     ]

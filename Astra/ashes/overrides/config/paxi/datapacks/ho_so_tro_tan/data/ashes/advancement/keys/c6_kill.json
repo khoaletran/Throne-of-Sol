@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:zombie","nbt":"{Tags:[\"hs_key_6\"]}"}}}},"rewards":{"function":"ashes:keys/c6/win"}}

@@ -1,1 +1,0 @@
-{"type":"minecraft:command","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:map","functions":[{"function":"minecraft:exploration_map","destination":"ashes:field/c2/b","decoration":"minecraft:red_x","zoom":2,"search_radius":100,"skip_existing_chunks":false},{"function":"minecraft:set_name","target":"item_name","name":{"text":"Đền dưới nước"}}]}]}]}

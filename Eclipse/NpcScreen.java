@@ -18,7 +18,7 @@ public class NpcScreen extends Screen {
         super(Component.literal("Nhiệm vụ"));
         this.who=who;this.td=td;this.race=race;this.flags=flags;
         archive=who==3;
-        if(who==1||archive)loadMemories();
+        if(who==0||archive)loadMemories();
     }
     void loadMemories(){
         try(var in=NpcScreen.class.getResourceAsStream("/sol-archive.txt")){
@@ -51,15 +51,15 @@ public class NpcScreen extends Screen {
         if(archive){
             if(page>0)button(13,182,50,"Trước",false,()->{page--;change();});
             if(page+1<memories.size())button(67,182,50,"Sau",false,()->{page++;change();});
-            if(who==1)button(183,182,114,"Về nhiệm vụ",true,()->{archive=false;change();});
+            if(who==0)button(183,182,114,"Về nhiệm vụ",true,()->{archive=false;change();});
         }else{
             if(who==0&&td==0&&race>0)button(13,182,112,"Lập lời thề",true,()->send(1));
             if(who==0&&td==1)button(13,182,112,"Xuống Hạ Giới",true,()->{onClose();send(6);});
             if(who==2&&td>=1)button(13,182,112,td==1?"Bắt đầu tập":"Tập lại",true,()->{onClose();send(2);});
-            if(who==1&&td>=10&&td<=70&&td%10==0)button(13,182,112,"Nhận ấn tiếp theo",true,()->send(3));
+            if(who==0&&td>=10&&td<=70&&td%10==0)button(13,182,112,"Nhận ấn tiếp theo",true,()->send(3));
             if(who==0&&td==80)button(13,182,112,"Vào đại điện",true,()->{onClose();send(4);});
-            if(who==1&&!memories.isEmpty())button(190,10,80,"Hồi âm",false,()->{archive=true;change();});
-            if((who==0||who==1)&&td>=40&&td<80)button(130,182,72,extra?"Quay lại":who==0?"Đối chất":"Hỏi kín",false,()->{extra=!extra;change();});
+            if(who==0&&!memories.isEmpty())button(190,10,80,"Hồi âm",false,()->{archive=true;change();});
+            if(who==0&&td>=40&&td<80)button(130,182,72,extra?"Quay lại":"Đối chất",false,()->{extra=!extra;change();});
             button(208,182,89,"Sổ nhiệm vụ",false,()->{onClose();dev.ftb.mods.ftbquests.client.ClientQuestFile.openGui();});
         }
         if(offset>0)button(274,42,20,"↑",false,()->{offset--;rebuildWidgets();});
@@ -81,15 +81,15 @@ public class NpcScreen extends Screen {
         boolean abbey=dim.equals("sol:tuvien");
         if(!abbey&&td==0)return "Dùng Waystone về Tu Viện Quang Miện. Gặp Dẫn Đường.";
         if(td==0)return "Gặp Dẫn Đường ở giữa sảnh. Nhấn chuột phải và chọn Lập lời thề.";
-        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới gặp Thầy Kael.":"Gặp Kael tại Làng Hạ giới (chuột phải) để tập Đỡ đòn, Dash và Đấu thử.";
-        if(td>=81)return "Tám chiếc chuông đã ngân cùng một nhịp. Gặp Aurelius để đọc lại lời chứng.";
+        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới.":"Đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Kael để tập Đỡ đòn, Dash và Đấu thử.";
+        if(td>=81)return "Tám chiếc chuông đã ngân cùng một nhịp. Gặp Dẫn Đường để đọc lại lời chứng.";
         if(td==80)return dim.equals("sol:nhat")||who==5?"Đọc bốn Vọng Âm trên đường đến đại điện.":"Gặp Dẫn Đường tại Tu Viện để vào đại điện.";
         int i=td/10;
         if(td%10>=5&&!dim.equals(Routes.dims[i]))return abbey?
             "Dùng Waystone trở lại "+Routes.worlds[i]+". Nếu chưa ghi dấu, dùng Chìa Cổng.":
             "Tìm Waystone để trở lại "+Routes.worlds[i]+".";
         return switch(td%10){
-            case 0,1->abbey?"Gặp Aurelius. Chọn Nhận ấn tiếp theo.":"Mang huy hiệu về Tu Viện bằng Waystone. Gặp Aurelius.";
+            case 0,1->abbey?"Gặp Dẫn Đường. Chọn Nhận ấn tiếp theo.":"Mang huy hiệu về Tu Viện bằng Đá Dịch Chuyển. Gặp Dẫn Đường.";
             case 2->abbey?
                 "Nhấn chuột phải vào Waystone. Chọn Làng Hạ giới.":
                 "Cầm Ấn "+Routes.worlds[i]+" trên tay chính, nhấn chuột phải để tìm phế tích.";
@@ -198,7 +198,7 @@ public class NpcScreen extends Screen {
         if (td < 20) return "Ngọn đèn thứ nhất đã sáng. Đừng bận tâm lời oán thán của Hộ Vệ Sao Thủy — sống một mình giữa trưa thiêu trăm năm khiến ai cũng sinh nghi. Về phần chiếc lưỡi chuông... chính ta từng nhờ thợ mang đi sửa trước khi cổng đóng.";
         if (td < 30) return "Hai ngọn đèn. Hơi ấm đã chạm tới tường đông Tu Viện rồi đấy. Ta từng cân từng giọt nước bốc hơi ở Sao Kim — để chia đều cho tám cõi khỏi cạn kiệt. Kẻ ích kỷ nhìn phép đo nào cũng ra lòng tham thôi.";
         if (td < 40) return "Ba ngọn đèn. Bão cát ở Sao Hỏa đã che mắt họ quá lâu, đến mức cờ chỉ đường về nhà họ cũng tưởng là cạm bẫy. Mỗi lần ngươi trở về, Tu Viện lại sáng hơn. Đừng dừng lại khi bình minh đã gần kề.";
-        if (td < 50) return "Bốn ngọn đèn — đã đi được nửa đường. Đừng nghe Aurelius lẩm bẩm chuyện vết khắc trên chuông; lão già ấy đọc nhiều sách cũ quá nên hoa mắt thôi. Cầm ấn Sao Thổ đi ngay đi.";
+        if (td < 50) return "Bốn ngọn đèn — đã đi được nửa đường. Đừng bận tâm chuyện vết khắc trên chuông — chỉ là dấu vết cũ từ thuở dựng viện. Cầm ấn Sao Thổ đi ngay đi.";
         if (td < 60) return "Năm ngọn đèn. Đúng, Tu Viện này lấy lửa từ những chiếc vành Sao Thổ. Nhưng hỏi thật nhé: giữa để tám cõi chết cóng và gom lửa về một nơi đủ sáng để sống tiếp — ngươi nghĩ ta còn lựa chọn nào khác?";
         if (td < 70) return "Sáu ngọn đèn. Ngươi trách ta làm một ngôi làng quên mất bình minh... Ngươi chưa từng nếm trải cảm giác tự mình lạnh dần từ trong lõi tim đâu. Chỉ còn Hải Vương và Trái Đất thôi.";
         if (td < 80) return "Bảy tiếng gọi đi, không một tiếng quay về... Phải, vì ta không cho chúng quay về. Nếu để chúng tản ra, ta sẽ tắt ngay đêm nay. Mang chiếc neo cuối cùng ở Trái Đất về đây!";

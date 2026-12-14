@@ -6,10 +6,11 @@ chapters[-1],sun=chapters[-1].split('# PHẦN V.')
 assert len(chapters)==8
 def quote(mark,src=book):
  lines=src.splitlines()
- idx=next(j for j,row in enumerate(lines) if mark in row)
- vals=re.findall(r'"([^"]+)"',lines[idx]) or re.findall(r'"([^"]+)"',lines[idx+1])
- assert vals,mark
- return vals[-1].replace('*','').strip()
+ for j,row in enumerate(lines):
+  if mark in row:
+   vals=re.findall(r'"([^"]+)"',row) or (re.findall(r'"([^"]+)"',lines[j+1]) if j+1<len(lines) else [])
+   if vals:return vals[-1].replace('*','').strip()
+ assert False,mark
 def line(key):return quote('['+key+']')
 def say(s,who='',color='gold'):
  return 'tellraw @s '+js(dict(text=(who+' • ' if who else '')+s,color=color))+'\n'

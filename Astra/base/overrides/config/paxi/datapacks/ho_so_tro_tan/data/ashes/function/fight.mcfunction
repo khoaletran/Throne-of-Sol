@@ -1,9 +1,0 @@
-execute if score @s hs_stage matches 1 run function ashes:c1/fight
-execute if score @s hs_stage matches 2 run function ashes:c2/fight
-execute if score @s hs_stage matches 3 run function ashes:c3/fight
-execute if score @s hs_stage matches 4 run function ashes:c4/fight
-execute if score @s hs_stage matches 5 run function ashes:c5/fight
-execute if score @s hs_stage matches 6 run function ashes:c6/fight
-execute if score @s hs_stage matches 7 run function ashes:c7/fight
-execute if score @s hs_stage matches 8 run function ashes:c8/fight
-execute if score @s hs_stage matches 9 run function ashes:c9/fight

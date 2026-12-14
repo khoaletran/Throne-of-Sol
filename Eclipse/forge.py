@@ -640,7 +640,7 @@ if core_ready:
 else:
  (ov/'mods').mkdir(exist_ok=True,parents=True)
  shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
-assert len(m['files'])==(85 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
+assert len(m['files'])==(94 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
 if crown:
  from rpg99 import integrate
  integrate(R,out)

@@ -1,1 +1,0 @@
-execute if dimension minecraft:overworld if score @s td matches 63 unless entity @e[tag=warden6,distance=..100] at @e[tag=ruin6,limit=1] positioned ~4 ~ ~ run summon cataclysm:deepling_brute ~ ~1 ~ {Tags:["warden6"],PersistenceRequired:1b}

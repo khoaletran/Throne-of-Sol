@@ -298,6 +298,8 @@ public class Sol {
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
         if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
+        var ka = TrainingGround.arenaPos();
+        if (ka != null && Math.abs(x - ka.getX()) <= 18 && Math.abs(z - ka.getZ()) <= 18) return true;
         for (int[] xy : RUINS)
             if (Math.abs(x - xy[0]) <= 16 && Math.abs(z - xy[1]) <= 16) return true;
         return false;
@@ -317,7 +319,6 @@ public class Sol {
         if (e == null) return -1;
         var tags = e.getTags();
         if (tags.contains("guide_actor")) return 0;
-        if (tags.contains("aurelius")) return 1;
         if (tags.contains("kael")) return 2;
         if (tags.contains("ghost")) return 5;
         return -1;
@@ -349,9 +350,9 @@ public class Sol {
         if(score(p,"race").get()==0)return;
         if(id==2&&tab==2&&td>=1&&dim.equals("minecraft:overworld")){TrainingGround.start(p,actor);return;}
         if(!dim.equals("sol:tuvien"))return;
-        if(id==1&&tab==0&&td==0)cmd(p,"function sol:vow");
+        if(id==1&&tab==0&&td==0){cmd(p,"function sol:vow");Routes.villageExit(p);}
         else if(id==6&&tab==0&&td==1){Routes.warpToOverworldKael(p);return;}
-        else if(id==3&&tab==1&&td>=10&&td<=70&&td%10==0)cmd(p,"function sol:next"+(td/10-1));
+        else if(id==3&&tab==0&&td>=10&&td<=70&&td%10==0)cmd(p,"function sol:next"+(td/10-1));
         else if(id==4&&tab==0&&td==80&&score(p,"transit").get()==0){cmd(p,"function sol:depart8");return;}
         else return;
         openNpcGui(p,tab,"Đã ghi nhận");

@@ -5,7 +5,6 @@ execute unless score #ready td matches 1 run function sol:setup
 execute unless score #ready td matches 1 run effect give @a resistance 5 4 true
 execute if score #hub td matches 1 as @a[tag=!abbey_born] run function sol:abbey_enter
 execute if score #ready td matches 1 as @a[tag=!sol_started] at @s run function sol:start
-execute if score #ready td matches 1 as @a[tag=!starter_kit] at @s run function sol:starter_kit
 execute as @a[scores={use_td=1..}] at @s run function sol:locate
 scoreboard players reset @a[scores={use_td=1..}] use_td
 execute as @a at @s as @e[type=interaction,distance=..7] if data entity @s interaction run function sol:touch
@@ -18,7 +17,6 @@ execute as @a[scores={transit=6}] if score #p5 td matches 1 run function sol:arr
 execute as @a[scores={transit=7}] if score #p6 td matches 1 run function sol:arrive6
 execute as @a[scores={transit=8}] if score #p7 td matches 1 run function sol:arrive7
 execute as @a[scores={transit=9}] if score #p8 td matches 1 run function sol:arrive8
-execute as @a at @s if dimension sol:tuvien if entity @s[y=-128,dy=152] run function sol:abbey97
 execute in sol:thuy as @e[tag=keeper0,type=cataclysm:the_harbinger,limit=1] at @s if entity @a[distance=..50] run function sol:pulse0
 execute in sol:kim as @e[tag=keeper1,type=bosses_of_mass_destruction:gauntlet,limit=1] at @s if entity @a[distance=..50] run function sol:pulse1
 execute in sol:hoa as @e[tag=keeper2,type=mowziesmobs:ferrous_wroughtnaut,limit=1] at @s if entity @a[distance=..50] run function sol:pulse2

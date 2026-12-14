@@ -73,6 +73,14 @@ public class Panel extends Screen {
             e.register(key);
         });
         RaceVisualLayer.register(bus);
+        // Epic Fight 21.17 uses a fixed player model scale. Apply Minecraft's
+        // synced scale (including Awakened Size Changing) to the mesh and layers.
+        yesman.epicfight.api.client.event.EpicFightClientEventHooks.Render.PREPARE_MODEL_TO_RENDER.registerEvent(event -> {
+            if (event.getEntityPatch().getOriginal() instanceof net.minecraft.client.player.AbstractClientPlayer player) {
+                float scale = player.getScale();
+                if (scale != 1.0F) event.getPoseStack().scale(scale, scale, scale);
+            }
+        });
         NeoForge.EVENT_BUS.addListener(EclipseHud::key);
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);

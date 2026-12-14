@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:pillager","nbt":"{Tags:[\"hs_key_1\"]}"}}}},"rewards":{"function":"ashes:keys/c1/win"}}

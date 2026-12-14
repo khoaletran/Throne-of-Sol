@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:amethyst_crab","nbt":"{Tags:[\"exile0\"]}","location":{"dimension":"sol:thuy"}}}}},"rewards":{"function":"sol:exile0"}}

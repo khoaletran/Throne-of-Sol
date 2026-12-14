@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:vindicator","nbt":"{Tags:[\"hs_key_4\"]}"}}}},"rewards":{"function":"ashes:keys/c4/win"}}

@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:drowned","nbt":"{Tags:[\"hs_key_2\"]}"}}}},"rewards":{"function":"ashes:keys/c2/win"}}

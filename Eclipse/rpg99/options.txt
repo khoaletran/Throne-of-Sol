@@ -56,6 +56,9 @@ key_key.sophisticatedcore.sort:key.keyboard.unknown
 key_key.sophisticatedcore.transfer_to_storage:key.keyboard.unknown
 key_key.sophisticatedcore.transfer_to_inventory:key.keyboard.unknown
 key_gui.xaero_open_map:key.keyboard.m
+key_key.justzoom.zoom:key.keyboard.grave.accent
+key_key.simple_vein_miner.veinmine:key.keyboard.left.bracket
+key_key.simple_vein_miner.veinmine_toggle:key.keyboard.unknown
 key_gui.xaero_open_settings:key.keyboard.unknown
 key_gui.xaero_new_waypoint:key.keyboard.unknown
 key_gui.xaero_waypoints_key:key.keyboard.unknown

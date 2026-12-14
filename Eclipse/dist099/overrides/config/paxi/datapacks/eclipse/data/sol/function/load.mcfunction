@@ -61,6 +61,7 @@ scoreboard objectives add lineage7 dummy
 scoreboard objectives add lineage8 dummy
 scoreboard objectives add lineage9 dummy
 scoreboard objectives add temp dummy
+gamerule keepInventory true
 scoreboard objectives add solbgm dummy
 scoreboard objectives add solbgm_t dummy
 

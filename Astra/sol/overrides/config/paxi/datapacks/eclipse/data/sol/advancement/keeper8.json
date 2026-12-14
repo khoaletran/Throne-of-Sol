@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ignis","nbt":"{Tags:[\"keeper8\"]}","location":{"dimension":"sol:nhat"}}}}},"rewards":{"function":"sol:keeper8"}}

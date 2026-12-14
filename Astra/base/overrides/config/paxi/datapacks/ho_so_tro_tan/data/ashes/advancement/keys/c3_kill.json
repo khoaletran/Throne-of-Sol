@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:husk","nbt":"{Tags:[\"hs_key_3\"]}"}}}},"rewards":{"function":"ashes:keys/c3/win"}}

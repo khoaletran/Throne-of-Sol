@@ -1,5 +1,0 @@
-scoreboard players set @s td 54
-advancement grant @s only sol:q54
-scoreboard players set @s nav 0
-function sol:key5
-tellraw @s {"text":"Về X0 Z0. Cầm chìa chạm bệ Sao Thiên Vương.","color":"gold"}

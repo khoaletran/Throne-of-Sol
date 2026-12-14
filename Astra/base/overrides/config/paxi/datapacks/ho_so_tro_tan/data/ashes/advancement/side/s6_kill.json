@@ -1,1 +1,0 @@
-{"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"bosses_of_mass_destruction:lich"}}}},"rewards":{"function":"ashes:side/s6/kill"}}

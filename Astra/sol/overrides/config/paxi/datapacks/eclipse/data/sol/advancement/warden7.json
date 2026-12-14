@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:ender_golem","nbt":"{Tags:[\"warden7\"]}","location":{"dimension":"minecraft:overworld"}}}}},"rewards":{"function":"sol:warden7"}}

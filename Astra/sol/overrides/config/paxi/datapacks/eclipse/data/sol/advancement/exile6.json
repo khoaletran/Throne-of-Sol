@@ -1,1 +1,0 @@
-{"criteria":{"done":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"cataclysm:coralssus","nbt":"{Tags:[\"exile6\"]}","location":{"dimension":"sol:hai"}}}}},"rewards":{"function":"sol:exile6"}}

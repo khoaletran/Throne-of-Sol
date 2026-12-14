@@ -30,8 +30,10 @@ final class Routes {
  static BlockPos town(int i){return new BlockPos(world(i,"x").get(),world(i,"y").get(),world(i,"z").get());}
  static boolean stone(ServerLevel l,BlockPos b,String name){
   if(WaystonesAPI.getWaystoneAt(l,b).isPresent())return true;
-  if(!l.getBlockState(b).isAir()||!l.getBlockState(b.above()).isAir())return false;
-  if(l.getBlockState(b.below()).isAir())l.setBlockAndUpdate(b.below(),Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+  if(!l.getBlockState(b).canBeReplaced()||!l.getBlockState(b.above()).canBeReplaced())return false;
+  if(!l.getBlockState(b).isAir())l.setBlockAndUpdate(b,Blocks.AIR.defaultBlockState());
+  if(!l.getBlockState(b.above()).isAir())l.setBlockAndUpdate(b.above(),Blocks.AIR.defaultBlockState());
+  if(!l.getBlockState(b.below()).isFaceSturdy(l,b.below(),Direction.UP))l.setBlockAndUpdate(b.below(),Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
   var placed=WaystonesAPI.placeWaystone(l,b,new WaystoneStyle(ResourceLocation.parse("waystones:waystone")));
   placed.ifPresent(s->{if(s instanceof MutableWaystone m){m.setName(Component.literal(name));m.setVisibility(WaystoneVisibility.ACTIVATION);}});
   return placed.isPresent();
@@ -67,15 +69,27 @@ final class Routes {
  static void villageExit(ServerPlayer p){
   var l=p.server.overworld();
   if(destination==null){
+   var existing=WaystonesAPI.getAllWaystones(l.getServer()).filter(w->w.getDimension().equals(l.dimension())&&w.getName().getString().startsWith("Làng Hạ giới")).findFirst();
+   if(existing.isPresent())destination=existing.get().getPos();
+  }
+  if(destination==null){
    if(l.getGameTime()<retry)return;
-   retry=l.getGameTime()+400;
+   retry=l.getGameTime()+40;
    BlockPos pos=l.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE,BlockPos.ZERO,100,false);
-   if(pos==null)return;
-   destination=villageStone(l,l.getChunkAt(pos));
+   if(pos!=null)destination=villageStone(l,l.getChunkAt(pos));
+   if(destination==null){
+    BlockPos base=pos!=null?pos:BlockPos.ZERO;
+    BlockPos fb=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,base);
+    l.setBlockAndUpdate(fb.below(),Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+    l.setBlockAndUpdate(fb,Blocks.AIR.defaultBlockState());
+    l.setBlockAndUpdate(fb.above(),Blocks.AIR.defaultBlockState());
+    if(stone(l,fb,"Làng Hạ giới • "+fb.getX()+", "+fb.getZ()))destination=fb;
+   }
    if(destination==null)return;
   }
   var pos=destination;
   var entry=WaystonesAPI.getWaystoneAt(l,pos);
+  if(entry.isEmpty())entry=WaystonesAPI.getWaystoneAt(l,pos.above());
   if(entry.isEmpty()){destination=null;return;}
   var w=entry.get();
   if(!WaystonesAPI.isWaystoneActivated(p,w))WaystonesAPI.activateWaystone(p,w);
@@ -130,7 +144,7 @@ final class Routes {
   if(!l.getWorldBorder().isWithinBounds(b)||l.isOutsideBuildHeight(b.above(2)))return false;
   for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
    var q=b.offset(dx,0,dz);var ground=l.getBlockState(q.below());
-   if(!ground.isFaceSturdy(l,q.below(),Direction.UP)||!ground.getFluidState().isEmpty()||ground.is(Blocks.MAGMA_BLOCK)||ground.is(Blocks.CAMPFIRE)||ground.is(Blocks.CACTUS)||ground.is(net.minecraft.tags.BlockTags.LEAVES)||ground.is(Blocks.POWDER_SNOW)||!l.getBlockState(q).isAir()||!l.getBlockState(q.above()).isAir())return false;
+   if(!ground.isFaceSturdy(l,q.below(),Direction.UP)||!ground.getFluidState().isEmpty()||ground.is(Blocks.MAGMA_BLOCK)||ground.is(Blocks.CAMPFIRE)||ground.is(Blocks.CACTUS)||ground.is(net.minecraft.tags.BlockTags.LEAVES)||ground.is(Blocks.POWDER_SNOW)||!l.getBlockState(q).canBeReplaced()||!l.getBlockState(q.above()).canBeReplaced())return false;
   }
   return true;
  }
@@ -244,8 +258,23 @@ final class Routes {
   }
   p.teleportTo(l,destination.getX()+0.5,destination.getY(),destination.getZ()+2.5,Set.of(),180f,0f);
   p.fallDistance=0;
-  TrainingGround.ensureKael(p,l,destination);
-  p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới — Gặp Thầy Kael để tập chiến đấu!"));
+  TrainingGround.ensureArena(p,l,destination);
+  p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới! Hãy đi theo chỉ đường tới Võ Đài Tro Tàn (300–500m) gặp Thầy Kael."));
+ }
+ static void dropFromAbbeyToOverworld(ServerPlayer p){
+  villageExit(p);
+  var l=p.server.overworld();
+  if(destination==null){
+   p.teleportTo(p.serverLevel(),0.5,121.0,7.5,Set.of(),180f,0f);
+   p.fallDistance=0;
+   return;
+  }
+  p.teleportTo(l,destination.getX()+0.5,destination.getY()+18.0,destination.getZ()+2.5,Set.of(),180f,0f);
+  p.fallDistance=0;
+  p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,160,0,false,false));
+  p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,120,4,false,false));
+  TrainingGround.ensureArena(p,l,destination);
+  p.sendSystemMessage(Component.literal("§6Bạn rơi xuyên qua tầng mây Tu Viện và đáp xuống Làng Hạ giới..."));
  }
  static BlockPos objective(ServerPlayer p,int td){
   var l=p.serverLevel();
@@ -255,11 +284,14 @@ final class Routes {
   if(dim.equals("sol:tuvien")){
    if(td==0||td==80)return new BlockPos(0,121,-4);
    if(td==1)return new BlockPos(3,121,7);
-   if(s<=1)return new BlockPos(2,121,-2);
+   if(s<=1)return new BlockPos(0,121,-4);
    if(s==4)return null;
    return new BlockPos(3,121,7);
   }
-  if(td==1&&same(l,7))return marked(p,"kael",destination);
+  if(td==1&&same(l,7)){
+   var ka=TrainingGround.arenaPos();
+   return marked(p,"kael",ka!=null?ka:destination);
+  }
   if(td==80&&dim.equals("sol:nhat")){
    for(int k=0;k<4;k++)if(!p.getTags().contains("echo99_"+k))return marked(p,"s8_"+k,null);
    return marked(p,"solar",null);
@@ -289,8 +321,12 @@ final class Routes {
     net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync(msg));
  }
  static void tick(PlayerTickEvent.Post e){
-  if(!(e.getEntity() instanceof ServerPlayer p)||WorldRules.mode==0||p.tickCount%10!=0||!p.isAlive()||p.getScoreboard().getObjective("voyage")==null)return;
+  if(!(e.getEntity() instanceof ServerPlayer p)||WorldRules.mode==0||!p.isAlive()||p.getScoreboard().getObjective("voyage")==null)return;
   var l=p.serverLevel();
+  if(l.dimension().location().toString().equals("sol:tuvien")&&p.getY()<75.0&&!p.isSpectator()&&!p.getAbilities().flying){
+   dropFromAbbeyToOverworld(p);return;
+  }
+  if(p.tickCount%10!=0)return;
   point(p);
   if(p.tickCount%40==0)retirePlaques(p,l);
   if(l.dimension().location().toString().equals("sol:tuvien")&&p.tickCount%20==0&&WorldRules.score("#ready").get()==1){
@@ -311,7 +347,7 @@ final class Routes {
   }
   if(same(l,7)){
    if(destination==null)villageExit(p);
-   if(destination!=null&&p.blockPosition().closerThan(destination,96))TrainingGround.ensureKael(p,l,destination);
+   if(destination!=null)TrainingGround.ensureArena(p,l,destination);
   }
   int i=val(p,"voyage")-1;
   if(i>=0&&i<8){

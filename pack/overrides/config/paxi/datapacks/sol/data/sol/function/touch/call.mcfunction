@@ -1,1 +1,0 @@
-execute if dimension minecraft:overworld if score @s td matches 3 unless entity @e[tag=keywarden,distance=..70] run summon vindicator ~4 ~ ~ {Tags:["keywarden"],PersistenceRequired:1b,CustomName:'{"text":"Người đóng cửa"}',Health:42f,attributes:[{id:"minecraft:generic.max_health",base:42d}]}

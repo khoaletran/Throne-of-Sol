@@ -35,7 +35,7 @@ with ZipFile(target) as f:
     core_cfg_path = r / 'curseforge_core.json'
     core_cfg = json.loads(core_cfg_path.read_text(encoding='utf8')) if core_cfg_path.exists() else {}
     core_ready = isinstance(core_cfg.get('projectID'), int) and isinstance(core_cfg.get('fileID'), int)
-    expected_mods = 99 + (1 if core_ready else 0)
+    expected_mods = 108 + (1 if core_ready else 0)
     assert len(manifest['files']) == expected_mods, f"Expected {expected_mods} mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
     pids = set(fid_map.keys())
@@ -45,9 +45,9 @@ with ZipFile(target) as f:
         assert 'overrides/mods/solrpg.jar' not in names, 'overrides/mods/solrpg.jar must be removed when core mod is in manifest'
     for excl_pid in (1495375, 225608, 1304607, 1728155, 1863322):
         assert excl_pid not in pids, f'Excluded projectID {excl_pid} should not be in manifest'
-    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643, 1312687):
+    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643, 1312687, 686836, 469915, 880630, 975460, 525480, 522351, 1374153, 561885, 508933):
         assert req_pid in pids, f'Missing projectID {req_pid} in manifest'
-    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382, 1312687: 9255112}.items():
+    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382, 1312687: 9255112, 686836: 8855043, 469915: 8026658, 880630: 7858908, 975460: 8787579, 525480: 6593297, 522351: 6118136, 1374153: 10142462, 561885: 9325459, 508933: 10154168}.items():
         assert fid_map.get(pid) == exp_fid, f'Expected {pid} -> {exp_fid}, got {fid_map.get(pid)}'
 
     jar_bytes = (r / 'pack/overrides/mods/solrpg.jar').read_bytes() if core_ready else f.read('overrides/mods/solrpg.jar')
@@ -100,11 +100,19 @@ with ZipFile(target) as f:
     assert b'solstory' not in f.read(functions+'tick.mcfunction')
     assert b'leave97' not in f.read(functions+'build/hub.mcfunction')
     assert b'racecd' not in f.read(functions + 'load.mcfunction')
+    assert b'gamerule keepInventory true' in f.read(functions + 'load.mcfunction')
+    assert b'y=-128,dy=152' not in f.read(functions + 'tick.mcfunction')
     assert b'sophisticatedbackpacks:netherite_backpack' in f.read(functions + 'starter_pack.mcfunction')
     assert b'inventorySlotCount = 144' in f.read('overrides/config/sophisticatedbackpacks-server.toml')
     assert b'sol_started' in f.read(functions + 'tick.mcfunction')
     sk_txt = f.read(functions + 'starter_kit.mcfunction').decode()
-    assert 'waystones:waystone' in sk_txt and 'cooked_beef 32' in sk_txt
+    assert 'waystones:warp_stone' in sk_txt and 'cooked_beef 32' in sk_txt and 'iron_longsword' not in sk_txt
+    assert 'add_cooldown(warp_stone, 15)' in f.read('overrides/config/waystones-common.toml').decode()
+    assert '"Enable Menu API" = false' in f.read('overrides/config/cumulus_menus-client.toml').decode()
+    assert 'overrides/mods/Simple Vein Miner 1.2 - NeoForge 1.21.1.jar' in names
+    svm_cfg = f.read('overrides/config/simple_vein_miner.toml').decode()
+    assert 'c:ores' in svm_cfg and 'veinmineEverything = false' in svm_cfg
+    assert 'distantGeneratorMode = "SURFACE"' in f.read('overrides/config/DistantHorizons.toml').decode()
     opt_txt = f.read('overrides/options.txt').decode()
     assert 'key_key.epicfight.switch_mode:key.keyboard.r' in opt_txt and 'key_key.epicfight.dodge:key.keyboard.left.alt' in opt_txt
     for i in range(8):

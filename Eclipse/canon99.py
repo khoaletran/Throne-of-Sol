@@ -169,5 +169,7 @@ scoreboard players reset @a[scores={solstory=..-1}] solstory
 scoreboard players reset @a[scores={solstory=1..}] solstory
 scoreboard players enable @a solstory''')
 
+exec((R/'music99.py').read_text(encoding='utf8'))
+
 
 

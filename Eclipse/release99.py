@@ -32,30 +32,52 @@ with ZipFile(target) as f:
     manifest = json.loads(f.read('manifest.json'))
     assert manifest['name'] == 'Throne Of Sol'
     assert manifest['version'] == '0.9.9-alpha'
-    assert len(manifest['files']) == 94, f"Expected 94 mods, got {len(manifest['files'])}"
+    assert len(manifest['files']) == 98, f"Expected 98 mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
     pids = set(fid_map.keys())
-    assert len(pids) == 94, 'Duplicate projectID found in manifest'
+    assert len(pids) == 98, 'Duplicate projectID found in manifest'
     for excl_pid in (1495375, 225608, 1304607, 1728155, 1863322):
         assert excl_pid not in pids, f'Excluded projectID {excl_pid} should not be in manifest'
-    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 429235, 790626, 448233):
+    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643):
         assert req_pid in pids, f'Missing projectID {req_pid} in manifest'
-    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 10139633, 429235: 7524151, 790626: 9861439, 448233: 10144400}.items():
+    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382}.items():
         assert fid_map.get(pid) == exp_fid, f'Expected {pid} -> {exp_fid}, got {fid_map.get(pid)}'
 
     jar_bytes = f.read('overrides/mods/solrpg.jar')
     with ZipFile(io.BytesIO(jar_bytes)) as jf:
         jnames = set(jf.namelist())
-        for cls in ['RaceVisualLayer','Choice','WorldRules','Routes','EclipseHud']:
+        for cls in ['RaceVisualLayer','Choice','WorldRules','Routes','EclipseHud','TrainingGround']:
             assert 'sol/'+cls+'.class' in jnames
         assert b'castRaceSkill' not in jf.read('sol/Sol.class')
         assert b'keySkill' not in jf.read('sol/Panel.class')
+        assert 'sol-archive.txt' in jnames and jf.read('sol-archive.txt').count(b'\n')>=48
+        assert b'drawPoint' in jf.read('sol/NpcScreen.class')
+        assert b'@pin|' in jf.read('sol/Routes.class')
+        assert 'solhub.mixins.json' in jnames
+        assert b'solhub.mixins.json' in jf.read('META-INF/neoforge.mods.toml')
+        for mixin in json.loads(jf.read('solhub.mixins.json'))['mixins']:
+            assert f'sol/mixin/{mixin}.class' in jnames
         assert 'sol/Sol.class' in jnames
         assert 'sol/Panel.class' in jnames
 
     assert 'overrides/patchouli_books/ho_so_tro_tan/book.json' in names
     assert 'overrides/patchouli_books/ho_so_tro_tan/en_us/entries/gioi_thieu/cuu_toc.json' in names
     assert 'overrides/config/paxi/resourcepacks/sol_titles/pack.mcmeta' in names
+    assert 'overrides/config/paxi/resourcepacks/sol_music/pack.mcmeta' in names
+    assert 'overrides/config/paxi/resourcepacks/sol_music/assets/sol/sounds.json' in names
+    assert 'overrides/config/fancymenu/customization/title_screen_layout.txt' in names
+    assert 'overrides/config/fancymenu/customization/receiving_level_screen_layout.txt' in names
+    assert 'overrides/config/fancymenu/customization/level_loading_screen_layout.txt' in names
+    assert 'overrides/config/fancymenu/options.txt' in names
+    assert "B:show_welcome_screen = 'false';" in f.read('overrides/config/fancymenu/options.txt').decode()
+    assert '"customMainMenu": false' in f.read('overrides/config/iceandfire/iaf-client.json').decode()
+    for asset in ('bg_sol_abbey.png', 'bg_loading_eclipse.png', 'logo_throne_of_sol.png', 'btn_normal.png', 'btn_hover.png'):
+        assert f'overrides/config/fancymenu/assets/{asset}' in names, f'Missing fancymenu asset: {asset}'
+    assert 'overrides/shaderpacks/photon_v1.4.zip' in names
+    iris_cfg = f.read('overrides/config/iris.properties').decode()
+    assert 'shaderPack=photon_v1.4.zip' in iris_cfg and 'enableShaders=true' in iris_cfg
+    ef_cfg = f.read('overrides/config/epicfight-client.toml').decode()
+    assert 'camera_auto_switch = true' in ef_cfg and 'use_compute_shader = false' in ef_cfg
     assert 'overrides/config/paxi/datapacks/eclipse/data/sol/function/load.mcfunction' in names
     chapters = [n for n in names if n.startswith('overrides/config/ftbquests/quests/chapters/') and n.endswith('.snbt')]
     assert len(chapters) == 13, f'Expected 13 FTB Quest chapters, got {len(chapters)}'
@@ -64,9 +86,20 @@ with ZipFile(target) as f:
         body = f.read(path).decode()
         assert '[V]' not in body and 'awakened:relic_gem_' not in body, path
     functions = 'overrides/config/paxi/datapacks/eclipse/data/sol/function/'
+    sidebar=f.read('overrides/config/ftblibrary-client.snbt').decode()
+    assert sidebar.count('enabled: true')==2 and '"ftbquests:quests": {\n\t\t\t\tenabled: true' in sidebar.replace('\r','')
+    assert b'run function sol:nav' not in f.read(functions+'scan.mcfunction')
+    assert 'spawnInVillages = "DISABLED"' in f.read('overrides/config/waystones-common.toml').decode()
+    assert b'solstory' not in f.read(functions+'tick.mcfunction')
+    assert b'leave97' not in f.read(functions+'build/hub.mcfunction')
     assert b'racecd' not in f.read(functions + 'load.mcfunction')
     assert b'sophisticatedbackpacks:netherite_backpack' in f.read(functions + 'starter_pack.mcfunction')
     assert b'inventorySlotCount = 144' in f.read('overrides/config/sophisticatedbackpacks-server.toml')
+    assert b'sol_started' in f.read(functions + 'tick.mcfunction')
+    sk_txt = f.read(functions + 'starter_kit.mcfunction').decode()
+    assert 'waystones:waystone' in sk_txt and 'cooked_beef 32' in sk_txt
+    opt_txt = f.read('overrides/options.txt').decode()
+    assert 'key_key.epicfight.switch_mode:key.keyboard.r' in opt_txt and 'key_key.epicfight.dodge:key.keyboard.left.alt' in opt_txt
     for i in range(8):
         assert f'set @s voyage {i+1}' in f.read(functions + f'arrive{i}.mcfunction').decode()
         for step in ['land', 'town', 'recover', 'toggle']:

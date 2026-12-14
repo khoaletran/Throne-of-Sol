@@ -2,6 +2,8 @@
 
 Nguồn đo là dist099/overrides/config/paxi/datapacks/eclipse/data/sol, Routes.java, SolItems.java, Sol.java, wild.py, FTB ch01–08 và COT-TRUYEN.md. Chỉ số i tính từ 0. Bảng ghi gốc O của build/p{i}_*, khoảng ghi khối tương đối đóng X/Y/Z (kể cả air), vị trí đèn cổng X/Z tương đối marker hub, tâm phế tích cũ Overworld X/Z, hậu tố vật phẩm solrpg và mốc td dùng chìa.
 
+Ghi chú sau đối chiếu — trong lúc thử, bản nền được cập nhật riêng với võ đài Kael 35×35 cách trụ làng 300–500 m, lối rơi từ Tu Viện và vị trí đáp trên làng. Patch giữ nguyên mã này, loại ứng viên đền chìa trong vòng 1.024 m quanh làng gần gốc do findNearestMapStructure trả về. Vị trí làng/đáp không được tính lại từ tọa độ phế tích.
+
 |i, làng|dimension và biome cố định cùng ID trừ dòng 7|O|X / Y / Z|đèn|phế tích|hậu tố, td|
 |---|---|---|---|---|---|---|
 |0 Lò Chuông|sol:thuy|0 80 0|−93..93 / −45..92 / −164..16|−16 −20|384 128|mercury 4|

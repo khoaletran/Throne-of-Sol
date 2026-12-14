@@ -640,12 +640,14 @@ if core_ready:
 else:
  (ov/'mods').mkdir(exist_ok=True,parents=True)
  shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
-assert len(m['files'])==(94 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
+assert len(m['files'])==(88 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
 if crown:
  from rpg99 import integrate
  integrate(R,out)
  from questhub import apply as quest_interface
  quest_interface(out)
+ from landscape.preview import apply_data
+ apply_data(out,ov)
 for f in root.rglob('*.mcfunction'):
  for t in re.findall(r'function sol:([a-z_0-9/]+)',f.read_text(encoding='utf8')):assert (root/f'function/{t}.mcfunction').exists(),t
 print(len(quests),len(list(root.rglob('*.mcfunction'))))

@@ -1,1 +1,1 @@
-{"required":true,"minVersion":"0.8","package":"sol.mixin","compatibilityLevel":"JAVA_21","mixins":["HubMana","HubSkills","HubStat","AbbeyLogin"],"injectors":{"defaultRequire":1}}
+{"required":true,"minVersion":"0.8","package":"sol.mixin","compatibilityLevel":"JAVA_21","mixins":["HubMana","HubSkills","HubStat","AbbeyLogin","PlanetSurface"],"injectors":{"defaultRequire":1}}

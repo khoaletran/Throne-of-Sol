@@ -8,7 +8,9 @@
 ## 1. Cách cài đặt qua CurseForge App
 1. Mở **CurseForge App** → chọn **Minecraft** → bấm **Create Custom Profile** (hoặc nút **Import**).
 2. Chọn **Import** và trỏ tới tệp `Throne-Of-Sol-0.9.9-alpha.zip`.
-3. Chờ CurseForge tải đủ 94 mod và thư viện trong `manifest.json` rồi bấm **Play**.
+3. Chờ CurseForge tải đủ 102 mod và thư viện trong `manifest.json` rồi bấm **Play**.
+
+Ở thế giới mới, tám phế tích lấy chìa được chọn theo seed, cách nhau và cách gốc ít nhất 800 khối. Hãy đợi Tu Viện chuẩn bị xong rồi dùng Ấn của chương tại Overworld để tìm đúng trụ. Các thế giới đã chơi giữ vị trí cũ. Waystone Tu Viện ở X3 Y121 Z7, giữa bốn đèn linh hồn.
 4. Khi vào thế giới mới, bạn sẽ **tỉnh dậy ngay bên trong Tu Viện Quang Miện (`sol:tuvien`)** cùng Bộ Trang Bị Khởi Đầu.
 
 ---

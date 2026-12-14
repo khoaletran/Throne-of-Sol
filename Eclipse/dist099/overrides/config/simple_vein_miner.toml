@@ -1,3 +1,6 @@
+[mining]
 veinmineEverything = false
+
+[blocks]
 veinmineableBlocks = []
 veinmineableTags = ["c:ores"]

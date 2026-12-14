@@ -10,9 +10,6 @@ mods99={
  'sodium':(394468,6382651),'irisshaders':(455508,6661598),'ferritecore':(429235,7524151),'modernfix':(790626,9861439),'entityculling':(448233,10144400),
  'fancymenu':(367706,10203525),'konkrete':(410295,5453385),'melody':(938643,5453382),
  'patchouli':(306770,7730942),'travelers-titles-neoforge':(1015155,6294123),'cinematic-dialogue':(1763398,9355234),
- 'tectonic':(686836,8855043),'tans-huge-trees':(469915,8026658),
- 'pandas-falling-trees':(880630,7858908),'pandalib':(975460,8787579),
- 'better-village-neoforge':(525480,6593297),'library-ferret-neoforge':(522351,6118136),
  'punchy':(1374153,10142462),'just-zoom':(561885,9325459),'distant-horizons':(508933,10154168)}
 links99=''
 for slug,(pid,fid) in mods99.items():

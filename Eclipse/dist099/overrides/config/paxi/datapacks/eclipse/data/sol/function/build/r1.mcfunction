@@ -312,5 +312,5 @@ fill ~-1 ~-6 ~11 ~1 ~-6 ~11 ladder[facing=south]
 fill ~-1 ~-7 ~10 ~1 ~-7 ~10 polished_tuff
 fill ~-1 ~-7 ~11 ~1 ~-7 ~11 ladder[facing=south]
 scoreboard players set #r1 td 1
-forceload remove -492 244 -468 268
-forceload add -480 256
+execute if score #landscape td matches 0 run forceload remove -492 244 -468 268
+execute if score #landscape td matches 0 run forceload add -480 256

@@ -24,7 +24,7 @@ for spec in neo['libraries']+vanilla['libraries']:
 cp=';'.join(p.as_posix() for p in [*deps.values(),install/'versions'/version/(version+'.jar')])
 args=[a.replace('${library_directory}',libraries.as_posix()).replace('${classpath_separator}',';').replace('${version_name}',version) for a in neo['arguments']['jvm']]
 mode=sys.argv[1]
-assert mode in ['before','after','copy','candidate']
+assert mode in ['before','after','copy','candidate','candidate/v2','candidate/oldcheck']
 game=lab/mode
 name=sys.argv[2]
 assert name in ['18321','91873','legacy']
@@ -39,7 +39,7 @@ if not world.exists():
         world.mkdir(parents=True)
         src=n.load(lab/'legacy/level.dat')
         d=src['Data']
-        for key in ['Player','CustomBossEvents','ScheduledEvents','WanderingTraderId','DragonFight','ServerBrands']:d.pop(key,None)
+        for key in ['Player','CustomBossEvents','ScheduledEvents','WanderingTraderId','ServerBrands']:d.pop(key,None)
         d['WorldGenSettings']['seed']=n.Long(name)
         d['GameType']=n.Int(0)
         d['allowCommands']=n.Byte(1)
@@ -80,7 +80,7 @@ if name!='legacy':
     cmd+=['wait 700','awaitSites','scoreboard players get #ready td']
     for i in range(8):
         cmd+=[f'execute in minecraft:overworld run function sol:nav{i}',f'scoreboard players get #k td',f'scoreboard players get #l td']
-    if mode=='candidate':
+    if mode.startswith('candidate'):
         # Synthetic command fixtures on disposable players only. No teleport or boss skip.
         planets='mercury venus mars jupiter saturn uranus neptune earth'.split()
         for i,key in enumerate(planets):
@@ -100,5 +100,3 @@ cmd+=['stop']
 write(game/'probe.txt','\n'.join(cmd))
 write(game/f'probe{name}.txt','\n'.join(cmd))
 shutil.copyfile(game/'args.txt',game/f'args{name}.txt')
-
-

@@ -82,11 +82,17 @@ public final class Sites {
             }
         }
         for(int dx=-12;dx<=12;dx++)for(int dz=-12;dz<=12;dz++){
-            int h=l.getHeight(Heightmap.Types.WORLD_SURFACE,x+dx,z+dz);
+            int h=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz);
             BlockPos b=new BlockPos(x+dx,h-1,z+dz);
             if(h>y+14 || h<y-6 || !l.getFluidState(b).isEmpty())return false;
-            if(dx==0 && dz==0 && (h!=y || l.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS)))return false;
-            if(dz>=11 && Math.abs(dx)<=2 && (h>y+1 || !l.getBlockState(b).isFaceSturdy(l,b,net.minecraft.core.Direction.UP)))return false;
+            if(dx==0 && dz==0 && l.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS))return false;
+            if(dz>=11 && Math.abs(dx)<=1){
+                if(h>y+1 || !l.getBlockState(b).isFaceSturdy(l,b,net.minecraft.core.Direction.UP))return false;
+                for(int dy=1;dy<=3;dy++){
+                    var space=l.getBlockState(b.above(dy));
+                    if(!space.canBeReplaced() || !space.getFluidState().isEmpty())return false;
+                }
+            }
         }
         return true;
     }

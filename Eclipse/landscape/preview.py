@@ -30,10 +30,11 @@ def build():
     write(over/'config/simple_vein_miner.toml','[mining]\nveinmineEverything = false\n\n[blocks]\nveinmineableBlocks = []\nveinmineableTags = ["c:ores"]\n')
     with zipfile.ZipFile(base/'overrides'/jar) as src,zipfile.ZipFile(over/jar,'w',zipfile.ZIP_DEFLATED) as dst:
         for name in src.namelist():
+            if name in ('sol/Sites.class','sol/Scenery.class','sol/Relief.class','sol/mixin/PlanetSurface.class'):continue
             raw=src.read(name)
             if name=='solhub.mixins.json':
                 mix=json.loads(raw)
-                mix['mixins'].append('PlanetSurface')
+                if 'PlanetSurface' not in mix['mixins']:mix['mixins'].append('PlanetSurface')
                 raw=json.dumps(mix).encode()
             dst.writestr(name,raw)
         for name in ['Sites','Scenery','Relief','mixin/PlanetSurface']:
@@ -49,6 +50,25 @@ def build():
     for fid in excluded:
         listing=re.sub(r'<li><a [^>]+/files/'+str(fid)+r'">[^<]*</a></li>','',listing)
     write(out/'modlist.html',listing)
+    if (base/'overrides'/fn('landscape/legacy')).exists():
+        files=[fn(k) for k in ('load','setup','build/hub','landscape/dais','landscape/legacy')]
+        for i in range(8):
+            files.extend(fn(k) for k in (f'nav{i}',f'landscape/nav{i}',f'build/r{i}'))
+        for folder,pattern in [('config/ftbquests/quests/chapters','ch0[1-8]_*.snbt'),
+                               ('patchouli_books/ho_so_tro_tan/en_us/entries','c[1-8]_*.json')]:
+            files.extend(path.relative_to(base/'overrides') for path in (base/'overrides'/folder).rglob(pattern))
+        for key in files:write(over/key,read(base/'overrides'/key))
+    else:
+        apply_data(base,over)
+    patch=here/'Sol-Landscape-preview.zip'
+    with zipfile.ZipFile(patch,'w',zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(out.rglob('*')):
+            if p.is_file():z.write(p,p.relative_to(out).as_posix())
+    print(patch)
+
+def apply_data(base,over):
+    """Apply to newly generated functions before the final reference check."""
+    write(over/'config/simple_vein_miner.toml','[mining]\nveinmineEverything = false\n\n[blocks]\nveinmineableBlocks = []\nveinmineableTags = ["c:ores"]\n')
     def original(key):return read(base/'overrides'/fn(key))
     def save(key,s):write(over/fn(key),s)
     load=original('load').splitlines(True)
@@ -96,10 +116,4 @@ def build():
             s=read(p)
             updated=re.sub(r'X(?:384|-480|192|720|-820|-210|970|-1100)\s+Z-?\d+', 'theo Ấn dẫn đường',s)
             if s!=updated:write(over/p.relative_to(base/'overrides'),updated)
-    patch=here/'Sol-Landscape-preview.zip'
-    with zipfile.ZipFile(patch,'w',zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(out.rglob('*')):
-            if p.is_file():z.write(p,p.relative_to(out).as_posix())
-    print(patch)
-
 if __name__=='__main__':build()

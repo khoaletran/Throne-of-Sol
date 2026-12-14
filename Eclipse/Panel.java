@@ -1,4 +1,10 @@
 package sol;
+import com.awakenedmod.awakened.client.*;
+import com.awakenedmod.awakened.core.power.*;
+import com.awakenedmod.awakened.core.progression.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.network.PacketDistributor;
+import static sol.Choice.*;
 
 import java.util.*;
 import net.minecraft.client.*;
@@ -34,49 +40,31 @@ public class Panel extends Screen {
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"Chuẩn 20 HP • +15% XP", "+4 HP, +1 Công, +8 Hồi lực, +30% XP", "+8 HP, +2 Công, +2 Giáp, Bất Khuất <30% HP"},
+        {"Chuẩn 20 HP • +15% XP", "+4 HP, +1 Công, +8 Mana, +30% XP", "+8 HP, +2 Công, +2 Giáp, Bất Khuất <30% HP"},
         {"-4 HP, +8% Tốc, Rơi chậm", "-2 HP, +14% Tốc, +1 Công, Nhảy cao", "+20% Tốc, +2.5 Công, +25% Công trên không"},
         {"Scale 0.85, +1 Giáp, Đào nhanh Y<56", "Scale 0.85, +3 Giáp, +1.5 Công, +20% Kháng hất", "Scale 0.85, +5 Giáp, +3 Công, +15% Xuyên giáp"},
-        {"+1 Giáp, Kháng lạnh (Sợ lửa +35%)", "+3 Giáp, +10 Hồi lực, Đòn đánh làm chậm", "+5 Giáp, +20 Hồi lực, Phản sát thương băng"},
+        {"+1 Giáp, Kháng lạnh (Sợ lửa +35%)", "+3 Giáp, +10 Mana, Đòn đánh làm chậm", "+5 Giáp, +20 Mana, Phản sát thương băng"},
         {"Scale 1.06, +3 Giáp, +30% Kháng hất, Chậm 8%", "Scale 1.12, +6 Giáp, +4 HP, +50% Kháng hất", "Scale 1.18, +9 Giáp, +10 HP, -15% Sát thương vật lý"},
         {"Bơi nhanh, Trên cạn chậm 5%", "Bơi cực nhanh, Thở nước, +1.5 Công khi ướt", "Bá chủ biển sâu, +3 Công & Hồi máu khi ướt"},
-        {"Scale 1.02, +20 Hồi lực, +15% Cung/Phép, -2 HP", "Scale 1.04, +40 Hồi lực, +25% Cung/Phép, Hồi trong rừng", "Scale 1.05, +70 Hồi lực, +35% Cung/Phép, Hồi Hồi lực x2"},
-        {"Hút máu 8%, Kháng lửa 30% (Nắng -1 Giáp)", "Hút máu 13%, Kháng lửa 60%, Ban đêm +15% Công", "Hút máu 18%, Miễn lửa, Giết địch hồi 3 HP + 12 Hồi lực"},
+        {"Scale 1.02, +20 Mana, +15% Cung/Phép, -2 HP", "Scale 1.04, +40 Mana, +25% Cung/Phép, Hồi trong rừng", "Scale 1.05, +70 Mana, +35% Cung/Phép, Hồi Mana x2"},
+        {"Hút máu 8%, Kháng lửa 30% (Nắng -1 Giáp)", "Hút máu 13%, Kháng lửa 60%, Ban đêm +15% Công", "Hút máu 18%, Miễn lửa, Giết địch hồi 3 HP + 12 Mana"},
         {"Scale 1.03, +4 HP, +1 Công, Long Nộ +15% (Nhanh đói)", "Scale 1.07, +8 HP, +2.5 Công, Miễn lửa, Long Nộ +25%", "Scale 1.12, +14 HP, +4 Công, Thiêu đốt, Long Nộ +35%"}
     };
-    static final String[][] visualDesc = {
-        {"", "", ""},
-        {"Khăn đỏ lệch vai + Trâm đồng", "Cờ trận xẻ tà + Nửa mặt trời + Hào quang", "Hai tà nhật thực + Vòng sáng khuyết sau lưng"},
-        {"Cánh lông trắng bản rộng + Lông tai", "Cánh 2 tầng trắng-lam + Đuôi lông", "Đại cánh 3 tầng Phượng Lôi + Nẹp vàng + Mào lông"},
-        {"Hai bím râu to + Tạp dề lò rèn", "Ba bím khóa đồng + Kính hổ phách + Giáp vai", "Ba bím đai đe + Đầu than + Cặp chuông rèn sau lưng"},
-        {"Vệt băng + Che trán sát đầu", "Mặt nạ băng phân bậc + Ngạnh vai", "Miện băng thấp + Tinh thể lơ lửng sau lưng"},
-        {"Mảng bazan lệch vai + Khe tối ngực", "Vỏ đá lan ngực + Vết nứt vàng", "Mảng đá tách quanh lõi sáng + 6 cụm đá sau lưng"},
-        {"Vây bản rộng vân ngọc trai + Mang", "Vây xòe gân phát quang + Sống lưng", "Mảng xà cừ & ngọc sát trán + Vây hoa triều + Đuôi xòe"},
-        {"Tai lá có sụn + Vòng cổ mảnh", "Tai dài 7px + Mảng lá vai + Tán mộc trán", "Tai dài khuyên vàng + Tán lá ôm trán & nụ sáng"},
-        {"Sừng cong đen-đỏ + Đuôi nhọn + Bùa ngực", "Sừng lớn + Cánh dơi viền đỏ + Bùa tối đỏ", "Đại sừng + Cánh dơi răng cưa + Vòng ma ấn"},
-        {"Sừng vuốt ngược + Đuôi vảy dày", "Sừng vàng-đồng + Cánh rồng + Giáp vảy", "Sừng Chân Long + Đại cánh đa sắc + Lõi vảy vàng"}
-    };
     static KeyMapping key;
-    static boolean compact;
-    static final int GOLD = 0xffffcf78, INK = 0xee10121e, W = 340, H = 222;
-    int tab, x, y, inspect, inspectTier;
-    static boolean returning;
-
-    Panel(int tab) { super(Component.literal("Thái Dương")); this.tab = tab; }
-
+    static boolean compact, cameraInit;
+    static final int W=476,H=300;
+    static final Map<UUID,int[]> forms=new HashMap<>();
+    static String[] team={};
+    int tab,inspectTier,skill=-1,page,epoch=-1;
+    int[] draft=new int[6];
+    float zoom,rotation=-16;
+    int left,top;
+    boolean dragging,hideArmor,confirm;
+    Panel(int tab){super(Component.literal("Hồ Sơ Tro Tàn"));this.tab=tab;}
     static int tierOf(int[] st, int r) {
         if (st == null || r < 1 || r > 9) return 1;
         int idx = r <= 6 ? 21 + r : 31 + (r - 6);
         return idx < st.length ? Math.clamp(st[idx], 1, 3) : 1;
-    }
-
-    static int maxManaClient(int[] st) {
-        if (st == null) return 50;
-        int r = st[1], t = tierOf(st, r);
-        int bonus = r == 1 ? (t == 2 ? 8 : t == 3 ? 16 : 0)
-                : r == 4 ? (t == 2 ? 10 : t == 3 ? 20 : 0)
-                : r == 7 ? (t == 1 ? 20 : t == 2 ? 40 : 70) : 0;
-        return 50 + st[18] * 4 + bonus;
     }
 
     static void install(IEventBus bus) {
@@ -89,11 +77,17 @@ public class Panel extends Screen {
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
+        NeoForge.EVENT_BUS.addListener(NpcScreen::project);
     }
 
     static void accept(String data) {
         if (data.startsWith("!")) { Choice.receive(data); return; }
+        if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
+        if(data.startsWith("@form|")){
+            var f=data.split("[|]"); forms.put(UUID.fromString(f[1]),new int[]{Integer.parseInt(f[2]),Integer.parseInt(f[3])});return;
+        }
+        if(data.startsWith("@team|")){team=data.split("[|]");if(Minecraft.getInstance().screen instanceof Panel h&&h.tab==4)h.rebuildWidgets();return;}
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
         state = next;
         var m = Minecraft.getInstance();
@@ -104,10 +98,10 @@ public class Panel extends Screen {
 
     static void client(ClientTickEvent.Post e) {
         var m = Minecraft.getInstance();
-        if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; returning = false; return; }
+        if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; NpcScreen.pin=null; forms.clear();team=new String[0]; cameraInit = false; return; }
+        if (!cameraInit) { cameraInit = true; m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
         if (Choice.pending && m.screen == null) { Choice.pending=false; m.setScreen(new Choice()); return; }
         if (Choice.selected <= 0 || state == null || !m.player.isAlive()) return;
-        if (returning && m.screen == null) { returning = false; m.setScreen(new Panel(0)); return; }
         if (m.screen == null) {
             if (state[1] == 0) m.setScreen(new Choice(0));
             else if (key.consumeClick()) m.setScreen(new Panel(0));
@@ -122,139 +116,316 @@ public class Panel extends Screen {
 
     static void hud(RenderGuiEvent.Post e) {
         var m = Minecraft.getInstance(); var p = m.player;
-        if (p == null || state == null || state[1] == 0 || m.options.hideGui || p.isSpectator() || m.screen instanceof Panel) return;
+        if (p == null || state == null || state[1] == 0 || m.options.hideGui || p.isSpectator() || m.screen != null) return;
         var g = e.getGuiGraphics();
         EclipseHud.render(g, m, state[4], compact);
+        NpcScreen.track(g,state[0]);
         int r = state[1];
-        String detail = names[r]+" C"+tierOf(state,r)+"  •  Hồi lực "+state[19]+"/"+maxManaClient(state);
+        String detail = names[r]+" C"+tierOf(state,r);
         g.pose().pushPose();
         if(compact || g.guiWidth()<430 || g.guiHeight()<275)g.pose().scale(.75f,.75f,1);
         EclipseHud.cut(g,6,59,m.font.width(detail)+8,13,0xdb17151b);
         g.drawString(m.font,detail,10,62,GOLD);
         g.pose().popPose();
+
     }
 
-    void press(int k) { minecraft.player.connection.sendCommand("trigger choice set " + ((state[12] + 1) * 100 + k)); }
-    private final class HubButton extends Button {
-        final boolean current;
-        HubButton(int u, int v, int w, String text, Runnable action) {
-            super(Panel.this.x+u,Panel.this.y+v,w,17,Component.literal(text),b->action.run(),DEFAULT_NARRATION);
-            current = (v==25 && u==8+82*tab) || text.startsWith("• ") ||
-                (tab==1 && (v==46 || v==65) && text.equals(shortNames[inspect>0?inspect:state[1]]));
-        }
-        protected void renderWidget(GuiGraphics g,int mx,int my,float tick) {
-            int a=getX(),b=getY(),w=getWidth();
-            Choice.cut(g,a,b,w,17,current?Choice.JADE:isHoveredOrFocused()?GOLD:Choice.LINE);
-            Choice.cut(g,a+1,b+1,w-2,15,current?0xff153932:isHoveredOrFocused()?0xff393022:0xff24211f);
-            g.drawCenteredString(font,getMessage(),a+w/2,b+5,current?Choice.JADE:Choice.PALE);
-        }
+    void press(int k) { NpcScreen.send(200 + ((state[12] + 1) * 100 + k)); }
+    static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội"};
+    static final String[] labels={"Sinh lực","Sức mạnh","Phòng ngự","Trí lực","Hồi Mana","Ma lực"};
+    static final int[] colors={0xff79cf83,0xffff9967,0xffb1c4d0,0xff69aaff,0xff66dada,0xffdc9aff};
+    static final int[][] icons={{54,127,127,127,62,28,8},{3,7,14,92,56,52,64},{127,127,119,119,54,28,8},{8,8,28,62,62,62,28},{8,28,8,107,8,28,8},{8,12,45,103,119,62,28}};
+    int r(){return state[1];}
+    int tier(){return tierOf(state,r());}
+    int used(){return Arrays.stream(draft).sum();}
+    int value(int i){return state[Sol.slots[i]]+draft[i];}
+    int limit(int i){return Sol.cap(i,state[38]);}
+    void send(String raw){PacketDistributor.sendToServer(new Sol.Train(raw));}
+    void edit(int i,int direction){
+        int count=hasControlDown()?Integer.MAX_VALUE:hasShiftDown()?5:1;
+        draft[i]+=direction>0?Math.min(count,Math.min(state[5]-used(),limit(i)-value(i))):-Math.min(count,draft[i]);
+        confirm=false;rebuildWidgets();
     }
-    void button(int u,int v,int w,String s,Runnable r){addRenderableWidget(new HubButton(u,v,w,s,r));}
-
-    protected void init() {
-        x = (width - W) / 2; y = (height - H) / 2;
-        if (state == null) return;
-        for (int i = 0; i < 4; i++) {
-            int j = i;
-            button(8 + 82 * i, 25, 80, new String[]{"Chỉ số", "Cửu Tộc", "Passive", "Awakening"}[i], () -> {
-                if (j == 3) { returning = true; minecraft.setScreen(new com.awakenedmod.awakened.client.screen.CharacterScreen()); }
-                else { tab = j; inspect = 0; inspectTier = 0; rebuildWidgets(); }
+    void button(int x,int y,int w,int h,String title,boolean lit,boolean enabled,Runnable action){
+        Button b=new Button(x,y,w,h,Component.literal(title),btn->action.run(),message->message.get()){
+            protected void renderWidget(GuiGraphics g,int mx,int my,float t){
+                boolean hot=active&&isHoveredOrFocused();
+                cut(g,x,y,w,h,hot?GOLD:lit?JADE:active?LINE:0xff493d32);
+                cut(g,x+1,y+1,w-2,h-2,hot?0xff513922:lit?0xff143932:0xff27201b);
+                g.drawCenteredString(font,title,x+w/2,y+(h-8)/2,!active?0xff897f71:lit?JADE:hot?GOLD:PALE);
+            }
+        };
+        b.active=enabled;addRenderableWidget(b);
+    }
+    void btn(int x,int y,int w,String str,boolean on,Runnable a){button(x,y,w,17,str,false,on,a);}
+    protected void init(){
+        zoom=Math.min((width-4f)/W,(height-4f)/H);
+        left=(int)((width-W*zoom)/2);top=(int)((height-H*zoom)/2);
+        if(state==null)return;
+        if(epoch!=state[12]){epoch=state[12];Arrays.fill(draft,0);confirm=false;inspectTier=0;}
+        for(int i=0;i<5;i++){
+            int j=i;
+            button(158+61*i,11,59,18,tabs[i],i==tab,true,()->{
+                tab=j;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
             });
         }
-        if (tab == 0) {
-            for (int i = 0; i < 4; i++) {
-                int j = i;
-                if (state[5] > 0 && state[i == 3 ? 18 : 7 + i] < Sol.caps[i]) button(285, 68 + i * 22, 38, "+", () -> press(10 + j));
+        btn(49,165,60,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
+        var s=ClientPowerState.get();
+        if(tab==0){
+            for(int i=0;i<6;i++){
+                int j=i;
+                btn(420,51+23*i,18,"−",draft[i]>0,()->edit(j,-1));
+                btn(442,51+23*i,18,"+",value(i)<limit(i)&&state[5]>used(),()->edit(j,1));
             }
-            button(12, 192, 68, "Cỡ HUD", () -> compact = !compact);
-            button(84, 192, 134, state[29] > 0 ? "Hồi " + (state[29] + 3) / 4 + "s" : "Hồi 5 HP / 20 Hồi lực", () -> press(50));
-            button(222, 192, 106, "Tu Viện • NPC", () -> NpcScreen.open(4));
-        } else if (tab == 1) {
-            // 2 rows of race buttons: Row 1 (1..5), Row 2 (6..9)
-            for (int i = 1; i <= 5; i++) {
-                int j = i;
-                button(10 + (i - 1) * 64, 46, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; rebuildWidgets(); });
+            btn(159,271,112,confirm?"Dùng 1 mảnh tím":"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
+                if(confirm)send(epoch+",reset,0,0,0,0,0");confirm=!confirm;rebuildWidgets();
+            });
+            btn(321,271,52,"Hủy",confirm||used()>0,()->{confirm=false;Arrays.fill(draft,0);rebuildWidgets();});
+            button(377,271,85,17,"Áp dụng",true,used()>0&&!confirm,()->send(epoch+","+String.join(",",Arrays.stream(draft).mapToObj(String::valueOf).toList())));
+        }else if(tab==1){
+            for(int i=1;i<=3;i++){
+                int j=i;
+                button(171+98*(i-1),64,80,21,"C"+i+(i==tier()?" • Đang dùng":""),preview()==i,true,()->{inspectTier=j;rebuildWidgets();});
             }
-            for (int i = 6; i <= 9; i++) {
-                int j = i;
-                button(42 + (i - 6) * 64, 65, 62, shortNames[i], () -> { inspect = j; inspectTier = 0; rebuildWidgets(); });
+            btn(161,266,125,"Nhận lại Thánh Vật",state[20]==0,()->press(42));
+            if(tier()<3)btn(348,266,112,"Tiến hóa",state[20]==0&&(state[4]>=(tier()==1?12:25)||state[0]>=30*tier()),()->press(41));
+        }else if(tab==2){
+            var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+            if(power==null)return;
+            if(skill<0||skill>=power.abilityCount())skill=Math.max(0,s.activeSlot());
+            for(int i=0;i<Math.min(5,power.abilityCount());i++){
+                int j=i;
+                button(161,85+29*i,46,26,"   "+(i+1),skill==i,true,()->{skill=j;scroll=0;rebuildWidgets();});
             }
-            int r = inspect == 0 ? state[1] : inspect;
-            for (int t = 1; t <= 3; t++) {
-                int tt = t;
-                button(230 + (t - 1) * 33, 86, 31, "C" + t, () -> { inspectTier = tt; rebuildWidgets(); });
-            }
-            if (state[20] == 0 && inspect == 0) {
-                if (state[2] < 3) button(10, 193, 114, "Đổi tộc (" + (3 - state[2]) + ")", () -> minecraft.setScreen(new Choice(state[1])));
-                int curT = tierOf(state, state[1]);
-                if (curT < 3) {
-                    int needE = curT == 1 ? 4 : 8;
-                    boolean stageOk = curT == 1 ? (state[0] >= 30 || state[4] >= 12) : (state[0] >= 60 || state[4] >= 25);
-                    boolean ok = stageOk && state[21] >= needE;
-                    button(128, 193, 126, ok ? "Tiến Hóa C" + (curT + 1) : stageOk ? "Tiến Hóa C" + (curT + 1) + " (" + needE + " TC)" : "Cần Hồi " + (curT == 1 ? "I" : "II"), () -> press(41));
-                } else {
-                    button(128, 193, 126, "Đã Tối Thượng C3", () -> {});
-                }
-                button(258, 193, 72, "Thánh Vật", () -> press(42));
-            } else if (inspect > 0) {
-                button(100, 193, 140, "Về tộc đang dùng", () -> { inspect = 0; inspectTier = 0; rebuildWidgets(); });
-            }
-        } else if (tab == 2 && state[20] == 0) {
-            for (int i = 0; i < 2; i++) {
-                int j = i, n = state[i == 0 ? 15 : 17], y0 = 96 + i * 58;
-                if (n < 5 && state[6] > 0) button(12, y0, 36, "+", () -> press(20 + j));
-                if (n > 0) for (int a = 0; a < 2; a++) {
-                    int b = a;
-                    button(54 + 136 * a, y0, 132, (state[i == 0 ? 10 : 14] == a + 1 ? "• " : "") + new String[]{"Hồi Mạch", "Phản Kích", "Điều Tức", "Lướt Gió"}[i * 2 + a], () -> press(30 + 2 * j + b));
+            var a=power.ability(skill);
+            btn(327,266,133,"Chọn kỹ năng",a!=null&&s.masteryLevel()>=a.unlockLevel(),()->PacketDistributor.sendToServer(new com.awakenedmod.awakened.core.net.SetActiveSlotPayload(skill)));
+            btn(161,266,137,confirm?"Xác nhận Prestige":"Prestige",s.masteryLevel()>=PrestigeFormula.requiredLevel(s.prestige()),()->{
+                if(confirm)PacketDistributor.sendToServer(new com.awakenedmod.awakened.core.net.PrestigePayload(s.prestige()));
+                confirm=!confirm;rebuildWidgets();
+            });
+        }else if(tab==3){
+            for(int i=0;i<2;i++){
+                int j=i,n=state[i==0?15:17],x=164+i*152;
+                btn(x+22,151,92,"Nâng cấp",state[20]==0&&state[6]>0&&n<5,()->press(20+j));
+                for(int k=0;k<2;k++){
+                    int m=k;
+                    button(x+9,190+k*29,118,21,new String[]{"Hồi Mạch","Phản Kích","Điều Tức","Lướt Gió"}[2*i+k],state[i==0?10:14]==k+1,n>0&&state[20]==0,()->press(30+2*j+m));
                 }
             }
+        }else{
+            page=Math.clamp(page,0,Math.max(0,(team.length-3)/6));
+            btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
+            btn(219,266,25,">",team.length>8+page*6,()->{page++;rebuildWidgets();});
+            btn(297,266,165,"Quản lý • FTB Teams",true,()->{onClose();dev.ftb.mods.ftbteams.net.OpenGUIMessage.sendToServer();});
         }
     }
-
-    void label(GuiGraphics g, int h, String s, int c) { g.drawCenteredString(font, s, x + W / 2, y + h, c); }
-
-    public void render(GuiGraphics g, int mx, int my, float t) {
-        if (state == null) return;
-        g.fill(0, 0, width, height, 0x99060813);
-        Choice.cut(g,x,y,W,H,Choice.LINE);
-        Choice.cut(g,x+1,y+1,W-2,H-2,0xff1c1918);
-        for(int a:new int[]{x+4,x+W-5})for(int b:new int[]{y+4,y+H-5})Choice.gem(g,a,b,GOLD);
-        label(g, 9, "HỒ SƠ TRO TÀN     /     CẤP " + state[4], GOLD);
-        if (tab == 0) {
-
-            label(g, 50, "Điểm " + state[5] + "  •  +3 mỗi cấp  •  Hồi lực tối đa " + maxManaClient(state), GOLD);
-            for (int i = 0; i < 4; i++) {
-                g.drawString(font, new String[]{"Sinh lực   +1 HP", "Sức mạnh   +0.25 công", "Giáp   +0.5 giáp", "Trí lực   +4 Hồi lực"}[i] + "      " + state[i == 3 ? 18 : 7 + i] + " / " + Sol.caps[i], x + 18, y + 72 + i * 22, -1);
-            }
-            int r = Math.clamp(state[1], 1, 9);
-            label(g, 166, "Tộc: " + names[r] + " (" + tierTitles[r][tierOf(state, r) - 1] + ")   •   Tinh chất: " + state[21], 0xffb9bfdb);
-        } else if (tab == 1) {
-            int r = inspect == 0 ? Math.clamp(state[1], 1, 9) : inspect;
-            int ownTier = tierOf(state, r);
-            int showTier = inspectTier == 0 ? ownTier : inspectTier;
-            String mode = inspect == 0 ? "Đang dùng C" + ownTier : "Tra cứu";
-            g.drawString(font, names[r] + " • " + tierTitles[r][showTier - 1] + " (" + mode + ")", x + 12, y + 90, GOLD);
-            g.drawString(font, archetypes[r], x + 12, y + 106, 0xff9ad8ff);
-            g.drawWordWrap(font,Component.literal("C" + showTier + " • " + tierTraits[r][showTier - 1]), x + 12, y + 119, W-24,-1);
-            g.drawWordWrap(font, Component.literal("3D: " + visualDesc[r][showTier - 1]), x + 12, y + 141, W-24, 0xffd7c2f7);
-            label(g, 166, "Tinh chất "+state[21]+"  •  C2 cần 4  •  C3 cần 8", Choice.MUTED);
-            if (state[20] > 0) label(g, 179, "Đang giao tranh — tạm khóa đổi/tiến hóa", GOLD);
-        } else {
-            label(g, 50, "Đột phá " + state[6] + "   •   1 điểm mỗi 5 cấp", GOLD);
-            for (int i = 0; i < 2; i++) {
-                int n = state[i == 0 ? 15 : 17], cd = state[i == 0 ? 31 : 30], next = Math.min(5, n + 1);
-                label(g, 68 + i * 58, (i == 0 ? "Parry chuẩn" : "Né chuẩn") + "  " + n + "/5   •   Hồi " + (cd + 3) / 4 + "/3s", GOLD);
-                label(g, 81 + i * 58, i == 0 ? "HP " + n * 6 / 10.0 + " → " + next * 6 / 10.0 + "   /   Công " + n * 2 + " → " + next * 2 : "Thể lực " + n + " → " + next + "   /   Tốc " + (n + 1) + " → " + (next + 1) + "s", -1);
-            }
-            label(g, 186, state[20] > 0 ? "Đang giao tranh • khóa đổi" : "Dấu • là hiệu ứng đang lắp", GOLD);
-        }
-        for (var w : children()) if (w instanceof Button b) b.render(g, mx, my, t);
+    public void tick(){if(tab==4&&minecraft.player.tickCount%60==0)send("team");}
+    int preview(){return tab==1&&inspectTier>0?inspectTier:tier();}
+    static String num(double n){return String.format(Locale.ROOT,"%.2f",n).replaceAll("[.]?0+$","");}
+    void label(GuiGraphics g,int x,int y,String str,int col){g.drawString(font,str,x,y,col);}
+    void right(GuiGraphics g,int x,int y,String str,int col){label(g,x-font.width(str),y,str,col);}
+    void center(GuiGraphics g,int x,int y,String str,int col){g.drawCenteredString(font,str,x,y,col);}
+    void line(GuiGraphics g,int y,String title){
+        label(g,161,y,title,GOLD);int start=168+font.width(title);
+        g.fill(start,y+4,461,y+5,0xff695235);gem(g,459,y+4,JADE);
     }
+    void bar(GuiGraphics g,int x,int y,int w,double frac,double next,int col){
+        g.fill(x,y,x+w,y+5,0xff54422e);g.fill(x+1,y+1,x+w-1,y+4,0xff100f12);
+        int a=(int)((w-2)*Math.clamp(frac,0,1)),b=(int)((w-2)*Math.clamp(next,0,1));
+        if(b>a)g.fill(x+1+a,y+1,x+1+b,y+4,JADE);
+        g.fill(x+1,y+1,x+1+a,y+4,col);g.fill(x+1,y+1,x+1+a,y+2,0x50ffffff);
+        for(int i=9;i<w-2;i+=9)g.fill(x+i,y+1,x+i+1,y+4,0x55100e0c);
+    }
+    void meter(GuiGraphics g,int y,String name,double cur,double max,double add,int col){
+        label(g,16,y,name,col);
+        right(g,139,y,max<=0?"—":num(Math.floor(cur*10)/10)+"/"+num(max+add),add>0?JADE:PALE);
+        bar(g,16,y+10,123,max<=0?0:cur/(max+add),0,col);
+    }
+    void profile(GuiGraphics g){
+        var p=minecraft.player;var s=ClientPowerState.get();
+        var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+        var patch=EpicFightCapabilities.getEntityPatch(p,PlayerPatch.class);
+        cut(g,17,12,121,15,0xffd8bd88);
+        center(g,77,16,p.getGameProfile().getName(),0xff372416);
+        EclipseHud.disc(g,35,47,16,LINE);EclipseHud.disc(g,35,47,14,0xff172724);
+        center(g,35,43,""+state[4],GOLD);
+        label(g,56,36,"CẤP NHÂN VẬT",GOLD);
+        label(g,56,49,"Prestige "+state[38],MUTED);
+        g.fillGradient(13,65,142,162,0xff10191a,0xff29201a);
+        ring(g,77,112,43,0xff57412c);ring(g,77,112,39,0xff31453b);
+        for(int i=0;i<8;i++)gem(g,77+(int)Math.round(43*Math.cos(i*Math.PI/4)),112+(int)Math.round(43*Math.sin(i*Math.PI/4)),i%2==0?GOLD:JADE);
+        cut(g,40,154,75,5,LINE);
+        Choice.model(g,11,4,r(),preview(),rotation,hideArmor,34f);
+        center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
+        label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
+        center(g,77,200,power==null?"Chưa thức tỉnh":font.plainSubstrByWidth(power.displayName().getString(),120),GOLD);
+        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*Sol.stats[0].perPoint(),0xff4fb574);
+        meter(g,234,"Mana",s.infiniteStamina()?s.staminaMax():s.stamina(),s.awakened()?s.staminaMax():0,draft[3]*Sol.stats[3].perPoint(),0xff508aea);
+        meter(g,253,"Thể lực",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),0,0xffea963b);
+        meter(g,272,"EXP",s.skillXp(),s.skillXpForNext(),0,0xffe5b857);
+    }
+    void trainPage(GuiGraphics g,int mx,int my){
+        label(g,161,36,"RÈN LUYỆN",GOLD);
+        right(g,460,36,"Còn "+(state[5]-used())+" điểm",JADE);
+        var p=minecraft.player;
+        String[] desc={"+0,5 HP","+0,25 công","+0,5 giáp","+2,5 Mana","+0,25 Mana/s","+1,25%"};
+        for(int i=0;i<6;i++){
+            int y=49+i*23,base=state[Sol.slots[i]];
+            cut(g,159,y,304,21,0xff151313);
+            EclipseHud.disc(g,171,y+10,8,0xff493721);
+            EclipseHud.glyph(g,168,y+7,colors[i],icons[i]);
+            label(g,185,y+3,labels[i],PALE);label(g,260,y+3,desc[i],MUTED);
+            right(g,413,y+3,(draft[i]>0?base+" → ":"")+value(i)+"/"+limit(i),draft[i]>0?JADE:GOLD);
+            bar(g,185,y+14,228,base/(double)limit(i),value(i)/(double)limit(i),colors[i]);
+        }
+        line(g,193,"THUỘC TÍNH CHIẾN ĐẤU");
+        var s=ClientPowerState.get();
+        double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE),p.getAttributeValue(Attributes.ATTACK_SPEED),
+            s.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
+            p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)*100,p.getAttributeValue(Attributes.MOVEMENT_SPEED)*1000};
+        double[] delta={draft[1]*.25,0,draft[5]*1.25,draft[4]*.25*(r()==7&&tier()==3?2:1),draft[2]*.5,0,0,0};
+        String[] titles={"Công","Tốc đánh","Ma lực","Hồi Mana","Giáp","Độ cứng giáp","Kháng đẩy","Tốc độ"};
+        String[] units={"","/s","%","/s","","","%","%"};
+        for(int i=0;i<8;i++){
+            int x=160+i/4*153,y=206+i%4*13;
+            if(i%2==0)g.fill(x,y-2,x+148,y+10,0xff151313);
+            label(g,x+3,y,titles[i],MUTED);
+            String val=num(actual[i])+(delta[i]>0?" → "+num(actual[i]+delta[i]):"")+units[i];
+            right(g,x+145,y,val,delta[i]>0?JADE:PALE);
+        }
+        int room=0;for(int i=0;i<6;i++)room+=limit(i)-value(i);
+        String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
+        label(g,161,259,help,confirm?GOLD:MUTED);
+    }
+    void racePage(GuiGraphics g){
+        int t=preview(),cur=tier();
+        center(g,310,43,names[r()].toUpperCase(Locale.ROOT)+"   •   "+tierTitles[r()][t-1],GOLD);
+        line(g,97,t==cur?"ĐẶC TÍNH BỊ ĐỘNG":"XEM TRƯỚC • C"+t);
+        g.drawWordWrap(font,Component.literal(tierTraits[r()][t-1]),162,115,295,PALE);
 
-    public boolean isPauseScreen() { return false; }
-    public boolean shouldCloseOnEsc() { return true; }
-    public boolean keyPressed(int k, int s, int m) {
-        if (tab >= 0 && key.matches(k, s)) { onClose(); return true; }
-        return super.keyPressed(k, s, m);
+        line(g,161,"TIẾN HÓA");
+        if(cur<3){
+            label(g,162,184,"Tinh chất   "+state[21]+" / "+cur*4,PALE);
+            bar(g,162,198,296,state[21]/(4d*cur),0,GOLD);
+            label(g,162,216,"Cấp "+(cur==1?12:25)+" hoặc tiến trình "+Math.min(30*cur,state[0])+"/"+30*cur,MUTED);
+        }else label(g,162,213,"Đã đạt cấp tiến hóa cao nhất.",JADE);
+        if(state[20]>0)label(g,162,248,"Đang giao tranh • Tạm khóa tiến hóa",GOLD);
+    }
+    int scroll;
+    public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+        if(tab!=2)return super.mouseScrolled(x,y,horizontal,vertical);
+        var s=ClientPowerState.get();var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+        if(power==null||skill<0||skill>=power.abilityCount()||power.ability(skill)==null)return false;
+        int last=Math.max(0,font.split(power.ability(skill).description(),238).size()-7);
+        scroll=Math.clamp(scroll-(int)Math.signum(vertical),0,last);return true;
+    }
+    void skills(GuiGraphics g){
+        var s=ClientPowerState.get();var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+        if(power==null){center(g,310,140,"Chưa thức tỉnh năng lực",MUTED);return;}
+        line(g,39,"MASTERY   "+s.masteryLevel());
+        double need=MasteryFormula.progressForNext(s.masteryLevel());
+        bar(g,162,56,195,s.masteryProgress()/Math.max(1,need),0,0xff62bfa0);
+        right(g,460,54,num(s.masteryProgress())+" / "+num(need),PALE);
+        for(int i=0;i<Math.min(5,power.abilityCount());i++){
+            var a=power.ability(i);if(a==null)continue;
+            if(s.masteryLevel()<a.unlockLevel())EclipseHud.glyph(g,169,94+29*i,MUTED,28,34,34,127,119,119,127);
+            else g.blit(AbilityIcons.of(a.id()),165,90+29*i,0f,0f,16,16,16,16);
+            if(i==s.activeSlot())gem(g,208,98+i*29,GOLD);
+        }
+        if(skill<0||skill>=power.abilityCount())return;
+        var a=power.ability(skill);if(a==null)return;
+        label(g,220,86,font.plainSubstrByWidth(a.displayName(minecraft.player).getString(),238),GOLD);
+        var lines=font.split(a.description(),238);
+        int skip=Math.min(Math.max(0,lines.size()-7),scroll);
+        for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,101+(i-skip)*10,PALE);
+        if(lines.size()>7)label(g,445,171,"↕",GOLD);
+        label(g,220,181,"Tiêu hao   "+a.costLabel(minecraft.player),JADE);
+        label(g,220,197,"Hồi còn   "+num(s.cooldownLeft(skill)/20d)+"s    •    Mastery "+a.unlockLevel(),MUTED);
+        label(g,220,214,"Alt + 1–5 chọn   •   R thi triển",GOLD);
+        g.drawWordWrap(font,Component.literal(confirm?"Mastery sẽ giảm. Kỹ năng trên mốc mới sẽ bị khóa lại. Xác nhận để tiếp tục.":"Prestige "+s.prestige()+"   •   Cần Mastery "+PrestigeFormula.requiredLevel(s.prestige())+"   •   +4 điểm Awakening, +1 vật lý"),161,237,299,confirm?GOLD:MUTED);
+    }
+    void passive(GuiGraphics g){
+        line(g,40,"ĐỘT PHÁ   •   "+state[6]+" điểm");
+        center(g,310,58,"Nhận 1 điểm mỗi "+state[13]+" cấp",MUTED);
+        g.fill(232,82,385,83,LINE);gem(g,308,82,GOLD);
+        for(int i=0;i<2;i++){
+            int x=232+i*152,n=state[i==0?15:17],next=Math.min(5,n+1);
+            g.fill(x,82,x+1,96,LINE);gem(g,x,95,JADE);
+            center(g,x,104,(i==0?"ĐỠ CHUẨN":"NÉ CHUẨN")+"   "+n+"/5",GOLD);
+            center(g,x,120,i==0?"HP "+num(n*.6)+" → "+num(next*.6):"Thể lực "+n+" → "+next,PALE);
+            center(g,x,134,i==0?"Công "+2*n+" → "+2*next:"Tốc độ "+(n+1)+" → "+(next+1)+"s",MUTED);
+            g.fill(x,169,x+1,190,LINE);gem(g,x,178,JADE);
+        }
+        center(g,310,265,state[20]>0?"Đang giao tranh • Tạm khóa thay đổi":"Viền xanh ngọc đánh dấu nội tại đang dùng",JADE);
+    }
+    void party(GuiGraphics g){
+        if(team.length<2){label(g,164,52,"Đang tải tổ đội…",MUTED);return;}
+        line(g,42,font.plainSubstrByWidth(team[1],175)+"   •   "+(team.length-2)+" thành viên");
+        for(int i=0;i<6&&i+2+page*6<team.length;i++){
+            String[] row=team[i+2+page*6].split(",");
+            int y=64+32*i;
+            cut(g,160,y,301,29,0xff151313);
+            var info=minecraft.getConnection().getPlayerInfo(UUID.fromString(row[0]));
+            if(info!=null)net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g,info.getSkin(),165,y+5,19);
+            label(g,191,y+5,row[1],PALE);
+            if(row.length==6){
+                label(g,191,y+16,"Cấp "+row[2]+"   "+names[Integer.parseInt(row[3])],MUTED);
+                right(g,453,y+5,row[4]+"/"+row[5]+" HP",JADE);
+                bar(g,337,y+17,116,Double.parseDouble(row[4])/Math.max(1,Double.parseDouble(row[5])),0,0xff51ae72);
+            }else right(g,453,y+9,"Ngoại tuyến",MUTED);
+        }
+        center(g,202,271,""+(page+1),GOLD);
+    }
+    int ux(double a){return (int)((a-left)/zoom);}
+    int uy(double b){return (int)((b-top)/zoom);}
+    public void render(GuiGraphics g,int mx,int my,float t){
+        if(state==null||state[1]==0)return;
+        g.fill(0,0,width,height,0xc309090d);
+        g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(zoom,zoom,1);
+        cut(g,0,0,W,H,INK);cut(g,2,2,W-4,H-4,LINE);cut(g,3,3,W-6,H-6,0xff221d19);
+        for(int x:new int[]{6,152}){
+            int w=x==6?144:318;
+            cut(g,x,6,w,H-12,0xff7f603a);cut(g,x+1,7,w-2,H-14,0xff1c1918);
+            for(int u:new int[]{x,x+w-1})for(int v:new int[]{6,H-7}){
+                gem(g,u,v,GOLD);
+                for(int j=1;j<=4;j++)gem(g,u+(u==x?1:-1)*j*6,v+(j%2==0?1:-1),j%2==0?0xff367359:0xff21503e);
+            }
+        }
+        profile(g);
+        if(tab==0)trainPage(g,ux(mx),uy(my));
+        for(var w:children())if(w instanceof Button b)b.render(g,ux(mx),uy(my),t);
+        switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);}
+        g.pose().popPose();
+        if(tab==0&&ux(mx)>=160&&ux(mx)<461&&uy(my)>=204&&uy(my)<256){
+            int i=(uy(my)-204)/13+(ux(mx)>=313?4:0);
+            var p=minecraft.player;
+            var attribute=switch(i){
+                case 0->Attributes.ATTACK_DAMAGE;case 1->Attributes.ATTACK_SPEED;
+                case 4->Attributes.ARMOR;case 5->Attributes.ARMOR_TOUGHNESS;
+                case 6->Attributes.KNOCKBACK_RESISTANCE;case 7->Attributes.MOVEMENT_SPEED;default->null;};
+            var details=new ArrayList<Component>();
+            if(attribute!=null&&p.getAttribute(attribute)!=null){
+                var inst=p.getAttribute(attribute);
+                details.add(Component.literal("Cơ bản   "+num(inst.getBaseValue())));
+                for(var mod:inst.getModifiers()){
+                    String src=mod.id().getNamespace().equals("solrpg")?"Tộc và rèn luyện":mod.id().getPath().replace('_',' ');
+                    boolean pct=mod.operation()!=net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+                    details.add(Component.literal(src+"   "+num(mod.amount()*(pct?100:1))+(pct?"%":"")));
+                }
+            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +1,25% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
+            g.renderComponentTooltip(font,details,mx,my);
+        }
+    }
+    public boolean mouseClicked(double a,double b,int k){
+        if(k==0&&ux(a)>12&&ux(a)<143&&uy(b)>64&&uy(b)<163){dragging=true;return true;}
+        return super.mouseClicked(ux(a),uy(b),k);
+    }
+    public boolean mouseReleased(double a,double b,int k){dragging=false;return super.mouseReleased(ux(a),uy(b),k);}
+    public boolean mouseDragged(double a,double b,int k,double dx,double dy){
+        if(dragging){rotation+=dx*2/zoom;return true;}return super.mouseDragged(ux(a),uy(b),k,dx/zoom,dy/zoom);
+    }
+    public boolean isPauseScreen(){return false;}
+    public boolean keyPressed(int k,int scan,int mods){
+        if(key.matches(k,scan)){onClose();return true;}return super.keyPressed(k,scan,mods);
     }
 }

@@ -37,7 +37,7 @@ class Choice extends Screen {
  final int original;
  int x,y,pick;
  float rotation=-16;
- boolean dragging;
+ boolean dragging,confirming;
  Button accept;
  Choice(int current){
   super(Component.literal(current<0?"Độ khó thế giới":"Khế ước Cửu Tộc"));
@@ -45,17 +45,16 @@ class Choice extends Screen {
  }
  private int tier(){return original==0?1:Panel.tierOf(Panel.state,pick);}
  private void choose(int id){
-  pick=id;accept.active=pick!=original;
+  confirming=false;pick=id;accept.active=pick!=original;
   accept.setMessage(Component.literal(races?(pick==original?"Đang sử dụng":"Chọn "+Panel.names[pick]):"Xác nhận độ khó"));
  }
  private void commit(){
-  if(!races){minecraft.player.connection.sendCommand("astra "+pick);return;}
+  if(!races){NpcScreen.send(100+pick);return;}
   var st=Panel.state;
   if(st==null||st[1]!=original||pick==original)return;
-  if(original>0&&(st[20]>0||st[2]>=3)){
-   minecraft.player.displayClientMessage(Component.literal("Chưa thể đổi tộc."),true);onClose();return;
-  }
-  minecraft.player.connection.sendCommand("trigger choice set "+((st[12]+1)*100+(original==0?60:70)+pick));
+  if(original!=0)return;
+  if(!confirming){confirming=true;accept.setMessage(Component.literal("Xác nhận vĩnh viễn"));return;}
+  NpcScreen.send(200+((st[12]+1)*100+60+pick));
  }
  protected void init(){
   x=(width-W)/2;y=(height-H)/2;
@@ -66,7 +65,6 @@ class Choice extends Screen {
   }
   accept=addRenderableWidget(new Tile(x+128,y+184,171,22,0,"Chọn",this::commit));
   choose(pick);
-  if(original>0)addRenderableWidget(new Tile(x+13,y+184,107,22,-1,"Trở về",this::onClose));
  }
  private final class Tile extends Button {
   final int id;
@@ -110,6 +108,27 @@ class Choice extends Screen {
    g.fill(u,v,u+1,v+1,c);
   }
  }
+ static void model(GuiGraphics g,int x,int y,int pick,int t,float rotation,boolean hide,float size){
+   int cx=x+66;
+   var p=Minecraft.getInstance().player;if(p==null)return;
+   float body=p.yBodyRot,head=p.yHeadRot,old=p.yHeadRotO,turn=p.getYRot(),tilt=p.getXRot();
+
+   float factor=switch(pick){case 3->.85f;case 5->1+.06f*t;case 7->t==1?1.02f:t==2?1.04f:1.05f;case 9->t==1?1.03f:t==2?1.07f:1.12f;default->1f;};
+   g.enableScissor(x+14,y+40,x+118,y+159);
+   var armor=p.getInventory().armor;
+   var copy=new java.util.ArrayList<>(armor);
+   try{
+    if(hide)java.util.Collections.fill(armor,net.minecraft.world.item.ItemStack.EMPTY);
+    RaceVisualLayer.previewRace=pick;RaceVisualLayer.previewTier=t;
+    p.yBodyRot=p.yHeadRot=p.yHeadRotO=180;p.setYRot(180);p.setXRot(0);
+    var q=new org.joml.Quaternionf().rotationZ((float)Math.PI).rotateY((float)Math.toRadians(rotation));
+    net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g,cx,y+151,size*factor/p.getScale(),new org.joml.Vector3f(),q,null,p);
+   }finally{
+    if(hide)java.util.Collections.copy(armor,copy);
+    RaceVisualLayer.previewRace=RaceVisualLayer.previewTier=0;
+    p.yBodyRot=body;p.yHeadRot=head;p.yHeadRotO=old;p.setYRot(turn);p.setXRot(tilt);g.disableScissor();
+   }
+ }
  void portrait(GuiGraphics g){
   int cx=x+66,cy=y+103;
   cut(g,x+12,y+38,108,142,LINE);cut(g,x+13,y+39,106,140,INK);
@@ -124,20 +143,7 @@ class Choice extends Screen {
    cut(g,cx-35,y+149,70,8,0xff53402e);cut(g,cx-31,y+148,62,6,0xffab8451);
    cut(g,cx-28,y+148,56,5,0xff292421);
    g.drawCenteredString(font,"↔  Kéo để xoay",cx,y+165,MUTED);
-   var p=minecraft.player;if(p==null)return;
-   float body=p.yBodyRot,head=p.yHeadRot,old=p.yHeadRotO,turn=p.getYRot(),tilt=p.getXRot();
-   int t=tier();
-   float factor=switch(pick){case 3->.85f;case 5->1+.06f*t;case 7->t==1?1.02f:t==2?1.04f:1.05f;case 9->t==1?1.03f:t==2?1.07f:1.12f;default->1f;};
-   g.enableScissor(x+14,y+40,x+118,y+159);
-   try{
-    RaceVisualLayer.previewRace=pick;RaceVisualLayer.previewTier=t;
-    p.yBodyRot=p.yHeadRot=p.yHeadRotO=180;p.setYRot(180);p.setXRot(0);
-    var q=new org.joml.Quaternionf().rotationZ((float)Math.PI).rotateY((float)Math.toRadians(rotation));
-    net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g,cx,y+151,46f*factor/p.getScale(),new org.joml.Vector3f(),q,null,p);
-   }finally{
-    RaceVisualLayer.previewRace=RaceVisualLayer.previewTier=0;
-    p.yBodyRot=body;p.yHeadRot=head;p.yHeadRotO=old;p.setYRot(turn);p.setXRot(tilt);g.disableScissor();
-   }
+   model(g,x,y,pick,tier(),rotation,false,46f);
   }else{
    int tint=colors[pick];
    for(int k=0;k<16;k++){
@@ -164,7 +170,7 @@ class Choice extends Screen {
   g.drawString(font,"THRONE OF SOL",x+14,y+16,GOLD);
   String title=races?"KHẾ ƯỚC CỬU TỘC":"ĐỘ KHÓ THẾ GIỚI";
   g.drawString(font,title,x+128,y+16,PALE);
-  g.drawString(font,original>0?"ĐỔI TỘC":races?"02 / 02":"01 / 02",x+258,y+16,JADE);
+  g.drawString(font,races?"02 / 02":"01 / 02",x+258,y+16,JADE);
   g.fill(x+13,y+30,x+299,y+31,LINE);gem(g,x+123,y+30,GOLD);
   portrait(g);
   if(races){
@@ -172,11 +178,11 @@ class Choice extends Screen {
    g.drawString(font,Panel.tierTitles[pick][t-1],x+128,y+130,GOLD);
    String info=Panel.tierTraits[pick][t-1].replace("Scale ","Cỡ ").replace("Hồi Hồi lực","Hồi lực");
    g.drawWordWrap(font,Component.literal(info),x+128,y+143,171,PALE);
-   g.drawString(font,original>0?"Còn "+(3-Panel.state[2])+" lượt đổi":"Có thể đổi thêm 2 lần",x+128,y+172,MUTED);
+   g.drawString(font,confirming?"Không thể đổi sau khi chọn!":"Chọn một lần cho nhân vật.",x+128,y+172,MUTED);
   }else{
    g.drawString(font,hints[pick],x+128,y+153,PALE);
    g.drawString(font,"Chọn một lần cho cả thế giới.",x+128,y+169,GOLD);
-   g.drawCenteredString(font,"/astra để mở lại",x+66,y+191,MUTED);
+   g.drawCenteredString(font,"Chọn độ khó",x+66,y+191,MUTED);
   }
   for(var w:children())if(w instanceof Button b)b.render(g,mx,my,tick);
  }

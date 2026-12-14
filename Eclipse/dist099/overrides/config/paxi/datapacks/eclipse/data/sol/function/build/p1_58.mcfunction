@@ -18,9 +18,6 @@ setblock ~0 ~-90 ~-84 chiseled_tuff
 summon text_display ~0 ~-88.4 ~-84 {alignment:"center",billboard:"center",text:'{"text":"Đánh thức Hộ Vệ","color":"gold"}'}
 summon interaction ~0 ~-90 ~-84 {Tags:["retry1"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon marker ~0 ~1 ~7 {Tags:["port1"]}
-setblock ~5 ~1 ~9 lodestone
-summon text_display ~5 ~2.6 ~9 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~5 ~1 ~9 {Tags:["back"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon magma_cube ~-25 ~1 ~-10 {PersistenceRequired:1b,Tags:["fauna1_0"],CustomName:'{"text":"Bọt lưu huỳnh"}'}
 summon blaze ~28 ~1 ~-26 {PersistenceRequired:1b,Tags:["fauna1_1"],CustomName:'{"text":"Tinh linh hơi đồng"}'}
 setblock ~-11 ~1 ~-60 polished_blackstone_bricks

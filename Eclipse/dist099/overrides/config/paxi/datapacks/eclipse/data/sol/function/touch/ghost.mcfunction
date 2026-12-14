@@ -1,1 +1,1 @@
-execute if score @s td matches 80.. run tellraw @s {"text":"Bóng Cũ • Đừng rút kiếm với ta. Ta chỉ là phần ký ức hắn vứt lại trước khi bước lên ngai — phần duy nhất còn nhớ rằng ánh sáng sinh ra để chia sẻ, không phải để cất vào kho. Đi qua cửa bắc đi. Dọc đường có bốn Vọng Âm hắn giấu kỹ nhất. Đọc hết chúng trước khi đối diện hắn, để lưỡi kiếm của ngươi không run tay.","color":"aqua"}
+# Handled by the quest interface.

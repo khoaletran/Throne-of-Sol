@@ -175,13 +175,7 @@ summon marker ~0 ~1 ~-107 {Tags:["court0"]}
 setblock ~0 ~1 ~-84 chiseled_tuff
 summon text_display ~0 ~2.6 ~-84 {alignment:"center",billboard:"center",text:'{"text":"Đánh thức Hộ Vệ","color":"gold"}'}
 summon interaction ~0 ~1 ~-84 {Tags:["retry0"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
-setblock ~8 ~1 ~-86 lodestone
-summon text_display ~8 ~2.6 ~-86 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~8 ~1 ~-86 {Tags:["back"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon marker ~0 ~1 ~7 {Tags:["port0"]}
-setblock ~5 ~1 ~9 lodestone
-summon text_display ~5 ~2.6 ~9 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~5 ~1 ~9 {Tags:["back"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon armadillo ~-25 ~1 ~-10 {PersistenceRequired:1b,Tags:["fauna0_0"],CustomName:'{"text":"Tê tê đá xám"}'}
 summon silverfish ~28 ~1 ~-26 {PersistenceRequired:1b,Tags:["fauna0_1"],CustomName:'{"text":"Mọt hố va chạm"}'}
 setblock ~-11 ~1 ~-71 deepslate_tiles

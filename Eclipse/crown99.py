@@ -7,7 +7,8 @@ mods99={
  'mowzies-mobs':(250498,7760267),'mutant-monsters':(852665,7232511),'puzzles-lib':(495476,9331322),
  'bosses-of-mass-destruction-forge':(941573,8448640),'cerbons-api':(955605,6483943),'cloth-config':(348521,10271212),
  'accessories':(938917,9216447),
- 'sodium':(394468,10139633),'ferritecore':(429235,7524151),'modernfix':(790626,9861439),'entityculling':(448233,10144400),
+ 'sodium':(394468,6382651),'irisshaders':(455508,6661598),'ferritecore':(429235,7524151),'modernfix':(790626,9861439),'entityculling':(448233,10144400),
+ 'fancymenu':(367706,10203525),'konkrete':(410295,5453385),'melody':(938643,5453382),
  'patchouli':(306770,7730942),'travelers-titles-neoforge':(1015155,6294123),'cinematic-dialogue':(1763398,9355234)}
 links99=''
 for slug,(pid,fid) in mods99.items():

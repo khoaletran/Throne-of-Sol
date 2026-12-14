@@ -5,7 +5,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.*;
 import net.minecraft.core.*;
-import net.minecraft.core.particles.ParticleTypes;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.*;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +36,66 @@ final class Routes {
   placed.ifPresent(s->{if(s instanceof MutableWaystone m){m.setName(Component.literal(name));m.setVisibility(WaystoneVisibility.ACTIVATION);}});
   return placed.isPresent();
  }
+ static final Queue<net.minecraft.world.level.ChunkPos> villages=new ArrayDeque<>();
+ static final Set<Long> checked=new HashSet<>();
+ static boolean village(ServerLevel l,net.minecraft.world.level.levelgen.structure.Structure structure){
+  return l.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder(structure).is(net.minecraft.tags.StructureTags.VILLAGE);
+ }
+ static BlockPos villageStone(ServerLevel l,net.minecraft.world.level.chunk.ChunkAccess chunk){
+  for(var start:chunk.getAllStarts().values()){
+   if(!start.isValid()||!village(l,start.getStructure()))continue;
+   var bounds=start.getBoundingBox();
+   var old=WaystonesAPI.getAllWaystones(l.getServer()).filter(w->w.getDimension().equals(l.dimension())&&
+      w.getPos().getX()>=bounds.minX()&&w.getPos().getX()<=bounds.maxX()&&
+      w.getPos().getZ()>=bounds.minZ()&&w.getPos().getZ()<=bounds.maxZ()).findFirst();
+   if(old.isPresent())return old.get().getPos().below();
+   var center=start.getPieces().getFirst().getBoundingBox().getCenter();
+   for(int radius=2;radius<=26;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+    if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
+    var pos=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,center.offset(dx,0,dz));
+    if(!l.getWorldBorder().isWithinBounds(pos)||Math.abs(pos.getY()-center.getY())>12)continue;
+    var ground=l.getBlockState(pos.below());
+    if(!(ground.is(Blocks.GRASS_BLOCK)||ground.is(Blocks.SAND)||ground.is(Blocks.DIRT)||ground.is(Blocks.SNOW_BLOCK)||ground.is(Blocks.STONE)||ground.is(Blocks.TERRACOTTA)||ground.is(Blocks.COARSE_DIRT)))continue;
+    if(!safe(l,pos))continue;
+    if(stone(l,pos,"Làng Hạ giới • "+pos.getX()+", "+pos.getZ()))return pos;
+   }
+  }
+  return null;
+ }
+ static BlockPos destination;
+ static long retry;
+ static void villageExit(ServerPlayer p){
+  var l=p.server.overworld();
+  if(destination==null){
+   if(l.getGameTime()<retry)return;
+   retry=l.getGameTime()+400;
+   BlockPos pos=l.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE,BlockPos.ZERO,100,false);
+   if(pos==null)return;
+   destination=villageStone(l,l.getChunkAt(pos));
+   if(destination==null)return;
+  }
+  var pos=destination;
+  var entry=WaystonesAPI.getWaystoneAt(l,pos);
+  if(entry.isEmpty()){destination=null;return;}
+  var w=entry.get();
+  if(!WaystonesAPI.isWaystoneActivated(p,w))WaystonesAPI.activateWaystone(p,w);
+ }
  static void install(){
+  NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{
+   destination=null;retry=0;checked.clear();villages.clear();
+  });
+  NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e)->{
+   if(e.getLevel() instanceof ServerLevel l&&l.dimension()==Level.OVERWORLD){
+    var chunk=e.getChunk();
+    if(!chunk.getAllStarts().isEmpty()&&chunk.getAllStarts().keySet().stream().anyMatch(k->village(l,k)))villages.add(chunk.getPos());
+   }
+  });
+  NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{
+   if(villages.isEmpty())return;
+   var l=e.getServer().overworld();var c=villages.poll();
+   var chunk=l.getChunkSource().getChunkNow(c.x,c.z);
+   if(chunk!=null&&!checked.contains(c.toLong())&&villageStone(l,chunk)!=null)checked.add(c.toLong());
+  });
   NeoForge.EVENT_BUS.addListener(Routes::tick);
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e)->{
    if(!e.getPlayer().isCreative()&&e.getLevel() instanceof ServerLevel l
@@ -147,18 +206,119 @@ final class Routes {
   }
   if(saved&&val(p,"attempt")>=4)p.removeTag("trLand"+i);
  }
+ // Old saves contain paired interaction and text entities. Only retire intact generated pairs.
+ static void retirePlaques(ServerPlayer p,ServerLevel level){
+  for(var old:level.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,p.getBoundingBox().inflate(48))){
+   String tag=old.getTags().stream().filter(k->k.matches("guide|train|archive|enter97|leave97|back|last|gate[0-7]")).findFirst().orElse(null);
+   if(tag==null||!old.isInvulnerable())continue;
+   var labels=level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,old.getBoundingBox().inflate(2),
+       display->display.distanceToSqr(old.getX(),old.getY()+1.6,old.getZ())<.02);
+   if(labels.isEmpty())continue;
+   var pos=old.blockPosition();
+   var block=switch(tag){
+    case "guide"->Blocks.AIR;case "archive"->Blocks.LECTERN;case "train"->Blocks.SMITHING_TABLE;
+    case "last"->Blocks.CHISELED_TUFF;case "back","leave97","enter97"->Blocks.LODESTONE;
+    default->Blocks.GRAY_STAINED_GLASS;
+   };
+   if(block!=Blocks.AIR&&level.getBlockState(pos).is(block)&&!level.getBlockState(pos).hasProperty(net.minecraft.world.level.block.LecternBlock.HAS_BOOK))
+      level.removeBlock(pos,false);
+   if(block==Blocks.LECTERN&&level.getBlockState(pos).is(block)&&!level.getBlockState(pos).getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK))level.removeBlock(pos,false);
+   labels.forEach(net.minecraft.world.entity.Entity::discard);old.discard();
+  }
+ }
+ static void activate(ServerPlayer p,ServerLevel l,BlockPos pos){
+  WaystonesAPI.getWaystoneAt(l,pos).ifPresent(w->{
+   if(!WaystonesAPI.isWaystoneActivated(p,w))WaystonesAPI.activateWaystone(p,w);
+  });
+ }
+ static BlockPos marked(ServerPlayer p,String tag,BlockPos fallback){
+  var actors=p.serverLevel().getEntities(p,p.getBoundingBox().inflate(116),e->e.getTags().contains(tag));
+  return actors.isEmpty()?fallback:actors.getFirst().blockPosition();
+ }
+ static void warpToOverworldKael(ServerPlayer p){
+  villageExit(p);
+  var l=p.server.overworld();
+  if(destination==null){
+   p.sendSystemMessage(Component.literal("Đang dò tìm Làng Hạ giới, thử lại sau vài giây hoặc dùng Waystone ở phía nam Tu Viện."));
+   return;
+  }
+  p.teleportTo(l,destination.getX()+0.5,destination.getY(),destination.getZ()+2.5,Set.of(),180f,0f);
+  p.fallDistance=0;
+  TrainingGround.ensureKael(p,l,destination);
+  p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới — Gặp Thầy Kael để tập chiến đấu!"));
+ }
+ static BlockPos objective(ServerPlayer p,int td){
+  var l=p.serverLevel();
+  String dim=l.dimension().location().toString();
+  if(td<0||td>=81)return null;
+  int i=td/10,s=td%10;
+  if(dim.equals("sol:tuvien")){
+   if(td==0||td==80)return new BlockPos(0,121,-4);
+   if(td==1)return new BlockPos(3,121,7);
+   if(s<=1)return new BlockPos(2,121,-2);
+   if(s==4)return null;
+   return new BlockPos(3,121,7);
+  }
+  if(td==1&&same(l,7))return marked(p,"kael",destination);
+  if(td==80&&dim.equals("sol:nhat")){
+   for(int k=0;k<4;k++)if(!p.getTags().contains("echo99_"+k))return marked(p,"s8_"+k,null);
+   return marked(p,"solar",null);
+  }
+  if(td>=2&&td<80&&same(l,7)&&(s==2||s==3)){
+   int[] xy=Sol.RUINS[i];
+   var b=marked(p,"call"+i,new BlockPos(xy[0],p.getBlockY(),xy[1]));
+   return s==3?marked(p,"warden"+i,b):b;
+  }
+  if(s==4&&same(l,7))return null;
+  if(td<80&&s>=5&&same(l,i)){
+   var b=temple(i);
+   if(s==5&&val(p,"trail")==i+1&&val(p,"direct")==0&&world(i,"built").get()==1)return town(i);
+   if(s==5&&!p.getTags().contains("trTemple"+i))return b;
+   String tag=s<8?"s"+i+"_"+(s-5):s==8?"ans"+i+"_1":"retry"+i;
+   return marked(p,tag,b);
+  }
+  return WaystonesAPI.getAllWaystones(p.server).filter(w->w.getDimension().equals(l.dimension())&&WaystonesAPI.isWaystoneActivated(p,w))
+    .map(w->w.getPos().below()).min(Comparator.comparingDouble(b->b.distSqr(p.blockPosition()))).orElse(null);
+ }
+ static final Map<ServerPlayer,String> pins=new WeakHashMap<>();
+ static void point(ServerPlayer p){
+  int td=val(p,"td");
+  var b=objective(p,td);
+  String msg="@pin|"+p.level().dimension().location()+"|"+td+"|"+val(p,"direct")+"|"+val(p,"trail")+(b==null?"":"|"+b.getX()+"|"+b.getY()+"|"+b.getZ());
+  if(!msg.equals(pins.put(p,msg))||p.tickCount%60==0)
+    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync(msg));
+ }
  static void tick(PlayerTickEvent.Post e){
   if(!(e.getEntity() instanceof ServerPlayer p)||WorldRules.mode==0||p.tickCount%10!=0||!p.isAlive()||p.getScoreboard().getObjective("voyage")==null)return;
   var l=p.serverLevel();
-  if(l.dimension().location().toString().equals("sol:tuvien")&&p.distanceToSqr(0,121,7)<1600&&world(9,"built").get()==0){
-   if(stone(l,new BlockPos(3,121,7),"Tu viện Thái Dương"))world(9,"built").set(1);
+  point(p);
+  if(p.tickCount%40==0)retirePlaques(p,l);
+  if(l.dimension().location().toString().equals("sol:tuvien")&&p.tickCount%20==0&&WorldRules.score("#ready").get()==1){
+   BlockPos abbey=new BlockPos(3,121,7);
+   if(stone(l,abbey,"Tu Viện Quang Miện")){
+    activate(p,l,abbey);
+    villageExit(p);
+   }
+  }
+  boolean abbey=l.dimension().location().toString().equals("sol:tuvien");
+  if(!abbey)p.removeTag("solAbbeyArrival");
+  if(abbey&&WorldRules.score("#ready").get()==1&&p.addTag("solAbbeyArrival")){
+   int stage=val(p,"td"),planet=stage/10;
+   if(stage>=2&&stage<80){
+    if(stage%10==2||stage%10==3)Sol.cmd(p,"function sol:seal"+planet);
+    if(stage%10==4||stage%10>=5&&!p.getTags().contains("trTemple"+planet)&&!p.getTags().contains("trTown"+planet))Sol.cmd(p,"function sol:key"+planet);
+   }
+  }
+  if(same(l,7)){
+   if(destination==null)villageExit(p);
+   if(destination!=null&&p.blockPosition().closerThan(destination,96))TrainingGround.ensureKael(p,l,destination);
   }
   int i=val(p,"voyage")-1;
   if(i>=0&&i<8){
    var n=Sol.score(p,"attempt");
    if(val(p,"td")<10*i+5||n.get()>=24){
     Sol.score(p,"voyage").set(0);n.set(0);
-    p.sendSystemMessage(Component.literal("Chưa tìm được điểm đáp an toàn. Chạm lại cổng tại Tu viện."));return;
+    p.sendSystemMessage(Component.literal("Chưa tìm được điểm đáp an toàn. Về Tu Viện nhận lại Chìa Cổng."));return;
    }
    n.set(n.get()+1);prepare(p,i,level(p,i));return;
   }
@@ -167,12 +327,5 @@ final class Routes {
   if(p.getTags().contains("trTemple"+i)&&p.blockPosition().closerThan(temple(i),5)){
    Sol.score(p,"trail").set(0);return;
   }
-  boolean via=val(p,"direct")==0;
-  var b=via?town(i):temple(i);
-  double dx=b.getX()+.5-p.getX(),dz=b.getZ()+.5-p.getZ(),d=Math.hypot(dx,dz);
-  p.displayClientMessage(Component.literal((via?towns[i]:"Đền "+worlds[i])+" • "+Math.round(d)+" m  "+(dz<0?"Bắc":"Nam")+(dx<0?" Tây":" Đông")+"  X "+b.getX()+" Z "+b.getZ()),true);
-  if(d>1)for(int k=1;k<=5;k++)l.sendParticles(p,ParticleTypes.END_ROD,true,p.getX()+dx*k/d,p.getY()+1,p.getZ()+dz*k/d,1,0,0,0,0);
-  if(d<85)for(int k=2;k<25;k++)l.sendParticles(p,ParticleTypes.END_ROD,true,b.getX()+.5,b.getY()+k,b.getZ()+.5,1,.03,.1,.03,0);
  }
 }
-

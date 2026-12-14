@@ -1,2 +1,1 @@
 tellraw @s {"text":"Thư của Miên (8/8) • Mẹ ơi, con về tới Trái Đất rồi! Con nhìn thấy tán cây cổ thụ gần làng mình rồi. Nhưng một người áo vàng đứng ngay trước cửa cổng, bảo rằng nếu con không đi theo ông ấy vào Tu Viện thì ngoài này sẽ chẳng còn ngày mai nữa. Con không tin ông ấy. Nếu có ai nhặt được bức thư này: đừng để hắn thắp đủ tám ngọn đèn.","color":"aqua"}
-tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

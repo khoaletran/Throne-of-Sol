@@ -1919,9 +1919,6 @@ fill ~-18 ~1 ~-18 ~-14 ~2 ~-18 deepslate_tiles
 setblock ~-16 ~2 ~-18 gold_block
 fill ~-18 ~1 ~-19 ~-14 ~3 ~-19 deepslate_tiles
 setblock ~-16 ~3 ~-19 gold_block
-setblock ~-16 ~4 ~-20 gray_stained_glass
-summon text_display ~-16 ~5.6 ~-20 {alignment:"center",billboard:"center",text:'{"text":"1 • Sao Thủy","color":"gold"}'}
-summon interaction ~-16 ~4 ~-20 {Tags:["gate0"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-20 ~1 ~-21 ~-20 ~4 ~-21 polished_blackstone_bricks
 setblock ~-20 ~5 ~-21 soul_lantern
 fill ~-12 ~1 ~-21 ~-12 ~4 ~-21 polished_blackstone_bricks
@@ -2636,9 +2633,6 @@ fill ~14 ~1 ~-18 ~18 ~2 ~-18 deepslate_tiles
 setblock ~16 ~2 ~-18 gold_block
 fill ~14 ~1 ~-19 ~18 ~3 ~-19 deepslate_tiles
 setblock ~16 ~3 ~-19 gold_block
-setblock ~16 ~4 ~-20 gray_stained_glass
-summon text_display ~16 ~5.6 ~-20 {alignment:"center",billboard:"center",text:'{"text":"2 • Sao Kim","color":"gold"}'}
-summon interaction ~16 ~4 ~-20 {Tags:["gate1"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~12 ~1 ~-21 ~12 ~4 ~-21 polished_blackstone_bricks
 setblock ~12 ~5 ~-21 soul_lantern
 fill ~20 ~1 ~-21 ~20 ~4 ~-21 polished_blackstone_bricks
@@ -3209,9 +3203,6 @@ fill ~23 ~1 ~-8 ~23 ~2 ~-4 deepslate_tiles
 setblock ~23 ~2 ~-6 gold_block
 fill ~24 ~1 ~-8 ~24 ~3 ~-4 deepslate_tiles
 setblock ~24 ~3 ~-6 gold_block
-setblock ~25 ~4 ~-6 gray_stained_glass
-summon text_display ~25 ~5.6 ~-6 {alignment:"center",billboard:"center",text:'{"text":"3 • Sao Hỏa","color":"gold"}'}
-summon interaction ~25 ~4 ~-6 {Tags:["gate2"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~26 ~1 ~-2 ~26 ~4 ~-2 polished_blackstone_bricks
 setblock ~26 ~5 ~-2 soul_lantern
 fill ~26 ~1 ~-10 ~26 ~4 ~-10 polished_blackstone_bricks
@@ -4598,9 +4589,6 @@ fill ~19 ~1 ~15 ~19 ~2 ~19 deepslate_tiles
 setblock ~19 ~2 ~17 gold_block
 fill ~20 ~1 ~15 ~20 ~3 ~19 deepslate_tiles
 setblock ~20 ~3 ~17 gold_block
-setblock ~21 ~4 ~17 gray_stained_glass
-summon text_display ~21 ~5.6 ~17 {alignment:"center",billboard:"center",text:'{"text":"4 • Sao Mộc","color":"gold"}'}
-summon interaction ~21 ~4 ~17 {Tags:["gate3"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~22 ~1 ~21 ~22 ~4 ~21 polished_blackstone_bricks
 setblock ~22 ~5 ~21 soul_lantern
 fill ~22 ~1 ~13 ~22 ~4 ~13 polished_blackstone_bricks
@@ -5517,9 +5505,6 @@ fill ~9 ~1 ~26 ~13 ~2 ~26 deepslate_tiles
 setblock ~11 ~2 ~26 gold_block
 fill ~9 ~1 ~27 ~13 ~3 ~27 deepslate_tiles
 setblock ~11 ~3 ~27 gold_block
-setblock ~11 ~4 ~28 gray_stained_glass
-summon text_display ~11 ~5.6 ~28 {alignment:"center",billboard:"center",text:'{"text":"5 • Sao Thổ","color":"gold"}'}
-summon interaction ~11 ~4 ~28 {Tags:["gate4"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~15 ~1 ~29 ~15 ~4 ~29 polished_blackstone_bricks
 setblock ~15 ~5 ~29 soul_lantern
 fill ~7 ~1 ~29 ~7 ~4 ~29 polished_blackstone_bricks
@@ -6354,9 +6339,6 @@ fill ~-15 ~1 ~26 ~-11 ~2 ~26 deepslate_tiles
 setblock ~-13 ~2 ~26 gold_block
 fill ~-15 ~1 ~27 ~-11 ~3 ~27 deepslate_tiles
 setblock ~-13 ~3 ~27 gold_block
-setblock ~-13 ~4 ~28 gray_stained_glass
-summon text_display ~-13 ~5.6 ~28 {alignment:"center",billboard:"center",text:'{"text":"6 • Sao Thiên Vương","color":"gold"}'}
-summon interaction ~-13 ~4 ~28 {Tags:["gate5"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-9 ~1 ~29 ~-9 ~4 ~29 polished_blackstone_bricks
 setblock ~-9 ~5 ~29 soul_lantern
 fill ~-17 ~1 ~29 ~-17 ~4 ~29 polished_blackstone_bricks
@@ -7071,9 +7053,6 @@ fill ~-22 ~1 ~12 ~-22 ~2 ~16 deepslate_tiles
 setblock ~-22 ~2 ~14 gold_block
 fill ~-23 ~1 ~12 ~-23 ~3 ~16 deepslate_tiles
 setblock ~-23 ~3 ~14 gold_block
-setblock ~-24 ~4 ~14 gray_stained_glass
-summon text_display ~-24 ~5.6 ~14 {alignment:"center",billboard:"center",text:'{"text":"7 • Sao Hải Vương","color":"gold"}'}
-summon interaction ~-24 ~4 ~14 {Tags:["gate6"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-25 ~1 ~10 ~-25 ~4 ~10 polished_blackstone_bricks
 setblock ~-25 ~5 ~10 soul_lantern
 fill ~-25 ~1 ~18 ~-25 ~4 ~18 polished_blackstone_bricks
@@ -7788,9 +7767,6 @@ fill ~-23 ~1 ~-9 ~-23 ~2 ~-5 deepslate_tiles
 setblock ~-23 ~2 ~-7 gold_block
 fill ~-24 ~1 ~-9 ~-24 ~3 ~-5 deepslate_tiles
 setblock ~-24 ~3 ~-7 gold_block
-setblock ~-25 ~4 ~-7 gray_stained_glass
-summon text_display ~-25 ~5.6 ~-7 {alignment:"center",billboard:"center",text:'{"text":"8 • Trái Đất","color":"gold"}'}
-summon interaction ~-25 ~4 ~-7 {Tags:["gate7"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-26 ~1 ~-11 ~-26 ~4 ~-11 polished_blackstone_bricks
 setblock ~-26 ~5 ~-11 soul_lantern
 fill ~-26 ~1 ~-3 ~-26 ~4 ~-3 polished_blackstone_bricks
@@ -9386,19 +9362,8 @@ fill ~-4 ~0 ~-17 ~4 ~0 ~-17 polished_blackstone
 setblock ~0 ~0 ~-17 shroomlight
 summon marker ~0 ~1 ~0 {Tags:["hub"]}
 summon easy_npc:humanoid ~ ~1 ~-4 {Tags:["guide_actor","df_npc","astra_npc"],VariantType:"PROFESSOR_01",NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,CustomName:'{"text":"Hộ Vệ Dẫn Đường","color":"gold"}',CustomNameVisible:1b,ArmorItems:[{id:"fantasy_armor:sunset_wings_boots",count:1},{id:"fantasy_armor:sunset_wings_leggings",count:1},{id:"fantasy_armor:sunset_wings_chestplate",count:1},{id:"fantasy_armor:sunset_wings_helmet",count:1}],HandItems:[{id:"minecraft:ochre_froglight",count:1},{id:"minecraft:bell",count:1}]}
-summon text_display ~0 ~2.6 ~-2 {alignment:"center",billboard:"center",text:'{"text":"Lời thề","color":"gold"}'}
-summon interaction ~0 ~1 ~-2 {Tags:["guide"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
-setblock ~-4 ~1 ~0 smithing_table
-summon text_display ~-4 ~2.6 ~0 {alignment:"center",billboard:"center",text:'{"text":"Bàn tập","color":"gold"}'}
-summon interaction ~-4 ~1 ~0 {Tags:["train"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
-setblock ~4 ~1 ~0 lectern
-summon text_display ~4 ~2.6 ~0 {alignment:"center",billboard:"center",text:'{"text":"Hồi âm","color":"gold"}'}
-summon interaction ~4 ~1 ~0 {Tags:["archive"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 setblock ~5 ~1 ~4 ender_chest
 setblock ~-5 ~1 ~4 crafting_table
-setblock ~0 ~1 ~-37 chiseled_tuff
-summon text_display ~0 ~2.6 ~-37 {alignment:"center",billboard:"center",text:'{"text":"Cửa đại điện","color":"gold"}'}
-summon interaction ~0 ~1 ~-37 {Tags:["last"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-2 ~-34 ~47 ~2 ~0 ~47 deepslate_tiles
 fill ~-2 ~-34 ~48 ~2 ~0 ~48 ladder[facing=south]
 fill ~-3 ~1 ~38 ~3 ~7 ~38 air
@@ -30663,9 +30628,6 @@ setblock ~51 ~-20 ~-23 shroomlight
 fill ~54 ~-20 ~-13 ~54 ~-7 ~-13 deepslate_tile_wall
 setblock ~54 ~-21 ~-13 shroomlight
 fill ~-2 ~-35 ~47 ~2 ~-1 ~48 air
-setblock ~0 ~1 ~13 lodestone
-summon text_display ~0 ~2.6 ~13 {alignment:"center",billboard:"center",text:'{"text":"Overworld • Hạ giới","color":"gold"}'}
-summon interaction ~0 ~1 ~13 {Tags:["leave97"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 fill ~-58 ~-26 ~-56 ~-48 ~-13 ~-46 air
 fill ~-58 ~-14 ~-56 ~-48 ~-13 ~-46 gold_block
 fill ~-57 ~-16 ~-55 ~-49 ~-15 ~-47 deepslate_tiles

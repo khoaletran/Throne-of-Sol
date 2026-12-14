@@ -259,16 +259,8 @@ pb_entry('hoi_3', 'binh_minh_tu_do', 'Bình Minh Tự Do', 'minecraft:nether_sta
     }
 ], adv_name='sol:q81', sortnum=3)
 
-# Grant Patchouli book in starter_kit and add sol:book_ho_so + tdmenu 8
+# Grant Patchouli book via sol:book_ho_so command/menu (not in starter_kit)
 fn('book_ho_so', 'execute unless items entity @s container.* patchouli:guide_book[patchouli:book="patchouli:ho_so_tro_tan"] run give @s patchouli:guide_book[patchouli:book="patchouli:ho_so_tro_tan"]')
-
-sk_cur = get98('starter_kit')
-assert 'give @s ftbquests:book' in sk_cur
-fn('starter_kit', sk_cur.replace(
-    'give @s ftbquests:book',
-    'give @s ftbquests:book\ngive @s patchouli:guide_book[patchouli:book="patchouli:ho_so_tro_tan"]',
-    1
-))
 
 menu_cur = get98('menu')
 menu_cur = menu_cur.replace('{"text":" [Xin chìa] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger tdmenu set 7"}}]',

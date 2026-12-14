@@ -8,37 +8,43 @@
 ## 1. Cách cài đặt qua CurseForge App
 1. Mở **CurseForge App** → chọn **Minecraft** → bấm **Create Custom Profile** (hoặc nút **Import**).
 2. Chọn **Import** và trỏ tới tệp `Throne-Of-Sol-0.9.9-alpha.zip`.
-3. Chờ CurseForge tải đủ 92 mod và thư viện trong `manifest.json` rồi bấm **Play**.
+3. Chờ CurseForge tải đủ 94 mod và thư viện trong `manifest.json` rồi bấm **Play**.
 4. Khi vào thế giới mới, bạn sẽ **tỉnh dậy ngay bên trong Tu Viện Quang Miện (`sol:tuvien`)** cùng Bộ Trang Bị Khởi Đầu.
 
 ---
 
 ## 2. Khởi đầu & Hệ thống phím tắt
+
+Khung nhiệm vụ ở giữa mép phải cập nhật theo từng bước. Theo chấm vàng để đến mục tiêu. Từ 6 block trở lên, số cạnh chấm cho biết khoảng cách. Nếu chấm nằm sát mép màn hình, xoay người về phía đó. Trong túi đồ, chọn biểu tượng quyển sách Quest ở góc trái để mở FTB Quests. Mỗi NPC có nút Sổ nhiệm vụ.
+
 - **Sổ Hành Hương (FTB Quests):** Mở mục **`00 • Tu Viện Quang Miện`** để chọn **1 trong 6 vũ khí khởi đầu Epic Fight** (Trường Kiếm, Thái Đao, Đại Kiếm, Trường Thương, Đoản Đao hoặc Uchigatana).
 - **Phím `K` (Bảng Nhân Vật):**
   - Trong profile mới, bảng quản trị Cinematic Dialogue không gán phím mặc định để dành K cho bảng nhân vật.
-  - **Chỉ số:** Cộng điểm Sinh lực, Sức mạnh, Giáp, Trí lực (`+3` điểm mỗi cấp).
-  - **Cửu Tộc & Tiến Hóa:** Xem thông tin, chọn trực tiếp 1 trong **9 Chủng Tộc** sau khi xem nhân vật và phụ kiện. Kéo mô hình để xoay. Chỉ nút xác nhận mới ghi lựa chọn. Nhân vật mới được đổi thêm hai lần ngoài giao tranh qua **K → Cửu Tộc → Đổi tộc**. **Tiến hóa 3 cấp (Cơ bản → Trung cấp → Cao cấp)** với **ngoại hình 3D riêng** (tai dài Tinh Linh, cánh Điểu Tộc, sừng & cánh dơi Ác Quỷ, sừng & cánh rồng Long Tộc, râu Người Lùn...).
-  - **Passive & Awakening:** Nâng cấp hiệu ứng Parry/Né chuẩn và mở bảng Awakening.
-- **Chủng tộc** có đặc tính bị động theo cấp tiến hóa. Thánh Vật ghi nhận cấp huyết thống. Hồi lực dùng cho hồi máu trong bảng K.
+  - **Chỉ số** dùng chung 3 điểm mỗi cấp cho Sinh lực, Sức mạnh, Phòng ngự, Trí lực, Hồi Mana và Ma lực. Shift đổi 5 điểm, Ctrl chọn tối đa. Bấm Áp dụng để lưu. Ngoài giao tranh có thể dùng 1 mảnh thạch anh tím thường để hoàn điểm.
+  - Mỗi điểm Sinh lực tăng 0,5 HP, Trí lực tăng 2,5 Mana, Hồi Mana tăng 0,25 Mana/giây và Ma lực tăng 1,25%. Mỗi mục có 40 điểm ban đầu và thêm 4 ô mỗi Prestige. Sức mạnh tăng 0,25 công và Phòng ngự tăng 0,5 giáp, mỗi mục thêm 1 ô mỗi Prestige.
+  - **Chủng tộc** cho phép xem ngoại hình và đặc tính bị động C1–C3 của tộc đã chọn, tiến hóa và nhận lại Thánh Vật. Lần đầu hãy kéo xoay nhân vật, chọn một trong 9 tộc rồi xác nhận vĩnh viễn. Nhân vật cũ giữ nguyên tộc.
+  - **Kỹ năng** hiển thị Mastery, mốc mở kỹ năng và Prestige. Prestige có thể khiến một số kỹ năng bị khóa lại khi Mastery giảm.
+  - **Nội tại** dùng điểm Đột phá nhận mỗi 5 cấp cho đỡ đòn và né chuẩn.
+  - **Tổ đội** hiển thị thành viên và mở FTB Teams để quản lý đội.
+- Cấp chung lấy mốc cao nhất đã đạt từ cốt truyện hoặc Awakening. Lần đầu cập nhật, điểm rèn luyện được hoàn một lần theo quỹ lớn hơn sau khi quy đổi mỗi điểm Awakening đã đầu tư thành 4 điểm nhỏ, tối thiểu 3 điểm mỗi cấp sau cấp 1. Đặc tính hồi và tăng dung lượng năng lượng của tộc áp dụng cho Mana Awakening.
 - **Alt + 1–5** chọn kỹ năng The Awakening. Nhấn hoặc giữ **R** để sử dụng. Thanh xanh dương hiển thị Mana của The Awakening. Phím dấu huyền dưới Esc đổi chế độ Epic Fight.
 - **B** mở balô Netherite 144 ô và 10 ô nâng cấp. Nếu túi đầy, để trống một ô. Phím **]** tạo điểm đánh dấu bản đồ.
 - **Độ khó** do chủ thế giới hoặc quản trị viên chọn một lần qua bảng Khế ước hoặc lệnh `/astra 1` đến `/astra 4`. Máu và sát thương quái điều chỉnh theo số người chơi.
-- **Tám hành tinh** có bãi đáp cách đền 1.500–3.000 block. Chuột phải với Ấn Hành Tinh để chuyển hướng làng hoặc đền. Chạm Waystone để ghi dấu. Mất Ấn dùng `/trigger tdmenu set 9` trên hành tinh. Lệnh số 8 vẫn cấp lại sách.
+- **Tám hành tinh** có bãi đáp cách đền 1.500–3.000 block. Chuột phải với Ấn Hành Tinh để chuyển hướng làng hoặc đền. Chạm Waystone để ghi dấu. Nhân vật mới bắt đầu tại Tu Viện. Đến Waystone ở X 3, Z 7 và chọn Làng Hạ giới. Mỗi làng thuộc nhóm minecraft:village được kiểm tra khi tải để bổ sung Waystone nếu thiếu. Cầm Chìa Cổng ở tay chính và nhấn chuột phải để đến hành tinh lần đầu.
 
 ---
 
 ## 3. Điều kiện Tiến Hóa Cửu Tộc
 - **Cấp 1 → Cấp 2 (Trung cấp):** Cần `4 Tinh Chất Huyết Thống` (hoặc `1 Vật Phẩm Nâng Cấp Tộc C2`, hoặc `Kết Tinh Quang Miện + 2 Tinh Chất`) + đã qua Hồi I (`td >= 30`) hoặc đạt `Cấp >= 12`.
 - **Cấp 2 → Cấp 3 (Cao cấp):** Cần `8 Tinh Chất Huyết Thống` (hoặc `1 Vật Phẩm Nâng Cấp Tộc C3`, hoặc `Lõi Bình Minh Cổ Đại + 4 Tinh Chất`) + đã qua Hồi II (`td >= 60`) hoặc đạt `Cấp >= 25`.
-- **Tiện ích mới:** Dùng **Sổ Hồi Âm**, **Chuông Hồi Tu Viện**, **Khế Ước Cải Huyết**, **Chén Tro Tẩy Tủy** và đọc lại **Thư của Miên** trực tiếp bằng chuột phải!
+- Dùng Sổ Hồi Âm để đọc lại lời chứng đã mở.
 
 ---
 
 ## 4. Cốt truyện & Hệ thống Sách Hồ Sơ
-- **Cuốn *Hồ Sơ Tro Tàn* (Patchouli):** Tự động mở khóa từng trang biên niên, lời chứng ở các phế tích, hồ sơ Cửu Tộc và **8 bức thư của Miên** theo tiến trình phiêu lưu (có thể lấy lại qua `/trigger tdmenu set 8`).
+- **Cuốn *Hồ Sơ Tro Tàn* (Patchouli):** Tự động mở khóa từng trang biên niên, lời chứng ở các phế tích, hồ sơ Cửu Tộc và **8 bức thư của Miên** theo tiến trình phiêu lưu.
 - **Traveler's Titles & Cinematic Dialogue:** Hiển thị tên vùng đất khi bước chân tới Tu Viện và 8 hành tinh; thoại NPC và thoại chuyển Phase boss hiển thị trực quan kèm nút `[Đối chất]` Dẫn Đường & `[Hỏi kín]` Aurelius từ khi hoàn thành Sao Mộc.
 - **13 Chương FTB Quests:** Bao gồm Khởi đầu Tu Viện, 8 Hành Tinh (Sao Thủy → Trái Đất), Cõi Mặt Trời (`sol:nhat`), Chương Trang Bị Chế Tạo và 17 Boss Ngoại Truyện.
 
-Ở Tu Viện, chạm bệ trước Dẫn Đường để nói chuyện. Bấm T để chọn câu hỏi. Dùng `/trigger solstory set 6` ở bất kỳ đâu để mở Hồi Âm và đọc lại từng đoạn đã mở. Tại sân trước, đến gần ba bộ điều khiển để nhận gợi ý.
+Chuột phải vào Dẫn Đường để lập lời thề, sau đó gặp Kael. Nút Sổ nhiệm vụ mở FTB Quests. Gặp Aurelius để đọc Hồi âm và nhận ấn sau mỗi chặng.
 

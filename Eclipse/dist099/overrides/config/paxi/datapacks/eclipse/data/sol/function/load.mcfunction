@@ -4,7 +4,6 @@ scoreboard objectives add nav dummy
 scoreboard objectives add xx dummy
 scoreboard objectives add zz dummy
 scoreboard objectives add heat dummy
-scoreboard objectives add tdmenu trigger
 scoreboard objectives add bell dummy
 scoreboard objectives add use_td minecraft.used:minecraft.carrot_on_a_stick
 scoreboard objectives add rolls dummy
@@ -40,7 +39,6 @@ scoreboard objectives add castcd dummy
 scoreboard objectives add dodgecd dummy
 scoreboard objectives add choice trigger
 execute unless score #hub td matches 1 in sol:tuvien run forceload add -64 -68 63 56
-execute unless score #rlanding td matches 1 in minecraft:overworld run forceload add -11 -9 11 21
 execute unless score #r0 td matches 1 in minecraft:overworld run forceload add 372 116 396 140
 execute unless score #r1 td matches 1 in minecraft:overworld run forceload add -492 244 -468 268
 execute unless score #r2 td matches 1 in minecraft:overworld run forceload add 180 -652 204 -628
@@ -58,12 +56,13 @@ scoreboard objectives add prevdial dummy
 scoreboard objectives add district dummy
 scoreboard players set #size district 384
 scoreboard objectives add crown dummy
-scoreboard objectives add solstory trigger
 
 scoreboard objectives add lineage7 dummy
 scoreboard objectives add lineage8 dummy
 scoreboard objectives add lineage9 dummy
 scoreboard objectives add temp dummy
+scoreboard objectives add solbgm dummy
+scoreboard objectives add solbgm_t dummy
 
 scoreboard objectives add pack98 dummy
 

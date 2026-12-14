@@ -8,6 +8,9 @@ execute unless score #p8 td matches 1 unless score #p8 bell matches 1.. run func
 scoreboard players set @s transit 9
 kill @e[tag=cohort7,distance=..96]
 tellraw @s {"text":"Hộ Vệ Trái Đất • Cảm ơn ngươi đã cắt bỏ thứ ký sinh ấy. Giờ hãy nghe trọn sự thật: Dẫn Đường chính là Sol-Aureon — Mặt Trời đang tắt dần. Hắn lừa ngươi gom tám Huy Hiệu để rút cạn tám cõi, đốt thành một bình minh ích kỷ cho riêng mình. Ta trao ngươi Huy Hiệu Thứ Tám không phải để nộp cho hắn, mà để ngươi giữ quyền cắt lệnh. Cẩn thận — tám chiếc chuông vừa đủ bộ, hắn đang kéo cả Tu Viện sang cõi lửa rồi!","color":"aqua"}
-tellraw @s ["",{"text":"[Đọc lại lời chứng] ","color":"gold","clickEvent":{"action":"run_command","value":"/trigger solstory set 47"}}]
 dialogue Dan_Duong Ta đã cho ngươi cơ hội đứng dưới mái sáng của ta. Ngươi vẫn chọn nghe lời một gốc cây mục. Được thôi — ta sẽ kéo cả Tu Viện này về tận lò lửa, để ngươi tận mắt thấy thứ gì xảy ra khi Mặt Trời không còn nhân nhượng nữa!
 tellraw @s {"text":"Dẫn Đường • Ta đã cho ngươi cơ hội đứng dưới mái sáng của ta. Ngươi vẫn chọn nghe lời một gốc cây mục. Được thôi — ta sẽ kéo cả Tu Viện này về tận lò lửa, để ngươi tận mắt thấy thứ gì xảy ra khi Mặt Trời không còn nhân nhượng nữa!","color":"gold"}
+stopsound @s music
+scoreboard players set @s solbgm 0
+scoreboard players set @s solbgm_t 90
+playsound sol:music.victory music @s ~ ~ ~ 0.8 1.0 0.8

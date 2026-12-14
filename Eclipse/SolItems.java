@@ -118,14 +118,14 @@ public final class SolItems {
     public static final DeferredItem<Item> PLANET_SEAL_EARTH = seal("planet_seal_earth");
 
     // 5. 8 Gate Keys + 8 Medals + Free Dawn + Mars Ice Core (#66-83)
-    public static final DeferredItem<Item> KEY_MERCURY = simple("key_mercury", 1);
-    public static final DeferredItem<Item> KEY_VENUS = simple("key_venus", 1);
-    public static final DeferredItem<Item> KEY_MARS = simple("key_mars", 1);
-    public static final DeferredItem<Item> KEY_JUPITER = simple("key_jupiter", 1);
-    public static final DeferredItem<Item> KEY_SATURN = simple("key_saturn", 1);
-    public static final DeferredItem<Item> KEY_URANUS = simple("key_uranus", 1);
-    public static final DeferredItem<Item> KEY_NEPTUNE = simple("key_neptune", 1);
-    public static final DeferredItem<Item> KEY_EARTH = simple("key_earth", 1);
+    public static final DeferredItem<Item> KEY_MERCURY = reg("key_mercury",()->new GateKey(0));
+    public static final DeferredItem<Item> KEY_VENUS = reg("key_venus",()->new GateKey(1));
+    public static final DeferredItem<Item> KEY_MARS = reg("key_mars",()->new GateKey(2));
+    public static final DeferredItem<Item> KEY_JUPITER = reg("key_jupiter",()->new GateKey(3));
+    public static final DeferredItem<Item> KEY_SATURN = reg("key_saturn",()->new GateKey(4));
+    public static final DeferredItem<Item> KEY_URANUS = reg("key_uranus",()->new GateKey(5));
+    public static final DeferredItem<Item> KEY_NEPTUNE = reg("key_neptune",()->new GateKey(6));
+    public static final DeferredItem<Item> KEY_EARTH = reg("key_earth",()->new GateKey(7));
 
     public static final DeferredItem<Item> MEDAL_MERCURY = simple("medal_mercury", 1);
     public static final DeferredItem<Item> MEDAL_VENUS = simple("medal_venus", 1);
@@ -172,15 +172,14 @@ public final class SolItems {
     public static final DeferredItem<Item> STAT_RESET_ASH = reg("stat_reset_ash", () -> new StatResetItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> ABBEY_BELL_CHARM = reg("abbey_bell_charm", () -> new AbbeyBellItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
-    public static final DeferredItem<CreativeModeTab> MAIN_TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "solrpg") != null
-        ? TABS.register("main", () -> CreativeModeTab.builder()
+    public static final java.util.function.Supplier<CreativeModeTab> MAIN_TAB =
+        TABS.register("main", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .title(Component.translatable("itemGroup.solrpg.main"))
             .icon(() -> new ItemStack(FREE_DAWN.get()))
             .displayItems((params, output) -> {
                 for (var item : ALL) output.accept(item.get());
             })
-            .build())
-        : null;
+            .build());
 
     private static final String[] MIEN_TEXTS = {
         "§6[Thư của Miên 1/8] §fMẹ ơi, con kẹt lại Sao Thủy mất rồi. Trưa nay đứng dưới mái đá, con đếm được hai cái bóng dưới chân mình — một cái đi theo con, một cái vẫn đứng yên nhìn về phía cổng Tu Viện. Mẹ nhớ để phần cơm chiều nhé.",
@@ -229,6 +228,25 @@ public final class SolItems {
         TABS.register(bus);
     }
 
+    private static final class GateKey extends Item {
+        final int index;
+        GateKey(int n){super(new Item.Properties().stacksTo(1));index=n;}
+        public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand hand){
+            var stack=p.getItemInHand(hand);
+            if(p instanceof ServerPlayer sp && hand==InteractionHand.MAIN_HAND && Sol.ready(sp)){
+                int stage=Sol.score(sp,"td").get();
+                if(stage==10*index+4 && Sol.score(sp,"transit").get()==0 && Sol.score(sp,"combat").get()==0){
+                    Sol.cmd(sp,"function sol:open"+index);
+                }else if(stage/10==index && stage%10>=5 && Sol.score(sp,"combat").get()==0 &&
+                         l.dimension().location().toString().equals("sol:tuvien")&&Sol.score(sp,"transit").get()==0&&Sol.score(sp,"voyage").get()==0){
+                    stack.shrink(1);
+                    Sol.cmd(sp,"function sol:depart"+index);
+                }else sp.displayClientMessage(Component.literal("Chìa chưa sẵn sàng. Xem nhiệm vụ hiện tại."),true);
+            }
+            return InteractionResultHolder.sidedSuccess(stack,l.isClientSide());
+        }
+    }
+
     private static final class SealItem extends Item {
         SealItem(Properties props) { super(props); }
         @Override
@@ -262,7 +280,7 @@ public final class SolItems {
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (player instanceof ServerPlayer sp) {
-                Sol.cmd(sp, "function sol:story/menu");
+                Sol.openNpcGui(sp,3,"");
                 sp.getCooldowns().addCooldown(this, 20);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -309,16 +327,8 @@ public final class SolItems {
                     sp.displayClientMessage(Component.literal("§cĐang giao tranh — chưa thể dùng Khế Ước Cải Huyết."), true);
                     return InteractionResultHolder.fail(stack);
                 }
-                var rolls = Sol.score(sp, "rolls");
-                if (rolls.get() > 0) {
-                    rolls.set(Math.max(0, rolls.get() - 1));
-                    if (!sp.isCreative()) stack.shrink(1);
-                    sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
-                    sp.displayClientMessage(Component.literal("§6✦ Đã khôi phục 1 lượt Đổi Tộc trong bảng K!"), false);
-                } else {
-                    sp.displayClientMessage(Component.literal("§7Lượt đổi tộc hiện tại đã đầy (còn 3 lượt)."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
+                sp.displayClientMessage(Component.literal("Khế ước chủng tộc đã cố định."),true);
+                return InteractionResultHolder.fail(stack);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
@@ -335,7 +345,7 @@ public final class SolItems {
                     return InteractionResultHolder.fail(stack);
                 }
                 int refundedPts = Sol.score(sp, "vit").get() + Sol.score(sp, "power").get()
-                        + Sol.score(sp, "shell").get() + Sol.score(sp, "mind").get();
+                        + Sol.score(sp, "shell").get() + Sol.score(sp, "mind").get() + Sol.score(sp,"hubMagic").get() + Sol.score(sp,"hubRegen").get();
                 int refundedStars = Sol.score(sp, "mend").get() + Sol.score(sp, "breath").get();
                 if (refundedPts == 0 && refundedStars == 0) {
                     sp.displayClientMessage(Component.literal("§7Chưa có điểm chỉ số hay đột phá nào để hoàn trả."), true);
@@ -345,6 +355,8 @@ public final class SolItems {
                 Sol.score(sp, "power").set(0);
                 Sol.score(sp, "shell").set(0);
                 Sol.score(sp, "mind").set(0);
+                Sol.score(sp,"hubMagic").set(0); Sol.score(sp,"hubRegen").set(0);
+                Sol.score(sp,"epoch").set(Sol.score(sp,"epoch").get()+1);
                 Sol.score(sp, "mend").set(0);
                 Sol.score(sp, "breath").set(0);
                 Sol.score(sp, "swift").set(0);
@@ -375,9 +387,8 @@ public final class SolItems {
                     sp.displayClientMessage(Component.literal("§cCõi Mặt Trời đang khóa mạch cổng Tu Viện!"), true);
                     return InteractionResultHolder.fail(stack);
                 }
-                Sol.cmd(sp, "execute in sol:tuvien run tp @s 0 121 7 180 0");
-                sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0f, 1.0f);
-                sp.getCooldowns().addCooldown(this, 100);
+                sp.displayClientMessage(Component.literal("Chọn Tu Viện Quang Miện tại Waystone."),true);
+                return InteractionResultHolder.fail(stack);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }

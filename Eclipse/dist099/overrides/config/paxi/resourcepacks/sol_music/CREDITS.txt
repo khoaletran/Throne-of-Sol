@@ -1,0 +1,31 @@
+# CREDITS — NHẠC NỀN & NHẠC BOSS (Throne Of Sol / Hồ Sơ Tro Tàn)
+
+Điền thông tin các bản nhạc bạn đã tải và bỏ vào `Eclipse/music/` để tuân thủ giấy phép Creative Commons (CC-BY 4.0).
+
+## Nhạc nền (Ambient)
+- `ambient/abbey.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `ambient/inner.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `ambient/outer.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `ambient/earth.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `ambient/sun.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+
+## Nhạc Boss
+- `boss/seal.ogg`:      [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `boss/keeper_p1.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `boss/keeper_p2.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `boss/sun_p1.ogg`:    [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `boss/sun_p2.ogg`:    [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `victory.ogg`:        [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+
+## Nhạc có lời (Vocal — phát ngẫu nhiên ~20%)
+- `vocal/vocal1.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `vocal/vocal2.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `vocal/vocal3.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+
+---
+Mẫu ghi nhận CC-BY 4.0 chuẩn:
+- Music by Scott Buckley — www.scottbuckley.com.au (CC-BY 4.0)
+- Music by PeriTune — peritune.com (CC-BY 4.0)
+- Music by Kevin MacLeod — incompetech.com (CC-BY 4.0)
+- Music by Alexander Nakarada — creatorchords.com (CC-BY 4.0)
+- Boss & Ambient Packs by alkakrab — alkakrab.itch.io

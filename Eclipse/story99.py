@@ -7,9 +7,9 @@ def actor(kind,x,z,tag,name,variant,armor_prefix=None,mainhand='minecraft:air',o
  hand=f',HandItems:[{{id:"{mainhand}",count:1}},{{id:"{offhand}",count:1}}]'
  return f"""summon {kind} ~{x} ~ ~{z} {{Tags:["{tag}","df_npc","astra_npc"],CustomName:'{js(dict(text=name,color=color))}',CustomNameVisible:1b,VariantType:"{variant}",Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Silent:1b,Rotation:[0f,0f]{armor}{hand}}}"""
 sec=get98('second')
+sec+='execute in sol:tuvien as @e[tag=kael] run kill @s\n'
 for tag,x,z,name,skin,arm,mh,oh in [
- ('aurelius',2,-2,'Aurelius • Người chép sử','PROFESSOR_01','fantasy_armor:wandering_wizard','minecraft:written_book','minecraft:soul_lantern'),
- ('kael',-6,0,'Kael • Thầy giữ kiếm','KNIGHT_02','fantasy_armor:eclipse_soldier','simplyswords:brimstone_claymore','minecraft:shield')
+ ('aurelius',2,-2,'Aurelius • Người chép sử','PROFESSOR_01','fantasy_armor:wandering_wizard','minecraft:written_book','minecraft:soul_lantern')
 ]:
  sec+=f'execute in sol:tuvien as @e[tag={tag},tag=!df_npc] run kill @s\n'
  sec+=f'execute in sol:tuvien at @e[tag=hub,limit=1] if entity @a[distance=..26] if loaded ~{x} ~ ~{z} unless entity @e[tag={tag},distance=..30] run '+actor('easy_npc:humanoid',x,z,tag,name,skin,arm,mh,oh)+'\n'

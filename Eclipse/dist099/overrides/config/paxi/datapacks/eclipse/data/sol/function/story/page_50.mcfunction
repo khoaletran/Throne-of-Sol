@@ -1,2 +1,1 @@
 tellraw @s {"text":"Dẫn Đường • Ngọn đèn thứ nhất đã sáng. Ngươi bị thương không? Đừng bận tâm lời oán thán của Hộ Vệ Sao Thủy — sống một mình giữa trưa thiêu trăm năm khiến ai cũng sinh nghi. Về phần chiếc lưỡi chuông bị tháo... chính ta từng nhờ thợ mang đi sửa trước khi cổng đóng. Ngươi đã làm rất tốt. Chìa tiếp theo dẫn về Sao Kim, nơi biển mây đang nghẹt thở.","color":"gold"}
-tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

@@ -1,4 +1,7 @@
 package sol;
+import com.awakenedmod.awakened.core.skill.*;
+import com.awakenedmod.awakened.core.PowerService;
+import com.awakenedmod.awakened.core.stamina.StaminaSystem;
 
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -55,9 +58,16 @@ public class Sol {
         "td","race","rolls","pending","rank","points","stars","vit","power","shell",
         "swift","worn","epoch","step","heart","mend","endure","breath","mind","mana",
         "combat","essence","lineage1","lineage2","lineage3","lineage4","lineage5","lineage6",
-        "counter","castcd","dodgecd","rewardcd","lineage7","lineage8","lineage9"
+        "counter","castcd","dodgecd","rewardcd","lineage7","lineage8","lineage9","hubRegen","hubMagic","hubVersion","hubPrestige","hubRate"
     };
-    static final int[] caps = {50, 40, 40, 50};
+    public static final int SUBDIVISIONS=4;
+    static final int[] slots = {7,8,9,18,35,36};
+    static final Stat[] stats = {Stat.MAX_HEALTH,null,null,Stat.MAX_STAMINA,Stat.STAMINA_REGEN,Stat.ABILITY_POWER};
+    static int cap(int i,int prestige){return stats[i]==null?40+prestige:stats[i].cap(prestige);}
+    record Train(String value) implements CustomPacketPayload {
+        static final Type<Train> ID = new Type<>(ResourceLocation.parse("solrpg:train"));
+        public Type<Train> type(){return ID;}
+    }
     static final int RACE_COUNT = 9;
     static final int[][] RUINS = {{384,128},{-480,256},{192,-640},{720,430},{-820,-320},{-210,920},{970,-610},{-1100,620}};
     static final int[] CD_IDXS = {20, 28, 29, 30, 31};
@@ -89,15 +99,20 @@ public class Sol {
         return r <= 6 ? 21 + r : 31 + (r - 6);
     }
 
-    static int maxMana(int[] v) {
-        int r = v[1], t = (r >= 1 && r <= RACE_COUNT) ? Math.clamp(v[lineageIdx(r)], 1, 3) : 1;
+    public static int bonusMana(ServerPlayer p){
+        if(p.getScoreboard().getObjective("race")==null)return 0;
+        int r=score(p,"race").get();
+        if(r<1||r>9||p.getScoreboard().getObjective(keys[lineageIdx(r)])==null)return 0;
+        return raceMana(r,Math.clamp(score(p,keys[lineageIdx(r)]).get(),1,3));
+    }
+    static int raceMana(int r,int t){
         int bonus = switch (r) {
             case 1 -> t == 2 ? 8 : t == 3 ? 16 : 0;
             case 4 -> t == 2 ? 10 : t == 3 ? 20 : 0;
             case 7 -> t == 1 ? 20 : t == 2 ? 40 : 70;
             default -> 0;
         };
-        return 50 + v[18] * 4 + bonus;
+        return bonus;
     }
 
     final Map<ServerPlayer, String> last = new WeakHashMap<>();
@@ -108,12 +123,16 @@ public class Sol {
         SolItems.register(bus);
         WorldRules.install();
         Routes.install();
+        TrainingGround.install();
         try {
             if (Files.readString(Path.of("config/sol-step.txt")).trim().equals("3")) step = 3;
         } catch (java.io.IOException ignored) {}
 
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var reg = e.registrar("1");
+            var reg = e.registrar("2");
+            reg.playToServer(Train.ID, ByteBufCodecs.stringUtf8(96).map(Train::new,Train::value),(msg,ctx)->{
+                if(ctx.player() instanceof ServerPlayer p) train(p,msg.value());
+            });
             reg.playToClient(Sync.ID, ByteBufCodecs.STRING_UTF8.map(Sync::new, Sync::data), (msg, ctx) -> Panel.accept(msg.data()));
             reg.playToServer(Action.ID, ByteBufCodecs.VAR_INT.map(Action::new, Action::id), (msg, ctx) -> {
                 if (ctx.player() instanceof ServerPlayer sp) handleAction(sp, msg.id());
@@ -124,12 +143,21 @@ public class Sol {
             int npcTab = npcTabOf(ev.getTarget());
             if (npcTab >= 0) {
                 ev.setCanceled(true);
-                if (ev.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) openNpcGui(p, npcTab, "");
+                if (ev.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND){
+                    speakers.put(p,ev.getTarget());
+                    openNpcGui(p,npcTab,"");
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract ev) -> {
             if (!(ev.getEntity() instanceof ServerPlayer p) || !ready(p)) return;
-            if (npcTabOf(ev.getTarget()) >= 0) ev.setCanceled(true);
+            int tab=npcTabOf(ev.getTarget());
+            if(tab>=0){
+                ev.setCanceled(true);
+                if(ev.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND){
+                    speakers.put(p,ev.getTarget());openNpcGui(p,tab,"");
+                }
+            }
         });
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityMobGriefingEvent ev) -> {
@@ -242,9 +270,9 @@ public class Sol {
                     int t = Math.clamp(score(p, keys[lineageIdx(r)]).get(), 1, 3);
                     if (t == 3) {
                         p.heal(3.0f);
-                        var mana = score(p, "mana");
-                        int[] v = readState(p);
-                        mana.set(Math.min(maxMana(v), mana.get() + 12));
+                        var power=PowerService.data(p);
+                        power.setStamina(Math.min(StaminaSystem.max(p),power.stamina()+12));
+                        PowerService.sync(p);
                         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
                     }
                 }
@@ -288,68 +316,45 @@ public class Sol {
     static int npcTabOf(net.minecraft.world.entity.Entity e) {
         if (e == null) return -1;
         var tags = e.getTags();
-        if (tags.contains("guide_actor") || tags.contains("guide")) return 0;
-        if (tags.contains("aurelius") || tags.contains("archive")) return 1;
-        if (tags.contains("kael") || tags.contains("train")) return 2;
+        if (tags.contains("guide_actor")) return 0;
+        if (tags.contains("aurelius")) return 1;
+        if (tags.contains("kael")) return 2;
         if (tags.contains("ghost")) return 5;
         return -1;
     }
 
-    static void openNpcGui(ServerPlayer p, int tab, String msg) {
+    static final Map<ServerPlayer,net.minecraft.world.entity.Entity> speakers=new WeakHashMap<>();
+    static void openNpcGui(ServerPlayer p,int tab,String msg){
         ensureObjectives(p);
-        int td = score(p, "td").get(), race = score(p, "race").get(), nav = score(p, "nav").get();
-        if (tab == 0 && td == 0 && race > 0) {
-            cmd(p, "function sol:vow");
-            td = score(p, "td").get();
-            if (msg.isEmpty()) msg = "Đã lập Lời Thề Quang Miện!";
-        } else if (tab == 2 && td < 2 && score(p, "td").get() >= 1) {
-            cmd(p, "function sol:learn");
-            td = score(p, "td").get();
-            if (msg.isEmpty()) msg = "Đã học Guard, Roll, Parrying & nhận Ấn Sao Thủy!";
+        int flags=0;
+        for(int i=0;i<8;i++){
+            var a=p.server.getAdvancements().get(SIDE_ADVS[i]);
+            if(a!=null&&p.getAdvancements().getOrStartProgress(a).isDone())flags|=1<<i;
         }
-        PacketDistributor.sendToPlayer(p, new Sync("@npc|" + tab + "|" + td + "|" + race + "|" + nav + "|" + msg));
+        for(int i=0;i<4;i++)if(p.getTags().contains("echo99_"+i))flags|=256<<i;
+        PacketDistributor.sendToPlayer(p,new Sync("@npc|"+tab+"|"+score(p,"td").get()+"|"+score(p,"race").get()+"|"+flags+"|"+msg));
     }
-
-    static void handleAction(ServerPlayer p, int id) {
-        if (!ready(p)) return;
-        ensureObjectives(p);
-        int td = score(p, "td").get(), race = score(p, "race").get();
-        int tab = 4;
-        String msg = "";
-        switch (id) {
-            case 1 -> {
-                tab = 0;
-                if (td == 0 && race > 0) { cmd(p, "function sol:vow"); msg = "Đã lập Lời Thề Quang Miện!"; }
-            }
-            case 2 -> {
-                tab = 2;
-                if (td < 2) { cmd(p, "function sol:learn"); msg = "Đã hoàn tất luyện tập & nhận Ấn Sao Thủy!"; }
-            }
-            case 3 -> {
-                score(p, "tdmenu").set(5);
-                cmd(p, "function sol:menu");
-                msg = "Đã cấp lại Ấn Hành Tinh hiện tại (nếu đủ điều kiện).";
-            }
-            case 4 -> {
-                score(p, "nav").set(0);
-                msg = "Đã tắt dấu chỉ đường.";
-            }
-            case 5 -> {
-                score(p, "tdmenu").set(7);
-                cmd(p, "function sol:menu");
-                msg = "Đã kiểm tra & cấp lại Chìa Cổng (nếu đủ điều kiện).";
-            }
-            case 6 -> {
-                cmd(p, "function sol:book_ho_so");
-                msg = "Đã trao sách Hồ Sơ Tro Tàn (Patchouli).";
-            }
-            case 7 -> {
-                score(p, "tdmenu").set(9);
-                cmd(p, "function sol:menu");
-                msg = "Đã kiểm tra & cấp lại Ấn Làng / Waystone.";
-            }
+    static void handleAction(ServerPlayer p,int id){
+        if(!p.isAlive())return;
+        if(id>=101&&id<=104){WorldRules.choose(p.createCommandSourceStack(),id-100);return;}
+        if(!ready(p))return;
+        if(id>=200){
+            if(score(p,"choice").get()==0)score(p,"choice").set(id-200);
+            return;
         }
-        openNpcGui(p, tab, msg);
+        var actor=speakers.get(p);
+        if(actor==null||!actor.isAlive()||actor.level()!=p.level()||actor.distanceToSqr(p)>49)return;
+        int tab=npcTabOf(actor),td=score(p,"td").get();
+        String dim=p.level().dimension().location().toString();
+        if(score(p,"race").get()==0)return;
+        if(id==2&&tab==2&&td>=1&&dim.equals("minecraft:overworld")){TrainingGround.start(p,actor);return;}
+        if(!dim.equals("sol:tuvien"))return;
+        if(id==1&&tab==0&&td==0)cmd(p,"function sol:vow");
+        else if(id==6&&tab==0&&td==1){Routes.warpToOverworldKael(p);return;}
+        else if(id==3&&tab==1&&td>=10&&td<=70&&td%10==0)cmd(p,"function sol:next"+(td/10-1));
+        else if(id==4&&tab==0&&td==80&&score(p,"transit").get()==0){cmd(p,"function sol:depart8");return;}
+        else return;
+        openNpcGui(p,tab,"Đã ghi nhận");
     }
 
     static boolean ready(ServerPlayer p) { return p.getScoreboard().getObjective("dodgecd") != null; }
@@ -366,6 +371,9 @@ public class Sol {
     void writeState(ServerPlayer p, int[] v, boolean dirty) {
         for (int i = 0; i < v.length; i++) {
             if (score(p, keys[i]).get() != v[i]) score(p, keys[i]).set(v[i]);
+        }
+        if(p.tickCount%40==0 || dirty || !last.containsKey(p)){
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new Sync("@form|"+p.getUUID()+"|"+v[1]+"|"+(v[1]>0?v[lineageIdx(v[1])]:1)));
         }
         String data = Arrays.toString(v);
         if (dirty || p.tickCount % 40 == 0 || !data.equals(last.get(p))) {
@@ -409,7 +417,7 @@ public class Sol {
         int r = v[1];
         int t = (r >= 1 && r <= RACE_COUNT) ? Math.clamp(v[lineageIdx(r)], 1, 3) : 1;
 
-        double hp = v[7], dmg = v[8] * 0.25, aspd = 0, arm = v[9] * 0.5, tough = 0;
+        double hp = 0, dmg = v[8] * 0.25, aspd = 0, arm = v[9] * 0.5, tough = 0;
         double spd = 0, kb = 0, reach = 0, scale = 0, grav = 0, safeFall = 0, fallMult = 0;
         double stepH = 0, mineEff = 0, waterSpd = 0, subMine = 0;
 
@@ -607,10 +615,69 @@ public class Sol {
         lvl.sendParticles(pt, p.getX(), p.getY() + 1.0, p.getZ(), t == 3 ? 2 : 1, 0.45, 0.5, 0.45, 0.01);
     }
 
+    static void syncSkills(ServerPlayer p,int[] v){
+        var d=SkillSystem.data(p);
+        boolean changed=false;
+        for(int i=0;i<6;i++)if(stats[i]!=null&&d.points(stats[i])!=v[slots[i]]){
+            d.setPoints(stats[i],v[slots[i]]); changed=true;
+        }
+        if(changed){
+            SkillSystem.applyAttributes(p);
+            PowerService.syncSkill(p);
+            PowerService.sync(p);
+        }
+    }
+    final Map<ServerPlayer,Integer> teamView=new WeakHashMap<>();
+    void team(ServerPlayer p){
+        var api=dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
+        if(!api.isManagerLoaded())return;
+        api.getManager().getTeamForPlayer(p).ifPresent(team->{
+            StringBuilder out=new StringBuilder("@team|").append(team.getShortName().replace("|"," "));
+            for(UUID id:team.getMembers()){
+                var member=p.server.getPlayerList().getPlayer(id);
+                String name=member==null?p.server.getProfileCache().get(id).map(com.mojang.authlib.GameProfile::getName).orElse(id.toString().substring(0,8)):member.getGameProfile().getName();
+                out.append("|").append(id).append(",").append(name);
+                if(member!=null)out.append(",").append(score(member,"rank").get()).append(",").append(score(member,"race").get()).append(",").append((int)member.getHealth()).append(",").append((int)member.getMaxHealth());
+            }
+            PacketDistributor.sendToPlayer(p,new Sync(out.toString()));
+        });
+    }
+    void train(ServerPlayer p,String raw){
+        if(raw.equals("team")){
+            if(teamView.getOrDefault(p,0)<=p.tickCount+60){teamView.put(p,p.tickCount+100);team(p);}
+            return;
+        }
+        if(!ready(p)||!p.isAlive())return;
+        int[] v=readState(p);
+        if(v[1]==0||v[37]!=2)return;
+        String[] parts=raw.split(",",-1);
+        if(parts.length!=7)return;
+        try{
+            if(Integer.parseInt(parts[0])!=v[12])return;
+            boolean reset=parts[1].equals("reset");
+            int spent=0;
+            for(int i=0;i<6;i++){
+                int n=reset?-v[slots[i]]:Integer.parseInt(parts[i+1]);
+                if(!reset&&(n<0||n>cap(i,v[38])-v[slots[i]]||n>v[5]-spent))return;
+                spent+=n;v[slots[i]]+=n;
+            }
+            if(spent==0)return;
+            if(reset){
+                if(v[20]>0)return;
+                var item=p.getInventory().items.stream().filter(stack->stack.is(net.minecraft.world.item.Items.AMETHYST_SHARD)&&!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)).findFirst();
+                if(item.isEmpty()){p.displayClientMessage(Component.literal("Cần 1 mảnh thạch anh tím."),true);return;}
+                item.get().shrink(1);
+            }
+            v[5]-=spent;v[12]++;
+            syncSkills(p,v);apply(p,v);writeState(p,v,true);
+        }catch(NumberFormatException ignored){}
+    }
+
     void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.getScoreboard().getObjective("choice") == null || !ready(p)) return;
         var action = score(p, "choice");
         int a = action.get();
+        if(p.tickCount%20==0 && teamView.getOrDefault(p,0)>p.tickCount) team(p);
         if (a == 0 && p.tickCount % 5 != 0) return;
         action.set(0);
 
@@ -623,13 +690,6 @@ public class Sol {
 
         if (p.tickCount % 5 == 0) {
             for (int i : CD_IDXS) if (v[i] > 0) v[i]--;
-            if (p.tickCount % 20 == 0) {
-                int r = v[1];
-                int t = (r >= 1 && r <= RACE_COUNT) ? Math.clamp(v[lineageIdx(r)], 1, 3) : 1;
-                int regen = v[20] > 0 ? 1 : 4;
-                if (r == 7) regen = v[20] > 0 ? (t >= 3 ? 3 : 2) : (t == 3 ? 8 : t == 2 ? 6 : 5);
-                v[19] = Math.min(maxMana(v), v[19] + regen);
-            }
         }
 
         if (a > 0 && a / 100 == v[12] + 1 && lock.get() == 0 && p.isAlive()) {
@@ -645,25 +705,12 @@ public class Sol {
                 if (v[1] > 0) {
                     cmd(p, "advancement grant @s only sol:pledge");
                     v[lineageIdx(v[1])] = 1;
-                    v[19] = maxMana(v);
+                    v[19] = 0;
                     giveRelic(p, v[1], 1);
                     p.displayClientMessage(Component.literal("§6✦ Đã chốt Khế Ước: §e" + names[v[1]] + " §7• Đặc tính tộc tự áp dụng"), false);
                 }
-            } else if (k >= 10 && k <= 13 && v[5] > 0) {
-                int idx = k == 13 ? 18 : k - 3;
-                if (v[idx] < caps[k - 10]) { v[idx]++; v[5]--; dirty = true; }
-            } else if (k == 50 && v[19] >= 20 && v[29] == 0 && p.getHealth() < p.getMaxHealth()) {
-                v[19] -= 20; v[29] = 40; p.heal(5); dirty = true;
             } else if (v[20] == 0) {
-                if (k >= 71 && k <= 70 + RACE_COUNT && v[2] < 3 && k - 70 != v[1]) {
-                    v[1] = k - 70;
-                    v[3] = 0;
-                    v[2]++;
-                    v[lineageIdx(v[1])] = Math.max(1, v[lineageIdx(v[1])]);
-                    giveRelic(p, v[1], v[lineageIdx(v[1])]);
-                    lock.set(5);
-                    dirty = true;
-                } else if (k == 41) {
+                if (k == 41) {
                     int li = lineageIdx(v[1]);
                     int curTier = Math.clamp(v[li], 1, 3);
                     if (curTier < 3) {
@@ -729,11 +776,29 @@ public class Sol {
                 if (adv != null && p.getAdvancements().getOrStartProgress(adv).isDone()) extras++;
             }
             int target = Math.min(50, 1 + v[0] / 2 + extras + (v[0] >= 81 ? 1 : 0));
+            var skills=SkillSystem.data(p);
+            if(v[37]<2){
+                // Keep the larger earned budget. Both old systems rewarded the same progression.
+                int refund=v[5]+v[7]+v[8]+v[9]+v[18]+v[35]+v[36];
+                if(v[37]==1)refund+=(SUBDIVISIONS-1)*(v[7]+v[18]+v[35]+v[36]);
+                v[5]=Math.max(Math.max(refund,3*(v[4]-1)),SUBDIVISIONS*skills.totalSpent()+SkillSystem.availablePoints(skills));
+                int higher=Math.max(v[4],skills.level());
+                v[6]+=higher/step-v[4]/step;
+                v[4]=higher;
+                v[5]=Math.max(v[5],3*(v[4]-1));
+                for(int idx:slots)v[idx]=0;
+                v[19]=0; v[37]=2; v[12]++; dirty=true;
+            }
+            target=Math.max(target,skills.level());
             while (v[4] < target) {
                 v[5] += 3;
                 if (++v[4] % step == 0) v[6]++;
                 dirty = true;
             }
+            if(skills.level()<v[4])SkillSystem.setLevel(p,v[4],skills.xp());
+            if(v[38]!=skills.prestige()){v[38]=skills.prestige();v[12]++;dirty=true;}
+            v[39]=Math.round(StaminaSystem.regenPerSecond(p)*100);
+            syncSkills(p,v);
             apply(p, v);
             spawnTierParticles(p, v[1], v[li]);
         }

@@ -1,2 +1,1 @@
 tellraw @s {"text":"Dẫn Đường • Năm ngọn đèn. Ngươi nhìn cái lỗ trên vành đai Sao Thổ rồi ghép vào đèn Tu Viện sao? Thông minh đấy. Đúng, Tu Viện này lấy lửa từ những chiếc vành ấy. Nhưng hỏi thật nhé: giữa việc để cả tám cõi chết cóng trong im lặng và việc gom lửa về một nơi đủ sáng để sống tiếp — ngươi nghĩ ta còn lựa chọn nào khác?","color":"gold"}
-tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

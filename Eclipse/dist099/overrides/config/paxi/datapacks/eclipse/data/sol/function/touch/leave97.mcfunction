@@ -1,1 +1,1 @@
-function sol:land97
+# Handled by the quest interface.

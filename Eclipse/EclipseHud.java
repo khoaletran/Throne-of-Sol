@@ -118,7 +118,7 @@ final class EclipseHud {
    cut(g,30,y+7,f.width(key)+6,12,DARK);g.drawString(f,key,33,y+9,rim);
    if(alt||(active&&tick<showUntil)){
     String name=a.displayName(m.player).getString();
-    String note=locked?"Mastery "+a.unlockLevel():(active?"[R]  ":"")+"◆ "+a.costLabel(m.player);
+    String note=locked?"Mastery "+a.unlockLevel():(active?"[C]  ":"")+"◆ "+a.costLabel(m.player);
     int x=39+f.width(key);
     cut(g,x,y+2,Math.max(f.width(name),f.width(note))+10,22,0xe5151214);
     g.drawString(f,name,x+5,y+4,rim);g.drawString(f,note,x+5,y+14,0xffadd8ff);

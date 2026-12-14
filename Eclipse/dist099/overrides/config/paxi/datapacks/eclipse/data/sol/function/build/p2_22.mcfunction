@@ -417,13 +417,7 @@ summon marker ~0 ~1 ~-107 {Tags:["court2"]}
 setblock ~0 ~1 ~-84 chiseled_tuff
 summon text_display ~0 ~2.6 ~-84 {alignment:"center",billboard:"center",text:'{"text":"Đánh thức Hộ Vệ","color":"gold"}'}
 summon interaction ~0 ~1 ~-84 {Tags:["retry2"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
-setblock ~8 ~1 ~-86 lodestone
-summon text_display ~8 ~2.6 ~-86 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~8 ~1 ~-86 {Tags:["back"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon marker ~0 ~1 ~7 {Tags:["port2"]}
-setblock ~5 ~1 ~9 lodestone
-summon text_display ~5 ~2.6 ~9 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~5 ~1 ~9 {Tags:["back"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
 summon rabbit ~-25 ~1 ~-10 {PersistenceRequired:1b,Tags:["fauna2_0"],CustomName:'{"text":"Thỏ sa thạch"}'}
 summon husk ~28 ~1 ~-26 {PersistenceRequired:1b,Tags:["fauna2_1"],CustomName:'{"text":"Lính cát khô"}'}
 setblock ~-11 ~1 ~-71 red_sandstone

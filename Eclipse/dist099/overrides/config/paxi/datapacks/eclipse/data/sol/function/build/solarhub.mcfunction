@@ -950,6 +950,3 @@ summon marker ~0 ~1 ~0 {Tags:["sunhub"]}
 setblock ~0 ~1 ~-3 lodestone
 summon text_display ~0 ~2.6 ~-3 {alignment:"center",billboard:"center",text:'{"text":"Bóng cũ","color":"gold"}'}
 summon interaction ~0 ~1 ~-3 {Tags:["ghost"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}
-setblock ~5 ~1 ~6 lodestone
-summon text_display ~5 ~2.6 ~6 {alignment:"center",billboard:"center",text:'{"text":"Về Tu viện","color":"gold"}'}
-summon interaction ~5 ~1 ~6 {Tags:["enter97"],width:1.56f,height:1.65f,response:1b,Invulnerable:1b}

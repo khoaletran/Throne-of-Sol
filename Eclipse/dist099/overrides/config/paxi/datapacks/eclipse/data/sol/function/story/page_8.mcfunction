@@ -1,9 +1,1 @@
-execute if score @s td matches 1.. run tellraw @s ["",{"text":"[Lời thề] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 10"}}]
-execute if score @s td matches 1.. run tellraw @s ["",{"text":"[Bàn tập] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 12"}}]
-execute if score @s td matches 10.. run tellraw @s ["",{"text":"[Sổ cũ] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 13"}}]
-execute if score @s td matches 50.. run tellraw @s ["",{"text":"[Dấu trên khiên] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 14"}}]
-execute if score @s td matches 60.. run tellraw @s ["",{"text":"[Tám bệ cổng] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 15"}}]
-execute if score @s td matches 60.. run tellraw @s ["",{"text":"[Lời dặn của Kael] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 16"}}]
-execute if score @s td matches 70.. run tellraw @s ["",{"text":"[Chiếc neo cuối] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 17"}}]
-execute if score @s td matches 40.. run tellraw @s ["",{"text":"[Nét chữ] ","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger solstory set 11"}}]
-tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]
+# Handled by the quest interface.

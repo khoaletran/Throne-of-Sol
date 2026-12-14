@@ -1,2 +1,1 @@
 tellraw @s {"text":"Kael • Nếu ta đoán đúng, kẻ đứng sau tấm màn kia là chiến binh từng mạnh hơn tất cả chúng ta cộng lại. Nhưng nhớ lấy điểm yếu của một kẻ đang hấp hối: hắn sẽ gọi kẻ chữa trị để níu mạng. Gặp hắn, đừng ham chém vào ngai — chặt đứt đám chữa trị trước, rồi rời xa tâm sáng khi hắn tụ lửa.","color":"gold"}
-tellraw @s ["",{"text":"[Mục lục] ","color":"gray","clickEvent":{"action":"run_command","value":"/trigger solstory set 6"}}]

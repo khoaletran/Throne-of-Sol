@@ -21,28 +21,24 @@ effect give @s resistance 5 4 true
 effect give @s slow_falling 3 0 true""")
 
 fn('starter_kit', """tag @s add starter_kit
-give @s ftbquests:book
-give @s solrpg:echo_ledger
-give @s solrpg:abbey_bell_charm
+give @s epicfight:iron_longsword 1
 function sol:starter_pack
-give @s minecraft:shield
-give @s minecraft:chainmail_helmet
-give @s minecraft:chainmail_chestplate
-give @s minecraft:chainmail_leggings
-give @s minecraft:chainmail_boots
-give @s minecraft:iron_pickaxe
-give @s minecraft:iron_axe
-give @s minecraft:bread 16
-give @s minecraft:torch 32
-give @s waystones:warp_stone
-tellraw @s {"text":"Đã nhận Bộ Trang Bị Khởi Đầu! Hãy mở Sổ Hành Hương (FTB Quests) mục 00 • Tu Viện để chọn 1 trong 6 vũ khí khởi đầu.","color":"aqua"}""")
+give @s minecraft:cooked_beef 32
+give @s waystones:waystone 1
+give @s minecraft:iron_chestplate 1
+tellraw @s {"text":"Đã nhận trang bị tân thủ: 1 Kiếm, 1 Balô, 32 Thịt, 1 Waystone và 1 Áo Giáp!","color":"aqua"}""")
 
 tick99 = get98('tick')
 tick_anchor = 'execute if score #ready td matches 1'
 assert tick_anchor in tick99, 'Missing #ready td anchor in tick.mcfunction'
+assert 'unless score @s td matches 0.. run function sol:start' in tick99, 'Missing sol:start trigger in tick.mcfunction'
 tick99 = tick99.replace(
     tick_anchor,
     'execute if score #hub td matches 1 as @a[tag=!abbey_born] run function sol:abbey_enter\n' + tick_anchor,
+    1
+).replace(
+    'execute if score #ready td matches 1 as @a at @s unless score @s td matches 0.. run function sol:start',
+    'execute if score #ready td matches 1 as @a[tag=!sol_started] at @s run function sol:start\nexecute if score #ready td matches 1 as @a[tag=!starter_kit] at @s run function sol:starter_kit',
     1
 )
 tick_kept, tick_moved = [], []
@@ -55,6 +51,7 @@ fn('tick', '\n'.join(tick_kept))
 
 fn('start', """function sol:abbey97
 execute in sol:tuvien run spawnpoint @s 0 121 7 180
+tag @s add sol_started
 tag @s add abbey_born
 scoreboard players set @s td 0
 scoreboard players set @s race 0
@@ -62,7 +59,7 @@ scoreboard players set @s nav 0
 scoreboard players enable @s tdmenu
 advancement grant @s only sol:spawn_abbey
 execute unless entity @s[tag=starter_kit] run function sol:starter_kit
-tellraw @s {"text":"Chào mừng tới Tu Viện Quang Miện. Mở Sổ Hành Hương (FTB Quests), chốt Khế Ước tộc rồi chạm Hộ Vệ Dẫn Đường.","color":"gold"}""")
+tellraw @s {"text":"Chào mừng tới Tu Viện Quang Miện. Chốt Khế Ước tộc rồi gặp Hộ Vệ Dẫn Đường.","color":"gold"}""")
 
 sec_lines = [
     l for l in get98('second').splitlines()
@@ -93,16 +90,13 @@ if 'scoreboard objectives add temp dummy' not in load99:
     load99 += '\nscoreboard objectives add temp dummy'
 fn('load', load99)
 
-fn('vow', advance(1) + tell('Dẫn Đường • Mặt Trời đang tắt dần và tám chiếc chuông đã câm lặng. Hãy mang tám Huy Hiệu Chuông về Tu Viện — ta sẽ giữ hộ để thắp lại bình minh. Hãy tới Bàn tập phía tây cùng Kael.'))
+fn('vow', advance(1) + tell('Dẫn Đường • Mặt Trời đang tắt dần và tám chiếc chuông đã câm lặng. Hãy dùng Waystone xuống Làng Hạ giới gặp Thầy Kael để tập chiến đấu rồi mang tám Huy Hiệu Chuông về Tu Viện.'))
 
-fn('learn', advance(2) + """give @s minecraft:golden_apple 2
-give @s minecraft:iron_chestplate
-give @s minecraft:oak_planks 48
-epicfight skill add @s guard epicfight:guard
+fn('learn', advance(2) + """epicfight skill add @s guard epicfight:guard
 epicfight skill add @s dodge epicfight:roll
 epicfight skill add @s guard epicfight:parrying
 function sol:seal0
-""" + tell('Kael • Đã tập Guard, Roll và Parrying. Nhấn phím dấu huyền dưới Esc để đổi thế chiến đấu. Nhận Áo Giáp Sắt, Táo Vàng và Ấn Sao Thủy.'))
+""" + tell('Kael • Đã hoàn tất huấn luyện Đỡ đòn, Dash và Thực chiến! Nhận Ấn Sao Thủy để bắt đầu hành trình.'))
 
 fn('arrive8', get98('arrive8') + 'advancement grant @s only sol:enter_sun\n')
 
@@ -328,11 +322,11 @@ write_chapter(
             'spawn_abbey', 'Đặt chân tới Tu Viện Quang Miện',
             [
                 'Bạn tỉnh dậy giữa Tu Viện Quang Miện trên tầng mây.',
-                'Bộ Trang Bị Khởi Đầu (Sổ Hành Hương, Balô, Khiên, Giáp Chuỗi, Công cụ & Đá Dịch Chuyển) đã được trao vào túi.',
-                'Bấm vào phần thưởng Chọn Vũ Khí Khởi Đầu để chọn 1 trong 6 binh khí Epic Fight (Trường Kiếm, Thái Đao, Đại Kiếm, Trường Thương, Đoản Đao hoặc Uchigatana).'
+                'Trang bị tân thủ đã được trao: 1 Kiếm, 1 Balô, 32 Thịt, 1 Waystone và 1 Áo Giáp.',
+                'Nếu muốn đổi sang loại binh khí Epic Fight khác, bấm vào phần thưởng Chọn Vũ Khí Khởi Đầu bên phải.'
             ],
             'ftbquests:book', 0.0, 0.0,
-            [('__choice__', STARTER_TABLE_INT), ('cooked_beef', 8), ('sophisticatedbackpacks:feeding_upgrade', 1), ('spyglass', 1)],
+            [('__choice__', STARTER_TABLE_INT)],
             deps=(), shape='rsquare'
         ),
         mk_quest(
@@ -381,9 +375,9 @@ write_chapter(
         mk_quest(
             'q2', 'Giữ Thế Cùng Kael',
             [
-                'Chạm Bàn Tập phía tây để học Guard, Roll và Parrying từ Kael.',
-                'Nhấn phím dấu huyền dưới Esc để đổi thế chiến đấu. Nhận Thái Đao Sắt, Áo Giáp Sắt và Ấn Sao Thủy.',
-                'Dùng bệ Hạ Giới ở phía nam Tu Viện để xuống Overworld (dùng /trigger tdmenu để xin lại ấn).'
+                'Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) để xuống Làng Hạ giới tại Overworld.',
+                'Nói chuyện với Kael để tập 3 bài thực hành: Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử cùng Thầy Kael.',
+                'Hoàn tất huấn luyện để nhận Ấn Sao Thủy.'
             ],
             'epicfight:iron_tachi', 7.5, 0.0,
             [('iron_leggings', 1), ('bow', 1), ('arrow', 32), ('golden_carrot', 4)],

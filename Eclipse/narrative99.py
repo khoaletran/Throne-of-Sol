@@ -79,17 +79,27 @@ pb_entry('gioi_thieu', 'cuu_toc', 'Cửu Tộc & Tiến Hóa 3 Cấp', 'solrpg:c
     {
         'type': 'patchouli:text',
         'title': 'Cửu Tộc Bát Chung (1–5)',
-        'text': '$(li)$(bold)1. Người$(): Ý chí Quang Miện (+XP, Bất Khuất).$(li)$(bold)2. Điểu Tộc$(): Tầng gió Sao Mộc (Rơi chậm, Công trên không).$(li)$(bold)3. Người Lùn$(): Phường đúc Bát Chung (Thấp 0.85x, Đào nhanh Y<56, Xuyên giáp).$(li)$(bold)4. Tộc Băng$(): Đêm cực Sao Thiên Vương (Làm chậm & Phản băng).$(li)$(bold)5. Thạch Tộc$(): Vành đai Sao Thổ (Cao lớn, Giáp đá & Kháng hất).'
+        'text': '$(li)$(bold)1. Người$(): +XP, toàn diện, C3 Ý Chí Quang Miện (<30% HP).$(li)$(bold)2. Điểu Tộc$(): Tốc độ, Rơi chậm, Công trên không, C3 Thuận Phong (mỏng máu -HP).$(li)$(bold)3. Người Lùn$(): Cỡ 0.85x, Giáp, Xuyên giáp, C3 Bền Bỉ Phường Đúc (tầm ngắn, chậm).$(li)$(bold)4. Tộc Băng$(): Giáp, Làm chậm, C3 Giáp Hàn Sương (sợ lửa).$(li)$(bold)5. Thạch Tộc$(): Cỡ tới 1.18x, Giáp & Kháng hất cao, C3 Bức Tường Bazan (nặng nề).'
     },
     {
         'type': 'patchouli:text',
         'title': 'Cửu Tộc Bát Chung (6–9)',
-        'text': '$(li)$(bold)6. Triều Tộc$(): Vực thẳm Sao Hải Vương (Bá chủ dưới nước).$(li)$(bold)7. Tinh Linh$(): Tai dài Mộc Tâm (+Mana, +Công cung/phép, Tia ma lực).$(li)$(bold)8. Ác Quỷ$(): Lò lưu huỳnh Sao Kim (Sừng, Cánh dơi, Hút máu & Hắc Viêm).$(li)$(bold)9. Long Tộc$(): Huyết mạch Cổ Long (Sừng/Cánh rồng, Long Nộ & Long Tức).'
+        'text': '$(li)$(bold)6. Triều Tộc$(): Bơi nhanh, Thở nước, C3 Hồi Triều (sợ lửa).$(li)$(bold)7. Tinh Linh$(): Cỡ tới 1.05x, +Mana, +Cung/Phép, C3 Mạch Rừng Cổ (mỏng máu, yếu cận chiến).$(li)$(bold)8. Ác Quỷ$(): Hút máu, Kháng lửa, Đêm mạnh hơn, C3 Khát Máu Nhật Thực (kỵ nắng).$(li)$(bold)9. Long Tộc$(): Cỡ tới 1.12x, Long Nộ, Miễn lửa, C3 Huyết Mạch Cổ Long (nhanh đói, sợ băng).'
     },
     {
         'type': 'patchouli:text',
-        'title': 'Đặc tính và tiến hóa',
-        'text': 'Mỗi tộc có $(bold)3 cấp tiến hóa$() kèm ngoại hình 3D V3.2 và Thánh Vật riêng:$(br)$(li)$(bold)Cấp 2$(): 4 Tinh Chất Huyết Thống (hoặc Kết Tinh Quang Miện / Vật phẩm nâng cấp tộc) + Hồi I (hoặc Cấp 12).$(li)$(bold)Cấp 3$(): 8 Tinh Chất Huyết Thống (hoặc Lõi Bình Minh Cổ Đại / Vật phẩm nâng cấp tộc) + Hồi II (hoặc Cấp 25).$(br2)Đặc tính tộc tự áp dụng theo cấp tiến hóa. Thánh Vật ghi nhận cấp huyết thống.'
+        'title': 'Điều kiện & Cách tìm nguyên liệu',
+        'text': '$(bold)Cấp 2$(): Vượt Hồi I (Sao Hỏa) VÀ Cấp 15.$(li)$(bold)Cấp 3$(): Vượt Hồi II (Sao Thiên Vương) VÀ Cấp 28.$(br2)Phải tự chế $(bold)Vật Phẩm Nâng Cấp riêng$() của tộc (bấm U/R trên vật phẩm trong JEI để xem công thức).$(br2)$(bold)Xúc tác & Tinh chất:$()$(li)$(bold)Tinh Chất Huyết Thống$(): Thư của Miên, Cổ Vật, Ký Ức, Tháp Đèn.$(li)$(bold)Kết Tinh Quang Miện$(): Boss cuối Hồi I (Sao Hỏa) hoặc chế bằng Kim Cương + Vàng + Echo Shard.$(li)$(bold)Lõi Bình Minh Cổ Đại$(): Boss cuối Hồi II (Sao Thiên Vương) hoặc chế bằng Nether Star + Netherite Scrap + Echo Shard.'
+    },
+    {
+        'type': 'patchouli:text',
+        'title': 'Nơi tìm nguyên liệu 9 Tộc (1–5)',
+        'text': '$(li)$(bold)Người$(): C2 Ngọc Ender + Vàng; C3 Totem (Evoker/Dinh Thự) + Echo Shard (Thành Cổ Deep Dark).$(li)$(bold)Điểu$(): C2 Màng Phantom (săn đêm) + Đá Phát Sáng (Nether); C3 Nanh Naga (núi đá) + Gậy Gió Breeze (Trial Chambers).$(li)$(bold)Lùn$(): C2 Que Quỷ Lửa (Pháo Đài Nether) + Sắt; C3 Cổ Kim (Lăng mộ sa mạc) + Netherite + Echo Shard.$(li)$(bold)Băng$(): C2 Tinh Thể Biển + Băng Xanh; C3 Tinh Thể Băng (Frostmaw/Sao Thiên Vương) + Echo Shard.$(li)$(bold)Thạch$(): C2 Kem Magma + Khốc Hắc Diện; C3 Trái Tim Hắc Diện (Obsidilith/Sao Thổ) + Netherite Scrap.'
+    },
+    {
+        'type': 'patchouli:text',
+        'title': 'Nơi tìm nguyên liệu 9 Tộc (6–9)',
+        'text': '$(li)$(bold)Triều$(): C2 Vỏ Ốc Anh Vũ (Drowned) + Mảnh Đền Biển; C3 Trái Tim Biển (Kho báu/Đền Biển) + Echo Shard.$(li)$(bold)Tinh Linh$(): C2 Nước Mắt Ghast (Nether) + Thạch Anh; C3 Hoa Hư Không (Void Blossom/Trái Đất) + Echo Shard.$(li)$(bold)Ác Quỷ$(): C2 Que Quỷ Lửa + Khối Bướu Nether (Pháo Đài Nether); C3 Đầu Wither Skeleton + Netherite Scrap.$(li)$(bold)Long Tộc$(): C2 Kem Magma + Kim Cương; C3 Hơi Thở Rồng (Rồng End) + Netherite Scrap + Que Quỷ Lửa.'
     }
 ], adv_name=None, sortnum=1)
 

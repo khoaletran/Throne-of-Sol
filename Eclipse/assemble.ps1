@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-& 'C:/Program Files/Java/jdk-23/bin/javac.exe' '@Eclipse/compile.txt' Eclipse/landscape/Relief.java Eclipse/landscape/Scenery.java Eclipse/landscape/Sites.java Eclipse/landscape/PlanetSurface.java
+& 'C:/Program Files/Java/jdk-23/bin/javac.exe' '@Eclipse/compile.txt' Eclipse/landscape/Relief.java Eclipse/landscape/Scenery.java Eclipse/landscape/Sites.java Eclipse/landscape/PlanetSurface.java Eclipse/Conquest.java Eclipse/ShrineTrials.java
 if($LASTEXITCODE){throw 'javac'}
 Copy-Item -Path Eclipse/resources/* -Destination Eclipse/bin -Recurse -Force
 Copy-Item Eclipse/solhub.mixins.json Eclipse/bin/

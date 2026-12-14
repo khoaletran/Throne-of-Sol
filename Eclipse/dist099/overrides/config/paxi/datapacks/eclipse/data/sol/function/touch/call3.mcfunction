@@ -1,1 +1,3 @@
+execute if dimension minecraft:overworld if entity @e[tag=ruin3,tag=sol_v2,distance=..8] unless entity @s[tag=sol_clear3] run return run tellraw @s {"text": "Điện Tro Sấm • Chạm trụ 1, trụ 2 rồi trở về đây trong 25 giây.", "color": "gold"}
+execute if dimension minecraft:overworld if score @s td matches 33 if entity @e[tag=ruin3,tag=sol_wings,distance=..8] unless entity @s[tag=seal_a3,tag=seal_b3] run return run tellraw @s {"text": "Điện Tro Sấm • Chạm hai trụ sét ở đầu cầu phía đông và tây.", "color": "gold"}
 execute if dimension minecraft:overworld if score @s td matches 33 unless entity @e[tag=warden3,distance=..100] at @e[tag=ruin3,limit=1] positioned ~4 ~ ~ run function sol:story/warden3

@@ -50,17 +50,18 @@ if not world.exists():
 write(game/'options.txt','version:3955\nonboardAccessibility:false\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\nmaxFps:30\nsoundCategory_master:0.0\n')
 classes=lab/'probe'
 probe=read(here.parent/'Probe.java').replace(' int delay=0;', ' volatile boolean ready; int checks; int delay=0;')
-probe=probe.replace(' queue.remove();\n System.out.println', ''' if(s.equals("awaitSites")&&!ready && checks++<240){
+probe=probe.replace(' queue.remove();\n System.out.println', ''' if(s.startsWith("awaitSites")&&!ready && checks++<240){
    var srv=m.getSingleplayerServer();
    srv.execute(()->{
      var b=srv.getScoreboard();
      var obj=b.getObjective("td");
      if(obj==null)return;
-     var score=b.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#ready"),obj);
+     var score=b.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly(s.equals("awaitSites")?"#ready":s.substring(11)),obj);
      ready=score!=null && score.value()==1;
    });
    delay=20;return;
  }
+ if(s.startsWith("awaitSites")){ready=false;checks=0;queue.remove();return;}
  queue.remove();
  System.out.println''')
 assert 'awaitSites' in probe
@@ -79,6 +80,8 @@ if name!='legacy':
         cmd+=[f'execute in {dim} run forceload add {ox+160} 48 {ox+191} 79',f'execute in {dim} run forceload add {ox-192} -80 {ox-161} -49',f'execute in {dim} run forceload add {ox} 7','wait 15']
     cmd+=['wait 700','awaitSites','scoreboard players get #ready td']
     for i in range(8):
+        if mode.startswith('candidate'):
+            cmd+=[f'scoreboard players set @s td {10*i+2}',f'awaitSites #r{i}','wait 20']
         cmd+=[f'execute in minecraft:overworld run function sol:nav{i}',f'scoreboard players get #k td',f'scoreboard players get #l td']
     if mode.startswith('candidate'):
         # Synthetic command fixtures on disposable players only. No teleport or boss skip.

@@ -51,7 +51,7 @@ def build():
         listing=re.sub(r'<li><a [^>]+/files/'+str(fid)+r'">[^<]*</a></li>','',listing)
     write(out/'modlist.html',listing)
     if (base/'overrides'/fn('landscape/legacy')).exists():
-        files=[fn(k) for k in ('load','setup','build/hub','landscape/dais','landscape/legacy')]
+        files=[fn(k) for k in ('load','setup','locate','build/hub','landscape/dais','landscape/legacy')]
         for i in range(8):
             files.extend(fn(k) for k in (f'nav{i}',f'landscape/nav{i}',f'build/r{i}'))
         for folder,pattern in [('config/ftbquests/quests/chapters','ch0[1-8]_*.snbt'),
@@ -66,6 +66,22 @@ def build():
             if p.is_file():z.write(p,p.relative_to(out).as_posix())
     print(patch)
 
+def startup(setup,locate):
+    # Sites.tick keeps building shrines independently after the abbey opens.
+    early='execute if score #landscape td matches 1 if score #hub td matches 1 run scoreboard players set #ready td 1'
+    if early not in setup:
+        setup=setup.rstrip()+'\n'+early+'\n'
+    lines=[]
+    for line in locate.splitlines():
+        match=re.search(r' at @e\[tag=ruin([0-7]),type=marker,limit=1\]',line)
+        if match:
+            i=match[1]
+            wait=(line[:match.start()]+f' if score #landscape td matches 1 unless score #r{i} td matches 1 '
+                  'run title @s actionbar {"text":"Đang chuẩn bị phế tích. Bạn vẫn giữ Ấn, hãy thử lại sau.","color":"gold"}')
+            if wait not in lines:lines.append(wait)
+        lines.append(line)
+    return setup,'\n'.join(lines)+'\n'
+
 def apply_data(base,over):
     """Apply to newly generated functions before the final reference check."""
     write(over/'config/simple_vein_miner.toml','[mining]\nveinmineEverything = false\n\n[blocks]\nveinmineableBlocks = []\nveinmineableTags = ["c:ores"]\n')
@@ -76,7 +92,10 @@ def apply_data(base,over):
     assert len(legacy)==8
     save('landscape/legacy',''.join(legacy))
     save('load',''.join(line for line in load if line not in legacy))
-    save('setup',''.join(('execute if score #landscape td matches 0 run ' if re.search(r'run function sol:build/r[0-7]$',line) else '')+line for line in original('setup').splitlines(True)))
+    setup=''.join(('execute if score #landscape td matches 0 run ' if re.search(r'run function sol:build/r[0-7]$',line) else '')+line for line in original('setup').splitlines(True))
+    setup,locate=startup(setup,original('locate'))
+    save('setup',setup)
+    save('locate',locate)
     for i in range(8):
         key=f'build/r{i}'
         lines=original(key).splitlines()

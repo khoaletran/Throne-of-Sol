@@ -10,8 +10,10 @@
 2. Chọn **Import** và trỏ tới tệp `Throne-Of-Sol-0.9.9-alpha.zip`.
 3. Chờ CurseForge tải đủ 102 mod và thư viện trong `manifest.json` rồi bấm **Play**.
 
-Ở thế giới mới, tám phế tích lấy chìa được chọn theo seed, cách nhau và cách gốc ít nhất 800 khối. Hãy đợi Tu Viện chuẩn bị xong rồi dùng Ấn của chương tại Overworld để tìm đúng trụ. Các thế giới đã chơi giữ vị trí cũ. Waystone Tu Viện ở X3 Y121 Z7, giữa bốn đèn linh hồn.
+Ở thế giới mới, tám phế tích lấy chìa được chọn theo seed, cách nhau và cách gốc ít nhất 800 khối. Tu Viện mở ngay khi sảnh sẵn sàng. Đến chặng nhận Ấn, game mới dựng phế tích của chương đó. Nếu Ấn báo đang chuẩn bị, bạn vẫn giữ Ấn và có thể dùng lại ở Overworld khi có thông báo. Các thế giới đã chơi giữ vị trí cũ. Waystone Tu Viện ở X3 Y121 Z7, giữa bốn đèn linh hồn.
 4. Khi vào thế giới mới, bạn sẽ **tỉnh dậy ngay bên trong Tu Viện Quang Miện (`sol:tuvien`)** cùng Bộ Trang Bị Khởi Đầu.
+
+**Phế tích giữ chìa V2.** Vào từ phía nam, dùng Ấn ở gần tâm và đọc gợi ý. Bấm chuột phải vào khối dưới nhãn để thao tác, riêng Lõi Rễ dùng chuột trái. Khi giải ấn xong, quay lại chạm trụ giữa sân để gọi Hộ Vệ. Mang chìa về bệ có tên hành tinh ở Tu Viện, đặt chìa bằng tay chính rồi chạm lại để đi.
 
 ---
 
@@ -22,8 +24,8 @@ Khung nhiệm vụ ở giữa mép phải cập nhật theo từng bước. Theo
 - **Sổ Hành Hương (FTB Quests):** Mở mục **`00 • Tu Viện Quang Miện`** để chọn **1 trong 6 vũ khí khởi đầu Epic Fight** (Trường Kiếm, Thái Đao, Đại Kiếm, Trường Thương, Đoản Đao hoặc Uchigatana).
 - **Phím `K` (Bảng Nhân Vật):**
   - Trong profile mới, bảng quản trị Cinematic Dialogue không gán phím mặc định để dành K cho bảng nhân vật.
-  - **Chỉ số** dùng chung 3 điểm mỗi cấp cho Sinh lực, Sức mạnh, Phòng ngự, Trí lực, Hồi Mana và Ma lực. Shift đổi 5 điểm, Ctrl chọn tối đa. Bấm Áp dụng để lưu. Ngoài giao tranh có thể dùng 1 mảnh thạch anh tím thường để hoàn điểm.
-  - Mỗi điểm Sinh lực tăng 0,5 HP, Trí lực tăng 2,5 Mana, Hồi Mana tăng 0,25 Mana/giây và Ma lực tăng 1,25%. Mỗi mục có 40 điểm ban đầu và thêm 4 ô mỗi Prestige. Sức mạnh tăng 0,25 công và Phòng ngự tăng 0,5 giáp, mỗi mục thêm 1 ô mỗi Prestige.
+  - **Chỉ số** dùng chung 3 điểm mỗi cấp cho Sinh lực, Sức mạnh, Sức bền, Trí lực và Ma lực. Shift đổi 5 điểm, Ctrl chọn tối đa. Bấm Áp dụng để lưu. Ngoài giao tranh có thể dùng 1 mảnh thạch anh tím thường để hoàn điểm.
+  - Sinh lực tăng 2 HP và 0,25 giáp. Sức mạnh tăng 0,25 công. Sức bền tăng 1 thể lực Epic Fight và 2% hồi thể lực cơ bản. Trí lực tăng 2,5 Mana và 0,25 Mana/giây. Ma lực tăng 1,25%. Khi chuyển từ sáu chỉ số sang năm, điểm đã cộng được hoàn lại một lần.
   - **Chủng tộc** cho phép xem ngoại hình và đặc tính bị động C1–C3 của tộc đã chọn, tiến hóa và nhận lại Thánh Vật. Lần đầu hãy kéo xoay nhân vật, chọn một trong 9 tộc rồi xác nhận vĩnh viễn. Nhân vật cũ giữ nguyên tộc.
   - **Kỹ năng** hiển thị Mastery, mốc mở kỹ năng và Prestige. Prestige có thể khiến một số kỹ năng bị khóa lại khi Mastery giảm.
   - **Nội tại** dùng điểm Đột phá nhận mỗi 5 cấp cho đỡ đòn và né chuẩn.
@@ -32,7 +34,7 @@ Khung nhiệm vụ ở giữa mép phải cập nhật theo từng bước. Theo
 - **Alt + 1–5** chọn kỹ năng The Awakening. Nhấn hoặc giữ **R** để sử dụng. Thanh xanh dương hiển thị Mana của The Awakening. Phím dấu huyền dưới Esc đổi chế độ Epic Fight.
 - **B** mở balô Netherite 144 ô và 10 ô nâng cấp. Nếu túi đầy, để trống một ô. Phím **]** tạo điểm đánh dấu bản đồ.
 - **Độ khó** do chủ thế giới hoặc quản trị viên chọn một lần qua bảng Khế ước hoặc lệnh `/astra 1` đến `/astra 4`. Máu và sát thương quái điều chỉnh theo số người chơi.
-- **Tám hành tinh** có bãi đáp cách đền 1.500–3.000 block. Chuột phải với Ấn Hành Tinh để chuyển hướng làng hoặc đền. Chạm Waystone để ghi dấu. Nhân vật mới bắt đầu tại Tu Viện. Đến Waystone ở X 3, Z 7 và chọn Làng Hạ giới. Mỗi làng thuộc nhóm minecraft:village được kiểm tra khi tải để bổ sung Waystone nếu thiếu. Cầm Chìa Cổng ở tay chính và nhấn chuột phải để đến hành tinh lần đầu.
+- **Tám hành tinh** có bãi đáp cách đền 1.500–3.000 block. Chuột phải với Ấn Hành Tinh để chuyển hướng làng hoặc đền. Chạm Waystone để ghi dấu. Nhân vật mới bắt đầu tại Tu Viện. Đến Waystone ở X 3, Z 7 và chọn Làng Hạ giới. Mỗi làng thuộc nhóm minecraft:village được kiểm tra khi tải để bổ sung Waystone nếu thiếu. Hạ kẻ gác, mang chìa về Tu Viện bằng Waystone. Cầm chìa ở tay chính và nhấn chuột phải vào ổ khóa trên bậc vàng dưới hành tinh. Chạm lại để khởi hành. Các chuyến sau dùng lại bệ đã mở hoặc Waystone đã ghi dấu.
 
 ---
 

@@ -19,6 +19,40 @@ import net.blay09.mods.waystones.api.event.*;
 final class Routes {
  static final String[] dims="sol:thuy sol:kim sol:hoa sol:moc sol:tho sol:bang sol:hai minecraft:overworld".split(" ");
  static final String[] worlds="Sao Thủy|Sao Kim|Sao Hỏa|Sao Mộc|Sao Thổ|Sao Thiên Vương|Sao Hải Vương|Trái Đất".split("\\|");
+ // Original inward-facing socket above each gold step in hall.py.
+ static final BlockPos[] sockets={
+  new BlockPos(-16,124,-20),new BlockPos(16,124,-20),new BlockPos(25,124,-6),new BlockPos(21,124,17),
+  new BlockPos(11,124,28),new BlockPos(-13,124,28),new BlockPos(-24,124,14),new BlockPos(-25,124,-7)
+ };
+ static void useSocket(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
+  if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND ||
+     !e.getLevel().dimension().location().toString().equals("sol:tuvien"))return;
+  for(int i=0;i<sockets.length;i++){
+   var pos=sockets[i];
+   if(!pos.equals(e.getPos())||!e.getLevel().getBlockState(pos).is(Blocks.LODESTONE))continue;
+   e.setCanceled(true);
+   e.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(e.getLevel().isClientSide()));
+   if(e.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && Sol.ready(p)
+      && p.distanceToSqr(pos.getCenter())<=49){
+    if(val(p,"combat")>0||val(p,"transit")>0||val(p,"voyage")>0){
+     p.displayClientMessage(Component.literal("Đợi hết giao tranh hoặc hoàn tất chuyến đi hiện tại."),true);return;
+    }
+    Sol.cmd(p,"function sol:touch/gate"+i);
+   }
+   return;
+  }
+ }
+ static void restoreSockets(ServerPlayer p,ServerLevel l){
+  // Existing abbeys lost the original plaques. Only restore above their original gold step.
+  for(int i=0;i<sockets.length;i++){
+   var b=sockets[i];
+   if(!l.hasChunkAt(b)||!l.getBlockState(b.below()).is(Blocks.GOLD_BLOCK))continue;
+   var state=l.getBlockState(b);
+   if(state.isAir()||state.is(Blocks.GRAY_STAINED_GLASS)||state.is(Blocks.CYAN_STAINED_GLASS)){
+    Sol.cmd(p,"function sol:conquest/socket"+i);
+   }
+  }
+ }
  static final String[] towns="Lò Chuông|Bến Hổ Phách|Cồn Đỏ|Đỉnh Sét|Vành Cát|Trạm Sương|Bến Triều|Vườn Rễ".split("\\|");
  static final int[] y={81,97,172,87,163,93,97,89};
  static int x(int i){return i==7?1600:0;}
@@ -111,6 +145,7 @@ final class Routes {
    if(chunk!=null&&!checked.contains(c.toLong())&&villageStone(l,chunk)!=null)checked.add(c.toLong());
   });
   NeoForge.EVENT_BUS.addListener(Routes::tick);
+  NeoForge.EVENT_BUS.addListener(Routes::useSocket);
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e)->{
    if(!e.getPlayer().isCreative()&&e.getLevel() instanceof ServerLevel l
     &&net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getState().getBlock()).getNamespace().equals("waystones")){
@@ -285,7 +320,7 @@ final class Routes {
    if(td==0||td==80)return new BlockPos(0,121,-4);
    if(td==1)return new BlockPos(3,121,7);
    if(s<=1)return new BlockPos(0,121,-4);
-   if(s==4)return null;
+   if(s>=4)return sockets[i];
    return new BlockPos(3,121,7);
   }
   if(td==1&&same(l,7)){
@@ -297,6 +332,8 @@ final class Routes {
    return marked(p,"solar",null);
   }
   if(td>=2&&td<80&&same(l,7)&&(s==2||s==3)){
+   // Seeded shrines are built in the background. Never pin a legacy fallback while waiting.
+   if(WorldRules.score("#landscape").get()==1 && WorldRules.score("#r"+i).get()!=1)return null;
    int[] xy=Sol.RUINS[i];
    var b=marked(p,"call"+i,new BlockPos(xy[0],p.getBlockY(),xy[1]));
    return s==3?marked(p,"warden"+i,b):b;
@@ -330,6 +367,7 @@ final class Routes {
   point(p);
   if(p.tickCount%40==0)retirePlaques(p,l);
   if(l.dimension().location().toString().equals("sol:tuvien")&&p.tickCount%20==0&&WorldRules.score("#ready").get()==1){
+   if(p.tickCount%40==0)restoreSockets(p,l);
    BlockPos abbey=new BlockPos(3,121,7);
    if(stone(l,abbey,"Tu Viện Quang Miện")){
     activate(p,l,abbey);
@@ -342,7 +380,7 @@ final class Routes {
    int stage=val(p,"td"),planet=stage/10;
    if(stage>=2&&stage<80){
     if(stage%10==2||stage%10==3)Sol.cmd(p,"function sol:seal"+planet);
-    if(stage%10==4||stage%10>=5&&!p.getTags().contains("trTemple"+planet)&&!p.getTags().contains("trTown"+planet))Sol.cmd(p,"function sol:key"+planet);
+    if(stage%10==4)Sol.cmd(p,"function sol:key"+planet);
    }
   }
   if(same(l,7)){
@@ -354,7 +392,7 @@ final class Routes {
    var n=Sol.score(p,"attempt");
    if(val(p,"td")<10*i+5||n.get()>=24){
     Sol.score(p,"voyage").set(0);n.set(0);
-    p.sendSystemMessage(Component.literal("Chưa tìm được điểm đáp an toàn. Về Tu Viện nhận lại Chìa Cổng."));return;
+    p.sendSystemMessage(Component.literal("Chưa tìm được điểm đáp an toàn. Chạm lại bệ hành tinh tại Tu Viện."));return;
    }
    n.set(n.get()+1);prepare(p,i,level(p,i));return;
   }

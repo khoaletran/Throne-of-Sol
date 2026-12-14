@@ -17,7 +17,9 @@ def audit():
         assert {'sol/Sites.class','sol/Scenery.class','sol/Relief.class','sol/mixin/PlanetSurface.class'}<=set(dst.namelist())
         assert 'PlanetSurface' in json.loads(dst.read('solhub.mixins.json'))['mixins']
         assert b'PREPARE_MODEL_TO_RENDER' in dst.read('sol/Panel.class')
-    assert 'sol:landscape/dais' in read(old/fn('build/hub'))
+    assert 'execute if score #landscape td matches 1 if score #hub td matches 1 run scoreboard players set #ready td 1' in read(old/fn('setup'))
+    assert read(old/fn('locate')).count('Đang chuẩn bị phế tích')==8
+    assert 'sol:landscape/dais'  in read(old/fn('build/hub'))
     assert read(old/fn('landscape/legacy')).count('forceload add')==8
     for i,planet in enumerate('mercury venus mars jupiter saturn uranus neptune earth'.split()):
         assert read(old/fn(f'build/r{i}')).count('if score #landscape td matches 0 run forceload')==2

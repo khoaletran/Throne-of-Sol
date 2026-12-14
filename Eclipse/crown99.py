@@ -10,7 +10,7 @@ mods99={
  'sodium':(394468,6382651),'irisshaders':(455508,6661598),'ferritecore':(429235,7524151),'modernfix':(790626,9861439),'entityculling':(448233,10144400),
  'fancymenu':(367706,10203525),'konkrete':(410295,5453385),'melody':(938643,5453382),
  'patchouli':(306770,7730942),'travelers-titles-neoforge':(1015155,6294123),'cinematic-dialogue':(1763398,9355234),
- 'punchy':(1374153,10142462),'just-zoom':(561885,9325459),'distant-horizons':(508933,10154168)}
+ 'punchy':(1374153,10142462),'distant-horizons':(508933,10154168)}
 links99=''
 for slug,(pid,fid) in mods99.items():
  m['files'].append(dict(projectID=pid,fileID=fid,required=True))

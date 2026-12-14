@@ -1,3 +1,3 @@
-execute if score @s td matches 55..79 run function sol:depart5
-execute if score @s td matches 54 if items entity @s weapon.mainhand solrpg:key_uranus[custom_data~{key5:1b}] run function sol:open5
-execute if score @s td matches ..54 run tellraw @s {"text":"Cổng khóa. Hãy cầm đúng chìa.","color":"gold"}
+execute if dimension sol:tuvien if entity @s[x=-12.5,y=124.5,z=28.5,distance=..7] if block -13 124 28 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 55..79 run return run function sol:depart5
+execute if dimension sol:tuvien if entity @s[x=-12.5,y=124.5,z=28.5,distance=..7] if block -13 124 28 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 54 if items entity @s weapon.mainhand solrpg:key_uranus[custom_data~{key5:1b}] run return run function sol:open5
+tellraw @s {"text":"Bệ Sao Thiên Vương • Cần đúng chìa và đúng chương.","color":"gold"}

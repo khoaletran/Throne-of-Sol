@@ -9,6 +9,7 @@ temples='--temples' in sys.argv or wild
 if temples:out=R/'dist097'
 if wild:out=R/'dist098'
 if crown:out=R/('storybuild' if '--story-build' in sys.argv else 'cache99/stage99' if '--stage99' in sys.argv else 'dist099')
+if crown and '--conquest' in sys.argv:out=R/'__pycache__/conquest/dist'
 ov=out/'overrides'
 dp=ov/'config/paxi/datapacks/eclipse'
 root=dp/'data/sol'
@@ -455,7 +456,7 @@ def item(base,tag,name,model=0):
 def issue(base,tag,name):return run(f'unless items entity @s container.* {base}[custom_data~{{{tag}:1b}}]','give @s '+item(base,tag,name))
 def tagcheck(tag,base='tripwire_hook'):return f'if items entity @s weapon.mainhand {base}[custom_data~{{{tag}:1b}}]'
 def spawn(typ,tag):
- extra={'cataclysm:kobolediator':'Awaken:1b,','cataclysm:ancient_remnant':'has_necklace:1b,'}.get(typ,'')
+ extra={'cataclysm:kobolediator':'Sleep:0b,Awaken:1b,','cataclysm:the_prowler':'Awaken:1b,','cataclysm:ancient_remnant':'has_necklace:1b,'}.get(typ,'')
  return f'summon {typ} ~ ~1 ~ {{{extra}Tags:["{tag}"],PersistenceRequired:1b}}'
 def startworld(i):
  return run(f'unless score #p{i} td matches 1 unless score #p{i} bell matches 1..',f'function sol:begin/p{i}')+f'scoreboard players set @s transit {i+1}\n'
@@ -486,6 +487,7 @@ for i,(x,z) in enumerate(ruins):
  fn('nav'+str(i),f'scoreboard players set #k td {x}\nscoreboard players set #l td {z}\n'+read('nav').replace('384',str(x)).replace('128',str(z)).replace('tag=ruin,',f'tag=ruin{i},').replace('Hầm tro',name))
  scan+=run(f'as @a[scores={{nav={i+1}}}] at @s if dimension minecraft:overworld',f'function sol:nav{i}')
  guard=['vindicator','evoker','ravager','cataclysm:ignited_berserker','cataclysm:ignited_revenant','cataclysm:aptrgangr','cataclysm:deepling_brute','cataclysm:ender_golem'][i]
+ if crown and i<3:guard=['cataclysm:kobolediator','awakened:archevoker','cataclysm:the_prowler'][i]
  guard=guard if ':' in guard else 'minecraft:'+guard
  hit('call'+str(i),run(f'if dimension {ow} if score @s td matches {b+3} unless entity @e[tag=warden{i},distance=..100] at @e[tag=ruin{i},limit=1] positioned ~4 ~ ~',spawn(guard,f'warden{i}')))
  event(f'warden{i}',guard,ow,run(f'if dimension {ow} if score @s td matches {b+3} if entity @e[tag=ruin{i},distance=..30]',f'function sol:won{i}'))
@@ -493,6 +495,28 @@ for i,(x,z) in enumerate(ruins):
  hit('gate'+str(i),run(f'if score @s td matches {b+5}..79',f'function sol:depart{i}')+run(f'if score @s td matches {b+4} {tagcheck(kt,KEYS[i])}',f'function sol:open{i}')+run(f'if score @s td matches ..{b+4}',tell('Cổng khóa. Hãy cầm đúng chìa.')))
  u,v=pads[i];du,dv=front[i];u+=5*du;v+=5*dv
  fn('open'+str(i),'item replace entity @s weapon.mainhand with air\n'+advance(b+5)+f'execute at @e[tag=hub,limit=1] run setblock ~{u} ~3 ~{v} cyan_stained_glass\nfunction sol:depart{i}')
+ if crown:
+  # The coordinates come from the same pads and faces as the physical orrery.
+  socket=f'{u} 124 {v}'
+  near=f'if dimension sol:tuvien if entity @s[x={u+.5},y=124.5,z={v+.5},distance=..7] if block {socket} lodestone'
+  free='unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1..'
+  label=js(dict(text=f'{i+1} • {name}',color='gold',bold=True))
+  fn(f'conquest/socket{i}',f"""execute unless dimension sol:tuvien run return 0
+setblock {socket} lodestone
+execute positioned {u+.5} 125.4 {v+.5} unless entity @e[type=text_display,tag=sol_socket{i},distance=..1] run summon text_display ~ ~ ~ {{Tags:["sol_socket{i}"],billboard:"center",text:'{label}'}}""")
+  fn(f'touch/gate{i}',f"""execute {near} {free} if score @s td matches {b+5}..79 run return run function sol:depart{i}
+execute {near} {free} if score @s td matches {b+4} {tagcheck(kt,KEYS[i])} run return run function sol:open{i}
+"""+tell('Bệ '+name+' • Cần đúng chìa và đúng chương.'))
+  fn(f'open{i}',f"""execute unless dimension sol:tuvien run return 0
+execute unless entity @s[x={u+.5},y=124.5,z={v+.5},distance=..7] run return 0
+execute unless block {socket} lodestone run return 0
+execute unless score @s td matches {b+4} run return 0
+execute unless items entity @s weapon.mainhand {KEYS[i]}[custom_data~{{{kt}:1b}}] run return 0
+item replace entity @s weapon.mainhand with air
+{advance(b+5)}playsound minecraft:block.beacon.activate master @s
+particle minecraft:totem_of_undying {u+.5} 125 {v+.5} 0.35 0.4 0.35 0.05 30 normal @s
+"""+tell('Đã đặt chìa • '+name+'. Nhấn chuột phải vào ổ khóa lần nữa để khởi hành.'))
+  fn(f'won{i}',advance(b+4)+f'scoreboard players set @s nav 0\nfunction sol:{kt}\n'+tell(f'Về Tu Viện bằng Waystone. Cầm chìa và chạm ổ khóa bệ {name} tại X {u}, Y 124, Z {v}. Chạm lại để đi.'))
  fn('depart'+str(i),startworld(i))
  for j in range(3):
   hit(f's{i}_{j}',run(f'if dimension {dim} if score @s td matches {b+5+j}',f'function sol:read{i}_{j}')+run(f'if score @s td matches {b+6+j}..',tell(story[j]))+run(f'if score @s td matches ..{b+4+j}',tell('Còn thiếu lời phía trước.')))
@@ -640,7 +664,7 @@ if core_ready:
 else:
  (ov/'mods').mkdir(exist_ok=True,parents=True)
  shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
-assert len(m['files'])==(88 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
+assert len(m['files'])==(87 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
 if crown:
  from rpg99 import integrate
  integrate(R,out)
@@ -648,6 +672,8 @@ if crown:
  quest_interface(out)
  from landscape.preview import apply_data
  apply_data(out,ov)
+ from conquest import build as conquest_build
+ conquest_build(out)
 for f in root.rglob('*.mcfunction'):
  for t in re.findall(r'function sol:([a-z_0-9/]+)',f.read_text(encoding='utf8')):assert (root/f'function/{t}.mcfunction').exists(),t
 print(len(quests),len(list(root.rglob('*.mcfunction'))))

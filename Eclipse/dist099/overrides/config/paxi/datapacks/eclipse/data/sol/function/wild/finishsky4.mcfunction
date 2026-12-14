@@ -1,10 +1,6 @@
-setblock ~-36 ~6 ~3 chest[facing=south]{LootTable:"sol:wild/sky4"}
-summon minecraft:shulker ~-37.5 ~6 ~3.5 {PersistenceRequired:1b,Size:1,Tags:["wildguard"]}
-setblock ~38 ~6 ~3 chest[facing=south]{LootTable:"sol:wild/sky4"}
-summon minecraft:shulker ~36.5 ~6 ~3.5 {PersistenceRequired:1b,Size:1,Tags:["wildguard"]}
-setblock ~1 ~7 ~-25 chest[facing=south]{LootTable:"sol:wild/sky4_core"}
-summon minecraft:shulker ~-0.5 ~7 ~-24.5 {PersistenceRequired:1b,Size:1,Tags:["wildguard"]}
-summon minecraft:vex ~2 ~7 ~-24 {Tags:["wildelite"],PersistenceRequired:1b,Awaken:1b}
+summon marker ~-37 ~6 ~2 {Tags:["sol_sealed","vault_sky4"]}
+summon marker ~37 ~6 ~2 {Tags:["sol_sealed","vault_sky4"]}
+summon marker ~0 ~7 ~-26 {Tags:["sol_sealed","vault_sky4","sol_core"]}
 execute at @s run function sol:wild/sky
 forceload remove ~-56 ~-46 ~56 ~46
 kill @s

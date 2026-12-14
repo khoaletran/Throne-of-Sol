@@ -1,5 +1,7 @@
 # Biên bản QA · cảnh quan 0.9.9
 
+**Cập nhật dựng theo chương.** Các lượt Minecraft và mã băm bên dưới thuộc bản trước khi tách #ready khỏi tám đền. Bản mới chỉ dựng phế tích của chặng lấy chìa đang mở, đã biên dịch và kiểm tra đóng gói, chưa chơi lại trong Minecraft.
+
 ## Điều kiện đo
 
 Minecraft 1.21.1, NeoForge 21.1.265, Java 21, RAM tối đa 6 GiB, render 4 chunk, simulation 5 chunk. Profile QA độc lập sao chép tập mod đang cài, gồm Terralith 2.6.2. Không phải cài sạch toàn bộ manifest. Dựng thế giới bằng metadata level.dat của **bản sao**, đổi seed, bỏ Player, đặt thời gian 0 và Survival, không dùng chunk, scoreboard hay tiến trình cũ. Giữ registry dimension. Dùng Probe cục bộ riêng, không đưa Probe vào gói. Không dùng bay hay lệnh dịch chuyển nhân vật trong kịch bản QA.

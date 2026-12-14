@@ -9,10 +9,7 @@ layout-meta {
   randomgroup = 1
   randomonlyfirsttime = false
   layout_index = 0
-  [loading_requirement_container_meta:sol_recv_req] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_recv_req] = [groups:][instances:]
 }
 
 menu_background {
@@ -28,7 +25,7 @@ menu_background {
 
 customization {
   action = backgroundoptions
-  keepaspectratio = true
+  keepaspectratio = false
 }
 
 scroll_list_customization {
@@ -53,10 +50,7 @@ element {
   nine_slice_texture_border_y = 5
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_recv_logo_active
-  [loading_requirement_container_meta:sol_recv_logo_active] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_recv_logo_active] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -84,17 +78,14 @@ element {
   sticky_anchor = false
   anchor_point = top-centered
   x = -120
-  y = 22
+  y = 14
   width = 240
   height = 56
   stretch_x = false
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_recv_logo_req
-  [loading_requirement_container_meta:sol_recv_logo_req] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_recv_logo_req] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity = 0.5
   invert_parallax = false
@@ -150,18 +141,15 @@ element {
   auto_sizing_base_screen_height = 0
   sticky_anchor = false
   anchor_point = bottom-centered
-  x = -220
-  y = -86
-  width = 440
-  height = 22
+  x = 0
+  y = -68
+  width = 360
+  height = 18
   stretch_x = false
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_recv_header_req
-  [loading_requirement_container_meta:sol_recv_header_req] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_recv_header_req] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity = 0.5
   invert_parallax = false
@@ -217,18 +205,15 @@ element {
   auto_sizing_base_screen_height = 0
   sticky_anchor = false
   anchor_point = bottom-centered
-  x = -240
-  y = -60
-  width = 480
-  height = 44
+  x = 0
+  y = -48
+  width = 360
+  height = 30
   stretch_x = false
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_recv_tip_req
-  [loading_requirement_container_meta:sol_recv_tip_req] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_recv_tip_req] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity = 0.5
   invert_parallax = false

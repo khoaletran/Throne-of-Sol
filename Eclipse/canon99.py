@@ -62,14 +62,14 @@ for n,r,key in [(3,'..49','KA-C0'),(3,'50..59','KA-ACT2'),(3,'60..80','KA-ACT3')
  branch(n,stage(r),npc(key))
 branch(4,stage('40..79'),say('Ông đang rút lửa giết các hành tinh phải không?','Lữ hành','aqua')+npc('DD-CONFRONT1'))
 fn('story/answer',answer)
-vow=advance(1)+'\n'+npc('DD-C0')
+vow=advance(1)+'execute unless entity @s[tag=starter_kit] run function sol:starter_kit\n'+npc('DD-C0')
 for row in re.findall(r'^\| [1-9] \| \*\*.*',book,re.M):
  race=int(row[2]);home=int(re.search(r'Chương (\d)',row)[1])-1
  pledge,echo=re.findall(r'"([^"]+)"',row)[-2:]
  cond=f'if score @s race matches {race}'
  vow+=run(cond,say(pledge,'Dẫn Đường').strip())
  append('arrive'+str(home),run(cond,say(echo,'Tiếng vọng','aqua').strip()))
-fn('vow',vow+say('Nhận đồ trong Sổ Hành Hương rồi chạm Bàn tập phía tây.'))
+fn('vow',vow+say('Mở Sổ Hành Hương chọn vũ khí rồi dùng Đá Dịch Chuyển xuống Hạ Giới gặp Thầy Kael.'))
 index=say('Hồi Âm • Chọn nơi đã đi qua','Aurelius')
 archive=''
 def page(num,cond,body):

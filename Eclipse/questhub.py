@@ -64,7 +64,7 @@ def apply(out):
         text=p.read_text('utf8')
         s=text.replace('Chạm Bàn Tập phía tây','Xuống Làng Hạ giới gặp Kael').replace('từ Kael.','.').replace('Parrying .','Parrying.')
         s=re.sub(r'Dùng bệ Hạ Giới[^"]*','Tại Waystone Tu Viện, chọn Làng Hạ giới rồi dùng Ấn Sao Thủy để tìm phế tích.',s)
-        s=re.sub(r'Về bệ X0 Z0[^"]*|Về Tu Viện mở (?:cánh )?cổng[^"]*','Cầm chìa ở tay chính và nhấn chuột phải để đến hành tinh. Dùng Waystone cho các chuyến trở lại.',s)
+        s=re.sub(r'Về bệ X0 Z0[^"]*|Về Tu Viện mở (?:cánh )?cổng[^"]*','Về Tu Viện bằng Waystone. Cầm đúng chìa ở tay chính và nhấn chuột phải vào ổ khóa bệ hành tinh. Nhấn lần nữa để khởi hành.',s)
         s=s.replace('chọn Hạ giới rồi dùng','chọn Làng Hạ giới rồi dùng')
         s=s.replace('Chạm Hộ Vệ Dẫn Đường giữa đại sảnh.', 'Nhấn chuột phải vào Dẫn Đường giữa sảnh. Chọn Lập lời thề.')
         s=re.sub(r'(Về Tu Viện|về Tu Viện)([^"]*?) và nhận Ấn (Sao |cuối cùng)',r'\1\2. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn \3',s)

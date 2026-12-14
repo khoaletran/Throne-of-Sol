@@ -62,6 +62,7 @@ execute as @a[scores={race=8,lineage8=3}] run effect give @s fire_resistance 4 0
 execute as @a[scores={race=9,lineage9=2..}] run effect give @s fire_resistance 4 0 true
 execute as @a[advancements={sol:spawn_abbey=false}] at @s if dimension sol:tuvien run advancement grant @s only sol:spawn_abbey
 execute as @a[advancements={sol:enter_sun=false}] at @s if dimension sol:nhat run advancement grant @s only sol:enter_sun
+execute as @a[scores={td=1..},tag=!starter_kit,gamemode=!spectator] run function sol:starter_kit
 execute in sol:tuvien as @e[type=minecraft:villager,tag=guide_actor] run kill @s
 execute in sol:tuvien as @e[tag=guide_actor,tag=!df_npc] run kill @s
 execute in sol:tuvien at @e[tag=hub,limit=1] if entity @a[distance=..26] if loaded ~0 ~1 ~-4 unless entity @e[tag=guide_actor,distance=..30] run summon easy_npc:humanoid ~0 ~1 ~-4 {Tags:["guide_actor","df_npc","astra_npc"],VariantType:"PROFESSOR_01",NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,CustomName:'{"text":"Hộ Vệ Dẫn Đường","color":"gold"}',CustomNameVisible:1b,ArmorItems:[{id:"fantasy_armor:sunset_wings_boots",count:1},{id:"fantasy_armor:sunset_wings_leggings",count:1},{id:"fantasy_armor:sunset_wings_chestplate",count:1},{id:"fantasy_armor:sunset_wings_helmet",count:1}],HandItems:[{id:"minecraft:ochre_froglight",count:1},{id:"minecraft:bell",count:1}]}

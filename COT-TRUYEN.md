@@ -142,6 +142,12 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 
 > **Bản thử cảnh quan, chỉ thế giới mới.** Các tọa độ cố định của [KEY-01] đến [KEY-08] trong từng chương và bảng Phần VI là mốc của save cũ. Ở thế giới mới, tám phế tích được chọn theo seed, cách gốc, điểm sinh Overworld và nhau ít nhất 800 khối theo mặt phẳng XZ. Theo Ấn của đúng chương đến trụ. Vị trí đã chọn được giữ lại trong thế giới đó. Không di chuyển đền hành tinh, Tu Viện hoặc Thánh Đường Mộc Tâm.
 
+**Kiến trúc & cơ chế mở khóa của tám phế tích giữ chìa (V2).** Từ [KEY-01] đến [KEY-08], tên gọi lần lượt là Lò Chuông Câm, Thánh Đường Hơi Độc, Thành Lũy Cờ Rách, Điện Tro Sấm, Lăng Vành Khuyết, Tu Viện Đêm Trắng, Thánh Điện Triều Đen và Đại Điện Rễ Tù. Mỗi phế tích mang phong cách kiến trúc và nghi thức giải ấn riêng biệt gắn với môi trường quê nhà của kẻ gác (nhóm lò & gõ chuông; vặn 3 van hơi 1→2→3; kéo 3 cột cờ phá phục kích; nối mạch sét 25s; xoay 2 vòng đồng hồ hướng Đông; thắp 2 cực Lửa Lam/Ấm; mở 4 cửa xả thác nước; chém vỡ 3 Lõi Rễ — chi tiết thông số kỹ thuật xem `docs/world-conquest.md`). Khi giải xong nghi thức của phế tích đó, người cầm Ấn mới có thể gõ trụ giữa sân để gọi Kẻ Gác Chìa (vẫn riêng biệt với Vỏ Ấn và Chủ Điện trên từng hành tinh).
+
+**Bệ hành tinh tại Tu Viện.** Sau khi nhận chìa từ kẻ gác, người giữ Ấn trở về Tu Viện, đặt chìa vào ổ trên mặt trước bệ của đúng hành tinh. Chạm lại ổ đã mở để khởi hành. Mỗi người tự mở từng bệ theo tiến trình của mình và có thể trở lại qua bệ đó trong hành trình tám chương.
+
+
+
 > **Quy tắc thiết kế cho Agent:**  
 > - Mỗi chương gồm **2 chặng rõ rệt**: **(A) Săn Chìa ở Overworld** (có bối cảnh di tích, điều kiện/manh mối riêng và thoại riêng của Kẻ Gác Chìa) → **(B) Hành Tinh** (có sinh thái riêng, **3 trạm Sổ/Bia/Giếng kể chuyện trinh thám**, **1 cơ chế giải đố sân trước riêng biệt**, **1 lá thư của Miên**, **1 cặp Boss 2 tầng có thoại theo Phase**, và **1 Lời chứng hậu chiến**).  
 > - Tuyệt đối không copy-paste câu mô tả nhiệm vụ giữa các chương.
@@ -153,9 +159,9 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 ### CHƯƠNG 1 · SAO THỦY — *THÀNH NHẬT THỰC (LÒ CHUÔNG CÂM)*
 
 #### A. Hành trình Lấy Chìa (Overworld · `X384 Z128` · Hầm Tro Xưởng Đúc)
-- **Cốt truyện phế tích:** Trước khi cổng đóng, thợ đúc Sao Thủy gửi chiếc chìa đồng về xưởng rèn ngoại vi trên Trái Đất để nhờ giữ hộ. Một tên **Vindicator** tên **Kẻ Đóng Cửa (Người Gác Lò Cũ)** đã chặt đứt cầu gỗ, tự nhốt mình cùng chiếc chìa để không ai mở lại cổng Sao Thủy nữa.
+- **Cốt truyện phế tích:** Trước khi cổng đóng, thợ đúc Sao Thủy gửi chiếc chìa đồng về xưởng rèn ngoại vi trên Trái Đất để nhờ giữ hộ. Một chiến binh **Kobolediator** mang danh **Kẻ Đóng Cửa (Người Gác Lò Cũ)** đã chặt đứt cầu gỗ, tự nhốt mình cùng chiếc chìa để không ai mở lại cổng Sao Thủy nữa.
 - **Giải đố / Nhận diện hiện trường lấy chìa `[KEY-01]`:** Khi đến gần trụ đá `X384 Z128`, 2 trụ lửa linh hồn (`soul_campfire`) cháy xanh hai bên tàn tích. Tấm bia trên trụ khắc: *"Lò đã nguội. Ai gõ vào đá này sẽ đánh thức kẻ thề không mở cửa."*
-- **Kẻ Gác Chìa (`vindicator`, 42 HP):**
+- **Kẻ Gác Chìa (`cataclysm:kobolediator`, 120 HP):**
   - *Thoại xuất hiện:* **"Người Đóng Cửa • Ngươi cầm Ấn của Tu Viện ư? Quay về đi! Sau cánh cổng kia không còn tiếng chuông nào đâu!"**
   - *Thoại khi gục:* **"Hắn lại gửi người mới tới... Cầm chìa đi, rồi tự hỏi xem lưỡi chuông biến đi đâu rồi."**
 - **Vật phẩm:** `Chìa • Sao Thủy` — *Mô tả:* *"Nóng âm ỉ dù đã chôn dưới đất trăm năm. Có vết cưa mới ở vòng móc."*
@@ -184,9 +190,9 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 ### CHƯƠNG 2 · SAO KIM — *ĐỊA CUNG HỔ PHÁCH (THÀNH PHỐ HƠI ĐỒNG)*
 
 #### A. Hành trình Lấy Chìa (Overworld · `X-480 Z256` · Đền Đồng Gỉ)
-- **Cốt truyện phế tích:** Sứ giả Sao Kim giấu chìa khóa dưới một trạm đầm lầy/tàn tích bị sương vàng ăn mòn, đặt một pháp sư **Evoker** tên **Kẻ Đếm Hơi Thở** canh giữ để ngăn bất kỳ ai mở lại van áp suất.
+- **Cốt truyện phế tích:** Sứ giả Sao Kim giấu chìa khóa dưới một trạm đầm lầy/tàn tích bị sương vàng ăn mòn, đặt một pháp sư **Arch-Evoker** tên **Kẻ Đếm Hơi Thở** canh giữ để ngăn bất kỳ ai mở lại van áp suất.
 - **Giải đố / Nhận diện hiện trường lấy chìa `[KEY-02]`:** Quanh trụ đá có vệt đồng oxy hóa và khói trắng. Bia trụ ghi: *"Ai bước vào không mang mặt nạ sẽ hít phải lời hứa rỗng."*
-- **Kẻ Gác Chìa (`evoker`):**
+- **Kẻ Gác Chìa (`awakened:archevoker`):**
   - *Thoại xuất hiện:* **"Kẻ Đếm Hơi Thở • Lại thêm kẻ đi mua hơi thở cho Tu Viện! Ta sẽ không để ngươi mở van Sao Kim!"**
   - *Thoại khi gục:* **"Chìa đã gỉ vì mưa axit... cũng như lời thề của kẻ sai ngươi đi vậy."**
 
@@ -216,9 +222,9 @@ Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một
 ### CHƯƠNG 3 · SAO HỎA — *HẠM ĐIỆN SA PHONG (HÀO THÀNH GIÓ ĐỎ)*
 
 #### A. Hành trình Lấy Chìa (Overworld · `X192 Z-640` · Doanh Trại Cát Đỏ)
-- **Cốt truyện phế tích:** Lính trinh sát Sao Hỏa từng cắm trại ở vùng đất khô Overworld để đưa tin về Trái Đất. Khi bão cát nổi lên, con thú chiến bọc giáp **Ravager** tên **Chiến Thú Cờ Rách** vẫn đứng canh cột cờ gãy có treo chìa cổng.
+- **Cốt truyện phế tích:** Lính trinh sát Sao Hỏa từng cắm trại ở vùng đất khô Overworld để đưa tin về Trái Đất. Khi bão cát nổi lên, chiến thú cơ giới **The Prowler** tên **Chiến Thú Cờ Rách** vẫn đứng canh cột cờ gãy có treo chìa cổng.
 - **Giải đố / Nhận diện hiện trường lấy chìa `[KEY-03]`:** Cột đá có vết cát đỏ bám kín hướng đông. Bia ghi: *"Cờ đỏ đã rách, nhưng thú canh vẫn nhớ mùi gió quê nhà."*
-- **Kẻ Gác Chìa (`ravager`):**
+- **Kẻ Gác Chìa (`cataclysm:the_prowler`):**
   - *Thoại xuất hiện:* **"Chiến Thú Cờ Rách • *Tiếng rống vang rền* — Không một bước chân nào từ Tu Viện được chạm vào cột cờ này!"**
   - *Thoại khi gục:* **"Con thú gục xuống, đầu vẫn quay về phía nam — hướng cánh cổng chưa bao giờ mở lại."**
 
@@ -458,9 +464,9 @@ Thay vì 4 câu cụt lủn, mỗi trạm là một ký ức phơi bày trọn v
 
 | Ch. | Hành tinh | Chìa Overworld (`X, Z`) & Kẻ gác | 3 Trạm Kể Chuyện | Giải đố sân trước (+ Hầm) | Boss 1 (Vỏ Ấn) → Boss 2 (Chủ Điện) | Hồi |
 |---|---|---|---|---|---|---|
-| 1 | Sao Thủy | `384, 128` · Người Đóng Cửa (`vindicator`) | Sổ bà giữ lò / Bia xưởng đúc / Vết khắc giếng | 2 gương nhật thực (2/2) + Thu sáng | Overseer → Harbinger (400 HP) | I |
-| 2 | Sao Kim | `-480, 256` · Kẻ Đếm Hơi Thở (`evoker`) | Sổ thợ van / Bia nhà trẻ / Nhật ký đáy bể | Nối ống → Lọc x2 → Xả van + Hầm 3 tầng | Monstrosity → Nether Gauntlet (450 HP) | I |
-| 3 | Sao Hỏa | `192, -640` · Chiến Thú Cờ Rách (`ravager`) | Sổ trinh sát / Bia cứu hộ / Bia giếng băng | Khoan băng giếng → Cờ trắng → Cờ đỏ → Bơm | Varkos → Wroughtnaut (96 HP) | I |
+| 1 | Sao Thủy | `384, 128` · Người Đóng Cửa (`cataclysm:kobolediator`) | Sổ bà giữ lò / Bia xưởng đúc / Vết khắc giếng | 2 gương nhật thực (2/2) + Thu sáng | Overseer → Harbinger (400 HP) | I |
+| 2 | Sao Kim | `-480, 256` · Kẻ Đếm Hơi Thở (`awakened:archevoker`) | Sổ thợ van / Bia nhà trẻ / Nhật ký đáy bể | Nối ống → Lọc x2 → Xả van + Hầm 3 tầng | Monstrosity → Nether Gauntlet (450 HP) | I |
+| 3 | Sao Hỏa | `192, -640` · Chiến Thú Cờ Rách (`cataclysm:the_prowler`) | Sổ trinh sát / Bia cứu hộ / Bia giếng băng | Khoan băng giếng → Cờ trắng → Cờ đỏ → Bơm | Varkos → Wroughtnaut (96 HP) | I |
 | 4 | Sao Mộc | `720, 430` · Kẻ Cuồng Hỏa (`ignited_berserker`) | Sổ thợ sét / Bia tháp sấm / Mạch giếng | Lights-Out 3 cột thu sét → `111` | Ender Guardian → Night Lich (460 HP) | II |
 | 5 | Sao Thổ | `-820, -320` · Vệ Binh Lửa Tàn (`ignited_revenant`) | Sổ gác lăng / Bia thợ đá / Bia đồng hồ | Đồng bộ 2 vành mod-4 về `0` + Cầu thang sâu | Ancient Remnant → Obsidilith (500 HP) | II |
 | 6 | Sao Thiên Vương | `-210, 920` · Kẻ Quên Bình Minh (`aptrgangr`) | Sổ cực quang / Bia làng tuyết / Vết khắc băng | Bình minh x2 → Xoay thiên cầu → Trả Đêm cực | Maledictus → Frostmaw (540 HP) | II |

@@ -9,6 +9,9 @@ r = Path('Eclipse')
 import sys
 d = r / ('storybuild' if '--story-build' in sys.argv else 'dist099')
 o = r / ('Throne-Of-Sol-099-Story' if '--story-build' in sys.argv else 'Throne-Of-Sol-099')
+if '--conquest' in sys.argv:
+    d=r/'__pycache__/conquest/dist'
+    o=r/'Throne-Of-Sol-Conquest'
 o.mkdir(exist_ok=True)
 
 for dst in [o, d / 'overrides']:
@@ -20,13 +23,14 @@ for icon in ['icon.png', 'icon.gif']:
     shutil.copyfile(src_icon, o / icon)
 
 target = o / 'Throne-Of-Sol-0.9.9-alpha.zip'
-with ZipFile(target, 'w', ZIP_DEFLATED, compresslevel=5) as f:
+pending = target.with_suffix('.zip.tmp')
+with ZipFile(pending, 'w', ZIP_DEFLATED, compresslevel=5) as f:
     for p in sorted(d.rglob('*')):
         if p.is_file():
             assert 'probe' not in p.name.lower(), f'Probe file leaked: {p}'
             f.write(p, p.relative_to(d).as_posix())
 
-with ZipFile(target) as f:
+with ZipFile(pending) as f:
     assert f.testzip() is None, 'Corrupted zip entry found'
     names = set(f.namelist())
     manifest = json.loads(f.read('manifest.json'))
@@ -35,7 +39,7 @@ with ZipFile(target) as f:
     core_cfg_path = r / 'curseforge_core.json'
     core_cfg = json.loads(core_cfg_path.read_text(encoding='utf8')) if core_cfg_path.exists() else {}
     core_ready = isinstance(core_cfg.get('projectID'), int) and isinstance(core_cfg.get('fileID'), int)
-    expected_mods = 102 + (1 if core_ready else 0)
+    expected_mods = 101 + (1 if core_ready else 0)
     assert len(manifest['files']) == expected_mods, f"Expected {expected_mods} mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
     pids = set(fid_map.keys())
@@ -45,9 +49,9 @@ with ZipFile(target) as f:
         assert 'overrides/mods/solrpg.jar' not in names, 'overrides/mods/solrpg.jar must be removed when core mod is in manifest'
     for excl_pid in (1495375, 225608, 1304607, 1728155, 1863322, 686836, 469915, 880630, 975460, 525480, 522351):
         assert excl_pid not in pids, f'Excluded projectID {excl_pid} should not be in manifest'
-    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643, 1312687, 1374153, 561885, 508933):
+    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643, 1312687, 1374153, 508933):
         assert req_pid in pids, f'Missing projectID {req_pid} in manifest'
-    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382, 1312687: 9255112, 1374153: 10142462, 561885: 9325459, 508933: 10154168}.items():
+    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382, 1312687: 9255112, 1374153: 10142462, 508933: 10154168}.items():
         assert fid_map.get(pid) == exp_fid, f'Expected {pid} -> {exp_fid}, got {fid_map.get(pid)}'
 
     jar_bytes = (r / 'pack/overrides/mods/solrpg.jar').read_bytes() if core_ready else f.read('overrides/mods/solrpg.jar')
@@ -102,11 +106,14 @@ with ZipFile(target) as f:
     assert b'racecd' not in f.read(functions + 'load.mcfunction')
     assert b'gamerule keepInventory true' in f.read(functions + 'load.mcfunction')
     assert b'y=-128,dy=152' not in f.read(functions + 'tick.mcfunction')
-    assert b'sophisticatedbackpacks:netherite_backpack' in f.read(functions + 'starter_pack.mcfunction')
-    assert b'inventorySlotCount = 144' in f.read('overrides/config/sophisticatedbackpacks-server.toml')
     assert b'sol_started' in f.read(functions + 'tick.mcfunction')
+    assert b'starter_pack' not in f.read(functions + 'tick.mcfunction')
     sk_txt = f.read(functions + 'starter_kit.mcfunction').decode()
-    assert 'waystones:warp_stone' in sk_txt and 'cooked_beef 32' in sk_txt and 'iron_longsword' not in sk_txt
+    assert 'waystones:warp_stone' in sk_txt and 'cooked_beef 16' in sk_txt and 'starter_pack' not in sk_txt and 'netherite_backpack' not in sk_txt
+    for ch_name in [n for n in names if n.startswith('overrides/config/ftbquests/quests/chapters/ch') and n.endswith('.snbt')]:
+        ch_txt = f.read(ch_name).decode()
+        assert 'diamond_backpack' not in ch_txt and 'netherite_backpack' not in ch_txt, f'OP backpack in {ch_name}'
+    assert b'sol:starter_kit' in f.read(functions + 'vow.mcfunction')
     assert 'add_cooldown(warp_stone, 15)' in f.read('overrides/config/waystones-common.toml').decode()
     assert '"Enable Menu API" = false' in f.read('overrides/config/cumulus_menus-client.toml').decode()
     assert 'overrides/mods/Simple Vein Miner 1.2 - NeoForge 1.21.1.jar' in names
@@ -122,6 +129,7 @@ with ZipFile(target) as f:
         for step in ['land', 'town', 'recover', 'toggle']:
             assert functions + f'travel/{step}{i}.mcfunction' in names
 
+pending.replace(target)
 sha = hashlib.sha256(target.read_bytes()).hexdigest()
 (o / 'SHA256.txt').write_text(f'{sha}  {target.name}\n', encoding='utf-8')
 print(f'PACKAGED_OK | file={target} | entries={len(names)} | bytes={target.stat().st_size} | sha256={sha}')

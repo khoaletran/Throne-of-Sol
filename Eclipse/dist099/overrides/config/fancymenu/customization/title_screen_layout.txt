@@ -9,10 +9,7 @@ layout-meta {
   randomgroup = 1
   randomonlyfirsttime = false
   layout_index = 0
-  [loading_requirement_container_meta:sol_title_req] = [
-    groups = []
-    instances = []
-  ]
+  [loading_requirement_container_meta:sol_title_req] = [groups:][instances:]
 }
 
 menu_background {
@@ -28,7 +25,7 @@ menu_background {
 
 customization {
   action = backgroundoptions
-  keepaspectratio = true
+  keepaspectratio = false
 }
 
 scroll_list_customization {
@@ -75,10 +72,7 @@ element {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_logo_req
-  [loading_requirement_container_meta:sol_logo_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_logo_req] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -143,10 +137,7 @@ element {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_watermark_req
-  [loading_requirement_container_meta:sol_watermark_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_watermark_req] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -161,21 +152,35 @@ vanilla_button {
   button_element_executable_block_identifier = sol_hide_logo
   is_hidden = true
   element_type = vanilla_button
-  instance_identifier = title_screen_logo
+  instance_identifier = minecraft_logo_widget
 }
 
 vanilla_button {
   button_element_executable_block_identifier = sol_hide_splash
   is_hidden = true
   element_type = vanilla_button
-  instance_identifier = title_screen_splash
+  instance_identifier = minecraft_splash_widget
 }
 
 vanilla_button {
   button_element_executable_block_identifier = sol_hide_branding
   is_hidden = true
   element_type = vanilla_button
-  instance_identifier = title_screen_branding
+  instance_identifier = minecraft_branding_widget
+}
+
+vanilla_button {
+  button_element_executable_block_identifier = sol_hide_copyright
+  is_hidden = true
+  element_type = vanilla_button
+  instance_identifier = title_screen_copyright
+}
+
+vanilla_button {
+  button_element_executable_block_identifier = sol_hide_realms_icons
+  is_hidden = true
+  element_type = vanilla_button
+  instance_identifier = minecraft_realms_notification_icons_widget
 }
 
 vanilla_button {
@@ -212,10 +217,7 @@ vanilla_button {
   backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_sp_req
-  [loading_requirement_container_meta:sol_sp_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_sp_req] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -250,10 +252,7 @@ vanilla_button {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_sp_vis
-  [loading_requirement_container_meta:sol_sp_vis] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_sp_vis] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -277,10 +276,7 @@ vanilla_button {
   backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_mp_req
-  [loading_requirement_container_meta:sol_mp_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_mp_req] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -315,10 +311,7 @@ vanilla_button {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_mp_vis
-  [loading_requirement_container_meta:sol_mp_vis] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_mp_vis] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -342,10 +335,7 @@ vanilla_button {
   backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_opt_req
-  [loading_requirement_container_meta:sol_opt_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_opt_req] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -380,10 +370,7 @@ vanilla_button {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_opt_vis
-  [loading_requirement_container_meta:sol_opt_vis] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_opt_vis] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -407,10 +394,7 @@ vanilla_button {
   backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_mods_req
-  [loading_requirement_container_meta:sol_mods_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_mods_req] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -445,10 +429,7 @@ vanilla_button {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_mods_vis
-  [loading_requirement_container_meta:sol_mods_vis] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_mods_vis] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false
@@ -472,10 +453,7 @@ vanilla_button {
   backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
   navigatable = true
   widget_active_state_requirement_container_identifier = sol_quit_req
-  [loading_requirement_container_meta:sol_quit_req] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_quit_req] = [groups:][instances:]
   is_template = false
   template_apply_width = false
   template_apply_height = false
@@ -510,10 +488,7 @@ vanilla_button {
   stretch_y = false
   stay_on_screen = true
   element_loading_requirement_container_identifier = sol_quit_vis
-  [loading_requirement_container_meta:sol_quit_vis] = [
-      groups = []
-      instances = []
-    ]
+  [loading_requirement_container_meta:sol_quit_vis] = [groups:][instances:]
   enable_parallax = false
   parallax_intensity_v2 = 0.5
   invert_parallax = false

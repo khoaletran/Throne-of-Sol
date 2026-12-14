@@ -1,3 +1,3 @@
-execute if score @s td matches 25..79 run function sol:depart2
-execute if score @s td matches 24 if items entity @s weapon.mainhand solrpg:key_mars[custom_data~{key2:1b}] run function sol:open2
-execute if score @s td matches ..24 run tellraw @s {"text":"Cổng khóa. Hãy cầm đúng chìa.","color":"gold"}
+execute if dimension sol:tuvien if entity @s[x=25.5,y=124.5,z=-5.5,distance=..7] if block 25 124 -6 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 25..79 run return run function sol:depart2
+execute if dimension sol:tuvien if entity @s[x=25.5,y=124.5,z=-5.5,distance=..7] if block 25 124 -6 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 24 if items entity @s weapon.mainhand solrpg:key_mars[custom_data~{key2:1b}] run return run function sol:open2
+tellraw @s {"text":"Bệ Sao Hỏa • Cần đúng chìa và đúng chương.","color":"gold"}

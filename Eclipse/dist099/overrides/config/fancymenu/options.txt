@@ -15,3 +15,10 @@ B:advanced_customization_mode = 'false';
 ##[tutorial]
 
 B:show_welcome_screen = 'false';
+
+
+
+##[global_customizations]
+
+S:global_menu_background_texture = '[source:local]/config/fancymenu/assets/bg_loading_eclipse.png';
+B:global_menu_background_preserve_aspect_ratio = 'false';

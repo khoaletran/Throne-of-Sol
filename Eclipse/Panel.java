@@ -40,15 +40,15 @@ public class Panel extends Screen {
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"Chuẩn 20 HP • +15% XP", "+4 HP, +1 Công, +8 Mana, +30% XP", "+8 HP, +2 Công, +2 Giáp, Bất Khuất <30% HP"},
-        {"-4 HP, +8% Tốc, Rơi chậm", "-2 HP, +14% Tốc, +1 Công, Nhảy cao", "+20% Tốc, +2.5 Công, +25% Công trên không"},
-        {"Scale 0.85, +1 Giáp, Đào nhanh Y<56", "Scale 0.85, +3 Giáp, +1.5 Công, +20% Kháng hất", "Scale 0.85, +5 Giáp, +3 Công, +15% Xuyên giáp"},
-        {"+1 Giáp, Kháng lạnh (Sợ lửa +35%)", "+3 Giáp, +10 Mana, Đòn đánh làm chậm", "+5 Giáp, +20 Mana, Phản sát thương băng"},
-        {"Scale 1.06, +3 Giáp, +30% Kháng hất, Chậm 8%", "Scale 1.12, +6 Giáp, +4 HP, +50% Kháng hất", "Scale 1.18, +9 Giáp, +10 HP, -15% Sát thương vật lý"},
-        {"Bơi nhanh, Trên cạn chậm 5%", "Bơi cực nhanh, Thở nước, +1.5 Công khi ướt", "Bá chủ biển sâu, +3 Công & Hồi máu khi ướt"},
-        {"Scale 1.02, +20 Mana, +15% Cung/Phép, -2 HP", "Scale 1.04, +40 Mana, +25% Cung/Phép, Hồi trong rừng", "Scale 1.05, +70 Mana, +35% Cung/Phép, Hồi Mana x2"},
-        {"Hút máu 8%, Kháng lửa 30% (Nắng -1 Giáp)", "Hút máu 13%, Kháng lửa 60%, Ban đêm +15% Công", "Hút máu 18%, Miễn lửa, Giết địch hồi 3 HP + 12 Mana"},
-        {"Scale 1.03, +4 HP, +1 Công, Long Nộ +15% (Nhanh đói)", "Scale 1.07, +8 HP, +2.5 Công, Miễn lửa, Long Nộ +25%", "Scale 1.12, +14 HP, +4 Công, Thiêu đốt, Long Nộ +35%"}
+        {"+15% XP", "+2 HP, +1 Công, +8 Mana, +25% XP", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP, Ý Chí Quang Miện (<30% HP)"},
+        {"-4 HP, +8% Tốc, Rơi chậm (Chịu hất +15%)", "-3 HP, +14% Tốc, +1 Công, +10% Tốc đánh, Nhảy cao", "-2 HP, +18% Tốc, +2 Công, +18% Tốc đánh, +20% Công trên không, Thuận Phong (Né)"},
+        {"Scale 0.85, +2 Giáp, Đào nhanh Y<56 (Tầm -0.6, Chậm 5%)", "Scale 0.85, +4 Giáp, +1.5 Công, +25% Kháng hất", "Scale 0.85, +6 Giáp, +2.5 Công, +40% Kháng hất, +15% Xuyên giáp, Bền Bỉ (Đỡ/Parry)"},
+        {"+2 Giáp, Kháng lạnh (Sợ lửa +35%)", "+4 Giáp, +10 Mana, Đánh làm chậm I (Sợ lửa +25%)", "+5 Giáp, +2 Toughness, +18 Mana, Đánh làm chậm II, Giáp Hàn Sương (Sợ lửa +20%)"},
+        {"Scale 1.06, +3 Giáp, +2 HP, +35% Kháng hất (Chậm 10%)", "Scale 1.12, +5 Giáp, +5 HP, +55% Kháng hất (Chậm 8%)", "Scale 1.18, +7 Giáp, +8 HP, +2 Toughness, +75% Kháng hất, Bức Tường Bazan (Đòn >=6)"},
+        {"Bơi nhanh, +2 HP (Khô cạn chậm 5%, Sợ lửa +20%)", "Bơi cực nhanh, Thở nước, +4 HP, +1.5 Công khi ướt", "Bá chủ biển sâu, +6 HP, +1.5 Công (+2.5 ướt), Hồi Triều (<40% HP)"},
+        {"Scale 1.02, +18 Mana, +12% Cung/Phép (-4 HP, -10% Cận chiến)", "Scale 1.04, +35 Mana, +20% Cung/Phép, +5% Tốc (-3 HP)", "Scale 1.05, +55 Mana, +28% Cung/Phép, +8% Tốc, Hồi Mana x1.5, Mạch Rừng Cổ"},
+        {"Hút máu 6%, Kháng lửa 25% (-2 HP, Nắng -2 Giáp)", "Hút máu 10%, Kháng lửa 45%, +1 Công, Đêm +10% Công (Nắng -1.5 Giáp)", "Hút máu 13%, Kháng lửa 65%, +2 Công, Đêm +15% Công, Khát Máu Nhật Thực (<40% HP)"},
+        {"Scale 1.03, +2 HP, +1 Công, Long Nộ +10% (Nhanh đói, Sợ băng +20%)", "Scale 1.07, +5 HP, +2 Công, Kháng lửa 50%, Long Nộ +18%", "Scale 1.12, +8 HP, +3 Công, +2 Giáp, Miễn lửa, Long Nộ +25%, Huyết Mạch Cổ Long"}
     };
     static KeyMapping key;
     static boolean compact, cameraInit;
@@ -56,7 +56,7 @@ public class Panel extends Screen {
     static final Map<UUID,int[]> forms=new HashMap<>();
     static String[] team={};
     int tab,inspectTier,skill=-1,page,epoch=-1;
-    int[] draft=new int[6];
+    int[] draft=new int[Sol.slots.length];
     float zoom,rotation=-16;
     int left,top;
     boolean dragging,hideArmor,confirm;
@@ -139,8 +139,10 @@ public class Panel extends Screen {
     }
 
     void press(int k) { NpcScreen.send(200 + ((state[12] + 1) * 100 + k)); }
-    static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội"};
-    static final String[] labels={"Sinh lực","Sức mạnh","Phòng ngự","Trí lực","Hồi Mana","Ma lực"};
+    static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội","Cài đặt"};
+    boolean shaderOpen;
+    Photon photon;
+    static final String[] labels={"Sinh lực","Sức mạnh","Sức bền","Trí lực","Ma lực"};
     static final int[] colors={0xff79cf83,0xffff9967,0xffb1c4d0,0xff69aaff,0xff66dada,0xffdc9aff};
     static final int[][] icons={{54,127,127,127,62,28,8},{3,7,14,92,56,52,64},{127,127,119,119,54,28,8},{8,8,28,62,62,62,28},{8,28,8,107,8,28,8},{8,12,45,103,119,62,28}};
     int r(){return state[1];}
@@ -171,32 +173,35 @@ public class Panel extends Screen {
         left=(int)((width-W*zoom)/2);top=(int)((height-H*zoom)/2);
         if(state==null)return;
         if(epoch!=state[12]){epoch=state[12];Arrays.fill(draft,0);confirm=false;inspectTier=0;}
-        for(int i=0;i<5;i++){
+        for(int i=0;i<tabs.length;i++){
             int j=i;
-            button(158+61*i,11,59,18,tabs[i],i==tab,true,()->{
-                tab=j;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
+            button(158+51*i,11,50,18,tabs[i],i==tab,true,()->{
+                tab=j;shaderOpen=false;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
             });
         }
         btn(49,165,60,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
         var s=ClientPowerState.get();
         if(tab==0){
-            for(int i=0;i<6;i++){
+            for(int i=0;i<draft.length;i++){
                 int j=i;
                 btn(420,51+23*i,18,"−",draft[i]>0,()->edit(j,-1));
                 btn(442,51+23*i,18,"+",value(i)<limit(i)&&state[5]>used(),()->edit(j,1));
             }
             btn(159,271,112,confirm?"Dùng 1 mảnh tím":"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
-                if(confirm)send(epoch+",reset,0,0,0,0,0");confirm=!confirm;rebuildWidgets();
+                if(confirm)send(epoch+",reset,0,0,0,0");confirm=!confirm;rebuildWidgets();
             });
             btn(321,271,52,"Hủy",confirm||used()>0,()->{confirm=false;Arrays.fill(draft,0);rebuildWidgets();});
             button(377,271,85,17,"Áp dụng",true,used()>0&&!confirm,()->send(epoch+","+String.join(",",Arrays.stream(draft).mapToObj(String::valueOf).toList())));
         }else if(tab==1){
             for(int i=1;i<=3;i++){
                 int j=i;
-                button(171+98*(i-1),64,80,21,"C"+i+(i==tier()?" • Đang dùng":""),preview()==i,true,()->{inspectTier=j;rebuildWidgets();});
+                button(168+100*(i-1),77,84,18,"C"+i+(i==tier()?" • Hiện tại":i<tier()?" • Đã qua":" • Xem thử"),preview()==i,true,()->{inspectTier=j;rebuildWidgets();});
             }
             btn(161,266,125,"Nhận lại Thánh Vật",state[20]==0,()->press(42));
-            if(tier()<3)btn(348,266,112,"Tiến hóa",state[20]==0&&(state[4]>=(tier()==1?12:25)||state[0]>=30*tier()),()->press(41));
+            if(tier()<3){
+                evolution=cost();
+                button(319,266,141,17,"Tiến hóa lên C"+(tier()+1),evolution.ready(),evolution.ready(),()->{inspectTier=0;press(41);});
+            }
         }else if(tab==2){
             var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
             if(power==null)return;
@@ -220,6 +225,12 @@ public class Panel extends Screen {
                     button(x+9,190+k*29,118,21,new String[]{"Hồi Mạch","Phản Kích","Điều Tức","Lướt Gió"}[2*i+k],state[i==0?10:14]==k+1,n>0&&state[20]==0,()->press(30+2*j+m));
                 }
             }
+        }else if(tab==5){
+            if(shaderOpen)shaderButtons();
+            else{
+                btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
+                btn(347,134,110,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
+            }
         }else{
             page=Math.clamp(page,0,Math.max(0,(team.length-3)/6));
             btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
@@ -227,7 +238,10 @@ public class Panel extends Screen {
             btn(297,266,165,"Quản lý • FTB Teams",true,()->{onClose();dev.ftb.mods.ftbteams.net.OpenGUIMessage.sendToServer();});
         }
     }
-    public void tick(){if(tab==4&&minecraft.player.tickCount%60==0)send("team");}
+    public void tick(){
+        if(tab==4&&minecraft.player.tickCount%60==0)send("team");
+        if(tab==1&&tier()<3&&minecraft.player.tickCount%5==0&&!cost().equals(evolution))rebuildWidgets();
+    }
     int preview(){return tab==1&&inspectTier>0?inspectTier:tier();}
     static String num(double n){return String.format(Locale.ROOT,"%.2f",n).replaceAll("[.]?0+$","");}
     void label(GuiGraphics g,int x,int y,String str,int col){g.drawString(font,str,x,y,col);}
@@ -267,31 +281,33 @@ public class Panel extends Screen {
         center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
         label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
         center(g,77,200,power==null?"Chưa thức tỉnh":font.plainSubstrByWidth(power.displayName().getString(),120),GOLD);
-        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*Sol.stats[0].perPoint(),0xff4fb574);
+        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*2,0xff4fb574);
         meter(g,234,"Mana",s.infiniteStamina()?s.staminaMax():s.stamina(),s.awakened()?s.staminaMax():0,draft[3]*Sol.stats[3].perPoint(),0xff508aea);
-        meter(g,253,"Thể lực",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),0,0xffea963b);
+        meter(g,253,"Thể lực",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),draft[2],0xffea963b);
         meter(g,272,"EXP",s.skillXp(),s.skillXpForNext(),0,0xffe5b857);
     }
     void trainPage(GuiGraphics g,int mx,int my){
         label(g,161,36,"RÈN LUYỆN",GOLD);
         right(g,460,36,"Còn "+(state[5]-used())+" điểm",JADE);
         var p=minecraft.player;
-        String[] desc={"+0,5 HP","+0,25 công","+0,5 giáp","+2,5 Mana","+0,25 Mana/s","+1,25%"};
-        for(int i=0;i<6;i++){
+        String[] desc={"+2 HP • ¼ giáp","+0,25 công","+1 TL • +2% hồi","+2,5 MP • ¼/s","+1,25%"};
+        for(int i=0;i<draft.length;i++){
             int y=49+i*23,base=state[Sol.slots[i]];
             cut(g,159,y,304,21,0xff151313);
             EclipseHud.disc(g,171,y+10,8,0xff493721);
             EclipseHud.glyph(g,168,y+7,colors[i],icons[i]);
-            label(g,185,y+3,labels[i],PALE);label(g,260,y+3,desc[i],MUTED);
+            label(g,185,y+3,labels[i],PALE);label(g,244,y+3,desc[i],MUTED);
             right(g,413,y+3,(draft[i]>0?base+" → ":"")+value(i)+"/"+limit(i),draft[i]>0?JADE:GOLD);
             bar(g,185,y+14,228,base/(double)limit(i),value(i)/(double)limit(i),colors[i]);
         }
+        label(g,162,170,"Hồi thể lực   +"+(15+2*value(2))+"%",JADE);
+        right(g,460,170,"Sức bền   +"+value(2)+" thể lực",GOLD);
         line(g,193,"THUỘC TÍNH CHIẾN ĐẤU");
         var s=ClientPowerState.get();
         double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE),p.getAttributeValue(Attributes.ATTACK_SPEED),
             s.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
             p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)*100,p.getAttributeValue(Attributes.MOVEMENT_SPEED)*1000};
-        double[] delta={draft[1]*.25,0,draft[5]*1.25,draft[4]*.25*(r()==7&&tier()==3?2:1),draft[2]*.5,0,0,0};
+        double[] delta={draft[1]*.25,0,draft[4]*1.25,draft[3]*.25*(r()==7&&tier()==3?2:1),draft[0]*.25,0,0,0};
         String[] titles={"Công","Tốc đánh","Ma lực","Hồi Mana","Giáp","Độ cứng giáp","Kháng đẩy","Tốc độ"};
         String[] units={"","/s","%","/s","","","%","%"};
         for(int i=0;i<8;i++){
@@ -301,23 +317,165 @@ public class Panel extends Screen {
             String val=num(actual[i])+(delta[i]>0?" → "+num(actual[i]+delta[i]):"")+units[i];
             right(g,x+145,y,val,delta[i]>0?JADE:PALE);
         }
-        int room=0;for(int i=0;i<6;i++)room+=limit(i)-value(i);
+        int room=0;for(int i=0;i<draft.length;i++)room+=limit(i)-value(i);
         String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
         label(g,161,259,help,confirm?GOLD:MUTED);
     }
+    record Cost(int essence,boolean upgrade,boolean catalyst,boolean stage,boolean safe,int need){
+        int payment(){return upgrade?1:0;}
+        boolean ready(){return safe&&stage&&payment()!=0;}
+    }
+    Cost evolution;
+    net.minecraft.world.item.Item catalyst(){
+        return tier()==1?SolItems.CORONA_CATALYST.get():SolItems.PRIMORDIAL_DAWN_CORE.get();
+    }
+    Cost cost(){
+        var inv=minecraft.player.getInventory();
+        int cur=tier();
+        return new Cost(state[21]+inv.countItem(SolItems.BLOODLINE_ESSENCE.get()),
+            inv.countItem(SolItems.upgradeItem(r(),cur+1))>0,inv.countItem(catalyst())>0,
+            state[4]>=(cur==1?15:28)&&state[0]>=30*cur,state[20]==0,4*cur);
+    }
+    void paymentRow(GuiGraphics g,int i,net.minecraft.world.item.Item item,String text,boolean enough){
+        int y=184+19*(i-1);
+        boolean selected=evolution.payment()==i;
+        if(selected)g.fillGradient(161,y,461,y+18,0xff163834,0xff182825);
+        g.renderItem(item.getDefaultInstance(),164,y+1);
+        label(g,186,y+5,font.plainSubstrByWidth(text,213),enough?PALE:MUTED);
+        right(g,456,y+5,selected?"Sẽ dùng":enough?"Đủ":"Thiếu",enough?JADE:0xffcf8873);
+    }
     void racePage(GuiGraphics g){
         int t=preview(),cur=tier();
-        center(g,310,43,names[r()].toUpperCase(Locale.ROOT)+"   •   "+tierTitles[r()][t-1],GOLD);
-        line(g,97,t==cur?"ĐẶC TÍNH BỊ ĐỘNG":"XEM TRƯỚC • C"+t);
-        g.drawWordWrap(font,Component.literal(tierTraits[r()][t-1]),162,115,295,PALE);
-
-        line(g,161,"TIẾN HÓA");
-        if(cur<3){
-            label(g,162,184,"Tinh chất   "+state[21]+" / "+cur*4,PALE);
-            bar(g,162,198,296,state[21]/(4d*cur),0,GOLD);
-            label(g,162,216,"Cấp "+(cur==1?12:25)+" hoặc tiến trình "+Math.min(30*cur,state[0])+"/"+30*cur,MUTED);
-        }else label(g,162,213,"Đã đạt cấp tiến hóa cao nhất.",JADE);
-        if(state[20]>0)label(g,162,248,"Đang giao tranh • Tạm khóa tiến hóa",GOLD);
+        center(g,310,35,names[r()]+"   •   "+tierTitles[r()][t-1],GOLD);
+        for(int i=1;i<=3;i++){
+            int x=110+i*100,c=i==t?GOLD:i<=cur?JADE:LINE;
+            if(i<3){
+                g.fill(x+15,60,x+85,62,i<cur?JADE:LINE);
+                gem(g,x+50,61,i<cur?GOLD:LINE);
+            }
+            EclipseHud.disc(g,x,61,14,c);
+            EclipseHud.disc(g,x,61,13,i<=cur?0xff153731:INK);
+            g.renderItem(SolItems.relicItem(r(),i).getDefaultInstance(),x-8,53);
+        }
+        g.fillGradient(161,100,461,148,0xff332a21,0xff241f1c);
+        label(g,168,106,t==cur?"Đang dùng":"Xem trước C"+t,JADE);
+        right(g,454,106,Sol.RELIC_NAMES[r()][t-1],GOLD);
+        g.drawWordWrap(font,Component.literal(tierTraits[r()][t-1]),168,121,285,PALE);
+        if(cur==3){
+            line(g,160,"HUYẾT THỐNG • C3");
+            center(g,310,205,"Đã đạt cấp tiến hóa cao nhất",JADE);
+            return;
+        }
+        var e=evolution;
+        line(g,154,"MỞ C"+(cur+1)+"   •   "+tierTitles[r()][cur]);
+        label(g,162,169,"Vượt Hồi "+(cur==1?"I":"II")+" VÀ Cấp "+state[4]+"/"+(cur==1?15:28),e.stage()?JADE:PALE);
+        right(g,459,169,e.stage()?"Đã mở":"Chưa mở",e.stage()?JADE:MUTED);
+        var up=SolItems.upgradeItem(r(),cur+1);
+        paymentRow(g,1,up,"Chế tạo "+up.getDescription().getString()+" (xem JEI)",e.upgrade());
+        paymentRow(g,2,catalyst(),"Tinh chất hiện có: "+e.essence()+" • Xúc tác: "+(e.catalyst()?"Có":"Chưa"),e.stage());
+        center(g,310,247,!e.safe()?"Tạm khóa khi giao tranh":!e.stage()?"Cần vượt Hồi "+(cur==1?"I":"II")+" VÀ đạt Cấp "+(cur==1?15:28):e.payment()==0?"Cần tự chế vật phẩm nâng cấp riêng trong JEI":"Sẵn sàng tiến hóa — tiêu hao vật phẩm nâng cấp",e.ready()?JADE:GOLD);
+    }
+    // Iris is optional. Only queue changed options for the bundled Photon version.
+    static final class Photon {
+        static final String PACK="photon_v1.4.zip";
+        static final String[] keys={"BLOOM","VL","ENVIRONMENT_REFLECTIONS","ENTITY_SHADOWS","WATER_PARALLAX","WATER_CAUSTICS"};
+        static final String[] labels={"Hào quang","Tia sáng","Phản chiếu","Bóng sinh vật","Sóng nước 3D","Vân sáng dưới nước"};
+        static final String[] modes={"Nhẹ","Cân bằng","Cao"};
+        final Map<String,String> draft=new HashMap<>(), saved=new HashMap<>();
+        Class<?> iris;
+        boolean available;
+        String status="Cần bật Photon 1.4 trong Iris trước.";
+        Object call(String method)throws ReflectiveOperationException{return iris.getMethod(method).invoke(null);}
+        boolean active()throws ReflectiveOperationException{
+            var config=call("getIrisConfig");
+            return Optional.of(PACK).equals(config.getClass().getMethod("getShaderPackName").invoke(config))
+                && ((Optional<?>)call("getCurrentPack")).isPresent();
+        }
+        Photon(){
+            try{
+                iris=Class.forName("net.irisshaders.iris.Iris");
+                if(!active())return;
+                var file=((java.nio.file.Path)call("getShaderpacksDirectory")).resolve(PACK+".txt");
+                var options=new Properties();
+                if(java.nio.file.Files.exists(file))try(var stream=java.nio.file.Files.newInputStream(file)){options.load(stream);}
+                // Photon 1.4 stores only overrides. The bundled defaults match High.
+                saved.putAll(settings(2));
+                saved.replaceAll((key,value)->options.getProperty(key,value));
+                draft.putAll(saved);
+                available=true;
+                status="Chọn mức rồi bật lại hiệu ứng bạn muốn giữ.";
+            }catch(Exception|LinkageError ex){status="Không đọc được cấu hình Iris / Photon.";}
+        }
+        static Map<String,String> settings(int mode){
+            Map<String,String> draft=new HashMap<>();
+            boolean high=mode==2;
+            draft.put("INFO",""+mode);
+            draft.put("shadowMapResolution",mode==0?"1024":"2048");
+            draft.put("SHADER_AO",high?"SHADER_AO_GTAO":"SHADER_AO_SSAO");
+            for(String key:List.of("SHADOW_PCF","BLOOM"))draft.put(key,"true");
+            for(String key:List.of("SHADOW_VPS","VL"))draft.put(key,""+(mode>0));
+            for(String key:List.of("ENTITY_SHADOWS","SHADOW_COLOR","SHADOW_SSRT","ENVIRONMENT_REFLECTIONS","WATER_PARALLAX"))draft.put(key,""+high);
+            for(String key:List.of("BLOCK_ENTITY_SHADOWS","AIR_FOG_COLORED_LIGHT_SHAFTS","WATER_CAUSTICS","COLORED_LIGHTS"))draft.put(key,"false");
+            return draft;
+        }
+        void preset(int mode){
+            draft.putAll(settings(mode));
+            status=modes[mode]+" • Bóng "+draft.get("shadowMapResolution")+" px";
+        }
+        @SuppressWarnings("unchecked")
+        void apply(){
+            try{
+                if(!active()){available=false;status="Photon không còn hoạt động.";return;}
+                var queue=(Map<String,String>)call("getShaderPackOptionQueue");
+                if(!queue.isEmpty()){status="Hãy lưu thay đổi trong Iris trước.";return;}
+                draft.forEach((key,value)->{if(!value.equals(saved.get(key)))queue.put(key,value);});
+                try{call("reload");}finally{queue.clear();}
+                if(!active())throw new IllegalStateException("Photon");
+                saved.putAll(draft);
+                status="Đã áp dụng cho máy này.";
+            }catch(Exception|LinkageError ex){
+                available=false;
+                status="Lỗi nạp shader. Kiểm tra Iris trong cài đặt video.";
+                com.mojang.logging.LogUtils.getLogger().warn("Photon reload failed",ex);
+            }
+        }
+    }
+    void shaderButtons(){
+        btn(370,37,89,"< Cài đặt",true,()->{shaderOpen=false;rebuildWidgets();});
+        if(photon==null)photon=new Photon();
+        var p=photon;
+        if(!p.available)return;
+        for(int i=0;i<3;i++){
+            int j=i;
+            button(162+101*i,64,96,20,Photon.modes[i],p.draft.equals(Photon.settings(i)),true,()->{p.preset(j);rebuildWidgets();});
+        }
+        for(int i=0;i<Photon.keys.length;i++){
+            String key=Photon.keys[i];
+            boolean on=Boolean.parseBoolean(p.draft.get(key));
+            button(162+152*(i%2),116+29*(i/2),145,23,Photon.labels[i]+(on?"  • Bật":"  • Tắt"),on,true,()->{
+                p.draft.put(key,""+!on);p.status="Tùy chỉnh • Chưa áp dụng";rebuildWidgets();
+            });
+        }
+        boolean dirty=!p.draft.equals(p.saved);
+        btn(162,263,110,"Hoàn tác",dirty,()->{photon=null;rebuildWidgets();});
+        button(338,263,121,17,"Áp dụng",dirty,dirty,()->{p.apply();rebuildWidgets();});
+    }
+    void settingsPage(GuiGraphics g){
+        if(!shaderOpen){
+            line(g,43,"ĐỒ HỌA");
+            label(g,163,68,"Photon 1.4",PALE);
+            label(g,163,82,photon!=null&&!photon.saved.equals(photon.draft)?"Có thay đổi chưa áp dụng":"Chất lượng và hiệu ứng",MUTED);
+            line(g,110,"XEM TRƯỚC NHÂN VẬT");
+            label(g,163,134,"Hiển thị giáp",PALE);
+            label(g,163,148,"Chỉ áp dụng trong menu này",MUTED);
+            return;
+        }
+        label(g,162,42,"SHADER   •   PHOTON 1.4",GOLD);
+        if(photon.available){
+            line(g,97,"HIỆU ỨNG");
+            g.drawWordWrap(font,Component.literal("Mức Nhẹ giữ hào quang và giảm độ nét của bóng. Khi áp dụng, game có thể khựng lúc nạp shader."),163,205,294,MUTED);
+        }
+        center(g,310,241,photon.status,GOLD);
     }
     int scroll;
     public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
@@ -402,7 +560,7 @@ public class Panel extends Screen {
         profile(g);
         if(tab==0)trainPage(g,ux(mx),uy(my));
         for(var w:children())if(w instanceof Button b)b.render(g,ux(mx),uy(my),t);
-        switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);}
+        switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);case 5->settingsPage(g);}
         g.pose().popPose();
         if(tab==0&&ux(mx)>=160&&ux(mx)<461&&uy(my)>=204&&uy(my)<256){
             int i=(uy(my)-204)/13+(ux(mx)>=313?4:0);

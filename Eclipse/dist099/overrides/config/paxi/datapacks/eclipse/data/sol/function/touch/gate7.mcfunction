@@ -1,3 +1,3 @@
-execute if score @s td matches 75..79 run function sol:depart7
-execute if score @s td matches 74 if items entity @s weapon.mainhand solrpg:key_earth[custom_data~{key7:1b}] run function sol:open7
-execute if score @s td matches ..74 run tellraw @s {"text":"Cổng khóa. Hãy cầm đúng chìa.","color":"gold"}
+execute if dimension sol:tuvien if entity @s[x=-24.5,y=124.5,z=-6.5,distance=..7] if block -25 124 -7 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 75..79 run return run function sol:depart7
+execute if dimension sol:tuvien if entity @s[x=-24.5,y=124.5,z=-6.5,distance=..7] if block -25 124 -7 lodestone unless score @s combat matches 1.. unless score @s transit matches 1.. unless score @s voyage matches 1.. if score @s td matches 74 if items entity @s weapon.mainhand solrpg:key_earth[custom_data~{key7:1b}] run return run function sol:open7
+tellraw @s {"text":"Bệ Trái Đất • Cần đúng chìa và đúng chương.","color":"gold"}

@@ -21,11 +21,22 @@ public final class Sites {
     private static final int[][] old=Sol.RUINS.clone();
     private static volatile MinecraftServer owner;
     private static boolean loaded;
-    private static int index,attempt;
+    private static int index=-1,attempt;
+    private static final boolean[] built=new boolean[8];
+    // Keep unbuilt sites outside the playable area for Sol.protectedAt.
+    private static final int[] unplaced={31_000_000,31_000_000};
     private static int[] pending;
     private static BlockPos village;
-    private static final ChunkPos[] area=new ChunkPos[4];
+    private static ChunkPos[] area=new ChunkPos[4];
+    private static final int[] entrance={18,15,22,19,17,13,19,15};
+    private static final int[] heights=new int[8];
+    static BlockPos anchor(int i){
+        return heights[i]==0?null:new BlockPos(Sol.RUINS[i][0],heights[i],Sol.RUINS[i][1]);
+    }
+    private static final int[] bounds=new int[8];
+    static int protection(int i){return Math.max(16,bounds[i]);}
 
+    public static boolean densityEnabled(){return owner!=null;}
     public static boolean enabled(MinecraftServer server){return owner==server;}
 
     @SubscribeEvent
@@ -42,7 +53,8 @@ public final class Sites {
     public static void stop(ServerStoppedEvent e){
         owner=null;
         System.arraycopy(old,0,Sol.RUINS,0,8);
-        loaded=false; index=attempt=0; pending=null;village=null;
+        loaded=false; index=-1;attempt=0; pending=null;village=null;
+        Arrays.fill(built,false);Arrays.fill(bounds,0);Arrays.fill(heights,0);
         Arrays.fill(area,null);
     }
 
@@ -70,37 +82,57 @@ public final class Sites {
         return true;
     }
 
-    private static boolean suitable(ServerLevel l,int x,int z){
-        int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
-        if(y<l.getMinBuildHeight()+10||y+18>=l.getMaxBuildHeight())return false;
-        var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(x-14,y-10,z-14,x+14,y+18,z+14);
+    // All plans fit within [-31,31]. Include the entire vertical envelope, not only the approach.
+    private static int survey(ServerLevel l,int x,int z){
+        int end=z+entrance[index];
+        int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,end+1)-1;
+        if(y<=l.getSeaLevel()||y+36>=l.getMaxBuildHeight())return 0;
+        var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(x-31,y-10,z-31,x+31,y+36,z+31);
         for(var pos:area){
             var c=l.getChunk(pos.x,pos.z);
-            if(c.getBlockEntities().keySet().stream().anyMatch(box::isInside))return false;
-            for(var start:l.structureManager().startsForStructure(pos,st->true)){
-                if(start.isValid() && start.getBoundingBox().intersects(box))return false;
-            }
+            if(c.getInhabitedTime()>100||c.getBlockEntities().keySet().stream().anyMatch(box::isInside))return 0;
+            for(var st:l.structureManager().startsForStructure(pos,ignored->true))
+                if(st.isValid()&&st.getBoundingBox().intersects(box))return 0;
         }
-        for(int dx=-12;dx<=12;dx++)for(int dz=-12;dz<=12;dz++){
-            int h=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz);
-            BlockPos b=new BlockPos(x+dx,h-1,z+dz);
-            if(h>y+14 || h<y-6 || !l.getFluidState(b).isEmpty())return false;
-            if(dx==0 && dz==0 && l.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS))return false;
-            if(dz>=11 && Math.abs(dx)<=1){
-                if(h>y+1 || !l.getBlockState(b).isFaceSturdy(l,b,net.minecraft.core.Direction.UP))return false;
-                for(int dy=1;dy<=3;dy++){
-                    var space=l.getBlockState(b.above(dy));
-                    if(!space.canBeReplaced() || !space.getFluidState().isEmpty())return false;
-                }
-            }
+        for(int dx=-1;dx<=1;dx++){
+            var b=new BlockPos(x+dx,y,end+1);
+            if(!l.getBlockState(b).isFaceSturdy(l,b,net.minecraft.core.Direction.UP)
+                || l.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS))return 0;
+            for(int h=1;h<=3;h++)
+                if(!l.getBlockState(b.above(h)).canBeReplaced()||!l.getFluidState(b.above(h)).isEmpty())return 0;
         }
-        return true;
+        for(int dx=-31;dx<=31;dx++)for(int dz=-31;dz<=31;dz++){
+            int h=l.getHeight(Heightmap.Types.OCEAN_FLOOR,x+dx,z+dz)-1;
+            if(h>y+14||h<y-9)return 0;
+            if(l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz)>y+15)return 0;
+        }
+        return y;
+    }
+
+    private static void reserve(ServerChunkCache chunks,int x,int z){
+        pending=new int[]{x,z};
+        area=new ChunkPos[16];
+        for(int j=0;j<16;j++){
+            var pos=new ChunkPos((x>>4)+j%4-2,(z>>4)+j/4-2);
+            area[j]=pos;
+            chunks.addRegionTicket(SEARCH,pos,2,pos);
+        }
+    }
+
+    static int chapter(int td){
+        return td>=2 && td<80 && (td%10==2 || td%10==3) ? td/10 : -1;
+    }
+
+    private static void release(ServerChunkCache chunks){
+        if(pending==null)return;
+        for(var pos:area)chunks.removeRegionTicket(SEARCH,pos,2,pos);
+        pending=null;
     }
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();
-        if(s.getScoreboard().getObjective("td")==null || index==8)return;
+        if(s.getScoreboard().getObjective("td")==null)return;
         var l=s.overworld();
         if(!loaded){
             loaded=true;
@@ -109,16 +141,54 @@ public final class Sites {
                     score(s,"landscape",0);
                     run(s,"function sol:landscape/legacy");
                 }
-                index=8;return;
+                return;
             }
             score(s,"landscape",1);
-            while(index<8 && score(s,"r"+index,null)==1){
-                Sol.RUINS[index]=new int[]{score(s,"rx"+index,null),score(s,"rz"+index,null)};
-                index++;
+            for(int i=0;i<8;i++){
+                built[i]=score(s,"r"+i,null)==1;
+                bounds[i]=score(s,"radius"+i,null);
+                heights[i]=score(s,"v2y"+i,null);
+                Sol.RUINS[i]=built[i]?new int[]{score(s,"rx"+i,null),score(s,"rz"+i,null)}:unplaced;
             }
         }
-        if(index==8 || score(s,"astra_mode",null)==0)return;
+        if(!enabled(s) || (index<0 && s.getTickCount()%10!=0))return;
         var chunks=l.getChunkSource();
+        // The survey commits the site before placing blocks. A reload resumes the same batch.
+        int constructing=score(s,"v2building",null)-1;
+        if(constructing>=0&&constructing<8){
+            index=constructing;
+            int x=score(s,"rx"+index,null),z=score(s,"rz"+index,null);
+            Sol.RUINS[index]=new int[]{x,z};
+            if(pending==null)reserve(chunks,x,z);
+            for(var pos:area)if(chunks.getChunkNow(pos.x,pos.z)==null)return;
+            int batch=score(s,"v2batch",null);
+            String id="sol:conquest/v2/r"+index+"_"+batch;
+            if(s.getFunctions().get(net.minecraft.resources.ResourceLocation.parse(id)).isEmpty())return;
+            run(s,"execute in minecraft:overworld positioned "+x+" "+heights[index]+" "+z+" run function "+id);
+            if(score(s,"r"+index,null)!=1){score(s,"v2batch",batch+1);return;}
+            l.setChunkForced(x>>4,z>>4,true);
+            System.out.println("SOL V2 shrine "+index+" "+x+" "+z+" attempts "+attempt);
+            built[index]=true;
+            score(s,"v2building",0);
+            for(var p:s.getPlayerList().getPlayers())
+                if(chapter(Sol.score(p,"td").get())==index)
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal("Phế tích đã sẵn sàng. Dùng Ấn ở Overworld để dẫn đường."),true);
+            release(chunks);index=-1;attempt=0;
+            return;
+        }
+        int requested=-1;
+        for(var p:s.getPlayerList().getPlayers()){
+            if(p.isSpectator() || !p.getTags().contains("sol_started"))continue;
+            int i=chapter(Sol.score(p,"td").get());
+            if(i<0 || built[i])continue;
+            requested=i;
+            if(i==index)break;
+        }
+        if(requested!=index){
+            release(chunks);
+            index=requested;attempt=0;
+        }
+        if(index<0)return;
         if(pending==null){
             var spawn=l.getSharedSpawnPos();
             if(village==null){
@@ -127,34 +197,21 @@ public final class Sites {
             }
             do {
                 pending=Relief.candidate(l.getSeed(),index,attempt++);
-            }while(!Relief.separated(pending[0],pending[1],spawn.getX(),spawn.getZ(),Sol.RUINS,index));
+            }while(!Relief.separated(pending[0],pending[1],spawn.getX(),spawn.getZ(),Sol.RUINS,8));
             if(Math.hypot(pending[0]-village.getX(),pending[1]-village.getZ())<1024 ||
                     !dryPlateau(l,pending[0],pending[1])){
                 pending=null;return;
             }
-            for(int j=0;j<4;j++){
-                var pos=new ChunkPos((pending[0]>>4)-(j&1),(pending[1]>>4)-(j>>1));
-                area[j]=pos;
-                chunks.addRegionTicket(SEARCH,pos,2,pos);
-            }
+            reserve(chunks,pending[0],pending[1]);
             return;
         }
         for(var pos:area)if(chunks.getChunkNow(pos.x,pos.z)==null)return;
-        for(int[] offset:OFFSETS){
-            int x=pending[0]+offset[0],z=pending[1]+offset[1];
-            if(!suitable(l,x,z))continue;
-            Sol.RUINS[index]=new int[]{x,z};
-            score(s,"rx"+index,x);score(s,"rz"+index,z);
-            run(s,"execute in minecraft:overworld positioned "+x+" 0 "+z+" positioned over motion_blocking_no_leaves positioned ~ ~-1 ~ run function sol:build/r"+index);
-            if(score(s,"r"+index,null)==1){
-                l.setChunkForced(x>>4,z>>4,true);
-                System.out.println("SOL landscape ruin "+index+" "+x+" "+z+" attempts "+attempt);
-                index++;attempt=0;
-            }
-            break;
-        }
-        for(var pos:area)chunks.removeRegionTicket(SEARCH,pos,2,pos);
-        pending=null;
+        int x=pending[0],z=pending[1],y=survey(l,x,z);
+        if(y==0){release(chunks);return;}
+        Sol.RUINS[index]=new int[]{x,z};
+        bounds[index]=score(s,"radius"+index,32);
+        heights[index]=score(s,"v2y"+index,y);
+        score(s,"rx"+index,x);score(s,"rz"+index,z);
+        score(s,"v2batch",0);score(s,"v2building",index+1);
     }
-    private static final int[][] OFFSETS={{0,0},{-2,-2},{2,2},{2,-2},{-2,2},{0,2},{0,-2},{2,0},{-2,0}};
 }

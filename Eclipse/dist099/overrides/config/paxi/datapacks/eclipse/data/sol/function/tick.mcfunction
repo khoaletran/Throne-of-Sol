@@ -31,14 +31,12 @@ scoreboard players add #time bell 1
 execute if score #time bell matches 20.. run function sol:second
 execute if score #time bell matches 5 run function sol:scan
 execute if score #time bell matches 15 run function sol:scan
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:thuy run function sol:wild/scan0
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:kim run function sol:wild/scan1
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:hoa run function sol:wild/scan2
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:moc run function sol:wild/scan3
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:tho run function sol:wild/scan4
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:bang run function sol:wild/scan5
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:hai run function sol:wild/scan6
-execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension minecraft:overworld run function sol:wild/scan7
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:thuy run function sol:wild/scan0
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:kim run function sol:wild/scan1
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:hoa run function sol:wild/scan2
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:moc run function sol:wild/scan3
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:tho run function sol:wild/scan4
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:bang run function sol:wild/scan5
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension sol:hai run function sol:wild/scan6
+execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] unless score #landscape td matches 1 if dimension minecraft:overworld run function sol:wild/scan7
 execute if score #clock district matches 1 as @a at @s unless entity @s[gamemode=spectator] if dimension sol:nhat run function sol:wild/scan8
-
-execute as @a[tag=starter_kit,tag=!sol_pack98,gamemode=!spectator] run function sol:starter_pack

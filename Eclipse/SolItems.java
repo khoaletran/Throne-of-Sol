@@ -234,14 +234,9 @@ public final class SolItems {
         public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand hand){
             var stack=p.getItemInHand(hand);
             if(p instanceof ServerPlayer sp && hand==InteractionHand.MAIN_HAND && Sol.ready(sp)){
-                int stage=Sol.score(sp,"td").get();
-                if(stage==10*index+4 && Sol.score(sp,"transit").get()==0 && Sol.score(sp,"combat").get()==0){
-                    Sol.cmd(sp,"function sol:open"+index);
-                }else if(stage/10==index && stage%10>=5 && Sol.score(sp,"combat").get()==0 &&
-                         l.dimension().location().toString().equals("sol:tuvien")&&Sol.score(sp,"transit").get()==0&&Sol.score(sp,"voyage").get()==0){
-                    stack.shrink(1);
-                    Sol.cmd(sp,"function sol:depart"+index);
-                }else sp.displayClientMessage(Component.literal("Chìa chưa sẵn sàng. Xem nhiệm vụ hiện tại."),true);
+                var pos=Routes.sockets[index];
+                sp.displayClientMessage(Component.literal("Về Tu Viện • Đặt chìa vào bệ "+Routes.worlds[index]+
+                    " (X "+pos.getX()+", Y "+pos.getY()+", Z "+pos.getZ()+")"),true);
             }
             return InteractionResultHolder.sidedSuccess(stack,l.isClientSide());
         }

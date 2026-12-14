@@ -80,21 +80,21 @@ public class NpcScreen extends Screen {
         String dim=Minecraft.getInstance().player.level().dimension().location().toString();
         boolean abbey=dim.equals("sol:tuvien");
         if(!abbey&&td==0)return "Dùng Waystone về Tu Viện Quang Miện. Gặp Dẫn Đường.";
-        if(td==0)return "Gặp Dẫn Đường ở giữa sảnh. Nhấn chuột phải và chọn Lập lời thề.";
-        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới.":"Đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Kael để tập Đỡ đòn, Dash và Đấu thử.";
+        if(td==0)return "Gặp Dẫn Đường ở giữa sảnh. Nhấn chuột phải và chọn Lập lời thề. ([K] Nhân vật • [M] Bản đồ)";
+        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới. ([K] • [M])":"Đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Kael ([R] Chiến đấu • [Chuột Phải] Đỡ • [Left Alt] Dash).";
         if(td>=81)return "Tám chiếc chuông đã ngân cùng một nhịp. Gặp Dẫn Đường để đọc lại lời chứng.";
         if(td==80)return dim.equals("sol:nhat")||who==5?"Đọc bốn Vọng Âm trên đường đến đại điện.":"Gặp Dẫn Đường tại Tu Viện để vào đại điện.";
         int i=td/10;
         if(td%10>=5&&!dim.equals(Routes.dims[i]))return abbey?
-            "Dùng Waystone trở lại "+Routes.worlds[i]+". Nếu chưa ghi dấu, dùng Chìa Cổng.":
+            "Nhấn chuột phải vào ổ khóa trên bệ "+Routes.worlds[i]+" để khởi hành.":
             "Tìm Waystone để trở lại "+Routes.worlds[i]+".";
         return switch(td%10){
             case 0,1->abbey?"Gặp Dẫn Đường. Chọn Nhận ấn tiếp theo.":"Mang huy hiệu về Tu Viện bằng Đá Dịch Chuyển. Gặp Dẫn Đường.";
             case 2->abbey?
                 "Nhấn chuột phải vào Waystone. Chọn Làng Hạ giới.":
                 "Cầm Ấn "+Routes.worlds[i]+" trên tay chính, nhấn chuột phải để tìm phế tích.";
-            case 3->"Đến phế tích, chạm trụ và hạ người giữ chìa.";
-            case 4->"Cầm Chìa "+Routes.worlds[i]+" trên tay chính rồi nhấn chuột phải để khởi hành.";
+            case 3->"Giải ấn tại phế tích, gõ trụ giữa sân rồi hạ kẻ giữ chìa.";
+            case 4->abbey?"Cầm chìa ở tay chính, nhấn chuột phải lên ổ khóa bệ "+Routes.worlds[i]+". Chạm lại để đi.":"Về Tu Viện bằng Waystone và đặt chìa vào bệ "+Routes.worlds[i]+".";
             case 5->trail==i+1&&direct==0?"Theo chấm đến làng. Chạm Waystone hoặc dùng Ấn Hành Tinh để chuyển hướng đến đền.":trail==i+1?"Đến đền và chạm Waystone để ghi dấu.":"Đến Sổ trong đền. Nhấn chuột phải để đọc lời chứng.";
             case 6->"Tìm Bia ở sân đền để đọc lời chứng thứ hai.";
             case 7->"Tìm Giếng để đọc lời chứng cuối cùng.";

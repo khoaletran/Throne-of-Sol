@@ -16,3 +16,20 @@ abstract class PlanetSurface {
         sol.Scenery.generate(region,chunk);
     }
 }
+
+// Thin only previously valid candidates. Structure locators use this same predicate.
+@Mixin(net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.class)
+abstract class DistrictDensity {
+    @Inject(method="isStructureChunk",at=@At("RETURN"),cancellable=true)
+    private void sol$spacing(net.minecraft.world.level.chunk.ChunkGeneratorStructureState state,int x,int z,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> callback){
+        if(!callback.getReturnValueZ() || !sol.Sites.densityEnabled())return;
+        for(var set:state.possibleStructureSets()){
+            if(set.value().placement()!=(Object)this)continue;
+            var key=set.unwrapKey();
+            if(key.isPresent()&&!sol.Conquest.keep(key.get().location().toString(),state.getLevelSeed(),x,z))
+                callback.setReturnValue(false);
+            return;
+        }
+    }
+}

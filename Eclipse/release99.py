@@ -32,18 +32,25 @@ with ZipFile(target) as f:
     manifest = json.loads(f.read('manifest.json'))
     assert manifest['name'] == 'Throne Of Sol'
     assert manifest['version'] == '0.9.9-alpha'
-    assert len(manifest['files']) == 98, f"Expected 98 mods, got {len(manifest['files'])}"
+    core_cfg_path = r / 'curseforge_core.json'
+    core_cfg = json.loads(core_cfg_path.read_text(encoding='utf8')) if core_cfg_path.exists() else {}
+    core_ready = isinstance(core_cfg.get('projectID'), int) and isinstance(core_cfg.get('fileID'), int)
+    expected_mods = 99 + (1 if core_ready else 0)
+    assert len(manifest['files']) == expected_mods, f"Expected {expected_mods} mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
     pids = set(fid_map.keys())
-    assert len(pids) == 98, 'Duplicate projectID found in manifest'
+    assert len(pids) == expected_mods, 'Duplicate projectID found in manifest'
+    if core_ready:
+        assert fid_map.get(core_cfg['projectID']) == core_cfg['fileID'], 'Missing/mismatched throne-of-sol-core in manifest'
+        assert 'overrides/mods/solrpg.jar' not in names, 'overrides/mods/solrpg.jar must be removed when core mod is in manifest'
     for excl_pid in (1495375, 225608, 1304607, 1728155, 1863322):
         assert excl_pid not in pids, f'Excluded projectID {excl_pid} should not be in manifest'
-    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643):
+    for req_pid in (306770, 1015155, 1763398, 245755, 531761, 255308, 227639, 1040076, 659887, 509041, 312353, 445274, 317780, 263420, 394468, 455508, 429235, 790626, 448233, 367706, 410295, 938643, 1312687):
         assert req_pid in pids, f'Missing projectID {req_pid} in manifest'
-    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382}.items():
+    for pid, exp_fid in {1565092: 10256760, 419699: 9608861, 348521: 10271212, 532610: 9215303, 1750057: 10265851, 938917: 9216447, 394468: 6382651, 455508: 6661598, 429235: 7524151, 790626: 9861439, 448233: 10144400, 367706: 10203525, 410295: 5453385, 938643: 5453382, 1312687: 9255112}.items():
         assert fid_map.get(pid) == exp_fid, f'Expected {pid} -> {exp_fid}, got {fid_map.get(pid)}'
 
-    jar_bytes = f.read('overrides/mods/solrpg.jar')
+    jar_bytes = (r / 'pack/overrides/mods/solrpg.jar').read_bytes() if core_ready else f.read('overrides/mods/solrpg.jar')
     with ZipFile(io.BytesIO(jar_bytes)) as jf:
         jnames = set(jf.namelist())
         for cls in ['RaceVisualLayer','Choice','WorldRules','Routes','EclipseHud','TrainingGround']:
@@ -73,7 +80,7 @@ with ZipFile(target) as f:
     assert '"customMainMenu": false' in f.read('overrides/config/iceandfire/iaf-client.json').decode()
     for asset in ('bg_sol_abbey.png', 'bg_loading_eclipse.png', 'logo_throne_of_sol.png', 'btn_normal.png', 'btn_hover.png'):
         assert f'overrides/config/fancymenu/assets/{asset}' in names, f'Missing fancymenu asset: {asset}'
-    assert 'overrides/shaderpacks/photon_v1.4.zip' in names
+    assert 'overrides/shaderpacks/photon_v1.4.zip' not in names, 'photon_v1.4.zip must not be bundled in overrides'
     iris_cfg = f.read('overrides/config/iris.properties').decode()
     assert 'shaderPack=photon_v1.4.zip' in iris_cfg and 'enableShaders=true' in iris_cfg
     ef_cfg = f.read('overrides/config/epicfight-client.toml').decode()
@@ -108,4 +115,6 @@ with ZipFile(target) as f:
 sha = hashlib.sha256(target.read_bytes()).hexdigest()
 (o / 'SHA256.txt').write_text(f'{sha}  {target.name}\n', encoding='utf-8')
 print(f'PACKAGED_OK | file={target} | entries={len(names)} | bytes={target.stat().st_size} | sha256={sha}')
+if not core_ready:
+    print('NOTE: Update Eclipse/curseforge_core.json with projectID & fileID once throne-of-sol-core is approved on CurseForge.')
 

@@ -1,5 +1,5 @@
 from pathlib import Path as P
-import math,json,sys,struct,zlib,zipfile,shutil,re
+import math,json,sys,struct,zlib,zipfile,shutil,re,time
 from math import sin,cos,pi,sqrt
 R=P(__file__).resolve().parent
 out=R/'dist096' if '--vertical' in sys.argv else R/'dist095'
@@ -15,7 +15,14 @@ root=dp/'data/sol'
 src=R/'pack/overrides/config/paxi/datapacks/sol/data/sol/function'
 def wr(p,s):
  p.parent.mkdir(exist_ok=True,parents=True)
- p.write_text(s.strip()+'\n',encoding='utf8')
+ data=s.strip()+'\n'
+ for attempt in range(5):
+  try:
+   p.write_text(data,encoding='utf8')
+   return
+  except OSError:
+   if attempt==4:raise
+   time.sleep(0.05)
 def js(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'))
 def fn(k,s):wr(root/f'function/{k}.mcfunction',s)
 def read(k):return (src/(k+'.mcfunction')).read_text(encoding='utf8')
@@ -625,8 +632,14 @@ if crown:
   html=html.replace('/files/'+old_f,'/files/'+new_f)
 if wild:html=html.replace('<ul>','<title>Throne Of Sol</title><h1>Throne Of Sol</h1><img src="overrides/icon.gif" width="184" alt="Throne Of Sol"><ul>').replace('</ul>',''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('waystones',10031522),('balm',10032224)])+'</ul>')
 wr(out/'modlist.html',re.sub('<li>[^<]*<a [^>]*8671097.*?</li>','',html).replace('</ul>','</ul>' if crown else ''.join(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug} {fid}</a></li>' for slug,fid in [('lendercataclysm',8931182),('lionfish-api',8345326)])+'</ul>'))
-(ov/'mods').mkdir(exist_ok=True,parents=True)
-shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
+core_cfg_path=R/'curseforge_core.json'
+core_cfg=json.loads(core_cfg_path.read_text(encoding='utf8')) if core_cfg_path.exists() else {}
+core_ready=crown and isinstance(core_cfg.get('projectID'),int) and isinstance(core_cfg.get('fileID'),int)
+if core_ready:
+ if (ov/'mods/solrpg.jar').exists():(ov/'mods/solrpg.jar').unlink()
+else:
+ (ov/'mods').mkdir(exist_ok=True,parents=True)
+ shutil.copy(R/'pack/overrides/mods/solrpg.jar',ov/'mods')
 assert len(m['files'])==(85 if crown else 17 if wild else 15) and len({f['projectID'] for f in m['files']})==len(m['files'])
 if crown:
  from rpg99 import integrate

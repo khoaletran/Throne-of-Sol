@@ -1,31 +1,22 @@
 # CREDITS — NHẠC NỀN & NHẠC BOSS (Throne Of Sol / Hồ Sơ Tro Tàn)
 
-Điền thông tin các bản nhạc bạn đã tải và bỏ vào `Eclipse/music/` để tuân thủ giấy phép Creative Commons (CC-BY 4.0).
+Tất cả các bản nhạc dưới đây đều thuộc phạm vi công cộng (CC0) hoặc giấy phép Creative Commons / OpenGameArt (CC-BY / OGA-BY) hợp lệ để phân phối trong modpack CurseForge.
 
 ## Nhạc nền (Ambient)
-- `ambient/abbey.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `ambient/inner.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `ambient/outer.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `ambient/earth.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `ambient/sun.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `ambient/abbey.ogg`: Fantasy Choir 1 (from *Fantasy Choir-3 orchestral pieces*) — César da Rocha (`cesisco`) | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces | License: CC0 1.0
+- `ambient/inner.ogg`: Dark Ambient — https://opengameart.org/content/dark-ambient-0 | License: CC-BY 3.0
+- `ambient/outer.ogg`: Space ambient — Ville Seppanen | https://opengameart.org/content/space-ambient | License: CC-BY 3.0
+- `ambient/earth.ogg`: Emotional piano loop — Extenz | https://opengameart.org/content/emotional-piano-loop | License: CC0 1.0
+- `ambient/sun.ogg`: Dark Horror Ambient Piano Choir — SOUND AIRYLUVS (`ISAo`) | https://opengameart.org/content/dark-horror-ambient-piano-choir | License: OGA-BY 3.0
 
 ## Nhạc Boss
-- `boss/seal.ogg`:      [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `boss/keeper_p1.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `boss/keeper_p2.ogg`: [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `boss/sun_p1.ogg`:    [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `boss/sun_p2.ogg`:    [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `victory.ogg`:        [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
+- `boss/seal.ogg`: Boss Battle Theme (Var) — CleytonRX | https://opengameart.org/content/boss-battle-theme | License: CC0 1.0
+- `boss/keeper_p1.ogg`: Colossal Boss Battle Theme (*Blackmoor Colossus*) — Matthew Pablo | https://opengameart.org/content/colossal-boss-battle-theme | License: CC-BY 3.0
+- `boss/keeper_p2.ogg`: Epic Boss Battle — https://opengameart.org/content/epic-boss-battle | License: CC-BY 4.0
+- `boss/sun_p1.ogg`: Boss Battle Music — Juhani Junkala (`SubspaceAudio`) | https://opengameart.org/content/boss-battle-music | License: CC0 1.0
+- `boss/sun_p2.ogg`: Fantasy Choir 2 (from *Fantasy Choir-3 orchestral pieces*) — César da Rocha (`cesisco`) | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces | License: CC0 1.0
+- `victory.ogg`: Victory Fanfare — https://opengameart.org/content/victory-fanfare | License: CC0 1.0
 
-## Nhạc có lời (Vocal — phát ngẫu nhiên ~20%)
-- `vocal/vocal1.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `vocal/vocal2.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-- `vocal/vocal3.ogg`:   [Tên bài] — [Tác giả] ([Nguồn / URL]) | License: [CC-BY 4.0 / CC0 / Free]
-
----
-Mẫu ghi nhận CC-BY 4.0 chuẩn:
-- Music by Scott Buckley — www.scottbuckley.com.au (CC-BY 4.0)
-- Music by PeriTune — peritune.com (CC-BY 4.0)
-- Music by Kevin MacLeod — incompetech.com (CC-BY 4.0)
-- Music by Alexander Nakarada — creatorchords.com (CC-BY 4.0)
-- Boss & Ambient Packs by alkakrab — alkakrab.itch.io
+## Nhạc có lời / hợp xướng (Vocal — phát ngẫu nhiên ~20%)
+- `vocal/vocal1.ogg`: Fantasy Choir 3 (from *Fantasy Choir-3 orchestral pieces*) — César da Rocha (`cesisco`) | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces | License: CC0 1.0
+- `vocal/vocal2.ogg`: Dark Horror Ambient Piano Choir — SOUND AIRYLUVS (`ISAo`) | https://opengameart.org/content/dark-horror-ambient-piano-choir | License: OGA-BY 3.0

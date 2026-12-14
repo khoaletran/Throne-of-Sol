@@ -14,7 +14,17 @@ def integrate(project, out):
  for pid,fid,slug in EXTRA:
   manifest['files'].append(dict(projectID=pid,fileID=fid,required=True))
   html=html.replace('</ul>',f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{fid}">{slug}</a></li></ul>')
- assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==98
+ manifest['files'].append(dict(projectID=1312687,fileID=9255112,required=True))
+ html=html.replace('</ul>','<li><a href="https://www.curseforge.com/minecraft/shaders/photon-shader/files/9255112">photon-shader</a></li></ul>')
+ core_ready=False
+ core_cfg=project/'curseforge_core.json'
+ if core_cfg.exists():
+  core=json.loads(read(core_cfg))
+  if isinstance(core.get('projectID'),int) and isinstance(core.get('fileID'),int):
+   core_ready=True
+   manifest['files'].append(dict(projectID=core['projectID'],fileID=core['fileID'],required=True))
+   html=html.replace('</ul>',f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{core["slug"]}/files/{core["fileID"]}">{core["slug"]}</a></li></ul>')
+ assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==(99+(1 if core_ready else 0))
  put(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  put(out/'modlist.html',html)
  def fn(n):return o/'config/paxi/datapacks/eclipse/data/sol/function'/(n+'.mcfunction')

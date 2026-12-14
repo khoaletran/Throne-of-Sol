@@ -88,7 +88,7 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
     private static int[] getRaceTier(AbstractClientPlayer player) {
         if (player == null || player.isInvisible()) return null;
-        if (player != Minecraft.getInstance().player) return null;
+        if (player != Minecraft.getInstance().player) return Panel.forms.get(player.getUUID());
         if (previewRace >= 1 && previewRace <= 9) {
             return new int[]{previewRace, Math.clamp(previewTier, 1, 3)};
         }
@@ -111,10 +111,10 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             OpenMatrix4f headMat = new OpenMatrix4f()
                     .scale(new Vec3f(-1.0f, -1.0f, 1.0f))
                     .mulFront(poses[9])
-                    .translate(0.0f, 0.02f, 0.0f);
+                    .translate(0.0f, 0.014f, 0.0f);
             OpenMatrix4f bodyMat = new OpenMatrix4f()
                     .scale(new Vec3f(-1.0f, -1.0f, 1.0f))
-                    .translate(new Vec3f(0.0f, -0.5f, 0.0f))
+                    .translate(new Vec3f(0.0f, -0.386f, 0.0f))
                     .mulFront(poses[8]);
 
             RaceAssets.Entry entry = RaceAssets.entry(race, tier);

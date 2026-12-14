@@ -34,7 +34,7 @@ wr(dp/'pack.mcmeta',js(dict(pack=dict(pack_format=48,description='Nhật thực 
 for k in ['load','tick']:wr(dp/f'data/minecraft/tags/function/{k}.json',js(dict(values=['sol:'+k])))
 wr(ov/'options.txt','version:3955\nkey_key.epicfight.skill_gui:key.keyboard.u\nkey_key.awakened.open_screen:key.keyboard.unknown\nonboardAccessibility:false')
 wr(ov/'config/sol-step.txt','5')
-shutil.copy(R/'dist/overrides/config/cataclysm-common.toml',ov/'config')
+if (R/'dist/overrides/config/cataclysm-common.toml').exists():shutil.copy(R/'dist/overrides/config/cataclysm-common.toml',ov/'config')
 names=['Sao Thủy','Sao Kim','Sao Hỏa','Sao Mộc','Sao Thổ','Sao Thiên Vương','Sao Hải Vương','Trái Đất','Mặt Trời']
 ow='minecraft:overworld'
 dims=['sol:'+k for k in 'thuy kim hoa moc tho bang hai dat nhat'.split()]
@@ -439,10 +439,14 @@ quest('q2','Giữ thế','Tập ở Tu viện. Dùng ấn ở Overworld. /trigge
 menu+=run('if score @s tdmenu matches 6','scoreboard players set @s nav 0')
 locate=run('unless dimension minecraft:overworld',tell('Chỉ dùng ấn trong Overworld.'))
 scan='';archive='';travel='';pulses='';weather=''
+SEALS=['solrpg:seal_mercury','solrpg:seal_venus','solrpg:seal_mars','solrpg:seal_jupiter','solrpg:seal_saturn','solrpg:seal_uranus','solrpg:seal_neptune','solrpg:seal_earth']
+KEYS=['solrpg:key_mercury','solrpg:key_venus','solrpg:key_mars','solrpg:key_jupiter','solrpg:key_saturn','solrpg:key_uranus','solrpg:key_neptune','solrpg:key_earth']
+MEDALS=['solrpg:medal_mercury','solrpg:medal_venus','solrpg:medal_mars','solrpg:medal_jupiter','solrpg:medal_saturn','solrpg:medal_uranus','solrpg:medal_neptune','solrpg:medal_earth']
+CURIOS=['solrpg:curio_black_mirror','solrpg:curio_cloud_filter','solrpg:curio_bone_armor','solrpg:curio_storm_coil','solrpg:curio_ring_garden','solrpg:curio_frost_needle','solrpg:curio_abyss_lamp','solrpg:curio_moss_orrery']
 def item(base,tag,name,model=0):
- return f"""{base}[custom_data={{{tag}:1b}},custom_name='{js(dict(text=name,color="gold",italic=False))}'"""+(f',custom_model_data={model}' if model else '')+']'
+ return f"""{base}[custom_data={{{tag}:1b}},custom_name='{js(dict(text=name,color="gold",italic=False))}'"""+(f',custom_model_data={model}' if model and not base.startswith('solrpg:') else '')+']'
 def issue(base,tag,name):return run(f'unless items entity @s container.* {base}[custom_data~{{{tag}:1b}}]','give @s '+item(base,tag,name))
-def tagcheck(tag):return 'if items entity @s weapon.mainhand tripwire_hook[custom_data~{'+tag+':1b}]'
+def tagcheck(tag,base='tripwire_hook'):return f'if items entity @s weapon.mainhand {base}[custom_data~{{{tag}:1b}}]'
 def spawn(typ,tag):
  extra={'cataclysm:kobolediator':'Awaken:1b,','cataclysm:ancient_remnant':'has_necklace:1b,'}.get(typ,'')
  return f'summon {typ} ~ ~1 ~ {{{extra}Tags:["{tag}"],PersistenceRequired:1b}}'
@@ -467,10 +471,10 @@ for i,(x,z) in enumerate(ruins):
   if j==5:quest(f'side{i}',name+' • Thư phụ','Rẽ đông tới mái xa cạnh đầu cầu. Thư chỉ nhận một lần.',[('emerald',5)],True)
  if i<7:quest(f'q{b+10}',name+' • Huy hiệu','Về Tu viện đọc lại lời chứng ở Hồi âm.',[('gold_ingot',4)])
  if i<7:quest(f'q{b+12}',names[i+1]+' • Khởi hành','Chạm Hồi âm rồi dùng ấn mới ở Overworld.',[('cooked_beef',8)])
- fn(st,issue('carrot_on_a_stick',st,'Ấn • '+name)+menu.splitlines()[0])
- fn(kt,issue('tripwire_hook',kt,'Chìa • '+name))
+ fn(st,issue(SEALS[i],st,'Ấn • '+name)+menu.splitlines()[0])
+ fn(kt,issue(KEYS[i],kt,'Chìa • '+name))
  menu+=run(f'if score @s tdmenu matches 5 if score @s td matches {b+2}..{b+3}',f'function sol:{st}')+run(f'if score @s tdmenu matches 7 if score @s td matches {b+4}',f'function sol:{kt}')
- locate+=run('if dimension minecraft:overworld if score @s td matches '+f'{b+2}..{b+3}'+' if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{'+st+':1b}] at @e[tag=ruin'+str(i)+',type=marker,limit=1] if entity @e[tag=call'+str(i)+',type=interaction,distance=..2]',f'function sol:found{i}')
+ locate+=run('if dimension minecraft:overworld if score @s td matches '+f'{b+2}..{b+3}'+f' if items entity @s weapon.mainhand {SEALS[i]}[custom_data~{{{st}:1b}}] at @e[tag=ruin{i},type=marker,limit=1] if entity @e[tag=call{i},type=interaction,distance=..2]',f'function sol:found{i}')
  fn(f'found{i}',f'item replace entity @s weapon.mainhand with air\nscoreboard players set @s nav {i+1}\n'+advance(b+3)+tell('Đi theo đốm trắng. Cột lửa đánh dấu trụ. /trigger tdmenu để tắt.'))
  fn('nav'+str(i),f'scoreboard players set #k td {x}\nscoreboard players set #l td {z}\n'+read('nav').replace('384',str(x)).replace('128',str(z)).replace('tag=ruin,',f'tag=ruin{i},').replace('Hầm tro',name))
  scan+=run(f'as @a[scores={{nav={i+1}}}] at @s if dimension minecraft:overworld',f'function sol:nav{i}')
@@ -479,7 +483,7 @@ for i,(x,z) in enumerate(ruins):
  hit('call'+str(i),run(f'if dimension {ow} if score @s td matches {b+3} unless entity @e[tag=warden{i},distance=..100] at @e[tag=ruin{i},limit=1] positioned ~4 ~ ~',spawn(guard,f'warden{i}')))
  event(f'warden{i}',guard,ow,run(f'if dimension {ow} if score @s td matches {b+3} if entity @e[tag=ruin{i},distance=..30]',f'function sol:won{i}'))
  fn(f'won{i}',advance(b+4)+f'scoreboard players set @s nav 0\nfunction sol:{kt}\n'+tell('Về X0 Z0. Cầm chìa chạm bệ '+name+'.'))
- hit('gate'+str(i),run(f'if score @s td matches {b+5}..79',f'function sol:depart{i}')+run(f'if score @s td matches {b+4} {tagcheck(kt)}',f'function sol:open{i}')+run(f'if score @s td matches ..{b+4}',tell('Cổng khóa. Hãy cầm đúng chìa.')))
+ hit('gate'+str(i),run(f'if score @s td matches {b+5}..79',f'function sol:depart{i}')+run(f'if score @s td matches {b+4} {tagcheck(kt,KEYS[i])}',f'function sol:open{i}')+run(f'if score @s td matches ..{b+4}',tell('Cổng khóa. Hãy cầm đúng chìa.')))
  u,v=pads[i];du,dv=front[i];u+=5*du;v+=5*dv
  fn('open'+str(i),'item replace entity @s weapon.mainhand with air\n'+advance(b+5)+f'execute at @e[tag=hub,limit=1] run setblock ~{u} ~3 ~{v} cyan_stained_glass\nfunction sol:depart{i}')
  fn('depart'+str(i),startworld(i))
@@ -488,11 +492,11 @@ for i,(x,z) in enumerate(ruins):
   fn(f'read{i}_{j}',advance(b+6+j)+(f'function sol:device/{i}_{initial[i]}\n'+tell(' • '.join(story[:3])) if j==2 else ''))
  trial95(i)
  hit(f's{i}_3',run(f'if score @s td matches {b+5}.. unless entity @s[advancements={{sol:side{i}=true}}]',f'function sol:side{i}'))
- fn(f'side{i}',f'advancement grant @s only sol:side{i}\nscoreboard players add @s essence 2\ngive @s '+['iron_ingot 8','diamond 5','saddle','gold_ingot 8','diamond_chestplate','diamond_sword','enchanted_golden_apple','netherite_ingot'][i]+'\n'+tell('Mảnh thư • '+['Mẹ ơi, bóng con vẫn đứng ở ngoài trưa.','Hôm nay bể chứa lại vơi.','Cờ phía đông bị khâu trái.','Hắn chỉ hỏi tên những người còn sống.','Chiếc vành bây giờ nhẹ quá.','Người cuối cùng nhớ nắng đã đi rồi.','Có tiếng thở sau lớp kính.','Đừng để hắn thắp đủ đèn.'][i]))
+ fn(f'side{i}',f'advancement grant @s only sol:side{i}\nscoreboard players add @s essence 1\ngive @s solrpg:bloodline_essence 1\ngive @s solrpg:mien_letter_{i+1} 1\ngive @s '+['iron_ingot 8','diamond 5','saddle','gold_ingot 8','diamond_chestplate','diamond_sword','enchanted_golden_apple','netherite_ingot'][i]+'\n'+tell('Mảnh thư • '+['Mẹ ơi, bóng con vẫn đứng ở ngoài trưa.','Hôm nay bể chứa lại vơi.','Cờ phía đông bị khâu trái.','Hắn chỉ hỏi tên những người còn sống.','Chiếc vành bây giờ nhẹ quá.','Người cuối cùng nhớ nắng đã đi rồi.','Có tiếng thở sau lớp kính.','Đừng để hắn thắp đủ đèn.'][i]))
  fn(f'unlock{i}',advance(b+9)+(tell('Qua cửa giữa, rẽ đông cạnh trụ về. Xuống tầng cuối, đi về bắc qua lõi sáng và chạm bệ Đánh thức Hộ Vệ.') if i in (4,6) else f'function sol:battle{i}'))
  hit('retry'+str(i),run(f'if score @s td matches {b+9} unless entity @e[tag=keeper{i},distance=..110]',f'function sol:battle{i}'))
  event(f'keeper{i}',boss[i],dim,run(f'if dimension {dim} if score @s td matches {b+9} if entity @e[tag=court{i},distance=..48]',f'function sol:victory{i}'))
- win=advance(b+10)+'give @s '+item('echo_shard','medal'+str(i),'Huy hiệu • '+name,801+i)+'\n'+tell(story[5])+f'\nexecute in {ow} at @e[tag=hub,limit=1] run setblock ~{u} ~3 ~{v} emerald_block\n'
+ win=advance(b+10)+'give @s '+item(MEDALS[i],'medal'+str(i),'Huy hiệu • '+name)+'\n'+tell(story[5])+f'\nexecute in {ow} at @e[tag=hub,limit=1] run setblock ~{u} ~3 ~{v} emerald_block\n'
  if i<7:
   archive+=at(b+10,f'function sol:next{i}')
   fn(f'next{i}',advance(b+12)+f'function sol:seal{i+1}')
@@ -508,19 +512,19 @@ for i in range(8):
  quest('relic'+str(i),label,f'Từ đài đến, rẽ {direction} theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.',[('experience_bottle',8)],True)
  quests[-1]['dependencies']=[next(q['id'] for q in quests if q['tasks'][0]['advancement']=='sol:q'+str(i*10+5))]
  hit('relic'+str(i),run(f'if dimension {dims[i]} if score @s td matches {10*i+5}.. unless entity @s[advancements={{sol:relic{i}=true}}]',f'function sol:relic{i}'))
- fn('relic'+str(i),f'advancement grant @s only sol:relic{i}\nscoreboard players add @s essence 1\n'+tell(label+' • +1 tinh chất tộc'))
+ fn('relic'+str(i),f'advancement grant @s only sol:relic{i}\ngive @s {CURIOS[i]} 1\ngive @s solrpg:bloodline_essence 1\n'+tell(label+' • +1 Tinh Chất Huyết Thống'))
 for i in (4,6):
  quest('vault'+str(i),['Hầm ngọc dưới vành','Ký ức vực sâu'][i==6], 'Từ trụ về trong điện, đi về đông xuống cầu thang gấp khúc. Tìm lõi sáng ở tầng cuối.',[('diamond',4)],True)
- quests[-1]['dependencies']=[next(q['id'] for q in quests if q['tasks'][0]['advancement']=='sol:q'+str(10*i+5))]
+ quests[-1]['dependencies']=[next(q['id'] for q in quests if q['tasks'][0]['advancement']=='sol:q'+str(i*10+5))]
  hit('vault'+str(i),run(f'if dimension {dims[i]} if score @s td matches {10*i+5}.. unless entity @s[advancements={{sol:vault{i}=true}}]',f'function sol:vault{i}'))
- fn('vault'+str(i),f'advancement grant @s only sol:vault{i}\nscoreboard players add @s essence 2\n'+tell('Mảnh ký ức • +2 tinh chất tộc'))
+ fn('vault'+str(i),f'advancement grant @s only sol:vault{i}\nscoreboard players add @s essence 1\ngive @s solrpg:bloodline_essence 1\ngive @s '+('solrpg:memory_inner_ring' if i==4 else 'solrpg:memory_abyss_echo')+' 1\n'+tell('Mảnh ký ức • +2 tinh chất tộc'))
 hit('archive',archive)
 hit('last',run('if score @s td matches 80..','function sol:depart8')+run('if score @s td matches ..79',tell('Tám bệ còn chưa sáng.')))
 fn('depart8',startworld(8))
 for j in range(4):hit(f's8_{j}',tell(['Cả kho chứa những lưỡi chuông.','Quặng còn in tên người sống.','Một mặt gương không phản chiếu ai.','Bức thư bỏ trống ngày trở về.'][j]))
 hit('solar',run('if score @s td matches 80 if dimension sol:nhat unless entity @e[tag=keeper8,distance=..110]','function sol:battle8'))
 event('keeper8',boss[8],dims[8],run('if score @s td matches 80 if dimension sol:nhat unless entity @e[tag=keeper8,distance=..110] if entity @e[tag=court8,distance=..48]','function sol:victory8'))
-fn('victory8',advance(81)+'give @s '+item('echo_shard','dawn','Bình minh tự do',809)+'\n'+tell('Chuông ngân ở tám nơi cùng lúc. Không còn ai giữ hộ ngày mai.'))
+fn('victory8',advance(81)+'give @s '+item('solrpg:free_dawn','dawn','Bình minh tự do')+'\n'+tell('Chuông ngân ở tám nơi cùng lúc. Không còn ai giữ hộ ngày mai.'))
 for i,dim in enumerate(dims):
  travel+=run(f'as @a[scores={{transit={i+1}}}] if score #p{i} td matches 1',f'function sol:arrive{i}')
  fn(f'arrive{i}',tp(i,'port'+str(i) if i!=8 else 'sunhub',0 if i!=8 else 7)+'scoreboard players set @s transit 0\nexecute at @s run playsound minecraft:block.portal.travel ambient @s ~ ~ ~ 0.35 0.7\ntitle @s title '+js(dict(text=names[i],color='gold'))+'\n'+tell(titles[i]+' • '+('Trái → phải → trái. Cửa giếng ở phía bắc.' if i<8 else 'Hắn đang đợi sau cửa bắc.')))

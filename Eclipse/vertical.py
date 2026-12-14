@@ -357,7 +357,7 @@ def vertical_build(i,sky):
  for tag,side,x in [('w','tây',-37),('e','đông',37)]:
   hit(tag+key,f'tag @s add {tag}{key}\nsetblock {X+x} {Y+6} {Z+2} sea_lantern\nplaysound minecraft:block.amethyst_block.chime master @s\n'+tell('Đã thắp cánh '+side+'.'))
  hit('core'+key,run(f'unless entity @s[tag=w{key}]',tell('Còn thiếu cánh tây.'))+run(f'unless entity @s[tag=e{key}]',tell('Còn thiếu cánh đông.'))+run(f'if entity @s[tag=w{key},tag=e{key}] unless entity @s[advancements={{sol:{key}=true}}]',f'function sol:rise/award{key}'))
- fn('rise/award'+key,f'advancement grant @s only sol:{key}\nscoreboard players add @s essence 1\nplaysound minecraft:ui.toast.challenge_complete master @s\n'+tell(label+' • +1 tinh chất. Nhận quà trong FTB Quests.'))
+ fn('rise/award'+key,f'advancement grant @s only sol:{key}\ngive @s solrpg:bloodline_essence 1\nplaysound minecraft:ui.toast.challenge_complete master @s\n'+tell(label+' • +1 Tinh Chất Huyết Thống. Nhận quà trong FTB Quests.'))
  return run(f'if score #{key} lift matches 1.. {target} {check}',f'function sol:rise/build{key}')
 
 def vertical():

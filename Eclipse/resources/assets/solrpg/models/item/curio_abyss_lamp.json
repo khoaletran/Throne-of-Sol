@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "solrpg:item/curio_abyss_lamp"
+  }
+}

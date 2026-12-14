@@ -69,7 +69,7 @@ def trial95(i):
  anchor=f'positioned {x} {y} 0'
  if i==2:
   hit('drill',run('if dimension sol:hoa if score @s td matches 28 positioned 0 80 0 if block ~-37 ~-12 ~-43 packed_ice','function sol:drill'))
-  fn('drill','setblock ~-37 ~-12 ~-43 blue_ice\ngive @s packed_ice\nplaysound minecraft:block.glass.break master @s ~-37 ~-11 ~-43\n'+tell('Đã lấy lõi băng. Theo cờ trắng rồi cờ đỏ.'))
+  fn('drill','setblock ~-37 ~-12 ~-43 blue_ice\ngive @s solrpg:mars_ice_core\nplaysound minecraft:block.glass.break master @s ~-37 ~-11 ~-43\n'+tell('Đã lấy lõi băng. Theo cờ trắng rồi cờ đỏ.'))
  if i==1:
   hit('vent',run('if dimension sol:kim if score @s td matches 19','effect give @s resistance 5 0 true')+run('if dimension sol:kim if score @s td matches 19','effect clear @s poison'))
  for v in range(count[i]):

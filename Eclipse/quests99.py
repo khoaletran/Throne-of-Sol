@@ -22,6 +22,8 @@ effect give @s slow_falling 3 0 true""")
 
 fn('starter_kit', """tag @s add starter_kit
 give @s ftbquests:book
+give @s solrpg:echo_ledger
+give @s solrpg:abbey_bell_charm
 function sol:starter_pack
 give @s minecraft:shield
 give @s minecraft:chainmail_helmet
@@ -337,32 +339,32 @@ write_chapter(
             'pledge', 'Khế Ước Cửu Tộc',
             [
                 'Mở giao diện Khế Ước để chọn 1 trong 9 chủng tộc: Người, Điểu Tộc, Người Lùn, Tộc Băng, Thạch Tộc, Triều Tộc, Tinh Linh, Ác Quỷ hoặc Long Tộc.',
-                'Mỗi tộc có 3 cấp tiến hóa (Cơ bản → Trung cấp → Cao cấp), ngoại hình 3D riêng, Thánh Vật Tộc và đặc tính bị động.'
+                'Mỗi tộc có 3 cấp tiến hóa (Cơ bản → Trung cấp → Cao cấp), ngoại hình 3D V3.2 riêng, Thánh Vật Tộc và đặc tính bị động.'
             ],
-            'awakened:relic_iron_charm', 2.5, 0.0,
-            [('cataclysm:belt_of_beginner', 1), ('awakened:relic_iron_charm', 1), ('experience_bottle', 8)],
+            'solrpg:vow_rebind_scroll', 2.5, 0.0,
+            [('cataclysm:belt_of_beginner', 1), ('solrpg:vow_rebind_scroll', 1), ('solrpg:stat_reset_ash', 1), ('experience_bottle', 8)],
             deps=('spawn_abbey',), shape='diamond'
         ),
         mk_quest(
             'evolve_t2', 'Tiến Hóa Huyết Thống • Cấp 2',
             [
                 'Mở Bảng Nhân Vật (phím K → tab Cửu Tộc) để tiến hóa lên Cấp 2 (Trung cấp).',
-                'Điều kiện: 4 Tinh chất + đã qua Hồi I (Sao Hỏa) hoặc đạt Cấp 12.',
-                'Ngoại hình 3D phát triển (cánh 2 tầng, tai dài 7px, sừng cong, râu khóa đồng...) và Thánh Vật tự nâng cấp!'
+                'Điều kiện: 4 Tinh Chất Huyết Thống (hoặc Kết Tinh Quang Miện / Vật phẩm nâng cấp tộc) + đã qua Hồi I (Sao Hỏa) hoặc đạt Cấp 12.',
+                'Ngoại hình 3D V3.2 phát triển và Thánh Vật Tộc tự nâng cấp!'
             ],
-            'amethyst_shard', 2.5, 2.0,
-            [('golden_apple', 2), ('diamond', 6), ('experience_bottle', 12)],
+            'solrpg:corona_catalyst', 2.5, 2.0,
+            [('solrpg:corona_catalyst', 1), ('solrpg:bloodline_essence', 2), ('golden_apple', 2), ('experience_bottle', 12)],
             deps=('pledge',), shape='hexagon'
         ),
         mk_quest(
             'evolve_t3', 'Thức Tỉnh Huyết Thống • Cấp 3',
             [
                 'Tiến hóa lên Cấp 3 (Cao cấp) trong tab Cửu Tộc.',
-                'Điều kiện: 8 Tinh chất + đã qua Hồi II (Sao Thiên Vương) hoặc đạt Cấp 25.',
-                'Mở khóa ngoại hình 3D tối thượng, hào quang tộc và đặc tính bị động cấp 3!'
+                'Điều kiện: 8 Tinh Chất Huyết Thống (hoặc Lõi Bình Minh Cổ Đại / Vật phẩm nâng cấp tộc) + đã qua Hồi II (Sao Thiên Vương) hoặc đạt Cấp 25.',
+                'Mở khóa ngoại hình 3D tối thượng V3.2, hào quang tộc và đặc tính bị động cấp 3!'
             ],
-            'nether_star', 2.5, 4.0,
-            [('enchanted_golden_apple', 1), ('netherite_ingot', 1), ('awakened:relic_vital_core', 1)],
+            'solrpg:primordial_dawn_core', 2.5, 4.0,
+            [('solrpg:primordial_dawn_core', 1), ('solrpg:bloodline_essence', 4), ('enchanted_golden_apple', 1), ('netherite_ingot', 1)],
             deps=('evolve_t2',), shape='octagon'
         ),
         mk_quest(
@@ -530,12 +532,15 @@ planets = [
     ),
 ]
 
+PLANET_SLUGS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'earth']
+CURIO_SLUGS = ['black_mirror', 'cloud_filter', 'bone_armor', 'storm_coil', 'ring_garden', 'frost_needle', 'abyss_lamp', 'moss_orrery']
 for p in planets:
     i = p['idx'] - 1
     b = 10 * i
+    slug = PLANET_SLUGS[i]
     qlist = [
-        mk_quest(f'q{b+3}', p['q_a1'][0], p['q_a1'][1], p['q_a1'][2], 0.0, 0.0, p['q_a1'][3], deps=(p['prev_adv'],)),
-        mk_quest(f'q{b+4}', p['q_a2'][0], p['q_a2'][1], p['q_a2'][2], 2.0, 0.0, p['q_a2'][3], deps=(f'q{b+3}',)),
+        mk_quest(f'q{b+3}', p['q_a1'][0], p['q_a1'][1], f'solrpg:seal_{slug}', 0.0, 0.0, p['q_a1'][3], deps=(p['prev_adv'],)),
+        mk_quest(f'q{b+4}', p['q_a2'][0], p['q_a2'][1], f'solrpg:key_{slug}', 2.0, 0.0, p['q_a2'][3], deps=(f'q{b+3}',)),
         mk_quest(f'q{b+5}', p['q_a3'][0], p['q_a3'][1], p['q_a3'][2], 4.0, 0.0, p['q_a3'][3], deps=(f'q{b+4}',), shape='rsquare'),
         mk_quest(f'q{b+6}', p['q_b1'][0], p['q_b1'][1], p['q_b1'][2], 4.0, 2.0, p['q_b1'][3], deps=(f'q{b+5}',)),
         mk_quest(f'q{b+7}', p['q_b2'][0], p['q_b2'][1], p['q_b2'][2], 6.0, 2.0, p['q_b2'][3], deps=(f'q{b+6}',)),
@@ -544,17 +549,18 @@ for p in planets:
         mk_quest(f'q{b+10}', p['q_b5'][0], p['q_b5'][1], p['q_b5'][2], 12.0, 2.0, p['q_b5'][3], deps=(f'q{b+9}',), shape='hexagon'),
     ]
     if p['q_next']:
-        qlist.append(mk_quest(f'q{b+12}', p['q_next'][0], p['q_next'][1], p['q_next'][2], 14.0, 2.0, p['q_next'][3], deps=(f'q{b+10}',), shape='rsquare'))
-    qlist.append(mk_quest(f'side{i}', p['side'][0], p['side'][1], 'writable_book', 4.0, 4.0, p['side'][2], deps=(f'q{b+5}',), shape='pentagon'))
-    qlist.append(mk_quest(f'relic{i}', p['relic'][0], p['relic'][1], 'amethyst_shard', 6.0, 4.0, p['relic'][2], deps=(f'q{b+5}',), shape='diamond'))
+        qlist.append(mk_quest(f'q{b+12}', p['q_next'][0], p['q_next'][1], f'solrpg:medal_{slug}', 14.0, 2.0, p['q_next'][3], deps=(f'q{b+10}',), shape='rsquare'))
+    qlist.append(mk_quest(f'side{i}', p['side'][0], p['side'][1], f'solrpg:mien_letter_{i+1}', 4.0, 4.0, p['side'][2], deps=(f'q{b+5}',), shape='pentagon'))
+    qlist.append(mk_quest(f'relic{i}', p['relic'][0], p['relic'][1], f'solrpg:curio_{CURIO_SLUGS[i]}', 6.0, 4.0, p['relic'][2], deps=(f'q{b+5}',), shape='diamond'))
     if p['vault']:
         v_adv, v_title, v_desc, v_icon, v_rew = p['vault']
+        v_icon = 'solrpg:memory_inner_ring' if i == 4 else 'solrpg:memory_abyss_echo'
         qlist.append(mk_quest(v_adv, v_title, v_desc, v_icon, 8.0, 4.0, v_rew, deps=(f'q{b+5}',), shape='diamond'))
     write_chapter(p['idx'], p['cid'], p['grp'], p['fn'], p['title'], p['icon'], qlist)
 
 # Chapter 9: Cõi Mặt Trời
 write_chapter(
-    9, '620000000000000A', G3, 'ch09_mat_troi', 'IX • Mặt Trời | Đài Thiêu Nhật', 'shroomlight',
+    9, '620000000000000A', G3, 'ch09_mat_troi', 'IX • Mặt Trời | Đài Thiêu Nhật', 'solrpg:free_dawn',
     [
         mk_quest(
             'enter_sun', 'Cánh Cửa Thứ Tám • Tu Viện Bốc Cháy',
@@ -563,7 +569,7 @@ write_chapter(
                 'Nói chuyện với Bóng Cũ và đọc bốn Vọng Âm dọc lối bắc — kho lưỡi chuông, sổ quặng sống, gương không bóng và bức thư bỏ trống ngày về của Miên.',
                 'Chuẩn bị giáp và đồ hồi phục trước khi bước vào Đài Thiêu Nhật.'
             ],
-            'soul_lantern', 0.0, 0.0,
+            'solrpg:sun_echo_clapper', 0.0, 0.0,
             [('cataclysm:bulwark_of_the_flame', 1), ('cataclysm:ignitium_boots', 1), ('enchanted_golden_apple', 3)],
             deps=('q80',), shape='rsquare'
         ),
@@ -574,8 +580,8 @@ write_chapter(
                 'Lời dặn của Kael: ưu tiên hạ các tư tế chữa trị trước; khi ánh sáng tụ vào tâm ngai, rời xa ngay lập tức.',
                 'Đánh bại Ngài để tám chiếc chuông đồng loạt ngân vang — trả lại bình minh tự do cho cả tám cõi!'
             ],
-            'mowziesmobs:sol_visage', 3.5, 0.0,
-            [('nether_star', 1), ('mowziesmobs:sol_visage', 1), ('cataclysm:the_incinerator', 1), ('awakened:cordon_spear', 1)],
+            'solrpg:free_dawn', 3.5, 0.0,
+            [('solrpg:free_dawn', 1), ('nether_star', 1), ('mowziesmobs:sol_visage', 1), ('cataclysm:the_incinerator', 1), ('awakened:cordon_spear', 1)],
             deps=('enter_sun',), shape='hexagon'
         ),
     ]

@@ -26,21 +26,23 @@ def integrate(project, out):
  second=re.sub(r'if dimension sol:(thuy|kim|hoa|moc|tho|bang|hai) unless entity @e\[tag=court',r'if dimension sol:\1 if entity @s[x=-98,y=-64,z=-180,dx=196,dy=383,dz=300] unless entity @e[tag=court',second)
  write('second',second)
  loc=[];menu=[]
+ PLANET_SEALS=['solrpg:planet_seal_mercury','solrpg:planet_seal_venus','solrpg:planet_seal_mars','solrpg:planet_seal_jupiter','solrpg:planet_seal_saturn','solrpg:planet_seal_uranus','solrpg:planet_seal_neptune','solrpg:planet_seal_earth']
  for i,(name,job,table,wall,roof) in enumerate(zip('Lò Chuông|Bến Hổ Phách|Cồn Đỏ|Đỉnh Sét|Vành Cát|Trạm Sương|Bến Triều|Vườn Rễ'.split('|'),'miner oceanographer hunter engineer enderian miner oceanographer woodworker'.split(),'mining_bench oceanography_table hunting_post blueprint_table purpur_altar mining_bench oceanography_table woodworking_table'.split(),'polished_basalt yellow_terracotta red_sandstone tuff_bricks smooth_sandstone snow_block prismarine_bricks oak_planks'.split(),'cut_copper oxidized_cut_copper polished_blackstone_bricks weathered_cut_copper purpur_block packed_ice dark_prismarine dark_oak_planks'.split())):
   dim=read(fn(f'arrive{i}')).split()[2]
   details='\n'.join(read(fn(f'arrive{i}')).splitlines()[2:])
+  pseal=PLANET_SEALS[i]
   write(f'arrive{i}',f'''scoreboard players set @s transit 0
  scoreboard players set @s attempt 0
  scoreboard players set @s direct 0
  scoreboard players set @s voyage {i+1}
  tellraw @s {{"text":"Đang tìm bãi đáp an toàn cách đền 1.500–3.000 m…","color":"gold"}}''')
-  give=f"""execute unless items entity @s container.* carrot_on_a_stick[custom_data~{{tr_seal:{i+1}}}] unless items entity @s weapon.offhand carrot_on_a_stick[custom_data~{{tr_seal:{i+1}}}] run give @s carrot_on_a_stick[custom_data={{tr_seal:{i+1}}},custom_model_data=63819,custom_name='{{"text":"Ấn Hành Tinh • {name}","italic":false,"color":"aqua"}}',lore=['{{"text":"Chuột phải đổi hướng làng / đền","italic":false}}']]"""
+  give=f"""execute unless items entity @s container.* {pseal}[custom_data~{{tr_seal:{i+1}}}] unless items entity @s weapon.offhand {pseal}[custom_data~{{tr_seal:{i+1}}}] run give @s {pseal}[custom_data={{tr_seal:{i+1}}},custom_name='{{"text":"Ấn Hành Tinh • {name}","italic":false,"color":"aqua"}}',lore=['{{"text":"Chuột phải đổi hướng làng / đền","italic":false}}']]"""
   write(f'travel/land{i}',f'''effect give @s resistance 12 4 true
  effect give @s fire_resistance 30 0 true
  scoreboard players set @s heat 0
  {give}
  tellraw @s {{"text":"{name} • Chạm Waystone ở làng để chuyển hướng đến đền. Chuột phải với Ấn để bỏ qua làng. Mất Ấn mở [K] → Tu Viện • NPC.","color":"gold"}}'''+ '\n'+details)
-  loc.append(f'execute if dimension {dim} if score @s td matches {i*10+5}.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{{tr_seal:{i+1}}}] run return run function sol:travel/toggle{i}')
+  loc.append(f'execute if dimension {dim} if score @s td matches {i*10+5}.. if items entity @s weapon.mainhand {pseal}[custom_data~{{tr_seal:{i+1}}}] run return run function sol:travel/toggle{i}')
   menu.append(f'execute if score @s tdmenu matches 9 if dimension {dim} if score @s td matches {i*10+5}.. if entity @s[tag=trLand{i}] run function sol:travel/recover{i}')
   write(f'travel/recover{i}',give)
   write(f'travel/toggle{i}',f'''scoreboard players set @s trail {i+1}

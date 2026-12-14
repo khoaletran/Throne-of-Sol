@@ -46,15 +46,15 @@ public class Panel extends Screen {
     };
     static final String[][] visualDesc = {
         {"", "", ""},
-        {"Ấn Quang Miện trán", "Vòng hào quang vàng + Viền vai", "Vương miện 4 tia + Vòng Mặt Trời xoay"},
-        {"Cánh nhỏ vỗ + Lông tai", "Cánh 2 tầng + Đuôi lông", "Đại cánh 3 tầng Phượng Lôi + Mào hoàng gia"},
-        {"Râu bện ngắn", "Râu dài khóa đồng + Kính thợ lò + Vai sắt", "Râu lửa rèn + Vương miện đồng + Vai lò rèn"},
-        {"Sừng băng nhỏ", "Sừng cong + Gai băng vai + Mắt xanh", "Đại sừng cực quang + 4 tinh thể bay sau lưng"},
-        {"Mảng đá vai bazan", "Gai tinh thể vàng + Mắt dung nham", "Lõi vành đai rực ngực + Vòng đá xoay"},
-        {"Vây tai xanh lam", "Vây xòe phát quang + Vây lưng", "Vây hoàng gia + Vương miện san hô + Đuôi vây"},
-        {"Tai dài nhọn 4.5px", "Tai dài 7px + Vòng lá + Mắt lục bảo", "Tai dài 9.5px khuyên vàng + Gạc rễ hoa"},
-        {"Sừng quỷ nhỏ + Đuôi nhọn", "Sừng cong + Cánh dơi viền đỏ + Mắt đỏ", "Đại sừng hắc viêm + Đại cánh dơi + Vòng ấn đỏ"},
-        {"Sừng rồng xuôi + Đuôi gai", "Sừng vàng-đỏ + Cánh rồng + Vảy vai", "Đại sừng Chân Long + Đại cánh + Đuôi giáp"}
+        {"Khăn đỏ lệch vai + Trâm đồng", "Cờ trận xẻ tà + Nửa mặt trời + Hào quang", "Hai tà nhật thực + Vòng sáng khuyết sau lưng"},
+        {"Cánh lông trắng bản rộng + Lông tai", "Cánh 2 tầng trắng-lam + Đuôi lông", "Đại cánh 3 tầng Phượng Lôi + Nẹp vàng + Mào lông"},
+        {"Hai bím râu to + Tạp dề lò rèn", "Ba bím khóa đồng + Kính hổ phách + Giáp vai", "Ba bím đai đe + Đầu than + Cặp chuông rèn sau lưng"},
+        {"Vệt băng + Che trán sát đầu", "Mặt nạ băng phân bậc + Ngạnh vai", "Miện băng thấp + Tinh thể lơ lửng sau lưng"},
+        {"Mảng bazan lệch vai + Khe tối ngực", "Vỏ đá lan ngực + Vết nứt vàng", "Mảng đá tách quanh lõi sáng + 6 cụm đá sau lưng"},
+        {"Vây bản rộng vân ngọc trai + Mang", "Vây xòe gân phát quang + Sống lưng", "Mảng xà cừ & ngọc sát trán + Vây hoa triều + Đuôi xòe"},
+        {"Tai lá có sụn + Vòng cổ mảnh", "Tai dài 7px + Mảng lá vai + Tán mộc trán", "Tai dài khuyên vàng + Tán lá ôm trán & nụ sáng"},
+        {"Sừng cong đen-đỏ + Đuôi nhọn + Bùa ngực", "Sừng lớn + Cánh dơi viền đỏ + Bùa tối đỏ", "Đại sừng + Cánh dơi răng cưa + Vòng ma ấn"},
+        {"Sừng vuốt ngược + Đuôi vảy dày", "Sừng vàng-đồng + Cánh rồng + Giáp vảy", "Sừng Chân Long + Đại cánh đa sắc + Lõi vảy vàng"}
     };
     static KeyMapping key;
     static boolean compact;
@@ -189,8 +189,9 @@ public class Panel extends Screen {
                 int curT = tierOf(state, state[1]);
                 if (curT < 3) {
                     int needE = curT == 1 ? 4 : 8;
-                    boolean ok = state[21] >= needE && (curT == 1 ? (state[0] >= 30 || state[4] >= 12) : (state[0] >= 60 || state[4] >= 25));
-                    button(128, 193, 126, ok ? "Tiến Hóa C" + (curT + 1) : "Cần " + needE + " TC + Hồi " + (curT == 1 ? "I" : "II"), () -> { if (ok) press(41); });
+                    boolean stageOk = curT == 1 ? (state[0] >= 30 || state[4] >= 12) : (state[0] >= 60 || state[4] >= 25);
+                    boolean ok = stageOk && state[21] >= needE;
+                    button(128, 193, 126, ok ? "Tiến Hóa C" + (curT + 1) : stageOk ? "Tiến Hóa C" + (curT + 1) + " (" + needE + " TC)" : "Cần Hồi " + (curT == 1 ? "I" : "II"), () -> press(41));
                 } else {
                     button(128, 193, 126, "Đã Tối Thượng C3", () -> {});
                 }
@@ -234,10 +235,10 @@ public class Panel extends Screen {
             String mode = inspect == 0 ? "Đang dùng C" + ownTier : "Tra cứu";
             g.drawString(font, names[r] + " • " + tierTitles[r][showTier - 1] + " (" + mode + ")", x + 12, y + 90, GOLD);
             g.drawString(font, archetypes[r], x + 12, y + 106, 0xff9ad8ff);
-            g.drawWordWrap(font,Component.literal("C" + showTier + " • " + tierTraits[r][showTier - 1]), x + 12, y + 120, W-24,-1);
-            g.drawString(font, "3D: " + visualDesc[r][showTier - 1], x + 12, y + 143, 0xffd7c2f7);
-            label(g, 164, "Tinh chất "+state[21]+"  •  C2 cần 4  •  C3 cần 8", Choice.MUTED);
-            if (state[20] > 0) label(g, 178, "Đang giao tranh — tạm khóa đổi/tiến hóa", GOLD);
+            g.drawWordWrap(font,Component.literal("C" + showTier + " • " + tierTraits[r][showTier - 1]), x + 12, y + 119, W-24,-1);
+            g.drawWordWrap(font, Component.literal("3D: " + visualDesc[r][showTier - 1]), x + 12, y + 141, W-24, 0xffd7c2f7);
+            label(g, 166, "Tinh chất "+state[21]+"  •  C2 cần 4  •  C3 cần 8", Choice.MUTED);
+            if (state[20] > 0) label(g, 179, "Đang giao tranh — tạm khóa đổi/tiến hóa", GOLD);
         } else {
             label(g, 50, "Đột phá " + state[6] + "   •   1 điểm mỗi 5 cấp", GOLD);
             for (int i = 0; i < 2; i++) {

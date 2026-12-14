@@ -29,8 +29,9 @@
 ---
 
 ## 3. Điều kiện Tiến Hóa Cửu Tộc
-- **Cấp 1 → Cấp 2 (Trung cấp):** Cần `4 Tinh chất` + đã qua Hồi I (`td >= 30`) hoặc đạt `Cấp >= 12`.
-- **Cấp 2 → Cấp 3 (Cao cấp):** Cần `8 Tinh chất` + đã qua Hồi II (`td >= 60`) hoặc đạt `Cấp >= 25`.
+- **Cấp 1 → Cấp 2 (Trung cấp):** Cần `4 Tinh Chất Huyết Thống` (hoặc `1 Vật Phẩm Nâng Cấp Tộc C2`, hoặc `Kết Tinh Quang Miện + 2 Tinh Chất`) + đã qua Hồi I (`td >= 30`) hoặc đạt `Cấp >= 12`.
+- **Cấp 2 → Cấp 3 (Cao cấp):** Cần `8 Tinh Chất Huyết Thống` (hoặc `1 Vật Phẩm Nâng Cấp Tộc C3`, hoặc `Lõi Bình Minh Cổ Đại + 4 Tinh Chất`) + đã qua Hồi II (`td >= 60`) hoặc đạt `Cấp >= 25`.
+- **Tiện ích mới:** Dùng **Sổ Hồi Âm**, **Chuông Hồi Tu Viện**, **Khế Ước Cải Huyết**, **Chén Tro Tẩy Tủy** và đọc lại **Thư của Miên** trực tiếp bằng chuột phải!
 
 ---
 

@@ -1,6 +1,8 @@
 tag @s add starter_kit
 give @s ftbquests:book
 give @s patchouli:guide_book[patchouli:book="patchouli:ho_so_tro_tan"]
+give @s solrpg:echo_ledger
+give @s solrpg:abbey_bell_charm
 function sol:starter_pack
 give @s minecraft:shield
 give @s minecraft:chainmail_helmet

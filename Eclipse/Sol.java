@@ -105,6 +105,7 @@ public class Sol {
     int step = 5;
 
     public Sol(IEventBus bus) {
+        SolItems.register(bus);
         WorldRules.install();
         Routes.install();
         try {
@@ -498,19 +499,6 @@ public class Sol {
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
-    static final Item[][] RELIC_ITEMS = {
-        {},
-        {Items.GOLD_NUGGET, Items.SUNFLOWER, Items.NETHER_STAR},
-        {Items.FEATHER, Items.PHANTOM_MEMBRANE, Items.WIND_CHARGE},
-        {Items.RAW_COPPER, Items.ANVIL, Items.NETHERITE_SCRAP},
-        {Items.SNOWBALL, Items.BLUE_ICE, Items.HEART_OF_THE_SEA},
-        {Items.FLINT, Items.AMETHYST_SHARD, Items.GILDED_BLACKSTONE},
-        {Items.PRISMARINE_SHARD, Items.NAUTILUS_SHELL, Items.TRIDENT},
-        {Items.WHEAT_SEEDS, Items.OAK_SAPLING, Items.ENCHANTED_BOOK},
-        {Items.CRIMSON_FUNGUS, Items.BLAZE_POWDER, Items.NETHERITE_INGOT},
-        {Items.MAGMA_CREAM, Items.FIRE_CHARGE, Items.DRAGON_BREATH}
-    };
-
     static final String[][] RELIC_NAMES = {
         {},
         {"Mảnh Ấn Quang Miện", "Ấn Quang Miện", "Vương Ấn Bình Minh"},
@@ -547,7 +535,7 @@ public class Sol {
         if (race < 1 || race > RACE_COUNT) return;
         tier = Math.clamp(tier, 1, 3);
         removeOldRelics(p);
-        Item base = RELIC_ITEMS[race][tier - 1];
+        Item base = SolItems.relicItem(race, tier);
         ItemStack stack = new ItemStack(base);
         String name = RELIC_NAMES[race][tier - 1];
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("§6✦ " + name + " §e[Cấp " + tier + "]"));
@@ -561,6 +549,44 @@ public class Sol {
         tag.putInt("sol_relic_tier", tier);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         if (!p.getInventory().add(stack)) p.drop(stack, false);
+    }
+
+    static int countItem(ServerPlayer p, Item item) {
+        if (item == null) return 0;
+        int total = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            if (st.is(item)) total += st.getCount();
+        }
+        return total;
+    }
+
+    static void consumeItem(ServerPlayer p, Item item, int amount) {
+        if (item == null || amount <= 0) return;
+        int left = amount;
+        for (int i = 0; i < p.getInventory().getContainerSize() && left > 0; i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            if (st.is(item)) {
+                int take = Math.min(left, st.getCount());
+                st.shrink(take);
+                left -= take;
+            }
+        }
+    }
+
+    static void performEvolution(ServerPlayer p, int race, int targetTier, boolean updateScore) {
+        if (updateScore) score(p, keys[lineageIdx(race)]).set(targetTier);
+        cmd(p, targetTier == 2 ? "advancement grant @s only sol:evolve_t2" : "advancement grant @s only sol:evolve_t3");
+        giveRelic(p, race, targetTier);
+        if (targetTier == 2) {
+            p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
+            p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.7, 1.0, 0.7, 0.2);
+            p.displayClientMessage(Component.literal("§6✦ TIẾN HÓA CẤP 2: §e" + tierTitles[race][1]), false);
+        } else {
+            p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
+            p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 60, 0.9, 1.2, 0.9, 0.15);
+            p.displayClientMessage(Component.literal("§6✦ THỨC TỈNH CẤP 3: §e" + tierTitles[race][2]), false);
+        }
     }
 
     static void spawnTierParticles(ServerPlayer p, int r, int t) {
@@ -640,24 +666,41 @@ public class Sol {
                 } else if (k == 41) {
                     int li = lineageIdx(v[1]);
                     int curTier = Math.clamp(v[li], 1, 3);
-                    if (curTier == 1 && v[21] >= 4 && (v[0] >= 30 || v[4] >= 12)) {
-                        v[21] -= 4;
-                        v[li] = 2;
-                        cmd(p, "advancement grant @s only sol:evolve_t2");
-                        giveRelic(p, v[1], 2);
-                        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
-                        p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.7, 1.0, 0.7, 0.2);
-                        p.displayClientMessage(Component.literal("§6✦ TIẾN HÓA CẤP 2: §e" + tierTitles[v[1]][1]), false);
-                        dirty = true;
-                    } else if (curTier == 2 && v[21] >= 8 && (v[0] >= 60 || v[4] >= 25)) {
-                        v[21] -= 8;
-                        v[li] = 3;
-                        cmd(p, "advancement grant @s only sol:evolve_t3");
-                        giveRelic(p, v[1], 3);
-                        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
-                        p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 60, 0.9, 1.2, 0.9, 0.15);
-                        p.displayClientMessage(Component.literal("§6✦ THỨC TỈNH CẤP 3: §e" + tierTitles[v[1]][2]), false);
-                        dirty = true;
+                    if (curTier < 3) {
+                        int nextTier = curTier + 1;
+                        int needE = curTier == 1 ? 4 : 8;
+                        boolean stageOk = curTier == 1 ? (v[0] >= 30 || v[4] >= 12) : (v[0] >= 60 || v[4] >= 25);
+                        if (stageOk) {
+                            Item upg = SolItems.upgradeItem(v[1], nextTier);
+                            Item cat = nextTier == 2 ? SolItems.CORONA_CATALYST.get() : SolItems.PRIMORDIAL_DAWN_CORE.get();
+                            int invEss = countItem(p, SolItems.BLOODLINE_ESSENCE.get());
+                            if (upg != null && countItem(p, upg) >= 1) {
+                                consumeItem(p, upg, 1);
+                                v[li] = nextTier;
+                                performEvolution(p, v[1], nextTier, false);
+                                dirty = true;
+                            } else if (v[21] + invEss >= needE) {
+                                int fromInv = Math.min(invEss, needE);
+                                consumeItem(p, SolItems.BLOODLINE_ESSENCE.get(), fromInv);
+                                v[21] -= (needE - fromInv);
+                                v[li] = nextTier;
+                                performEvolution(p, v[1], nextTier, false);
+                                dirty = true;
+                            } else if (countItem(p, cat) >= 1 && v[21] + invEss >= needE / 2) {
+                                int half = needE / 2;
+                                int fromInv = Math.min(invEss, half);
+                                consumeItem(p, cat, 1);
+                                consumeItem(p, SolItems.BLOODLINE_ESSENCE.get(), fromInv);
+                                v[21] -= (half - fromInv);
+                                v[li] = nextTier;
+                                performEvolution(p, v[1], nextTier, false);
+                                dirty = true;
+                            } else {
+                                p.displayClientMessage(Component.literal("§cCần " + needE + " Tinh Chất (hoặc Vật Phẩm Nâng Cấp tộc) để tiến hóa!"), true);
+                            }
+                        } else {
+                            p.displayClientMessage(Component.literal(curTier == 1 ? "§cCần qua Hồi I (Sao Hỏa) hoặc đạt Cấp 12." : "§cCần qua Hồi II (Sao Thiên Vương) hoặc đạt Cấp 25."), true);
+                        }
                     }
                 } else if (k == 42) {
                     if (!hasRelic(p, v[1])) {

@@ -75,7 +75,7 @@ pb_entry('gioi_thieu', 'bat_chung', 'Bát Chung & Bệnh Tro Tàn', 'minecraft:b
     }
 ], adv_name='sol:q80', sortnum=0)
 
-pb_entry('gioi_thieu', 'cuu_toc', 'Cửu Tộc & Tiến Hóa 3 Cấp', 'awakened:relic_iron_charm', [
+pb_entry('gioi_thieu', 'cuu_toc', 'Cửu Tộc & Tiến Hóa 3 Cấp', 'solrpg:corona_catalyst', [
     {
         'type': 'patchouli:text',
         'title': 'Cửu Tộc Bát Chung (1–5)',
@@ -89,7 +89,7 @@ pb_entry('gioi_thieu', 'cuu_toc', 'Cửu Tộc & Tiến Hóa 3 Cấp', 'awakened
     {
         'type': 'patchouli:text',
         'title': 'Đặc tính và tiến hóa',
-        'text': 'Mỗi tộc có $(bold)3 cấp tiến hóa$() kèm ngoại hình 3D và Thánh Vật riêng:$(br)$(li)$(bold)Cấp 2$(): 4 Tinh chất + Hồi I (hoặc Cấp 12).$(li)$(bold)Cấp 3$(): 8 Tinh chất + Hồi II (hoặc Cấp 25).$(br2)Đặc tính tộc tự áp dụng theo cấp tiến hóa. Thánh Vật ghi nhận cấp huyết thống.'
+        'text': 'Mỗi tộc có $(bold)3 cấp tiến hóa$() kèm ngoại hình 3D V3.2 và Thánh Vật riêng:$(br)$(li)$(bold)Cấp 2$(): 4 Tinh Chất Huyết Thống (hoặc Kết Tinh Quang Miện / Vật phẩm nâng cấp tộc) + Hồi I (hoặc Cấp 12).$(li)$(bold)Cấp 3$(): 8 Tinh Chất Huyết Thống (hoặc Lõi Bình Minh Cổ Đại / Vật phẩm nâng cấp tộc) + Hồi II (hoặc Cấp 25).$(br2)Đặc tính tộc tự áp dụng theo cấp tiến hóa. Thánh Vật ghi nhận cấp huyết thống.'
     }
 ], adv_name=None, sortnum=1)
 

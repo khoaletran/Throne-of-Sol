@@ -93,6 +93,7 @@ public class Panel extends Screen {
 
     static void accept(String data) {
         if (data.startsWith("!")) { Choice.receive(data); return; }
+        if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
         state = next;
         var m = Minecraft.getInstance();
@@ -167,6 +168,7 @@ public class Panel extends Screen {
             }
             button(12, 192, 68, "Cỡ HUD", () -> compact = !compact);
             button(84, 192, 134, state[29] > 0 ? "Hồi " + (state[29] + 3) / 4 + "s" : "Hồi 5 HP / 20 Hồi lực", () -> press(50));
+            button(222, 192, 106, "Tu Viện • NPC", () -> NpcScreen.open(4));
         } else if (tab == 1) {
             // 2 rows of race buttons: Row 1 (1..5), Row 2 (6..9)
             for (int i = 1; i <= 5; i++) {

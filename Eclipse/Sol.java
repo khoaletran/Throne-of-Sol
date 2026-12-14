@@ -46,6 +46,10 @@ public class Sol {
         static final Type<Sync> ID = new Type<>(ResourceLocation.parse("solrpg:state"));
         public Type<Sync> type() { return ID; }
     }
+    record Action(int id) implements CustomPacketPayload {
+        static final Type<Action> ID = new Type<>(ResourceLocation.parse("solrpg:action"));
+        public Type<Action> type() { return ID; }
+    }
 
     static final String[] keys = {
         "td","race","rolls","pending","rank","points","stars","vit","power","shell",
@@ -107,9 +111,25 @@ public class Sol {
             if (Files.readString(Path.of("config/sol-step.txt")).trim().equals("3")) step = 3;
         } catch (java.io.IOException ignored) {}
 
-        bus.addListener((RegisterPayloadHandlersEvent e) ->
-            e.registrar("1").playToClient(Sync.ID, ByteBufCodecs.STRING_UTF8.map(Sync::new, Sync::data), (msg, ctx) -> Panel.accept(msg.data()))
-        );
+        bus.addListener((RegisterPayloadHandlersEvent e) -> {
+            var reg = e.registrar("1");
+            reg.playToClient(Sync.ID, ByteBufCodecs.STRING_UTF8.map(Sync::new, Sync::data), (msg, ctx) -> Panel.accept(msg.data()));
+            reg.playToServer(Action.ID, ByteBufCodecs.VAR_INT.map(Action::new, Action::id), (msg, ctx) -> {
+                if (ctx.player() instanceof ServerPlayer sp) handleAction(sp, msg.id());
+            });
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteractSpecific ev) -> {
+            if (!(ev.getEntity() instanceof ServerPlayer p) || !ready(p)) return;
+            int npcTab = npcTabOf(ev.getTarget());
+            if (npcTab >= 0) {
+                ev.setCanceled(true);
+                if (ev.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) openNpcGui(p, npcTab, "");
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract ev) -> {
+            if (!(ev.getEntity() instanceof ServerPlayer p) || !ready(p)) return;
+            if (npcTabOf(ev.getTarget()) >= 0) ev.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityMobGriefingEvent ev) -> {
             if (ev.getEntity() != null && protectedAt(ev.getEntity().level(), ev.getEntity().blockPosition())) ev.setCanGrief(false);
@@ -262,6 +282,73 @@ public class Sol {
                 b.addObjective(k, ObjectiveCriteria.DUMMY, Component.literal(k), ObjectiveCriteria.RenderType.INTEGER, false, null);
             }
         }
+    }
+
+    static int npcTabOf(net.minecraft.world.entity.Entity e) {
+        if (e == null) return -1;
+        var tags = e.getTags();
+        if (tags.contains("guide_actor") || tags.contains("guide")) return 0;
+        if (tags.contains("aurelius") || tags.contains("archive")) return 1;
+        if (tags.contains("kael") || tags.contains("train")) return 2;
+        if (tags.contains("ghost")) return 5;
+        return -1;
+    }
+
+    static void openNpcGui(ServerPlayer p, int tab, String msg) {
+        ensureObjectives(p);
+        int td = score(p, "td").get(), race = score(p, "race").get(), nav = score(p, "nav").get();
+        if (tab == 0 && td == 0 && race > 0) {
+            cmd(p, "function sol:vow");
+            td = score(p, "td").get();
+            if (msg.isEmpty()) msg = "Đã lập Lời Thề Quang Miện!";
+        } else if (tab == 2 && td < 2 && score(p, "td").get() >= 1) {
+            cmd(p, "function sol:learn");
+            td = score(p, "td").get();
+            if (msg.isEmpty()) msg = "Đã học Guard, Roll, Parrying & nhận Ấn Sao Thủy!";
+        }
+        PacketDistributor.sendToPlayer(p, new Sync("@npc|" + tab + "|" + td + "|" + race + "|" + nav + "|" + msg));
+    }
+
+    static void handleAction(ServerPlayer p, int id) {
+        if (!ready(p)) return;
+        ensureObjectives(p);
+        int td = score(p, "td").get(), race = score(p, "race").get();
+        int tab = 4;
+        String msg = "";
+        switch (id) {
+            case 1 -> {
+                tab = 0;
+                if (td == 0 && race > 0) { cmd(p, "function sol:vow"); msg = "Đã lập Lời Thề Quang Miện!"; }
+            }
+            case 2 -> {
+                tab = 2;
+                if (td < 2) { cmd(p, "function sol:learn"); msg = "Đã hoàn tất luyện tập & nhận Ấn Sao Thủy!"; }
+            }
+            case 3 -> {
+                score(p, "tdmenu").set(5);
+                cmd(p, "function sol:menu");
+                msg = "Đã cấp lại Ấn Hành Tinh hiện tại (nếu đủ điều kiện).";
+            }
+            case 4 -> {
+                score(p, "nav").set(0);
+                msg = "Đã tắt dấu chỉ đường.";
+            }
+            case 5 -> {
+                score(p, "tdmenu").set(7);
+                cmd(p, "function sol:menu");
+                msg = "Đã kiểm tra & cấp lại Chìa Cổng (nếu đủ điều kiện).";
+            }
+            case 6 -> {
+                cmd(p, "function sol:book_ho_so");
+                msg = "Đã trao sách Hồ Sơ Tro Tàn (Patchouli).";
+            }
+            case 7 -> {
+                score(p, "tdmenu").set(9);
+                cmd(p, "function sol:menu");
+                msg = "Đã kiểm tra & cấp lại Ấn Làng / Waystone.";
+            }
+        }
+        openNpcGui(p, tab, msg);
     }
 
     static boolean ready(ServerPlayer p) { return p.getScoreboard().getObjective("dodgecd") != null; }

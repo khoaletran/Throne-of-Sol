@@ -3,8 +3,12 @@
 # adds a one-time Starter Equipment Kit, and ensures first spawn is inside Tu viện (sol:tuvien).
 
 # 1. Advancements for Abbey spawn, Sun realm entry, and Race Evolution
-adv('spawn_abbey')
-adv('enter_sun')
+wr(root / 'advancement/spawn_abbey.json', js({
+    'criteria': {'in_abbey': {'trigger': 'minecraft:location', 'conditions': {'player': [{'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'location': {'dimension': 'sol:tuvien'}}}]}}}
+}))
+wr(root / 'advancement/enter_sun.json', js({
+    'criteria': {'in_sun': {'trigger': 'minecraft:location', 'conditions': {'player': [{'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'location': {'dimension': 'sol:nhat'}}}]}}}
+}))
 adv('evolve_t2')
 adv('evolve_t3')
 
@@ -12,6 +16,7 @@ adv('evolve_t3')
 fn('abbey_enter', """tag @s add abbey_born
 function sol:abbey97
 execute in sol:tuvien run spawnpoint @s 0 121 7 180
+advancement grant @s only sol:spawn_abbey
 effect give @s resistance 5 4 true
 effect give @s slow_falling 3 0 true""")
 
@@ -73,7 +78,9 @@ execute as @a[scores={race=7,lineage7=2..}] at @s if block ~ ~-1 ~ #minecraft:di
 execute as @a[scores={race=8,lineage8=2..}] at @s store result score #time_day temp run time query daytime
 execute as @a[scores={race=8,lineage8=2..}] if score #time_day temp matches 13000..23500 run effect give @s speed 3 0 true
 execute as @a[scores={race=8,lineage8=3}] run effect give @s fire_resistance 4 0 true
-execute as @a[scores={race=9,lineage9=2..}] run effect give @s fire_resistance 4 0 true"""
+execute as @a[scores={race=9,lineage9=2..}] run effect give @s fire_resistance 4 0 true
+execute as @a[advancements={sol:spawn_abbey=false}] at @s if dimension sol:tuvien run advancement grant @s only sol:spawn_abbey
+execute as @a[advancements={sol:enter_sun=false}] at @s if dimension sol:nhat run advancement grant @s only sol:enter_sun"""
 fn('second', '\n'.join(sec_lines + tick_moved) + '\n' + race_env_mc)
 
 load99 = get98('load')
@@ -149,14 +156,17 @@ def build_rewards(rewards):
 
 qid_by_adv = {}
 
+def clean_ftb(s):
+    return s.replace(' & ', ' và ').replace('&', 'và')
+
 def mk_quest(adv_name, title, desc_lines, icon_id, x, y, rewards, deps=(), shape=None):
     assert (root / f'advancement/{adv_name}.json').exists(), f'Missing advancement sol:{adv_name}'
     qid = next_id()
     qid_by_adv[adv_name] = qid
     q = {
         'id': qid,
-        'title': title,
-        'description': list(desc_lines),
+        'title': clean_ftb(title),
+        'description': [clean_ftb(d) for d in desc_lines],
         'icon': {'id': fmt_item(icon_id)},
         'x': float(x),
         'y': float(y),
@@ -164,6 +174,7 @@ def mk_quest(adv_name, title, desc_lines, icon_id, x, y, rewards, deps=(), shape
         'tasks': [{
             'id': next_id(),
             'type': 'advancement',
+            'icon': {'id': fmt_item(icon_id)},
             'advancement': 'sol:' + adv_name,
             'criterion': ''
         }],
@@ -186,8 +197,8 @@ def mk_item_quest(key, item_id, title, desc_lines, x, y, rewards, deps=(), count
         task['count'] = count
     q = {
         'id': qid,
-        'title': title,
-        'description': list(desc_lines),
+        'title': clean_ftb(title),
+        'description': [clean_ftb(d) for d in desc_lines],
         'icon': {'id': fmt_item(icon_id or item_id)},
         'x': float(x),
         'y': float(y),
@@ -203,8 +214,8 @@ def mk_kill_quest(entity_id, title, desc_lines, icon_id, x, y, rewards, deps=(),
     qid = next_id()
     q = {
         'id': qid,
-        'title': title,
-        'description': list(desc_lines),
+        'title': clean_ftb(title),
+        'description': [clean_ftb(d) for d in desc_lines],
         'icon': {'id': fmt_item(icon_id)},
         'x': float(x),
         'y': float(y),
@@ -286,10 +297,10 @@ G4 = reg_id('6100000000000005')
 wr(q_root / 'chapter_groups.snbt', js({
     'chapter_groups': [
         {'id': G0, 'title': 'KHỞI ĐẦU • TU VIỆN QUANG MIỆN'},
-        {'id': G1, 'title': 'HỒI I • LÒNG TIN & VẾT LỆCH'},
-        {'id': G2, 'title': 'HỒI II • VẾT NỨT & NGHI NGỜ'},
-        {'id': G3, 'title': 'HỒI III • SỰ THẬT & NGAI MẶT TRỜI'},
-        {'id': G4, 'title': 'NGOẠI TRUYỆN • TRANG BỊ, BOSS & THÁP ĐÈN'},
+        {'id': G1, 'title': 'HỒI I • LÒNG TIN VÀ VẾT LỆCH'},
+        {'id': G2, 'title': 'HỒI II • VẾT NỨT VÀ NGHI NGỜ'},
+        {'id': G3, 'title': 'HỒI III • SỰ THẬT VÀ NGAI MẶT TRỜI'},
+        {'id': G4, 'title': 'NGOẠI TRUYỆN • TRANG BỊ, BOSS VÀ THÁP ĐÈN'},
     ]
 }))
 
@@ -299,7 +310,7 @@ def write_chapter(idx, cid_hex, group_id, filename, title, icon_id, qlist):
         'id': cid,
         'group': group_id,
         'filename': filename,
-        'title': title,
+        'title': clean_ftb(title),
         'icon': {'id': fmt_item(icon_id)},
         'order_index': idx,
         'default_quest_shape': 'circle',

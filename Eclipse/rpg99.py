@@ -39,7 +39,7 @@ def integrate(project, out):
  effect give @s fire_resistance 30 0 true
  scoreboard players set @s heat 0
  {give}
- tellraw @s {{"text":"{name} • Chạm Waystone ở làng để chuyển hướng đến đền. Chuột phải với Ấn để bỏ qua làng. Mất Ấn dùng /trigger tdmenu set 9.","color":"gold"}}'''+ '\n'+details)
+ tellraw @s {{"text":"{name} • Chạm Waystone ở làng để chuyển hướng đến đền. Chuột phải với Ấn để bỏ qua làng. Mất Ấn mở [K] → Tu Viện • NPC.","color":"gold"}}'''+ '\n'+details)
   loc.append(f'execute if dimension {dim} if score @s td matches {i*10+5}.. if items entity @s weapon.mainhand carrot_on_a_stick[custom_data~{{tr_seal:{i+1}}}] run return run function sol:travel/toggle{i}')
   menu.append(f'execute if score @s tdmenu matches 9 if dimension {dim} if score @s td matches {i*10+5}.. if entity @s[tag=trLand{i}] run function sol:travel/recover{i}')
   write(f'travel/recover{i}',give)

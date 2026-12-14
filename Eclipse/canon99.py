@@ -26,16 +26,25 @@ def speak(who,s):
 def npc(key):
  who={'DD':'Dẫn Đường','AU':'Aurelius','KA':'Kael'}[key.split('-')[0]]
  return speak(who.replace(' ','_'),line('NPC-'+key))
-# The original villager at the lectern is the Guide. Keep the clickable plinth.
-update99('build/hub','summon villager ~ ~1 ~-4 {NoAI','summon villager ~ ~1 ~-4 {Tags:["guide_actor"],VillagerData:{profession:"minecraft:cleric",type:"minecraft:desert",level:5},NoAI')
-sec=get98('second')+'''execute in sol:tuvien at @e[tag=hub,limit=1] if entity @a[distance=..64] unless entity @a[distance=..128,scores={td=..79}] run effect give @e[tag=guide_actor,distance=..9] invisibility 3 0 true
+# Replace vanilla villager Guide & Ghost with Dark-Fantasy armored Easy NPC humanoids
+guide_nbt = '{Tags:["guide_actor","df_npc","astra_npc"],VariantType:"PROFESSOR_01",NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,CustomName:\'{"text":"Hộ Vệ Dẫn Đường","color":"gold"}\',CustomNameVisible:1b,ArmorItems:[{id:"fantasy_armor:sunset_wings_boots",count:1},{id:"fantasy_armor:sunset_wings_leggings",count:1},{id:"fantasy_armor:sunset_wings_chestplate",count:1},{id:"fantasy_armor:sunset_wings_helmet",count:1}],HandItems:[{id:"minecraft:ochre_froglight",count:1},{id:"minecraft:bell",count:1}]}'
+ghost_nbt = '{Tags:["ghost","df_npc","astra_npc"],VariantType:"PROFESSOR_01",NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,CustomName:\'{"text":"Bóng cũ","color":"aqua"}\',CustomNameVisible:1b,ArmorItems:[{id:"fantasy_armor:evening_ghost_boots",count:1},{id:"fantasy_armor:evening_ghost_leggings",count:1},{id:"fantasy_armor:evening_ghost_chestplate",count:1},{id:"fantasy_armor:evening_ghost_helmet",count:1}],HandItems:[{id:"minecraft:soul_lantern",count:1},{id:"minecraft:air",count:1}]}'
+
+hub_src = get98('build/hub')
+hub_src = re.sub(r'summon villager ~ ~1 ~-4 \{[^\n]+\}', 'summon easy_npc:humanoid ~ ~1 ~-4 ' + guide_nbt, hub_src)
+fn('build/hub', hub_src)
+
+solar_src = get98('build/solarhub')
+solar_src = re.sub(r'summon villager ~ ~1 ~-4 \{[^\n]+\}', 'summon easy_npc:humanoid ~ ~1 ~-4 ' + ghost_nbt, solar_src)
+fn('build/solarhub', solar_src)
+
+sec=get98('second')+'''execute in sol:tuvien as @e[type=minecraft:villager,tag=guide_actor] run kill @s
+execute in sol:tuvien as @e[tag=guide_actor,tag=!df_npc] run kill @s
+execute in sol:tuvien at @e[tag=hub,limit=1] if entity @a[distance=..26] if loaded ~0 ~1 ~-4 unless entity @e[tag=guide_actor,distance=..30] run summon easy_npc:humanoid ~0 ~1 ~-4 ''' + guide_nbt + '''
+execute in sol:tuvien as @e[tag=guide_actor] at @s if entity @p[distance=..10] run tp @s ~ ~ ~ facing entity @p eyes
+execute in sol:tuvien at @e[tag=hub,limit=1] if entity @a[distance=..64] unless entity @a[distance=..128,scores={td=..79}] run effect give @e[tag=guide_actor,distance=..9] invisibility 3 0 true
 '''
-# Never expose later branches via manually typed trigger IDs.
-menu='tag @s add heard99\n'+run(stage('..79'),button([(1,'Dẫn Đường','yellow')]).strip())
-menu+=run('unless score @s td matches 80',button([(7,'Aurelius','aqua'),(3,'Kael','green')]).strip())+button([(6,'Hồi Âm','gold')])
-menu+=run(stage('..80'),button([(2,'Ai giữ điện?','gray')]).strip())
-menu+=run(stage('40..79'),button([(4,'Đối chất','red'),(5,'Hỏi kín Aurelius','light_purple')]).strip())
-fn('story/menu',menu)
+fn('story/menu','tag @s add heard99\n')
 # At td 80 only the ghost remains in the solar abbey.
 
 answer=''

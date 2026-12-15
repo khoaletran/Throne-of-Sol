@@ -42,3 +42,29 @@ Mỗi phế tích có **phong cách kiến trúc riêng** và **cơ chế giải
 - Sau khi dùng Ấn tại phế tích, dùng tay chính bấm vào khối có nhãn. Riêng Lõi Rễ dùng chuột trái. Mỗi cờ Sao Hỏa gọi ba Koboleton của Cataclysm, gồm một tinh anh. Đồng hồ Sao Mộc chạy 500 tick tính cả đường quay về trụ.
 - `Eclipse/ShrineTrials.java` lưu tiến độ riêng cho từng người. Nước, lửa và lồng rễ thay đổi chung trong world. Người chơi đến sau vẫn tương tác được tại các vị trí đã thay đổi và phải tự giải ấn để gọi Hộ Vệ.
 - Chạy `python -X utf8 Eclipse/check_shrines.py` để đối chiếu vị trí với Java, kiểm tra đường đi từ phía nam, khoảng trống gọi Hộ Vệ và bốn dòng nước. Phép kiểm tra này chỉ xét hình học của bản dựng.
+
+## Dân làng hành tinh · Sol Citizens 1.21.1
+
+Nguồn nghề, bàn nghề, trang phục và đặc tính trong [citizens.py](../Eclipse/citizens.py). [rpg99.py](../Eclipse/rpg99.py) sinh tám hàm travel/town và xuất datapack Sol-Citizens-1.21.1.zip trong config/paxi/datapacks. Chạy riêng `python Eclipse/citizens.py` để xuất bản bổ sung cho profile 0.9.9 đã có đủ nghề. Dùng một bản datapack trong Paxi.
+
+Mỗi làng có bốn dân làng cấp 2 khi tạo. An làm nghề More Villagers theo bảng. Lâm làm nông dân với thùng ủ, Minh làm giáo sĩ với giàn pha thuốc, Vy vẽ bản đồ với bàn bản đồ. Lính gác là NPC riêng. Trang phục nền dùng kiểu làng có sẵn của Minecraft, kết hợp lớp nghề. Hiệu ứng cấp I không hiện hạt, áp dụng cho cả bốn người.
+
+| Làng | Nghề của An | Bàn nghề | Trang phục | Đặc tính |
+|---|---|---|---|---|
+| Sao Thủy · Lò Chuông | Thợ mỏ | mining_bench | Savanna | Kháng lửa |
+| Sao Kim · Bến Hổ Phách | Hải dương học | oceanography_table | Desert | Kháng lửa |
+| Sao Hỏa · Cồn Đỏ | Thợ săn | hunting_post | Desert | Tăng tốc |
+| Sao Mộc · Đỉnh Sét | Kỹ sư | blueprint_table | Taiga | Rơi chậm |
+| Sao Thổ · Vành Cát | Enderian | purpur_altar | Plains | Rơi chậm |
+| Thiên Vương · Trạm Sương | Thợ mỏ | mining_bench | Snow | Kháng sát thương |
+| Hải Vương · Bến Triều | Hải dương học | oceanography_table | Swamp | Thở dưới nước |
+| Trái Đất · Vườn Rễ | Thợ mộc | woodworking_table | Jungle | Hồi phục |
+
+Sau khi nạp datapack, hàm quét chạy sau một giây rồi mỗi năm giây. Chỉ NPC đã tải có cả tr_citizen và astra_npc, đúng tên gốc gồm hậu tố tên làng và chưa có sol_outfit_v1 mới nhận trang phục và hiệu ứng một lần. Không triệu hồi lại làng, không ghi đè nghề, kinh nghiệm, giao dịch hoặc tên do người chơi đổi. Hiệu ứng có thời hạn vô hạn nhưng không tự cấp lại nếu bị xóa sau khi đánh dấu. Gỡ datapack không hoàn nguyên các NPC đã nhận thay đổi.
+
+## Sinh cảnh hành tinh · solhab 1.1
+
+- Nguồn nằm ở [Eclipse/habitats](../Eclipse/habitats). Chỉ dựng khi nhận NPC gác làng mới hoặc marker cổng mới và công trình đã tạo xong. Không quét sửa làng cũ, không ghi cờ địa hình. Nhà lõi vẫn là 5 × 5 với cửa, giường và bàn nghề cho An, Lâm, Minh, Vy. Sáu lô mở rộng 13 × 17 × 13 chọn không lặp theo seed. Bỏ qua lô bị chắn, ngập hoặc không đủ nền. Xem [phối cảnh](../Eclipse/habitats/review/houses.jpg) và [mặt bằng A/B](../Eclipse/habitats/review/mat-bang.png).
+- Bốn rương tiếp tế trong lõi. Sáu lô phụ có lần lượt 1, 2, 3, 2, 4, 2 rương và mỗi lô có một thú hiền theo hành tinh. Tổng tối đa 18 rương khi đủ lô. Treasure.java tìm đường đi bộ từ cổng, tránh trục giữa và sân boss. Mục tiêu mỗi quần thể là 8–12 rương khám phá, 3–4 rương có canh, 2 rương bí mật. Số thực tùy mặt bằng. Lootr vẫn quản lý phần thưởng riêng của người chơi. Marker canh dùng chung, chỉ gọi đủ 4–5 con một lần khi đến trong 16 khối ngoài vùng bảo vệ. Độ khó Peaceful không kích hoạt.
+- Wildlife.java bổ sung một lượt thử mỗi 5 giây cho mỗi người chơi sinh tồn đã bắt đầu chiến dịch. Ngừng thử khi có ít nhất 10 mob solhab trong hộp bán kính 64 khối. Đây là lớp bổ sung ngoài bảng spawn gốc. Tỷ lệ bốc hiền / phản công / chủ động là 40 / 30 / 30. Mục hiếm chiếm 1/8 lượt hiền trên cạn. Địa hình và va chạm có thể làm tỷ lệ gặp thực tế khác. Trái Đất giới hạn trong hình vuông cách tâm (1600, 0) tối đa 1200 theo từng trục. Sinh vật phản công ghi UUID người gây sát thương, bỏ mục tiêu sau 200 tick hoặc quá 24 khối.
+- Dùng mô hình mod có sẵn. Cá dung nham cần hồ đủ sâu ở Thủy, Kim. Sinh vật biển chỉ được chọn khi có nước thật ở Hải Vương hoặc Thiên Vương. Không thêm nước vào tuyến đi bộ. Bộ V4 populated có 24 rương mỗi công trình. Bốn điểm có quân canh, 10 điểm sinh vật hiền và 10 điểm phản công. Xem hướng dẫn trong minecraft-builds/planet-bosses-v4/POPULATED.md. Các NBT này không tự thay đền chiến dịch.

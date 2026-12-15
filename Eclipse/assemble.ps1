@@ -9,5 +9,11 @@ if (!(Select-String -Path Eclipse/bin/META-INF/neoforge.mods.toml -SimpleMatch '
 & 'C:/Program Files/Java/jdk-23/bin/jar.exe'  cf Eclipse/pack/overrides/mods/solrpg.jar -C Eclipse/bin .
 if($LASTEXITCODE){throw 'jar'}
 Copy-Item -Path Eclipse/pack/overrides/mods/solrpg.jar -Destination Eclipse/dist099/overrides/mods/solrpg.jar -Force
+if(Test-Path .agents/skills/minecraft-builder-skill/node_modules/@mattzh72/lodestone){
+node .agents/skills/minecraft-builder-skill/scripts/run-build.mjs Eclipse/habitats/houses.mjs --out-dir Eclipse/habitats/review --data-version 3955
+if($LASTEXITCODE){throw 'habitat templates'}
+python Eclipse/habitats/make.py
+if($LASTEXITCODE){throw 'habitat jar'}
+} elseif(!(Test-Path Eclipse/habitats/sol-habitats.jar)){throw 'Missing sol-habitats.jar and builder skill'}
 python Eclipse/forge.py --crown
 if($LASTEXITCODE){throw 'forge'}

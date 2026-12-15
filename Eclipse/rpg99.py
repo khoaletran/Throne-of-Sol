@@ -1,10 +1,14 @@
 import json, re, shutil
+from citizens import CITIZENS, TOWNS, export as export_citizens
 
-EXTRA = [(360203, 10049671, 'guard-villagers'), (484954, 7526601, 'more-villagers'), (1689768, 10160440, 'mezzconfig'), (238222, 9882346, 'jei'), (60089, 5637846, 'mouse-tweaks'), (583345, 9056575, 'jade-addons'), (250419, 8693034, 'enchantment-descriptions'), (228525, 7606240, 'bookshelf'), (1023259, 6961457, 'prickle'), (252848, 7892954, 'natures-compass'), (491794, 7892943, 'explorers-compass'), (581854, 7418949, 'invmove'), (410811, 8442866, 'ftb-essentials')]
+EXTRA = [(670011, 8940364, "nether-depths-upgrade"), (360203, 10049671, 'guard-villagers'), (484954, 7526601, 'more-villagers'), (1689768, 10160440, 'mezzconfig'), (238222, 9882346, 'jei'), (60089, 5637846, 'mouse-tweaks'), (583345, 9056575, 'jade-addons'), (250419, 8693034, 'enchantment-descriptions'), (228525, 7606240, 'bookshelf'), (1023259, 6961457, 'prickle'), (252848, 7892954, 'natures-compass'), (491794, 7892943, 'explorers-compass'), (581854, 7418949, 'invmove'), (410811, 8442866, 'ftb-essentials')]
 
 def integrate(project, out):
  o=out/'overrides'
  shutil.copytree(project/'rpg99',o,dirs_exist_ok=True)
+ (o/'mods').mkdir(exist_ok=True)
+ shutil.copy2(project/'habitats/sol-habitats.jar',o/'mods/sol-habitats.jar')
+ export_citizens(o/'config/paxi/datapacks/Sol-Citizens-1.21.1.zip')
  def read(p):return p.read_text(encoding='utf8')
  def put(p,s):
   p.parent.mkdir(parents=True,exist_ok=True)
@@ -24,7 +28,7 @@ def integrate(project, out):
    core_ready=True
    manifest['files'].append(dict(projectID=core['projectID'],fileID=core['fileID'],required=True))
    html=html.replace('</ul>',f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{core["slug"]}/files/{core["fileID"]}">{core["slug"]}</a></li></ul>')
- assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==(101+(1 if core_ready else 0))
+ assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==(102+(1 if core_ready else 0))
  put(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  put(out/'modlist.html',html)
  def fn(n):return o/'config/paxi/datapacks/eclipse/data/sol/function'/(n+'.mcfunction')
@@ -37,7 +41,9 @@ def integrate(project, out):
  write('second',second)
  loc=[];menu=[]
  PLANET_SEALS=['solrpg:planet_seal_mercury','solrpg:planet_seal_venus','solrpg:planet_seal_mars','solrpg:planet_seal_jupiter','solrpg:planet_seal_saturn','solrpg:planet_seal_uranus','solrpg:planet_seal_neptune','solrpg:planet_seal_earth']
- for i,(name,job,table,wall,roof) in enumerate(zip('Lò Chuông|Bến Hổ Phách|Cồn Đỏ|Đỉnh Sét|Vành Cát|Trạm Sương|Bến Triều|Vườn Rễ'.split('|'),'miner oceanographer hunter engineer enderian miner oceanographer woodworker'.split(),'mining_bench oceanography_table hunting_post blueprint_table purpur_altar mining_bench oceanography_table woodworking_table'.split(),'polished_basalt yellow_terracotta red_sandstone tuff_bricks smooth_sandstone snow_block prismarine_bricks oak_planks'.split(),'cut_copper oxidized_cut_copper polished_blackstone_bricks weathered_cut_copper purpur_block packed_ice dark_prismarine dark_oak_planks'.split())):
+ walls='polished_basalt yellow_terracotta red_sandstone tuff_bricks smooth_sandstone snow_block prismarine_bricks oak_planks'.split()
+ roofs='cut_copper oxidized_cut_copper polished_blackstone_bricks weathered_cut_copper purpur_block packed_ice dark_prismarine dark_oak_planks'.split()
+ for i,((name,job,table,skin,_),wall,roof) in enumerate(zip(TOWNS,walls,roofs,strict=True)):
   dim=read(fn(f'arrive{i}')).split()[2]
   details='\n'.join(read(fn(f'arrive{i}')).splitlines()[2:])
   pseal=PLANET_SEALS[i]
@@ -74,7 +80,7 @@ def integrate(project, out):
    for u in [x-1,x+1]:
     lines.append(f'setblock ~{u} ~2 ~{z+2*sign} shroomlight')
    st=['morevillagers:'+table,'composter','brewing_stand','cartography_table'][j]
-   lines += [f'setblock ~{x+1} ~ ~{z} {st}',f'''summon villager ~{x+.5} ~ ~{z+.5} {{Tags:["tr_citizen","astra_npc"],PersistenceRequired:1b,VillagerData:{{type:"minecraft:plains",profession:"{role}",level:2}},Xp:10,CustomName:'{{"text":"{["An","Lâm","Minh","Vy"][j]} • {name}"}}'}}''']
+   lines += [f'setblock ~{x+1} ~ ~{z} {st}',f'''summon villager ~{x+.5} ~ ~{z+.5} {{Tags:["tr_citizen","astra_npc"],PersistenceRequired:1b,VillagerData:{{type:"minecraft:{skin}",profession:"{role}",level:2}},Xp:10,CustomName:'{{"text":"{CITIZENS[j]} • {name}"}}'}}''']
   lines+=['summon guardvillagers:guard ~2 ~ ~ {PersistenceRequired:1b,Tags:["tr_guard","astra_npc"]}','setblock ~-2 ~ ~ bell','setblock ~1 ~-1 ~1 sea_lantern','setblock ~-1 ~-1 ~-1 sea_lantern']
   write(f'travel/town{i}','\n'.join(lines))
  write('locate','\n'.join(loc)+'\n'+read(fn('locate')))

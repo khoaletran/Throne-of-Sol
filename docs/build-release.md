@@ -23,3 +23,10 @@
 - `Eclipse/assemble.ps1` biên dịch cả `Conquest.java`, `ShrineTrials.java` và `PlanetSurface.java`. Lệnh `forge.py --crown` sinh cả tám phế tích V2 trong bản chính.
 - Sau khi đóng gói, chạy `python -X utf8 Eclipse/check_shrines.py Eclipse/Throne-Of-Sol-099/Throne-Of-Sol-0.9.9-alpha.zip` để kiểm tra mặt bằng, trụ và các đợt xây trong ZIP.
 - `Eclipse/conquest.ps1` vẫn tạo bản thử riêng tại `Eclipse/Throne-Of-Sol-Conquest/`.
+
+## Đóng gói sinh cảnh
+
+Chạy Eclipse/assemble.ps1 từ gốc để tạo mẫu bằng minecraft-builder-skill, biên dịch Eclipse/habitats/make.py rồi tạo pack. Cần JDK 21, classpath Eclipse/compile.txt và môi trường Node của skill. Kiểm tra 96 mẫu bằng python -X utf8 Eclipse/habitats/review.py. Bản CurseForge chứa overrides/mods/sol-habitats.jar và khai báo Nether Depths Upgrade 670011 / 8940364 trong manifest (102 mục khi solrpg.jar nằm trong overrides). Không nhúng thêm JAR Nether Depths Upgrade vào ZIP. Cài cùng phiên bản ở client và server. qa.py chỉ dành cho bản sao thử nghiệm.
+
+Trong minecraft-builds/planet-bosses-v4, chạy python build.py --districts mercury mars neptune rồi python check.py --districts mercury mars neptune. Thư mục districts tách khỏi nbt gốc.
+Chạy populate.py trong thư mục V4 sau khi tạo cả bộ gốc và districts. Dùng solhab 1.1 với 72 bảng loot. Nếu thiếu skill, assemble.ps1 dùng JAR đã biên dịch trong Eclipse/habitats.

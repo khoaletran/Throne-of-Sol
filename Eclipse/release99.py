@@ -39,9 +39,14 @@ with ZipFile(pending) as f:
     core_cfg_path = r / 'curseforge_core.json'
     core_cfg = json.loads(core_cfg_path.read_text(encoding='utf8')) if core_cfg_path.exists() else {}
     core_ready = isinstance(core_cfg.get('projectID'), int) and isinstance(core_cfg.get('fileID'), int)
-    expected_mods = 101 + (1 if core_ready else 0)
+    expected_mods = 102 + (1 if core_ready else 0)
     assert len(manifest['files']) == expected_mods, f"Expected {expected_mods} mods, got {len(manifest['files'])}"
     fid_map = {entry['projectID']: entry['fileID'] for entry in manifest['files']}
+    assert fid_map.get(670011)==8940364
+    with ZipFile(io.BytesIO(f.read('overrides/mods/sol-habitats.jar'))) as habitats:
+        assert len([q for q in habitats.namelist() if q.endswith('.nbt')])==96
+        assert len([q for q in habitats.namelist() if '/loot_table/cache/' in q])==72
+        assert habitats.testzip() is None
     pids = set(fid_map.keys())
     assert len(pids) == expected_mods, 'Duplicate projectID found in manifest'
     if core_ready:

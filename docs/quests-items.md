@@ -17,3 +17,12 @@
 ## 3. Lưu ý kỹ thuật quan trọng
 - `Eclipse/canon99.py` có xử lý `vow.mcfunction`: tuyệt đối **không ghi đè làm mất lời gọi `sol:starter_kit`** (đã có fallback trong `second.mcfunction` và kiểm tra trong `release99.py`).
 - Khi chạy lại generator nhiệm vụ, kiểm tra `Eclipse/dist099/overrides/config/ftbquests/quests/chapters/` được cập nhật đầy đủ trước khi đóng gói.
+
+
+## Ghi nhận trận chiến Conquest V3
+
+Các thực thể mang sol_managed không cấp tiến trình bằng advancement kết liễu cũ. Ritual xử lý cho từng UUID đủ điều kiện và gọi won, crown/key hoặc victory tương ứng. Thử lại với hai người có mặt từ đầu, một người vào sau và một người đã chết rồi hồi sinh. Đối chiếu chìa, seal, huy hiệu và bước td sau khi vào lại.
+
+## V5 · Nhiệm vụ chín điện
+
+v5sites.quests nối chỉ dẫn vào nhiệm vụ mở điện và hạ Chủ Điện. FTB Quests lưu mốc dài hạn. HUD và dữ liệu người chơi quản lý bài đang giải. Không thu hồi thành tựu FTB khi chết.

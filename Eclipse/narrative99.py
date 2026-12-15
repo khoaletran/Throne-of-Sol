@@ -265,7 +265,7 @@ pb_entry('hoi_3', 'binh_minh_tu_do', 'Bình Minh Tự Do', 'minecraft:nether_sta
     {
         'type': 'patchouli:text',
         'title': 'Tám Chiếc Chuông Đồng Nhịp',
-        'text': 'Khi Ignis và Umvuthi • Sol-Aureon ngã xuống, lửa từ ngai vỡ tan thành tám dải sáng bay về từng quỹ đạo.$(br2)Tám chiếc chuông đồng loạt ngân vang cùng một nhịp từ Sao Thủy đến Trái Đất. Không còn vị thần nào giữ hộ ngày mai — bình minh từ nay thuộc về cả tám cõi.'
+        'text': 'Khi Umvuthi và Ignis • Sol-Aureon ngã xuống, lửa từ ngai vỡ tan thành tám dải sáng bay về từng quỹ đạo.$(br2)Tám chiếc chuông đồng loạt ngân vang cùng một nhịp từ Sao Thủy đến Trái Đất. Không còn vị thần nào giữ hộ ngày mai — bình minh từ nay thuộc về cả tám cõi.'
     }
 ], adv_name='sol:q81', sortnum=3)
 

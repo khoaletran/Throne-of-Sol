@@ -25,7 +25,14 @@ public final class Habitats {
     static final Block[] trim={Blocks.CUT_COPPER,Blocks.OXIDIZED_CUT_COPPER,Blocks.RED_TERRACOTTA,Blocks.DEEPSLATE_TILES,Blocks.PURPUR_BLOCK,Blocks.PACKED_ICE,Blocks.DARK_PRISMARINE,Blocks.DARK_OAK_PLANKS};
     static final Block[] pillar={Blocks.POLISHED_BASALT,Blocks.TUFF_BRICKS,Blocks.CUT_RED_SANDSTONE,Blocks.POLISHED_DEEPSLATE,Blocks.SMOOTH_SANDSTONE,Blocks.CALCITE,Blocks.PRISMARINE_BRICKS,Blocks.OAK_LOG};
     static final Set<Entity> pending=new HashSet<>();
-    static int planet(ServerLevel l){return worlds.indexOf(l.dimension().location().toString());}
+    static int gallery(ServerLevel l){
+        var id=l.dimension().location().toString();
+        return id.length()==8&&id.startsWith("sol:arc")&&id.charAt(7)>='0'&&id.charAt(7)<='8'?id.charAt(7)-'0':-1;
+    }
+    static int planet(ServerLevel l){
+        int i=gallery(l);
+        return i>=0?i:worlds.indexOf(l.dimension().location().toString());
+    }
     static int ox(int i){return i==7?1600:0;}
     static CompoundTag data(Entity e){return ((IEntityExtension)e).getPersistentData();}
     static int score(ServerLevel l,String key){

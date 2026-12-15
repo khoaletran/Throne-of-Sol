@@ -85,10 +85,20 @@ public class Panel extends Screen {
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,EclipseHud::beginBars);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,EclipseHud::endBars);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, EclipseHud::nativeBar);
+        NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Pre e)->EclipseHud.nativeNames.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->EclipseHud.encounters.clear());
         NeoForge.EVENT_BUS.addListener(NpcScreen::project);
     }
 
+    static String[] arrival;
+    static long arrivalTime;
     static void accept(String data) {
+        if(data.startsWith("@encounter|")){EclipseHud.track(data.split("[|]"));return;}
+        if(data.startsWith("@arrival|")){arrival=data.split("[|]");arrivalTime=net.minecraft.Util.getMillis();return;}
+        if(data.startsWith("@ritual|")){Minecraft.getInstance().setScreen(new Tablet(data.split("[|]")));return;}
         if (data.startsWith("!")) { Choice.receive(data); return; }
         if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
@@ -124,6 +134,28 @@ public class Panel extends Screen {
 
     static void hud(RenderGuiEvent.Post e) {
         var m = Minecraft.getInstance(); var p = m.player;
+        if(p!=null&&!m.options.hideGui&&m.screen==null&&!p.isSpectator())EclipseHud.boss(e.getGuiGraphics(),m);
+        if(p!=null&&!m.options.hideGui&&arrival!=null){
+            long dt=net.minecraft.Util.getMillis()-arrivalTime;
+            if(dt>=4000)arrival=null;
+            else {
+                var gui=e.getGuiGraphics();
+                int x=gui.guiWidth()/2,y=gui.guiHeight()/2-15;
+                int alpha=(int)(255*Math.min(1,Math.min(dt/500.,(4000-dt)/1000.)));
+                int gold=(alpha<<24)|0xf2c771;
+                if(alpha>4){
+                    int w=Math.min(x-6,207);
+                    gui.fill(x-w,y-32,x+w,y+32,((alpha*4/5)<<24)|0x140f16);
+                    for(int k:new int[]{-30,29})gui.fill(x-w+5,y+k,x+w-5,y+k+1,gold);
+                    gui.drawCenteredString(m.font,"◆  "+arrival[1]+"  ◆",x,y-23,gold);
+                    float scale=Math.min(2f,(2*w-12f)/Math.max(1,m.font.width(arrival[2])));
+                    gui.pose().pushPose();gui.pose().translate(x,y-9,0);gui.pose().scale(scale,scale,1);
+                    gui.drawCenteredString(m.font,arrival[2],0,0,(alpha<<24)|0xffedd0);
+                    gui.pose().popPose();
+                    gui.drawCenteredString(m.font,arrival[3],x,y+15,gold);
+                }
+            }
+        }
         if (p == null || state == null || state[1] == 0 || m.options.hideGui || p.isSpectator() || m.screen != null) return;
         var g = e.getGuiGraphics();
         EclipseHud.render(g, m, state[4], compact);
@@ -228,6 +260,7 @@ public class Panel extends Screen {
         }else if(tab==5){
             if(shaderOpen)shaderButtons();
             else{
+                btn(160,262,140,"Nhật ký khám phá",true,()->send("journal"));
                 btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
                 btn(347,134,110,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
             }
@@ -593,5 +626,80 @@ public class Panel extends Screen {
     public boolean isPauseScreen(){return false;}
     public boolean keyPressed(int k,int scan,int mods){
         if(key.matches(k,scan)){onClose();return true;}return super.keyPressed(k,scan,mods);
+    }
+
+    static class Tablet extends Screen {
+        final String[] lines;
+        final int done,total;
+        final int[] delays={0,1800,3600,6000};
+        int hint,left,top,w;
+        long age;
+        Tablet(String[] a){
+            super(Component.literal(a[1]));lines=a;age=Long.parseLong(a[4]);
+            var counts=a[3].split("[/ ]");
+            done=Integer.parseInt(counts[0]);total=Integer.parseInt(counts[1]);
+        }
+        public boolean isPauseScreen(){return false;}
+        public void tick(){age++;}
+        void action(int x,int len,String label,boolean primary,Runnable click){
+            addRenderableWidget(new Button(x,top+166,len,20,Component.literal(label),b->click.run(),msg->msg.get()){
+                protected void renderWidget(GuiGraphics g,int mx,int my,float delta){
+                    int y=getY(),u=getX();
+                    boolean hot=isHoveredOrFocused();
+                    int rim=hot?GOLD:primary?JADE:LINE;
+                    cut(g,u,y,len,20,rim);
+                    cut(g,u+1,y+1,len-2,18,hot?0xff533820:primary?0xff163b34:0xff2a221f);
+                    if(primary)gem(g,u+12,y+10,rim);
+                    g.drawCenteredString(font,getMessage(),u+len/2,y+6,hot?GOLD:primary?JADE:PALE);
+                }
+            });
+        }
+        protected void init(){
+            w=Math.min(340,width-16);left=(width-w)/2;
+            top=Math.min(height-204,Math.max(36,(height-198)/2));
+            int half=(w-40)/2;
+            action(left+16,half,"Gợi ý",true,()->hint=(hint+1)%4);
+            action(left+24+half,half,"Đóng bia",false,this::onClose);
+        }
+        public void render(GuiGraphics g,int mx,int my,float t){
+            int x=left,y=top,r=x+w,a=x+16,b=r-16;
+            g.fill(0,0,width,height,0xb508080e);
+            cut(g,x-2,y-2,w+4,202,INK);
+            cut(g,x,y,w,198,LINE);
+            cut(g,x+1,y+1,w-2,196,0xff211b1a);
+            g.fillGradient(x+4,y+4,r-4,y+194,0xff2b2221,0xff121117);
+            for(int u:new int[]{x+3,r-4})for(int v:new int[]{y+3,y+194}){
+                gem(g,u,v,GOLD);gem(g,u+(u<x+w/2?7:-7),v,0xff4b9378);
+            }
+            // Solar seal and chapter heading.
+            int cx=a+13,cy=y+23;
+            EclipseHud.disc(g,cx,cy,13,LINE);EclipseHud.disc(g,cx,cy,12,INK);
+            EclipseHud.disc(g,cx,cy,7,GOLD);EclipseHud.disc(g,cx+2,cy-2,6,0xff192c29);
+            gem(g,cx+4,cy-3,JADE);
+            for(int d:new int[]{-1,1}){gem(g,cx+13*d,cy,GOLD);gem(g,cx,cy+13*d,GOLD);}
+            g.drawString(font,"NHẬT KÝ KHÁM PHÁ",a+36,y+10,MUTED);
+            g.pose().pushPose();g.pose().translate(a+36,y+24,0);
+            float scale=Math.min(1.25f,(b-a-36f)/Math.max(1,font.width(title)));
+            g.pose().scale(scale,scale,1);g.drawString(font,title,0,0,GOLD);g.pose().popPose();
+            g.fill(a,y+44,b,y+45,LINE);gem(g,x+w/2,y+44,GOLD);
+            g.drawWordWrap(font,Component.literal(lines[2]),a,y+53,b-a,PALE);
+            g.drawString(font,"Phong ấn đã phá",a,y+86,JADE);
+            String count=done+" / "+total;
+            g.drawString(font,count,b-font.width(count),y+86,JADE);
+            for(int j=0;j<total;j++){
+                int u=a+(b-a+4)*j/total,len=a+(b-a+4)*(j+1)/total-u-4;
+                cut(g,u,y+99,len,7,j<done?JADE:LINE);
+                cut(g,u+1,y+100,len-2,5,j<done?0xff318f73:INK);
+                gem(g,u+len/2,y+102,j<done?PALE:LINE);
+            }
+            cut(g,a,y+114,b-a,44,0xff594330);cut(g,a+1,y+115,b-a-2,42,0xff17151a);
+            long wait=delays[hint]-age;
+            String head=hint==0?"Cách kích hoạt":"Gợi ý  "+hint+" / 3";
+            String msg=hint==0?"Chạm bệ để gọi quân canh. Hạ hết chúng rồi chạm lại để kích hoạt.":wait>0?"Mở sau "+((wait+19)/20)+" giây.":lines[4+hint];
+            g.drawString(font,head,a+10,y+120,GOLD);
+            for(int j=1;j<=3;j++)gem(g,b-36+8*j,y+124,j==hint?GOLD:age>=delays[j]?JADE:LINE);
+            g.drawWordWrap(font,Component.literal(msg),a+10,y+134,b-a-20,PALE);
+            super.render(g,mx,my,t);
+        }
     }
 }

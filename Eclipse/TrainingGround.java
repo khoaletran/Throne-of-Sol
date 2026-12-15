@@ -79,6 +79,8 @@ final class TrainingGround {
                     ev.getEntityPatch() instanceof yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> patch){
                 patch.setStamina(Math.min(patch.getMaxStamina(),patch.getStamina()+last.paid()*.25f));
             }
+            if((ev.getResult()==AttackResult.ResultType.BLOCKED||ev.isParried())&&ev.getDamageSource().getEntity() instanceof net.minecraft.world.entity.Mob attacker)
+                Ritual.credit(attacker,p);
             Session s = sessions.get(p.getUUID());
             if (s == null || s.stage == 2) return;
             Entity src = ev.getDamageSource().getEntity();

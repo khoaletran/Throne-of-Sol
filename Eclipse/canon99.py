@@ -143,7 +143,7 @@ fn('touch/ghost',run(done(80),ghost.strip()))
 entry(60,'Bóng Cũ',done(80),ghost)
 for j in range(4):
  s=say(line('SUN-ECHO-'+str(j+1)),'','light_purple')
- fn('story/echo'+str(j),f'tag @s add echo99_{j}\n'+s)
+ fn('story/echo'+str(j),f'tag @s add echo99_{j}\ntag @s add sol_echo5_{j}\n'+s)
  fn(f'touch/s8_{j}',run('if dimension sol:nhat '+done(80),f'function sol:story/echo{j}'))
  entry(61+j,'Vọng âm '+str(j+1),f'if entity @s[tag=echo99_{j}]',s)
 end=say(line('BOSS-SUN-END'))+say(line('ENDING-MAIN'),'','aqua')

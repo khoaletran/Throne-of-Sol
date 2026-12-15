@@ -43,6 +43,45 @@ Mỗi phế tích có **phong cách kiến trúc riêng** và **cơ chế giải
 - `Eclipse/ShrineTrials.java` lưu tiến độ riêng cho từng người. Nước, lửa và lồng rễ thay đổi chung trong world. Người chơi đến sau vẫn tương tác được tại các vị trí đã thay đổi và phải tự giải ấn để gọi Hộ Vệ.
 - Chạy `python -X utf8 Eclipse/check_shrines.py` để đối chiếu vị trí với Java, kiểm tra đường đi từ phía nam, khoảng trống gọi Hộ Vệ và bốn dòng nước. Phép kiểm tra này chỉ xét hình học của bản dựng.
 
+
+## Bản thử Conquest · Phân bố và phần thưởng
+Nguồn phân loại là `Eclipse/resources/sol/districts.tsv`. 57 nhóm giữ placement gốc, 36 nhóm lọc xác suất, 24 nhóm giới hạn dimension. Các mốc theo hạng là 400, 600, 900, 1150, 1650 và 2400 khối. Lọc chỉ loại bớt ứng viên hợp lệ. Mod có khoảng cách gốc lớn hơn hoặc ràng buộc biome có thể sinh thưa hơn. Đảo và hầm giữ lưới 1248 để bảo toàn tâm cũ, hạng huyền thoại lặp mỗi hai ô. Các mốc cũ chưa dọn có thể đổi hạng.
+Mỗi cánh có hạng trừ một đợt, lõi có số đợt bằng hạng, mỗi đợt 4–6 quái. Rương Conquest có thêm một lượt chọn vật phẩm theo trọng số. Xem [kế hoạch Anti](ANTI-CONQUEST-QA.md).
+
+
+## Phong ấn V3 · Bản thử Conquest
+
+Mặt bằng mới đọc từ NBT trong minecraft-builds/shrines. Tên đường dẫn conquest/v2 và nhãn sol_v2 được giữ để tương thích. Bia Cổ Ngữ nằm lệch hai khối bên phải mốc vào phía nam. Phế tích được dựng trước đây không tự thay mẫu. Dùng nhật ký trong K nếu không thấy bia.
+
+Chạm thiết bị để mở đợt canh, hạ toàn bộ quân được đánh dấu rồi chạm lại. Mỗi điểm có 5–8 quân mỗi đợt. Ba phế tích đầu có một đợt mỗi điểm, năm nơi sau có hai. Sao Mộc phải giải phóng cả hai đảo trước khi chạy. Với Sao Hỏa, giành lại cờ thay cho đợt phục kích cũ. Lõi Rễ dùng chuột trái. Trên hành tinh cần đủ ba dấu và giải phóng cả ba thiết bị, mỗi thiết bị hai đợt.
+
+Những người Survival hoặc Adventure cùng bước trong bán kính 64 khối được chia tiến độ. Không yêu cầu cùng FTB Team. Ấn đã phá không đặt lại khi giải sai. Nước và lồng rễ thay đổi chung trong thế giới. Kiểm tra riêng tình trạng công trình cũ đang dựng dở trước khi chuyển phiên bản.
+
+## Tám công trình cuối chương V3
+
+Bộ mẫu độc lập trong `minecraft-builds/planet-bosses-v3`. Mỗi thư mục chứa một NBT Java DataVersion 3465 và `plan.json`. Tọa độ dưới đây là khối lodestone trên mặt sàn tính từ góc nhỏ nhất của mẫu theo X, Y, Z. Vị trí đứng cao hơn một khối. Đường đen trên `review.png` nối các mốc thiết kế, vòng trắng đánh dấu tâm. Hình chiếu đã cắt bớt vỏ ngoài để nhìn vào trong.
+
+| Hành tinh | Tâm sàn | Bố cục |
+|---|---|---|
+| Sao Thủy | 53,63,64 | Phố chợ dưới cầu, đường lên hai chặng tới sàn treo giữa bốn tháp. |
+| Sao Kim | 140,10,87 | Ba dãy xưởng chữ Y dưới mái kính, hội tụ ở giếng áp suất. |
+| Sao Hỏa | 173,20,39 | Trại và kho đối bờ, ba cầu ngang, đường gấp vào vách đông. |
+| Sao Mộc | 97,99,49 | Ba bệ lệch trục nối bằng sống đá, chênh 40 khối mỗi bậc. |
+| Sao Thổ | 222,54,37 | Bảy đảo nối thành cung hở, trận cuối trên đảo tận cùng. |
+| Thiên Vương | 94,13,98 | Ba hành lang quanh khoang băng bên trong núi tuyết. |
+| Hải Vương | 216,9,25 | Sáu thềm lùi dần, kho, thư viện và hồ trên đường xuống đáy. |
+| Trái Đất | 114,81,116 | Đường xoắn trong thân cây dẫn lên chạc phân tám nhánh. |
+
+Dùng công cụ nhập NBT hỗ trợ cấu trúc lớn trong vùng trống của bản sao thế giới. Mẫu chỉ ghi các khối đã đặt. Đá có sẵn sẽ lấp phòng và đường đi nếu chưa dọn thể tích trước khi nhập. Căn mái Sao Kim và đỉnh vách Sao Hỏa với địa hình ngoài mẫu. Mốc lodestone chỉ dùng định vị. Bộ này chưa gắn với sinh công trình, triệu hồi boss hoặc tiến trình nhiệm vụ. Không thay đổi save cũ.
+
+Chạy `rebuild.ps1` tại thư mục V3 trong repo có minecraft-builder-skill và Lodestone. Kiểm tra bằng `python review.py` trên Windows với NumPy, Pillow và Arial. Script đọc trực tiếp bản ghi NBT của runner, kiểm tra một tâm, vùng 27 × 27 cao sáu khối và khả năng tới các mốc qua bốn hướng với bước cao tối đa một khối, khoảng trống ba khối. Mô hình coi mọi block đã ghi là khối đặc, chưa mô phỏng chất lỏng, va chạm thực tế hoặc AI.
+
+## Kiến trúc cuối chương V4 · Bản duyệt độc lập
+
+Xem [thư viện hình](../minecraft-builds/planet-bosses-v4/index.html), [kiểm thử và tọa độ](../minecraft-builds/planet-bosses-v4/QA.md) và [manifest](../minecraft-builds/planet-bosses-v4/manifest.json). Dùng tuyến V3 làm khung, dựng tám hệ kết cấu riêng và chép nguyên bản ghi NBT V1. Khu chiến đấu được bảo toàn từ mặt sàn đến Y+12 theo bán kính từng lõi. Các tệp này chưa được forge.py gọi.
+
+Origin V4 khớp sàn court tại Z −107. Không lấy Lodestone tiền sảnh thay port tại Z 7, không thay marker theo V3. Khi ghép cần xử lý riêng các mốc retry ở Kim và Hải Vương, back ở Hỏa và s2 ở Thiên Vương và Trái Đất. Giữ nguyên cơ chế shaft của hai hầm, ShrineTrials, cờ sol-landscape-v1 và các save đang chơi. Phạm vi kiểm tra client chỉ là bản sao QA với các mẫu ở vùng riêng trên Overworld.
+
 ## Dân làng hành tinh · Sol Citizens 1.21.1
 
 Nguồn nghề, bàn nghề, trang phục và đặc tính trong [citizens.py](../Eclipse/citizens.py). [rpg99.py](../Eclipse/rpg99.py) sinh tám hàm travel/town và xuất datapack Sol-Citizens-1.21.1.zip trong config/paxi/datapacks. Chạy riêng `python Eclipse/citizens.py` để xuất bản bổ sung cho profile 0.9.9 đã có đủ nghề. Dùng một bản datapack trong Paxi.
@@ -68,3 +107,27 @@ Sau khi nạp datapack, hàm quét chạy sau một giây rồi mỗi năm giây
 - Bốn rương tiếp tế trong lõi. Sáu lô phụ có lần lượt 1, 2, 3, 2, 4, 2 rương và mỗi lô có một thú hiền theo hành tinh. Tổng tối đa 18 rương khi đủ lô. Treasure.java tìm đường đi bộ từ cổng, tránh trục giữa và sân boss. Mục tiêu mỗi quần thể là 8–12 rương khám phá, 3–4 rương có canh, 2 rương bí mật. Số thực tùy mặt bằng. Lootr vẫn quản lý phần thưởng riêng của người chơi. Marker canh dùng chung, chỉ gọi đủ 4–5 con một lần khi đến trong 16 khối ngoài vùng bảo vệ. Độ khó Peaceful không kích hoạt.
 - Wildlife.java bổ sung một lượt thử mỗi 5 giây cho mỗi người chơi sinh tồn đã bắt đầu chiến dịch. Ngừng thử khi có ít nhất 10 mob solhab trong hộp bán kính 64 khối. Đây là lớp bổ sung ngoài bảng spawn gốc. Tỷ lệ bốc hiền / phản công / chủ động là 40 / 30 / 30. Mục hiếm chiếm 1/8 lượt hiền trên cạn. Địa hình và va chạm có thể làm tỷ lệ gặp thực tế khác. Trái Đất giới hạn trong hình vuông cách tâm (1600, 0) tối đa 1200 theo từng trục. Sinh vật phản công ghi UUID người gây sát thương, bỏ mục tiêu sau 200 tick hoặc quá 24 khối.
 - Dùng mô hình mod có sẵn. Cá dung nham cần hồ đủ sâu ở Thủy, Kim. Sinh vật biển chỉ được chọn khi có nước thật ở Hải Vương hoặc Thiên Vương. Không thêm nước vào tuyến đi bộ. Bộ V4 populated có 24 rương mỗi công trình. Bốn điểm có quân canh, 10 điểm sinh vật hiền và 10 điểm phản công. Xem hướng dẫn trong minecraft-builds/planet-bosses-v4/POPULATED.md. Các NBT này không tự thay đền chiến dịch.
+
+
+## V5 · Điện ký ức
+
+gallery5.py đọc populated, tách tám công trình thành mẫu 32³ và ghép vào tám chiều trống sol:arc0…sol:arc7. Tạo theo cột khi người chơi đạt bước tìm dấu, lưu chỉ số cột ở #arcN bell. Giá trị -1 cho phép vào điện từ bệ. Mỗi chiều có tọa độ cục bộ của NBT riêng. Sau ba dấu hiện trường, đưa về Z -54.5 của hành tinh để tiếp tục trên sân gốc. Vị trí retry, back và s2 vẫn thuộc sân gốc. Tám chiều không thay thế địa hình hành tinh. Không gỡ datapack khi nhân vật còn ở trong điện.
+
+## V5 · Bản chín điện
+
+Eclipse/v5sites.py phân bổ lại theo thứ tự chương. Các cột dưới đây là rương, lượt quái chủ động, tinh anh và thủ lĩnh trong chín chiều phụ. Các con số tính cho một lượt hoàn chỉnh, không tính rương gốc, làng, Boss Chủ Điện hoặc sinh vật phản công.
+
+| Điện | Rương | Quái | Tinh anh | Thủ lĩnh |
+|---|---:|---:|---:|---:|
+| Thủy | 31 | 60 | 5 | 2 |
+| Kim | 33 | 65 | 5 | 2 |
+| Hỏa | 35 | 80 | 6 | 3 |
+| Mộc | 36 | 75 | 6 | 2 |
+| Thổ | 38 | 80 | 7 | 3 |
+| Thiên Vương | 38 | 85 | 7 | 3 |
+| Hải Vương | 42 | 95 | 8 | 3 |
+| Trái Đất | 44 | 100 | 8 | 3 |
+| Mặt Trời | 44 | 100 | 8 | 3 |
+| Tổng | 341 | 740 | 60 | 24 |
+
+Mẫu solar5.mjs tạo 356 phần cho Đài Thiêu Nhật. Trụ solar dẫn đến sol:arc8 trước khi gọi boss. Bốn cánh sử dụng phím vật liệu ở Y 81. Sau khi giải đủ và đến ngai, người chơi trở lại sol:nhat. Không gỡ mod khi có người trong điện. Chỉ dùng thế giới mới để có đủ các điểm bổ sung.

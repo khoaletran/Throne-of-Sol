@@ -30,23 +30,24 @@ final class Wildlife {
         {"aether:moa","aether:aerbunny","aether:aerwhale"},
         {"goat","fox","aether:sheepuff"},
         {"turtle","frog","mowziesmobs:lantern"},
-        {"bee","rabbit","iceandfire:pixie"}
+        {"bee","rabbit","iceandfire:pixie"},{"rabbit","rabbit","rabbit"}
     };
     static final String[][] defensive={
         {"armadillo","goat"},{"pig","frog"},{"armadillo","rabbit"},{"goat","sheep"},
-        {"sheep","rabbit"},{"fox","goat"},{"turtle","frog"},{"pig","sheep"}
+        {"sheep","rabbit"},{"fox","goat"},{"turtle","frog"},{"pig","sheep"},{"goat","sheep"}
     };
     static final String[][] enemies={
         {"magma_cube","cataclysm:ignited_berserker"},{"cave_spider","silverfish"},
         {"husk","cataclysm:koboleton"},{"breeze","aether:zephyr"},
         {"cataclysm:the_watcher","endermite"},{"stray","skeleton"},
-        {"drowned","cataclysm:deepling"},{"zombie","mowziesmobs:foliaath"}
+        {"drowned","cataclysm:deepling"},{"zombie","mowziesmobs:foliaath"},{"wither_skeleton","blaze"}
     };
-    static final String[] regional={"Bọ giáp quặng","Hộ vệ đồng","Thú đá đỏ","Thú sừng sét","Thú vành kính","Thú lông tuyết","Thú giáp triều","Thú rễ"};
+    static final String[] regional={"Bọ giáp quặng","Hộ vệ đồng","Thú đá đỏ","Thú sừng sét","Thú vành kính","Thú lông tuyết","Thú giáp triều","Thú rễ","Thú nhật thực"};
     static boolean player(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&!p.isCreative();}
     static boolean inside(BlockPos b,int x,int z,int r){return Math.abs(b.getX()-x)<=r&&Math.abs(b.getZ()-z)<=r;}
     static boolean refuge(ServerLevel l,int i,BlockPos b,boolean guard){
         if(i<0)return true;
+        if(gallery(l)>=0)return false;
         if(inside(b,ox(i),-107,guard?30:80)||inside(b,ox(i),7,guard?13:45))return true;
         String k="#tr"+i;
         if(score(l,k+"built")==1&&inside(b,score(l,k+"x"),score(l,k+"z"),40))return true;
@@ -89,6 +90,7 @@ final class Wildlife {
         boolean guard=m.getTags().contains("solhab_guard");
         var d=data(m);BlockPos home=BlockPos.of(d.getLong("home"));
         long now=l.getGameTime();
+        if(guard&&gallery(l)>=0&&d.getInt("run5")!=score(l,"#run5_"+i)){m.discard();return;}
         if(!guard&&!m.isPersistenceRequired()&&now>d.getLong("expires")&&l.getNearestPlayer(m,48)==null){m.discard();return;}
         if(m.getTags().contains("solhab_defensive")){
             if(!d.hasUUID("attacker"))return;
@@ -112,6 +114,9 @@ final class Wildlife {
         }
     }
     static boolean spawn(ServerLevel l,int i,BlockPos p,String id,int kind,boolean guard){
+        return spawn(l,i,p,id,kind,guard,0);
+    }
+    static boolean spawn(ServerLevel l,int i,BlockPos p,String id,int kind,boolean guard,int rank){
         var type=BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(id)).orElse(null);
         if(type==null||!(type.create(l) instanceof Mob m))return false;
         m.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,l.random.nextFloat()*360,0);
@@ -122,7 +127,7 @@ final class Wildlife {
         if(!l.noCollision(m))return false;
         m.addTag("solhab");m.addTag("solhab_"+new String[]{"quiet","defensive","enemy"}[kind]);
         var d=data(m);d.putLong("home",p.asLong());d.putLong("expires",l.getGameTime()+3600);
-        if(guard){m.addTag("solhab_guard");m.setPersistenceRequired();m.restrictTo(p,12);}
+        if(guard){d.putInt("run5",score(l,"#run5_"+i));m.addTag("solhab_guard");m.setPersistenceRequired();m.restrictTo(p,12);}
         if(kind==1){
             m.setCustomName(net.minecraft.network.chat.Component.literal(regional[i]));
             m.setCustomNameVisible(false);
@@ -130,6 +135,13 @@ final class Wildlife {
         if(kind==2&&(m instanceof AbstractSkeleton||m instanceof Zombie)){
             m.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.LEATHER_HELMET));
             m.setDropChance(EquipmentSlot.HEAD,0);
+        }
+        if(rank>0){
+            var hp=m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            if(hp!=null){hp.setBaseValue(Math.max(rank==2?85:36,hp.getBaseValue()*(rank==2?4:2)));m.setHealth(m.getMaxHealth());}
+            m.addTag(rank==2?"solhab_chief":"solhab_elite");
+            m.setCustomName(net.minecraft.network.chat.Component.literal((rank==2?"§6Thủ lĩnh • ":"§cTinh anh • ")+m.getName().getString()));
+            m.setCustomNameVisible(true);
         }
         return l.addFreshEntity(m);
     }
@@ -161,13 +173,25 @@ final class Wildlife {
                !l.getEntities(a,a.getBoundingBox().inflate(24),Wildlife::conflict).isEmpty())continue;
             int kind=guard?2:a.getTags().contains("solhab_defensive")?1:0;
             String species=(guard?enemies:kind==1?defensive:quiet)[i][0];
+            boolean repeat=guard&&gallery(l)>=0;
+            var state=data(a);
+            if(repeat){
+                int epoch=score(l,"#run5_"+i);
+                if(!state.contains("initial5"))state.putInt("initial5",state.getInt("count"));
+                if(epoch!=state.getInt("run5")){
+                    state.putInt("count",state.getInt("initial5"));
+                    state.putInt("run5",epoch);
+                }
+                if(state.getInt("count")==0)continue;
+                if(l.getEntitiesOfClass(Mob.class,new AABB(b).inflate(16),u->u.getTags().contains("solhab_guard")).size()>=10)continue;
+            }
             int count=data(a).contains("count")?data(a).getInt("count"):guard?4:1;
             for(int n=0;n<40&&count>0;n++){
                 var q=b.offset(l.random.nextInt(9)-4,0,l.random.nextInt(9)-4);
                 if(Treasure.stand(l,q)&&q.distSqr(p.blockPosition())>=9&&!refuge(l,i,q,true)&&
-                   spawn(l,i,q,species,kind,guard))count--;
+                   spawn(l,i,q,species,kind,guard,data(a).getInt("rank")))count--;
             }
-            data(a).putInt("count",count);if(count==0)a.discard();
+            data(a).putInt("count",count);if(count==0&&!repeat)a.discard();
         }
     }
     static void tick(MinecraftServer s){
@@ -176,7 +200,7 @@ final class Wildlife {
             if(!player(p)||!p.getTags().contains("sol_started"))continue;
             var l=p.serverLevel();int i=planet(l);if(i<0)continue;
             watch(l,i,p);
-            if(s.getTickCount()%100!=0||i==7&&!inside(p.blockPosition(),1600,0,1200))continue;
+            if(gallery(l)>=0||s.getTickCount()%100!=0||i==7&&!inside(p.blockPosition(),1600,0,1200))continue;
             var mobs=l.getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(64),m->m.getTags().contains("solhab"));
             if(mobs.size()>=10)continue;
             int roll=l.random.nextInt(10),kind=roll<4?0:roll<7?1:2;

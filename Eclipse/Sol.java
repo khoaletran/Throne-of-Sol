@@ -655,6 +655,7 @@ public class Sol {
     static boolean protectedAt(net.minecraft.world.level.LevelAccessor a, net.minecraft.core.BlockPos pos) {
         if (!(a instanceof net.minecraft.world.level.Level l)) return false;
         int x = pos.getX(), z = pos.getZ();
+        if (l.dimension().location().toString().startsWith("sol:arc")) return true;
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
         if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
@@ -1031,6 +1032,7 @@ public class Sol {
         });
     }
     void train(ServerPlayer p,String raw){
+        if(raw.equals("journal")&&ready(p)){Ritual.book(p);return;}
         if(raw.equals("team")){
             if(teamView.getOrDefault(p,0)<=p.tickCount+60){teamView.put(p,p.tickCount+100);team(p);}
             return;

@@ -30,3 +30,11 @@ Chạy Eclipse/assemble.ps1 từ gốc để tạo mẫu bằng minecraft-builde
 
 Trong minecraft-builds/planet-bosses-v4, chạy python build.py --districts mercury mars neptune rồi python check.py --districts mercury mars neptune. Thư mục districts tách khỏi nbt gốc.
 Chạy populate.py trong thư mục V4 sau khi tạo cả bộ gốc và districts. Dùng solhab 1.1 với 72 bảng loot. Nếu thiếu skill, assemble.ps1 dùng JAR đã biên dịch trong Eclipse/habitats.
+
+## V5 · Bản thử
+
+Dùng Python có numpy và nbtlib. Tạo lại sol-habitats.jar bằng houses.mjs và make.py rồi chạy Eclipse/conquest.ps1. Cần giữ đủ tám cặp NBT/JSON trong minecraft-builds/planet-bosses-v4/populated. Dùng profile thử riêng, giữ nguyên phiên bản 0.9.9-alpha đến khi qua kiểm tra chiến dịch. Không chép đè profile đang chơi.
+
+## V5 · Dựng cả chín điện
+
+Chạy Eclipse/conquest.ps1 từ gốc với JDK, Python numpy và nbtlib, Node và minecraft-builder-skill. v5assets.ps1 dựng Đài Thiêu Nhật, nhà và addon solhab 1.2.0. Gói cần 107 mục CurseForge khi solrpg được đóng trong overrides và có 99 bảng loot solhab. Redstone Pen 1.11.42 khai báo Minecraft [1.21] nên loại khỏi manifest. Sau đóng gói dùng python Eclipse/check_v5.py để đếm cấu trúc và sinh dữ liệu dựng ảnh.

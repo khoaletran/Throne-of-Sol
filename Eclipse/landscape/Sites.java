@@ -28,7 +28,10 @@ public final class Sites {
     private static int[] pending;
     private static BlockPos village;
     private static ChunkPos[] area=new ChunkPos[4];
-    private static final int[] entrance={18,15,22,19,17,13,19,15};
+    private static final int[] entrance={34,27,39,34,37,41,38,34};
+    private static final int[] halfX={43,48,52,52,55,53,55,56};
+    private static final int[] halfZ={40,46,42,39,51,49,47,55};
+    private static final int[] maxH={44,36,36,48,44,42,32,56};
     private static final int[] heights=new int[8];
     static BlockPos anchor(int i){
         return heights[i]==0?null:new BlockPos(Sol.RUINS[i][0],heights[i],Sol.RUINS[i][1]);
@@ -82,12 +85,13 @@ public final class Sites {
         return true;
     }
 
-    // All plans fit within [-31,31]. Include the entire vertical envelope, not only the approach.
+    // Survey the full V3 footprint and vertical envelope per shrine.
     private static int survey(ServerLevel l,int x,int z){
+        int hx=halfX[index],hz=halfZ[index],mh=maxH[index];
         int end=z+entrance[index];
         int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,end+1)-1;
-        if(y<=l.getSeaLevel()||y+36>=l.getMaxBuildHeight())return 0;
-        var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(x-31,y-10,z-31,x+31,y+36,z+31);
+        if(y<=l.getSeaLevel()||y+mh>=l.getMaxBuildHeight())return 0;
+        var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(x-hx,y-10,z-hz,x+hx,y+mh,z+hz);
         for(var pos:area){
             var c=l.getChunk(pos.x,pos.z);
             if(c.getInhabitedTime()>100||c.getBlockEntities().keySet().stream().anyMatch(box::isInside))return 0;
@@ -101,7 +105,7 @@ public final class Sites {
             for(int h=1;h<=3;h++)
                 if(!l.getBlockState(b.above(h)).canBeReplaced()||!l.getFluidState(b.above(h)).isEmpty())return 0;
         }
-        for(int dx=-31;dx<=31;dx++)for(int dz=-31;dz<=31;dz++){
+        for(int dx=-hx;dx<=hx;dx+=2)for(int dz=-hz;dz<=hz;dz+=2){
             int h=l.getHeight(Heightmap.Types.OCEAN_FLOOR,x+dx,z+dz)-1;
             if(h>y+14||h<y-9)return 0;
             if(l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz)>y+15)return 0;
@@ -111,10 +115,14 @@ public final class Sites {
 
     private static void reserve(ServerChunkCache chunks,int x,int z){
         pending=new int[]{x,z};
-        area=new ChunkPos[16];
-        for(int j=0;j<16;j++){
-            var pos=new ChunkPos((x>>4)+j%4-2,(z>>4)+j/4-2);
-            area[j]=pos;
+        int hx=halfX[index],hz=halfZ[index];
+        int cx0=(x-hx)>>4,cx1=(x+hx)>>4,cz0=(z-hz)>>4,cz1=(z+hz)>>4;
+        int nx=cx1-cx0+1,nz=cz1-cz0+1;
+        area=new ChunkPos[nx*nz];
+        int k=0;
+        for(int cx=cx0;cx<=cx1;cx++)for(int cz=cz0;cz<=cz1;cz++){
+            var pos=new ChunkPos(cx,cz);
+            area[k++]=pos;
             chunks.addRegionTicket(SEARCH,pos,2,pos);
         }
     }
@@ -209,7 +217,7 @@ public final class Sites {
         int x=pending[0],z=pending[1],y=survey(l,x,z);
         if(y==0){release(chunks);return;}
         Sol.RUINS[index]=new int[]{x,z};
-        bounds[index]=score(s,"radius"+index,32);
+        bounds[index]=score(s,"radius"+index,Math.max(halfX[index],halfZ[index])+2);
         heights[index]=score(s,"v2y"+index,y);
         score(s,"rx"+index,x);score(s,"rz"+index,z);
         score(s,"v2batch",0);score(s,"v2building",index+1);

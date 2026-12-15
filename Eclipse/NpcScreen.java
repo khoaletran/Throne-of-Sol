@@ -133,6 +133,9 @@ public class NpcScreen extends Screen {
         if(py<94&&px>w-104)px=w-104;
         if(py<66&&px<155)py=66;
         if(Math.abs(px-w/2)<8&&Math.abs(py-h/2)<10)py=h/2-12;
+        if(EclipseHud.bossBottom>0 && px>=EclipseHud.bossLeft-24 && px<=EclipseHud.bossRight+24
+                && py>=EclipseHud.bossTop-18 && py<=EclipseHud.bossBottom+18)
+            py=EclipseHud.bossBottom+19;
         Choice.cut(g,px-3,py-3,7,7,0xee211910);
         Choice.cut(g,px-2,py-2,5,5,GOLD);
         g.fill(px-1,py-1,px+2,py+2,0xfffff5c8);

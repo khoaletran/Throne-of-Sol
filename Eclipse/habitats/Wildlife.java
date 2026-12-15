@@ -104,7 +104,7 @@ final class Wildlife {
                 d.putLong("strike",now+30);p.hurt(m.damageSources().mobAttack(m),2f+i*.35f);
             }
         }else if(m.getTags().contains("solhab_enemy")){
-            int limit=guard?14:28;
+            int limit=guard?30:28;
             if(!m.blockPosition().closerThan(home,limit)||refuge(l,i,m.blockPosition(),guard)||
                m.getTarget() instanceof ServerPlayer t&&(refuge(l,i,t.blockPosition(),guard)||!t.blockPosition().closerThan(home,limit))){
                 m.setTarget(null);m.getNavigation().moveTo(home.getX()+.5,home.getY(),home.getZ()+.5,1.1);
@@ -127,7 +127,7 @@ final class Wildlife {
         if(!l.noCollision(m))return false;
         m.addTag("solhab");m.addTag("solhab_"+new String[]{"quiet","defensive","enemy"}[kind]);
         var d=data(m);d.putLong("home",p.asLong());d.putLong("expires",l.getGameTime()+3600);
-        if(guard){d.putInt("run5",score(l,"#run5_"+i));m.addTag("solhab_guard");m.setPersistenceRequired();m.restrictTo(p,12);}
+        if(guard){d.putInt("run5",score(l,"#run5_"+i));m.addTag("solhab_guard");m.setPersistenceRequired();m.restrictTo(p,30);}
         if(kind==1){
             m.setCustomName(net.minecraft.network.chat.Component.literal(regional[i]));
             m.setCustomNameVisible(false);
@@ -200,7 +200,7 @@ final class Wildlife {
             if(!player(p)||!p.getTags().contains("sol_started"))continue;
             var l=p.serverLevel();int i=planet(l);if(i<0)continue;
             watch(l,i,p);
-            if(gallery(l)>=0||s.getTickCount()%100!=0||i==7&&!inside(p.blockPosition(),1600,0,1200))continue;
+            if(i==8||gallery(l)>=0||s.getTickCount()%100!=0||i==7&&!inside(p.blockPosition(),1600,0,1200))continue;
             var mobs=l.getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(64),m->m.getTags().contains("solhab"));
             if(mobs.size()>=10)continue;
             int roll=l.random.nextInt(10),kind=roll<4?0:roll<7?1:2;

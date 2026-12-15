@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/medal_saturn"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/medal_saturn"}}

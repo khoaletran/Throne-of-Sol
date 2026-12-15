@@ -26,3 +26,24 @@ Các thực thể mang sol_managed không cấp tiến trình bằng advancement
 ## V5 · Nhiệm vụ chín điện
 
 v5sites.quests nối chỉ dẫn vào nhiệm vụ mở điện và hạ Chủ Điện. FTB Quests lưu mốc dài hạn. HUD và dữ liệu người chơi quản lý bài đang giải. Không thu hồi thành tựu FTB khi chết.
+
+### Sân chính II 1.1.0 beta
+Bỏ chuyển qua Điện Ký Ức. 24 đoạn ký ức gắn vào lượt đọc 3 dấu của mỗi hành tinh. Tại Z -59 mở bệ, kiểm tra bánh răng Create, dùng logic cơ quan của trials.py. Tại Cõi Mặt Trời tìm 4 Vọng âm rồi nhập ngược chuỗi tại Z 58. Giữ các tầng riêng Sao Kim và Hải Vương.
+
+## Cơ quan sân chính 1.1.1
+
+Tám chương đầu chuyển từ `finish/N` sang yêu cầu kiểm tra `check6`. Chỉ khi nhận tín hiệu, `Mechanisms.tick` mới gọi `main6/grantN`. Thiên bàn dùng `solar5` sau khi đọc ngược chuỗi. Máy kiểm tra lại mỗi 5 tick, hết 400 tick thì cho thử lại. Cả đội gục sẽ đặt lại cơ quan.
+
+| Sân | Tín hiệu cần có |
+|---|---|
+| Sao Thủy | Hai tia phản xạ qua hai gương đến hai cảm biến |
+| Sao Kim | Hai đầu ống cùng đạt 2 bar, sai số dưới 0,15 bar |
+| Sao Hỏa | Khoan đã phá băng, bơm quay và bồn nhận đủ 1.000 mB |
+| Sao Mộc | Cả ba đèn redstone sáng |
+| Sao Thổ | Hai trục quay ngược chiều, từng trục đi qua vạch chuẩn ±26° |
+| Thiên Vương | Hai cảm biến nhận sáng qua lăng kính sau khi gỡ băng |
+| Hải Vương | Bơm quay và bồn nhận đủ 2.000 mB |
+| Trái Đất | Bồn nhận đủ 2.000 mB, đất ẩm và lúa mì chín |
+| Mặt Trời | Bốn ký hiệu đúng thứ tự ngược và trục thiên bàn quay qua vạch chuẩn |
+
+SolRPG cấp khí, cấp nước đầu vào, điều khiển động cơ và thúc lúa chín. Máy dùng nguồn quay sáng tạo của Create. Người chơi dùng bệ có sẵn, không cần chế tạo hoặc tiếp nhiên liệu.

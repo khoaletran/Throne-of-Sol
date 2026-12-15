@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/relic_elf_3"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/relic_elf_3"}}

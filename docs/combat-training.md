@@ -17,9 +17,11 @@
 ## 3. Võ đài & Huấn luyện Kael (`TrainingGround.java`)
 - **Võ đài Dark-Fantasy:** Kích thước `35×35×19` (`buildDarkFantasyArena`), tự động nâng cấp cho save cũ qua `#tr_kael_built = 2`, vùng bảo vệ `±18` quanh tâm võ đài trong `Sol.java`.
 - **3 Bài huấn luyện:**
-  1. **Bài 1 (Đỡ đòn):** Chuyển sang Chiến đấu `[R]`, giữ `[Chuột Phải]` đỡ 3 đòn (0 sát thương).
-  2. **Bài 2 (Dash / Lách):** Nhấn `[Left Alt] + [WASD]` né 3 đòn (0 sát thương).
-  3. **Bài 3 (Thực chiến):** Phân thân Kael **75 HP**; tự tăng tốc khi `≤ 50% HP`; nếu người chơi spam chém liên tục sẽ **tự đỡ và phản kích**; bắt buộc hoàn thành cả **Đỡ + Né + Phản công trong cửa sổ 1.6 giây** mới kết liễu được.
+  1. **Đỡ** một đòn của phân thân bằng kiếm trong chế độ chiến đấu. Đỡ thường hoặc đỡ chuẩn đều được tính.
+  2. **Né** ba lần bằng [Left Alt]. Tính mỗi lần kỹ năng né hợp lệ, kể cả khi không bị đánh. Kael đứng chờ. Hai bài đầu không gây mất máu.
+  3. **Thực chiến** chỉ yêu cầu hạ phân thân 75 HP. Không khóa kết liễu, không tăng tốc hoặc phản kích khi chém liên tiếp.
+
+Kael vào thế lấy đà 20 tick trước đòn đánh. Người chơi canh bằng động tác, không có chữ, âm báo hay hạt báo đòn. Phân thân xuất hiện trên sàn gần tầm chân và vẫn rơi xuống nếu trượt khỏi mép. Mỗi người có một phân thân mang tên mình, ghép bằng UUID phiên tập. Chặn đánh và sát thương chéo kể cả đạn và đòn lan. Chỉ chủ được ghi nhận hoàn thành.
 
 ## 4. Tám Hộ Vệ Giữ Chìa (`Conquest.java`)
 - Theo thứ tự chương, bản Conquest dùng Kobolediator, Arch-Evoker, The Prowler, Ignited Berserker, Ignited Revenant, Aptrgangr, Deepling Brute và Ender Golem. Arch-Evoker thuộc The Awakening, bảy thực thể còn lại thuộc Cataclysm. Ba tiêu chí cũ vẫn chấp nhận kẻ gác vanilla đã sinh trong save cũ nếu đúng tag và dimension.
@@ -62,3 +64,10 @@ Giữ sáu chương một Chủ Điện, hai đợt mở màn riêng ở chươn
 ## V5 · Đồng bộ lượt chơi
 
 Bản chín điện dùng retry5 để chặn người đã chết quay lại khi đồng đội cùng chương còn trong lượt. Điểm #run5_N ở td tăng khi không còn người đang tham gia, để marker canh gọi lại quái và dọn quái lượt trước khi vùng tải lại. Người ngoài danh sách khi triệu hồi không được gây sát thương trực tiếp lên boss chương. Vòng sáng cách tâm xuất hiện 9 khối khi giao tranh, mỗi cửa sổ có một lần kích hoạt tăng lực và làm yếu đối thủ trong 120 tick.
+
+### Sân chính 1.1.0 beta
+Courts.java giới hạn Hộ Vệ theo kích thước phế tích, boss và Kẻ Giữ Ấn theo biên sân từng chương. Khi vượt biên, đưa về vị trí hợp lệ gần nhất đã ghi, dự phòng bằng điểm xuất hiện. Không kéo về tâm ở mốc 18/56. Dùng tag court6_N cho người tham gia cùng chương trong sân. Người gục khi còn đồng đội được giữ công, hồi sinh gần Waystone cửa hoặc điểm dự phòng. Không còn người chiến đấu thì đặt lại phong ấn và bệ. Không thay lớp Kael trong ZIP V6.
+
+## Võ đài 1.1.2
+
+ArenaPlan dựng trước võ đài từ tọa độ làng Hạ Giới. Lưu tâm #arenaX/Y/Z và con trỏ #arenaStep, khoảng 600 thao tác mỗi đợt, kết thúc trọn cột móng. Chỉ công bố #tr_kael_built sau khi xong. Không thay lớp chiến đấu TrainingGround đã phát hành. Không tự trao Ấn khi dựng xong.

@@ -188,7 +188,7 @@ public final class Conquest {
             if(i<0)continue;
             if(server.getTickCount()%20==0 && Sites.enabled(server) && p.getTags().contains("sol_started"))scan(p,i);
             if(l.getDifficulty()==Difficulty.PEACEFUL)continue;
-            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(40),a->a.getTags().contains("sol_trial")||a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
+            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(112),a->a.getTags().contains("sol_trial")||a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
                 if(!seen.add(entity.getUUID()))continue;
                 if(entity instanceof Mob boss)keeper(l,boss);
                 else if(entity instanceof Marker marker){
@@ -202,6 +202,19 @@ public final class Conquest {
 
     static net.minecraft.nbt.CompoundTag persistent(Entity entity){
         return ((net.neoforged.neoforge.common.extensions.IEntityExtension)entity).getPersistentData();
+    }
+    static void unlockGate(ServerLevel l,Site t,BlockPos core){
+        // Surface ladder starts at ground level for sky sites and ends one below for deep sites.
+        String name=t.label()+" • "+core.getX()+", "+core.getZ();
+        int x=core.getX(),z=core.getZ()+60;
+        for(int y=t.sky?24:198;y>=24&&y<=198;y+=t.sky?1:-1){
+            var floor=new BlockPos(x,y,z);
+            if(!l.getBlockState(t.sky?floor:floor.below()).is(Blocks.LADDER))continue;
+            if(!Routes.pavilion(l,floor.east(7),name)&&!Routes.pavilion(l,floor.west(7),name))
+                Routes.stone(l,floor.offset(2,0,2),name);
+            return;
+        }
+        Routes.stone(l,core.offset(0,0,2),name);
     }
     static void wave(ServerLevel l,Marker m,ServerPlayer p,int i){
         var data=persistent(m);
@@ -217,7 +230,7 @@ public final class Conquest {
             Entity unit=l.getEntity(data.getUUID(slot));
             if(unit instanceof Mob mob && mob.isAlive()){
                 waiting=true;
-                if(mob.distanceToSqr(m)>225)mob.teleportTo(m.getX(),m.getY(),m.getZ());
+                if(mob.distanceToSqr(m)>52*52)mob.teleportTo(m.getX(),m.getY(),m.getZ());
                 if(mob.getTarget()==null)mob.setTarget(p);
                 if(mob.getTags().contains("sol_chief") && mob.tickCount%60<10)
                     mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,30,0));
@@ -243,7 +256,7 @@ public final class Conquest {
             if(core){
                 status(l,t,2);
                 hint(p,Math.min(6,rank+1),true);
-                Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
+                unlockGate(l,t,b);
             }
             p.sendSystemMessage(Component.literal("§6Đã dọn sạch khu vực. Chạm lại bệ để nhận tiến trình."));
             m.discard();return;
@@ -316,8 +329,7 @@ public final class Conquest {
             m.setHealth(m.getMaxHealth());m.setCustomName(Component.literal(titles[i]));
         }
         Vec3 center=new Vec3(d.getDouble("cx"),d.getDouble("cy"),d.getDouble("cz"));
-        if(m.position().distanceToSqr(center)>18*18)m.teleportTo(center.x+4,center.y,center.z);
-        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&p.position().distanceToSqr(center)<24*24).toList();
+        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&Courts.inside(m,p.position())).toList();
         if(players.isEmpty())return;
         float ratio=m.getHealth()/m.getMaxHealth();
         int phase=i<4?(ratio>.5?1:2):ratio>.66?1:ratio>.33?2:3;

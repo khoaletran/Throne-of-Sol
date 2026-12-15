@@ -131,3 +131,27 @@ Eclipse/v5sites.py phân bổ lại theo thứ tự chương. Các cột dưới
 | Tổng | 341 | 740 | 60 | 24 |
 
 Mẫu solar5.mjs tạo 356 phần cho Đài Thiêu Nhật. Trụ solar dẫn đến sol:arc8 trước khi gọi boss. Bốn cánh sử dụng phím vật liệu ở Y 81. Sau khi giải đủ và đến ngai, người chơi trở lại sol:nhat. Không gỡ mod khi có người trong điện. Chỉ dùng thế giới mới để có đủ các điểm bổ sung.
+
+### Đèn Waystone tại cổng V5
+
+Mẫu sol:den_waystone_5x5 lấy từ Den-Waystone-5x5-Datapack.zip, kích thước 5×6×5. Routes đặt Waystone bằng API tại ô (2,1,2). Chín điểm đến theo Eclipse/resources/sol/gates.txt dùng chung cho gallery5 và Routes. Đèn lệch khỏi trục đi bộ, xuất hiện khi người chơi tới gần cổng. Chỉ dịch chuyển vào đúng lượt thử đang mở, sau khi chạm trụ và ra khỏi giao tranh.
+
+Đảo trên trời và Hầm sâu có nền đèn phía đông thang mặt đất, mở khi dọn lõi. Tu Viện, Võ Đài Kael, đền và làng hành tinh ưu tiên mẫu đèn khi đủ chỗ. Giữ trụ đã đăng ký và dùng trụ đơn nếu không đủ khoảng trống. Không thay cờ tiến trình save.
+Tám phế tích lấy chìa ở Overworld dùng độ lệch cổng riêng của Sites. Khi đến gần, máy chủ tìm nền đặt đèn ở hai bên cửa, lưu dấu #lamp theo chương, tránh sinh trùng.
+
+### 1.1.0 beta • Sân chính II
+V6 đóng gói qua release6.py. Chỉ giữ định nghĩa arc0–8 để thoát save cũ. Giữ mẫu V5 trong nguồn. Không thay hình dáng công trình. Builds.java lưu loại block và tọa độ trong SavedData từng chiều, không ghi UUID. Ai cũng tháo được block người chơi đặt sau nâng cấp. Ngoại lệ bảo vệ vùng máy, điểm gọi và block gốc. Treasure ưu tiên cạnh tường, phải có đường vòng và lối mở rương. districts.tsv quy định khoảng cách đích khi lọc vị trí sinh, không ép các mod có lưới thưa sinh dày hơn.
+
+## Sân II và cơ quan 1.1.1
+
+`Eclipse/court6.mjs` tạo chín mẫu NBT kích thước 9 × 6 × 4. `Mechanisms.place` tìm khoảng trống gần Z −70 hoặc Z 48 ở Mặt Trời, chỉ đặt khi vùng đã tải và không vướng khối hay sinh vật. Marker `bench6_N` ghi vị trí và trạng thái dùng chung. Không tạo điện V5 riêng hay ghi lại cờ địa hình save cũ. Nếu toàn bộ vị trí đều bị lấp, phải dọn chỗ sau bệ.
+
+## Chuẩn bị trước tuyến truyện 1.1.2
+
+Sites.tick chọn một việc mỗi tick máy chủ cho cả thế giới. Yêu cầu đi đã xác nhận được ưu tiên. Khi có giao tranh chỉ chạy trước mỗi 10 tick, khi thời gian tick trung bình trên 55 ms thì chỉ mỗi 4 tick. Một lần xin tối đa 3 ticket chunk mới. Các hàm xây chia theo ngân sách 100 lệnh hoặc khoảng 6.000 khối, một lệnh fill nguyên khối có thể vượt mức. Không cam kết mọi seed đều hết chờ.
+
+* Tu Viện là điểm khởi đầu. Sau khi có tọa độ làng, dựng võ đài Kael, sau đó khảo sát phế tích đầu. Nếu người chơi xong bài trước khi dựng xong thì Routes.point cập nhật pin Hạ Giới mỗi 10 tick.
+* Phế tích hiện tại ưu tiên hơn việc dựng sân hành tinh. Khi phế tích xong hoặc khi vào bước đánh Hộ Vệ, dựng sân, làng, trụ và chọn bãi đáp. Ghi điểm bằng #trNspot, bx/by/bz, giữ chunk đáp tạm thời và kiểm tra nền lại trước khi đưa người chơi đi.
+* Bệ Tu Viện vẫn cần chìa và lần chạm khởi hành riêng. Rời bán kính 7 block, mất bệ, đổi chiều không gian hoặc chết thì hủy chờ. Trong giao tranh chưa đưa đi.
+* Tại hành tinh, nạp sân II, tìm bộ ba manh mối và ba bệ, kiểm tra bệ khoan Sao Hỏa, lắp truyền động và máy tại chỗ. Khi #trNcourt7 đã có, chuẩn bị phế tích tiếp theo. Sau Trái Đất là sân Mặt Trời, gồm điểm đáp, bốn Vọng âm, trụ cuối và thiên bàn.
+* #v2building, #v2batch, #sliceR, #slicePN và #pN bell lưu đợt đang dựng. Giữ tọa độ khảo sát đã chốt và các cờ công trình cũ. Không thay sol-landscape-v1. Tọa độ #rxN, #rzN và #v2yN không phải quyền mở khóa. Thế giới legacy giữ quy tắc tạo phế tích cũ.

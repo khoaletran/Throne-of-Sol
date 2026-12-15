@@ -81,9 +81,7 @@ for i,(typ,title,hp,soldier,sky,deep,clue) in enumerate(roster):
  for x in (-13,13):
   wave+=f'summon {mob99(soldier)} ~{x} ~1 ~3 {{Tags:["{sold}"],Size:1,PersistenceRequired:1b}}\n'
  fn(f'crown/wave{i}',wave)
- # A combatant that escapes the floor must not lock out the next attempt.
- for tag in [king,seal]:
-  sec+=f'execute in {dim} at @e[tag=court{i},limit=1] as @e[tag={tag},distance=56..] run tp @s ~ ~1 ~\n'
+ # Courts now keeps bosses inside the architecture.
  for layer,guard in [('sky',sky),('deep',deep)]:
   key=layer+str(i);name='wild/finish'+key
   text99=get98(name);y=7

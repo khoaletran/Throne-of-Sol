@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/corona_catalyst"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/corona_catalyst"}}

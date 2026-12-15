@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/planet_seal_mercury"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/planet_seal_mercury"}}

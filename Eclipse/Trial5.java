@@ -110,10 +110,12 @@ final class Trial5 {
         StringBuilder signs5=new StringBuilder();
         for(int k=0;k<4;k++)signs5.append(signs[digit(seed,k*k+k/2)]).append(" ");
         if(!d.contains("sunIndex")){d.putInt("sunIndex",0);hud(p,"Đọc ngược",signs5.toString());return;}
+        if(n>=4){Mechanisms.update(p,8,4,true);return;}
         int k=3-n;
         n=j==digit(seed,k*k+k/2)?n+1:0;
         d.putInt("sunIndex",n);
-        if(n==4){d.putBoolean("solar5",true);hud(p,"Đã nối chuông","Đến trụ phía bắc");}
+        Mechanisms.update(p,8,n,n==4);
+        if(n==4)hud(p,"Thiên bàn","Đang chờ kim qua đỉnh");
         else hud(p,"Đọc ngược "+n+"/4",signs5.toString());
     }
     static void echo(ServerPlayer p,int j){
@@ -121,6 +123,8 @@ final class Trial5 {
         var d=persistent(p);int mask=d.getInt(key(8));
         if((mask&1<<j)!=0)return;
         d.putInt(key(8),mask|1<<j);
+        for(var q:p.serverLevel().players())if(q!=p&&Courts.enrolled(q,8)&&Courts.inCourt(q,8))
+            persistent(q).putInt(key(8),persistent(q).getInt(key(8))|(1<<j));
         if(sunReady(p))hud(p,"Bốn Vọng âm","Đến trụ phía bắc");
     }
     static void useWing(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
@@ -175,23 +179,14 @@ final class Trial5 {
             hud(q,"Cộng hưởng","✦ 6 giây");break;
         }
     }
-    static boolean waiting(ServerPlayer p,int i){
-        if(i<0||i>8||p.getScoreboard().getObjective("retry5")==null||Sol.score(p,"retry5").get()!=i+1)return false;
-        for(var q:p.server.getPlayerList().getPlayers())if(q!=p&&Threat.active(q)&&stage(q)/10==i
-            &&(q.level().dimension().location().toString().equals("sol:arc"+i)||q.getTags().contains("arc_done"+i))){
-            hud(p,"Đã bị loại","Đợi đồng đội kết thúc lượt");return true;
-        }
-        Sol.score(p,"retry5").set(0);return false;
-    }
     static void death(ServerPlayer p){
         int s=stage(p),i=s/10;
         if(s<0||s>80||s!=80&&s%10<8)return;
         var l=p.serverLevel();
-        boolean gallery=l.dimension().location().toString().equals("sol:arc"+i);
-        if(!gallery&&(i==8?!l.dimension().location().toString().equals("sol:nhat"):!Routes.same(l,i)))return;
+        if(!Courts.inCourt(p,i))return;
         int x=i==7?1600:0;
-        if(!gallery&&(Math.abs(p.getX()-x)>105||p.getZ()<-192||p.getZ()>(i==8?84:32)))return;
-        if(!gallery&&s==80&&!p.getTags().contains("arc_done8")&&!persistent(p).contains(key(8))&&!p.getTags().contains("seal8")&&!pending.containsKey(s))return;
+        if(!Courts.enrolled(p,i)||owed(l,p.getStringUUID()).get()>0||Courts.survivor(p,i))return;
+        Courts.wipe(p,i);
         pending.remove(s,p.getUUID());
         owed(l,p.getStringUUID()).set(0);
         String k=key(i);
@@ -207,27 +202,24 @@ final class Trial5 {
             Sol.score(p,"td").set(i*10+8);
             Sol.score(p,"dial").set(initial[i]);
         }
-        boolean liveTeam=p.server.getPlayerList().getPlayers().stream().anyMatch(q->q!=p&&Threat.active(q)
-            &&(stage(q)==s||i<8&&stage(q)==10*i+9)
-            &&(q.level().dimension().location().toString().equals("sol:arc"+i)||q.getTags().contains("arc_done"+i)));
-        if(!liveTeam)Sol.cmd(p,"scoreboard players add #run5_"+i+" td 1");
-        else Sol.cmd(p,"scoreboard players set @s retry5 "+(i+1));
-        if(gallery)return;
+        Sol.cmd(p,"scoreboard players add #run5_"+i+" td 1");
+        if(i==2)Sol.cmd(p,"setblock -37 171 -43 packed_ice");
+        if(i==1||i==6)Sol.score(p,"depth97").set(0);
         var box=new AABB(x-105,l.getMinBuildHeight(),-192,x+105,l.getMaxBuildHeight(),i==8?84:32);
-        boolean others=l.players().stream().anyMatch(q->q!=p&&q.isAlive()&&Threat.active(q)&&stage(q)==s&&box.contains(q.position()));
+
         for(Entity e:l.getEntities(p,box,t->true)){
             var tags=e.getTags();
             if(tags.contains("keeper"+i)||tags.contains("keyboss"+i)){
                 persistent(e).remove("in"+p.getUUID());
                 persistent(e).remove("hit"+p.getUUID());
             }
-            if(others)continue;
+
             if(tags.contains("keeper"+i)||tags.contains("keyboss"+i)||tags.contains("cohort"+i)
                 ||tags.contains("lane"+i)||tags.contains("hot"+i)
                 ||tags.contains("sol_trial")&&persistent(e).getInt("stage")==i*10+8
                 ||tags.contains("sol_sentry")&&persistent(e).getInt("trial5")==i+1)e.discard();
         }
-        if(!others&&i<8)Sol.cmd(p,"function sol:device/"+i+"_"+initial[i]);
+        if(i<8)Sol.cmd(p,"function sol:device/"+i+"_"+initial[i]);
         p.sendSystemMessage(Component.literal("§6Phong ấn đã khép. §fGiải lại thử thách để gọi Chủ Điện."));
     }
 }

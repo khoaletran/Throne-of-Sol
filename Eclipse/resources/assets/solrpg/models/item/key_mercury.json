@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/key_mercury"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/key_mercury"}}

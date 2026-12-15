@@ -171,12 +171,7 @@ public class Sol {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent ev) -> {
             if (protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent ev) -> {
-            if (!ev.getPlayer().isCreative() && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent ev) -> {
-            if (!(ev.getEntity() instanceof net.minecraft.world.entity.player.Player pl && pl.isCreative()) && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
+        Builds.install();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate ev) ->
             ev.getAffectedBlocks().removeIf(pos -> protectedAt(ev.getLevel(), pos))
         );

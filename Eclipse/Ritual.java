@@ -84,10 +84,12 @@ final class Ritual {
     }
     static void install(){
         var bus=NeoForge.EVENT_BUS;
-        bus.addListener(Trial5::useWing);
+        Courts.install();
         bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e)->{
-            if(e.getEntity() instanceof Mob m&&m.tickCount%5==0&&m.level() instanceof ServerLevel l&&m.getTags().contains("sol_managed"))
-                Trial5.resonance(m,l);
+            if(e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l&&m.getTags().contains("sol_managed")){
+                Courts.confine(m,l);
+                if(m.tickCount%5==0)Trial5.resonance(m,l);
+            }
         });
         bus.addListener((ServerTickEvent.Post e)->{
             if(e.getServer().getTickCount()%20==0)pending.entrySet().removeIf(entry->{
@@ -122,7 +124,7 @@ final class Ritual {
         });
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,(LivingDeathEvent e)->{
             if(e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l)dead(m,l);
-            if(e.getEntity() instanceof ServerPlayer p&&Sol.ready(p)&&!e.isCanceled())Trial5.death(p);
+            if(e.getEntity() instanceof ServerPlayer p&&Sol.ready(p)&&!e.isCanceled()){Courts.remember(p);Trial5.death(p);}
         });
         bus.addListener((PlayerTickEvent.Post e)->{
             if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%5==0&&Sol.ready(p)&&p.isAlive())tick(p);
@@ -164,7 +166,7 @@ final class Ritual {
             if(!d.hasUUID(slot))continue;
             var mob=l.getEntity(d.getUUID(slot));
             if(mob instanceof Mob u&&u.isAlive()){
-                live++;if(u.distanceToSqr(a)>28*28)u.teleportTo(a.getX()+1,a.getY()+1,a.getZ());
+                live++;if(u.distanceToSqr(a)>40*40)u.teleportTo(a.getX()+1,a.getY()+1,a.getZ());
                 if(u.getTarget()==null)u.setTarget(team.getFirst());
             }else if(mob==null){
                 live++;
@@ -229,9 +231,9 @@ final class Ritual {
         String label=w>=0?"HỘ VỆ GIỮ CHÌA":mini?"KẺ GIỮ ẤN":"CHÚA TỂ";
         Component name=w>=0?Component.literal(Conquest.titles[i]):m.getName();
         for(var q:l.players()){
-            if(q.distanceToSqr(m)>4096)continue;
+            if(q.distanceToSqr(m)>4096&&!(w<0&&Courts.enrolled(q,i)&&Courts.inCourt(q,i)))continue;
             PacketDistributor.sendToPlayer(q,new Sol.Sync("@arrival|"+label+"|"+name.getString()+"|"+(w>=0?names[i]:new String[]{"Sao Thủy","Sao Kim","Sao Hỏa","Sao Mộc","Sao Thổ","Thiên Vương","Hải Vương","Trái Đất","Mặt Trời"}[i])));
-            if(!Threat.active(q)||stage(q)!=step||step==80&&!persistent(q).getBoolean("solar5")||w<0&&q.getTags().contains("seal"+i)==mini)continue;
+            if(!(Threat.active(q)||w<0&&Courts.enrolled(q,i)&&!q.isAlive())||stage(q)!=step||step==80&&!persistent(q).getBoolean("solar5")||w<0&&q.getTags().contains("seal"+i)==mini)continue;
             d.putBoolean("in"+q.getUUID(),true);
         }
         l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.WITHER_SPAWN,net.minecraft.sounds.SoundSource.HOSTILE,.55f,1f);
@@ -247,7 +249,7 @@ final class Ritual {
         if(!d.contains("ritualStep")||d.getBoolean("settled"))return;
         d.putBoolean("settled",true);
         int step=d.getInt("ritualStep");
-        for(String k:d.getAllKeys())if(k.startsWith("in")&&k.length()==38&&d.getBoolean("hit"+k.substring(2)))
+        for(String k:d.getAllKeys())if(k.startsWith("in")&&k.length()==38&&(step%10!=3||d.getBoolean("hit"+k.substring(2))))
             owed(l,k.substring(2)).set(step+(d.getBoolean("minor")?100:0));
     }
     static void tick(ServerPlayer p){
@@ -263,9 +265,9 @@ final class Ritual {
             }
         }
         if(!Threat.active(p)||s<2||s>80)return;
-        if(p.tickCount%20==0&&Trial5.waiting(p,i))return;
+        Courts.tick(p,i,s);
         if(s==80&&l.dimension().location().toString().equals("sol:nhat")){
-            for(int j=0;j<3;j++)if(p.removeTag("sol_sunkey"+j)&&p.blockPosition().closerThan(new BlockPos(4*(j-1),81,58),9))Trial5.sunDial(p,j);
+            for(int j=0;j<3;j++)if(p.removeTag("sol_sunkey"+j)&&p.blockPosition().closerThan(new BlockPos(4*(j-1),81,58),9)&&Courts.powered(p,8,j))Trial5.sunDial(p,j);
         }
         if(s==80)for(int j=0;j<4;j++)if(p.removeTag("sol_echo5_"+j))Trial5.echo(p,j);
         if(p.tickCount%20==0&&s%10==3&&l.dimension()==Level.OVERWORLD&&Sites.anchor(i)!=null&&p.blockPosition().closerThan(Sites.anchor(i),40)){
@@ -302,11 +304,17 @@ final class Ritual {
                 boolean all=true;
                 for(int n=0;n<3;n++)all&=p.getTags().contains(lock(i,true,n));
                 if(!all){say(p,"Giải phóng cả ba bệ trước khi vận hành.");continue;}
-                if(Trial5.operate(p,i,j))continue;
-                var team=group(p,c).stream().filter(q->persistent(q).getInt(Trial5.key(i))>=Trial5.rooms[i].length).toList();
+                if(!Courts.powered(p,i,j))continue;
+                if(i==2&&j==1&&l.getBlockState(new BlockPos(-37,171,-43)).is(net.minecraft.world.level.block.Blocks.PACKED_ICE)){
+                    say(p,"Khoan lấy băng ở giếng trước khi bật bơm");continue;
+                }
+                var team=l.players().stream().filter(q->stage(q)==s&&Courts.enrolled(q,i)&&Courts.inCourt(q,i)).toList();
+                p.removeTag("check6");
                 Sol.cmd(p,"function sol:operate/"+i+"_"+j);
+                boolean check=p.removeTag("check6");
+                Mechanisms.update(p,i,check&&i==3?7:Sol.score(p,"dial").get(),check);
                 for(var q:team)if(q!=p&&stage(q)==s){
-                    if(stage(p)==s+1)Sol.cmd(q,"function sol:unlock"+i);
+                    if(stage(p)==s+1){if(q.isAlive())Sol.cmd(q,"function sol:unlock"+i);else Sol.score(q,"td").set(s+1);}
                     else Sol.score(q,"dial").set(Sol.score(p,"dial").get());
                 }
             }
@@ -314,7 +322,7 @@ final class Ritual {
         if(p.removeTag("sol_begin")){
             if(l.getDifficulty()==net.minecraft.world.Difficulty.PEACEFUL){say(p,"Hãy tắt chế độ Hòa bình.");return;}
             if(s%10!=3&&s%10!=9&&s!=80)return;
-            if(s==80&&(!p.getTags().contains("arc_done8")||!Trial5.sunReady(p)))return;
+            if(s==80&&!Trial5.sunReady(p))return;
             if(pending.putIfAbsent(s,p.getUUID())!=null)return;
             d.putLong("ritualEnd",l.getGameTime()+100);d.putLong("ritualPos",p.blockPosition().asLong());
             d.putString("ritualDim",l.dimension().location().toString());

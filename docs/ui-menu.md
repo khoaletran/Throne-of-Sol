@@ -45,3 +45,6 @@ Khi kiểm tra, thử mở bia có 2, 3 và 4 phong ấn. Đổi kích thước 
 ## V5 · Hai sảnh
 
 halo5.py dựng tám chuông treo, phù điêu mặt sàn và vòm đồng ở Tu Viện và sảnh Mặt Trời lúc sinh mới. EclipseHud.java vẽ tên sảnh với đường viền đồng, chữ ngà và hai vầng khuyết ở gần tâm. Ẩn trong menu, khi tắt HUD hoặc khi GUI nhỏ hơn 420 × 240. Tông đỏ đồng đánh dấu sảnh cuối. Các bệ thử thách dùng actionbar và biểu tượng có thể phân biệt bằng hình dạng.
+
+### Sân chính II 1.1.0 beta
+Dùng chỉ đường @pin của Routes tới bệ chưa mở, máy khoan hoặc trụ Thiên bàn. Khi chưa tiến triển, Courts dùng hạt và dòng hành động sau 30/60/120/180 giây. Giữ trình bày @ritual hiện tại.

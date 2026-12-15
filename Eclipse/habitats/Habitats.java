@@ -31,6 +31,7 @@ public final class Habitats {
     }
     static int planet(ServerLevel l){
         int i=gallery(l);
+        if(l.dimension().location().toString().equals("sol:nhat"))return 8;
         return i>=0?i:worlds.indexOf(l.dimension().location().toString());
     }
     static int ox(int i){return i==7?1600:0;}
@@ -57,7 +58,8 @@ public final class Habitats {
         if(e.getTags().contains("solhab_pending")){pending.add(e);return;}
         if(event.loadedFromDisk()||e.getTags().contains("solhab_done"))return;
         boolean village=e.getTags().contains("tr_guard")&&e.getTags().contains("astra_npc");
-        if(!village&&(!(e instanceof Marker)||!e.getTags().contains("port"+i)||
+        if(i==8){if(village||!e.getTags().contains("sunhub"))return;}
+        else if(!village&&(!(e instanceof Marker)||!e.getTags().contains("port"+i)||
             !e.blockPosition().equals(new BlockPos(ox(i),heights[i]+1,7))))return;
         if(village)data(e).putLong("solhabTown",e.blockPosition().west(2).asLong());
         e.addTag("solhab_pending");pending.add(e);
@@ -72,7 +74,7 @@ public final class Habitats {
             if(!village&&score(l,"#p"+i)!=1)continue;
             it.remove();e.removeTag("solhab_pending");e.addTag("solhab_done");
             if(village)town(l,BlockPos.of(data(e).getLong("solhabTown")),i);
-            else Treasure.place(l,new BlockPos(ox(i),heights[i],0),i);
+            else Treasure.place(l,new BlockPos(ox(i),i==8?80:heights[i],0),i);
         }
         Wildlife.tick(event.getServer());
     }

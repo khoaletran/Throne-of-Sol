@@ -1,7 +1,7 @@
 import json, re, shutil
 from citizens import CITIZENS, TOWNS, export as export_citizens
 
-EXTRA = [(328085,7963363,"create"),(1783038,9480984,"create-refraction-optics"),(1767458,9755483,"locks-neoforked"),(281849,9363728,"pneumaticcraft-repressurized"),(1722410,9037432,"puzzles"), (670011, 8940364, "nether-depths-upgrade"), (360203, 10049671, 'guard-villagers'), (484954, 7526601, 'more-villagers'), (1689768, 10160440, 'mezzconfig'), (238222, 9882346, 'jei'), (60089, 5637846, 'mouse-tweaks'), (583345, 9056575, 'jade-addons'), (250419, 8693034, 'enchantment-descriptions'), (228525, 7606240, 'bookshelf'), (1023259, 6961457, 'prickle'), (252848, 7892954, 'natures-compass'), (491794, 7892943, 'explorers-compass'), (581854, 7418949, 'invmove'), (410811, 8442866, 'ftb-essentials')]
+EXTRA = [(328085,7963363,"create"),(1783038,9480984,"create-refraction-optics"),(281849,9363728,"pneumaticcraft-repressurized"),(1722410,9037432,"puzzles"), (670011, 8940364, "nether-depths-upgrade"), (360203, 10049671, 'guard-villagers'), (484954, 7526601, 'more-villagers'), (1689768, 10160440, 'mezzconfig'), (238222, 9882346, 'jei'), (60089, 5637846, 'mouse-tweaks'), (583345, 9056575, 'jade-addons'), (250419, 8693034, 'enchantment-descriptions'), (228525, 7606240, 'bookshelf'), (1023259, 6961457, 'prickle'), (252848, 7892954, 'natures-compass'), (491794, 7892943, 'explorers-compass'), (581854, 7418949, 'invmove'), (410811, 8442866, 'ftb-essentials')]
 
 def integrate(project, out):
  o=out/'overrides'
@@ -28,7 +28,7 @@ def integrate(project, out):
    core_ready=True
    manifest['files'].append(dict(projectID=core['projectID'],fileID=core['fileID'],required=True))
    html=html.replace('</ul>',f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{core["slug"]}/files/{core["fileID"]}">{core["slug"]}</a></li></ul>')
- assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==(107+(1 if core_ready else 0))
+ assert len({f['projectID'] for f in manifest['files']})==len(manifest['files'])==(106+(1 if core_ready else 0))
  put(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  put(out/'modlist.html',html)
  def fn(n):return o/'config/paxi/datapacks/eclipse/data/sol/function'/(n+'.mcfunction')

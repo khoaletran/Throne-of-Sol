@@ -91,6 +91,8 @@ fn('wild/step',step98)
 for sky in [True,False]:
  mat='stone_bricks' if sky else 'deepslate_bricks'
  form=f"""fill ~-4 ~-3 ~30 ~4 ~-1 ~38 {mat}
+fill ~5 ~-3 ~32 ~9 ~-1 ~36 {mat}
+fill ~5 ~ ~32 ~9 ~4 ~36 air
 fill ~-4 ~ ~30 ~4 ~6 ~38 air
 fill ~-4 ~5 ~30 ~4 ~5 ~38 {mat}
 fill ~-3 ~6 ~31 ~3 ~6 ~37 polished_deepslate_slab

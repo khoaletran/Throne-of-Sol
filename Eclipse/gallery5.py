@@ -66,6 +66,7 @@ def build(dist):
  save('load',[read('load'),'scoreboard objectives add retry5 dummy'])
  tick=read('tick')
 
+ gates=Path(__file__).with_name('resources').joinpath('sol/gates.txt').read_text().splitlines()[1:]
  for i,name in enumerate('mercury venus mars jupiter saturn uranus neptune earth sun'.split()):
   prefix=f'arc{i}';dim=f'sol:{prefix}';stage=min(80,i*10+8)
   (folder/'dimension'/f'{prefix}.json').write_bytes((folder/'dimension/tuvien.json').read_bytes())
@@ -75,7 +76,9 @@ def build(dist):
   original=plan['dimension'];ox=1600 if i==7 else 0
   floor=[80,96,171,86,162,92,96,88,80][i]
   def pos(p):return f'{p[0]+.5} {p[1]} {p[2]+.5}'
-  a,b,c=plan['courtFloorLocal'];landing=f'{a+.5} {b+2} {c+.5}'
+  index,a,b,c,side,yaw=map(int,gates[i].split())
+  assert index==i and abs(side)>=5
+  landing=f'{a+.5} {b+1} {c+.5}'
   # One column at a time. A one-chunk margin allows template neighbour updates.
   name5=f'#arc{i}'; ready=f'if score {name5} bell matches -1'
   dispatch=[]
@@ -102,7 +105,7 @@ def build(dist):
   for j in range(3):
    k=f'touch/ans{i}_{j}'
    save(k,[f'execute if dimension {original} if score @s td matches {stage} unless entity @s[tag=arc_done{i}] run return run function sol:{prefix}/enter',read(k)])
-  save(prefix+'/enter',[f'execute if score @s retry5 matches {i+1} run return 0',f'execute {ready} in {dim} run return run tp @s {landing} 0 0',
+  save(prefix+'/enter',[f'execute if score @s retry5 matches {i+1} run return 0',f'execute {ready} in {dim} run return run tp @s {landing} {yaw} 0',
    'title @s actionbar {"text":"Đang dựng điện. Chạm lại bệ sau ít phút.","color":"gold"}'])
   back=f'execute in {original} run tp @s {ox+.5} {floor+1} -54.5 180 0'
   visit=[f'execute if entity @s[tag=arc_done{i}] run return run {back}']

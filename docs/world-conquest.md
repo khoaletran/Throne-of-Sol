@@ -46,7 +46,7 @@ Mỗi phế tích có **phong cách kiến trúc riêng** và **cơ chế giải
 
 ## Bản thử Conquest · Phân bố và phần thưởng
 Nguồn phân loại là `Eclipse/resources/sol/districts.tsv`. 57 nhóm giữ placement gốc, 36 nhóm lọc xác suất, 24 nhóm giới hạn dimension. Các mốc theo hạng là 400, 600, 900, 1150, 1650 và 2400 khối. Lọc chỉ loại bớt ứng viên hợp lệ. Mod có khoảng cách gốc lớn hơn hoặc ràng buộc biome có thể sinh thưa hơn. Đảo và hầm giữ lưới 1248 để bảo toàn tâm cũ, hạng huyền thoại lặp mỗi hai ô. Các mốc cũ chưa dọn có thể đổi hạng.
-Mỗi cánh có hạng trừ một đợt, lõi có số đợt bằng hạng, mỗi đợt 4–6 quái. Rương Conquest có thêm một lượt chọn vật phẩm theo trọng số. Xem [kế hoạch Anti](ANTI-CONQUEST-QA.md).
+Mỗi cánh có hạng trừ một đợt, lõi có số đợt bằng hạng, mỗi đợt 4–6 quái. Rương Conquest có thêm một lượt chọn vật phẩm theo trọng số. Xem [kế hoạch Anti](qa/ANTI-CONQUEST-QA.md).
 
 
 ## Phong ấn V3 · Bản thử Conquest
@@ -155,3 +155,39 @@ Sites.tick chọn một việc mỗi tick máy chủ cho cả thế giới. Yêu
 * Bệ Tu Viện vẫn cần chìa và lần chạm khởi hành riêng. Rời bán kính 7 block, mất bệ, đổi chiều không gian hoặc chết thì hủy chờ. Trong giao tranh chưa đưa đi.
 * Tại hành tinh, nạp sân II, tìm bộ ba manh mối và ba bệ, kiểm tra bệ khoan Sao Hỏa, lắp truyền động và máy tại chỗ. Khi #trNcourt7 đã có, chuẩn bị phế tích tiếp theo. Sau Trái Đất là sân Mặt Trời, gồm điểm đáp, bốn Vọng âm, trụ cuối và thiên bàn.
 * #v2building, #v2batch, #sliceR, #slicePN và #pN bell lưu đợt đang dựng. Giữ tọa độ khảo sát đã chốt và các cờ công trình cũ. Không thay sol-landscape-v1. Tọa độ #rxN, #rzN và #v2yN không phải quyền mở khóa. Thế giới legacy giữ quy tắc tạo phế tích cũ.
+
+## Balance Test
+
+`balance_pack.py` và `Loadout.java` giới hạn thay trang bị vào lượt sinh NATURAL của bảy loài vanilla. Xác suất 75% ngoài khu bảo vệ. Chia nhóm theo UUID để không cộng dồn xác suất. Đồ cận chiến sắt, kim cương và netherite theo nhóm chương 1–3, 4–6 và 7–9. Overworld tham chiếu TD người gần nhất trong 128 khối. Loại trừ mob đã gắn tag hoặc có tên tùy chỉnh, không cho rơi đồ thay. Không thay đổi loot nhiệm vụ.
+
+Timber dùng rìu, bảo vệ gỗ người chơi đặt, bật hoạt ảnh và để land_blocks ở 0 để tránh tạo gỗ trên đường đi. Profet’s Veinminer thay Simple Vein Miner, cần cúi, tối đa 16 khối và kiểm tra tag c:ores ở điểm bắt đầu. Vùng đệm kiểm tra trước khi kích hoạt là 32 khối cho cây và 16 cho quặng.
+
+## Frontier Test 1.1.5
+
+- Tu Viện giữ dimension và tọa độ gốc. Hàm build/hub đặt 96 mảnh NBT xen giữa lệnh gọi NPC và điều kiện cũ. Võ đài Kael đặt bằng mẫu NBT cùng móng khảo sát theo seed. Xem [quy tắc xuống làng](combat-training.md).
+- Bảy hành tinh từ Sao Thủy tới Hải Vương có thêm trạm Jigsaw sol:frontier/station_0 đến station_6. Mỗi trạm gồm sân và bốn hướng ghép nhà, mỗi hành tinh dùng 12 biến thể. Không thay làng nhiệm vụ.
+- Hầm sol:frontier/vault có phòng trung tâm và bốn hướng ghép thư viện hoặc hầm mộ. Đảo sol:frontier/sky dùng nền đá thu nhỏ dần ở Y 184. Các bộ đặt ngẫu nhiên có spacing lần lượt 48, 36 và 56 chunk. Tránh khu trung tâm ±28 chunk theo bộ lọc DistrictDensity khi Sites hoạt động. Chỉ sinh tự nhiên ở chunk mới, không ghi đè công trình đã lưu.
+- Giữ cơ chế phế tích có chìa, các điện Hộ Vệ, sân Boss và Mặt Trời theo chương. Không rải ngẫu nhiên NPC cốt truyện, trụ phá ấn hoặc phần thưởng nhiệm vụ. Công trình phụ không cấp tiến trình truyện.
+
+
+Sites giảm nhịp dựng nền ưu tiên thấp xuống mỗi 2 tick hoặc 8 tick khi trung bình vượt 40 ms, tạm hoãn khi chiến đấu. Lượt di chuyển đang chờ vẫn được ưu tiên. Cập nhật ghim định hướng mỗi giây.
+
+## Hành tinh và khí hậu Coop
+
+Climate.java dùng cùng đồng hồ game cho thời tiết hiển thị và ánh nắng Awakened. SolarLink thay nguồn nắng tự nhiên trong realAmbient và openSunlight, giữ mức tối thiểu của Personal Sun. Hệ số là lựa chọn cân bằng của bản thử, độc lập với đường kính đĩa. Mái che giảm theo ánh sáng trời tại đầu người chơi. Mưa, bụi và chớp là hiệu ứng cục bộ, không sinh sét gây sát thương.
+
+| Vùng | Đĩa | Mây mục tiêu | Hệ số nắng ngoài trời trước thời tiết |
+|---|---:|---:|---:|
+| Thủy | 3 | 0% | 1 |
+| Kim | Quầng | 96% | 0,49 |
+| Hỏa | 0,65 | 10% | 0,78 |
+| Mộc | 0,2 | 80% | 0,48 |
+| Thổ | 0,1 | 17% | 0,45 |
+| Thiên Vương | 0,05 | 23% | 0,35 |
+| Hải Vương | 0,03 | 87% | 0,28 và bằng 0 dưới Y 88 |
+| Vườn Rễ | Vanilla | 42% | Theo giờ và mưa |
+| Cõi Mặt Trời | Mép quang miện | 0% mây nước | 1 |
+
+Khi giông Sao Mộc, nhân 0,45. Đợt khí hậu khác nhân 0,7. Vườn Rễ chỉ áp dụng quanh đền Trái Đất, giữ chu kỳ thời tiết Overworld. Sao Thủy có các mảng địa hình bạc mới trên sườn tây bắc ở chunk mới. Không sửa khối đã xây.
+
+Các đền Hộ Vệ chưa chốt tọa độ chọn tâm trong vành 1.000–3.000 m tính theo X/Z từ đá dịch chuyển làng Hạ Giới. Hai tâm phải cách nhau từ 1.000 m. Tránh vùng đền Trái Đất 1.100 m, vùng spawn và gốc 840 m. Giữ kiểm tra địa hình, nước, giao công trình và chunk có người ở. Nếu chưa thấy chỗ phù hợp, thử tiếp trong vành. Không di chuyển đền cũ, không thay cờ landscape.

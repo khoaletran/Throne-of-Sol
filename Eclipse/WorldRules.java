@@ -48,7 +48,7 @@ final class WorldRules {
    if(!(p instanceof FakePlayer)&&p.isAlive()&&!p.isCreative()&&!p.isSpectator())count++;
   if(count!=players){
    players=count;
-   int n=Math.clamp(count-1,0,5);
+   int n=mode==2 && Sites.enabled(server)?0:Math.clamp(count-1,0,5);
    score("#astra_n").set(n);
    health=hp[mode]*(1+.34*n);
    damage=dmg[mode]*(1+.10*n);

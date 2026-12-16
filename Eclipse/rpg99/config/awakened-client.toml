@@ -3,5 +3,5 @@ abilityHud = false
 abilityIcon = false
 powerHud = false
 [input]
-quickKeyMode = false
+quickKeyMode = true
 abilityWheel = false

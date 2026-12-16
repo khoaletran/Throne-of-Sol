@@ -22,26 +22,32 @@ final class Threat {
     }
     static void hit(LivingDamageEvent.Pre e){
         var source=e.getSource().getEntity();
+        if(source==null && WorldRules.mode==2 && e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile)
+            source=projectile.getOwner();
         boolean incoming=e.getEntity() instanceof Mob;
         if(!((incoming?e.getEntity():source) instanceof Mob m)
                 || !((incoming?source:e.getEntity()) instanceof ServerPlayer p)
                 || !active(p)||!(m.level() instanceof ServerLevel l)||!Sites.enabled(p.server)
                 ||m.getTags().contains("sol_trainer")||m instanceof TamableAnimal pet&&pet.isTame())return;
+        boolean standard=WorldRules.mode==2;
+        if(standard && !WorldRules.eligible(m))return;
         int w=Conquest.index(m), b=chapter(m);
         boolean story=w>=0||b>=0;
         int i=w>=0?w:b>=0?b:Conquest.realms.indexOf(l.dimension().location().toString());
+        if(standard && i<0 && l.dimension().location().toString().equals("sol:nhat"))i=8;
         if(i<0)return;
         var tags=m.getTags();
-        boolean dungeon=tags.contains("sol_force")||tags.contains("sol_raider");
+        boolean dungeon=tags.contains("sol_force")||tags.contains("sol_raider")
+                ||standard&&(tags.contains("sol_sentry")||MobBalance.cohort(tags));
         var type=BuiltInRegistries.ENTITY_TYPE.getKey(m.getType());
         boolean external=java.util.Set.of("cataclysm","iceandfire","awakened","mowziesmobs","fdbosses","bosses_of_mass_destruction").contains(type.getNamespace());
         if(!story&&!dungeon){
-            if(!(m instanceof Enemy)&&!(external&&m.getTarget()==p))return;
+            if(!(m instanceof Enemy)&&!(external&&m.getTarget()==p)&&!(standard&&m instanceof NeutralMob))return;
             if(m instanceof OwnableEntity own&&own.getOwnerUUID()!=null)return;
         }
-        if(!story&&i==7)i=Math.clamp(Sol.score(p,"td").get()/10,0,7);
+        if(!standard&&!story&&i==7)i=Math.clamp(Sol.score(p,"td").get()/10,0,7);
         var d=persistent(m);
-        boolean boss=story||external&&m.getMaxHealth()>=100;
+        boolean boss=story||(!standard||!dungeon)&&external&&m.getMaxHealth()>=100;
         // Track actual participants, not nearby spectators. Forget stale encounters after a long idle.
         long now=l.getGameTime();
         if(now-d.getLong("solHitTime")>2400&&m.getHealth()>=m.getMaxHealth()){
@@ -52,32 +58,49 @@ final class Threat {
         if(party.size()<12&&p.distanceToSqr(m)<=4096)
             party.putInt(p.getStringUUID(),Math.clamp(Sol.score(p,"rank").get(),1,50));
         d.put("solParty",party);
-        int n=Math.max(1,party.size()),sum=0;
-        for(String id:party.getAllKeys())sum+=party.getInt(id);
-        double avg=sum==0?floor[i]:(double)sum/n;
-        double level=Math.max(d.getDouble("solLevel"),floor[i]+.75*Math.max(0,avg-floor[i]));
-        d.putDouble("solLevel",level);
+        int n=party.size();
+        if(standard && n>1){
+            n=0;
+            for(var member:l.players())
+                if(party.contains(member.getStringUUID()) && active(member) && member.distanceToSqr(m)<=4096)n++;
+        }
+        n=Math.max(1,n);
+        double level=floor[i];
         double group=boss?1+1.05*(n-1):1+.18*(n-1);
         double hp,attack;
-        if(boss){
-            double base=w>=0?guardian[w]:b>=0?planet[b]*(tags.contains("keyboss"+b)?.72:1):m.getMaxHealth()*(1+.035*level);
-            double extra=Math.max(0,level-floor[i]);
-            hp=Math.max(1,base/m.getMaxHealth())*(1+.04*extra)*group;
-            attack=(1.12+.015*extra)*Math.min(1.65,1+.10*(n-1));
+        if(standard){
+            boolean ranked=tags.contains("sol_elite")||tags.contains("sol_chief");
+            var profile=story?MobBalance.story(w,b,w>=0?guardian[w]:planet[b]*(tags.contains("keyboss"+b)?.72:1),m.getMaxHealth())
+                    :MobBalance.mob(i,tags,type.toString(),m.isBaby(),m instanceof NeutralMob,boss);
+            level=profile.level();
+            hp=profile.hp()*group;
+            attack=profile.damage()*MobBalance.partyDamage(n,boss,ranked);
         }else{
-            hp=(1+.07*(level-1))*group;
-            attack=(1+.03*(level-1))*Math.min(1.32,1+.06*(n-1));
-            if(tags.contains("sol_elite")||tags.contains("sol_chief")){
-                int trait=Math.floorMod(m.getUUID().hashCode(),3);
-                if(trait==0&&m.getHealth()<m.getMaxHealth()*.35)attack*=1.22;
-                if(trait==1&&incoming)hp*=1.15;
-                if(trait==2&&incoming&&source!=e.getSource().getDirectEntity())hp*=1.25;
+            int sum=0;
+            for(String id:party.getAllKeys())sum+=party.getInt(id);
+            double avg=sum==0?floor[i]:(double)sum/n;
+            level=Math.max(d.getDouble("solLevel"),floor[i]+.75*Math.max(0,avg-floor[i]));
+            d.putDouble("solLevel",level);
+            if(boss){
+                double base=w>=0?guardian[w]:b>=0?planet[b]*(tags.contains("keyboss"+b)?.72:1):m.getMaxHealth()*(1+.035*level);
+                double extra=Math.max(0,level-floor[i]);
+                hp=Math.max(1,base/m.getMaxHealth())*(1+.04*extra)*group;
+                attack=(1.12+.015*extra)*Math.min(1.65,1+.10*(n-1));
+            }else{
+                hp=(1+.07*(level-1))*group;
+                attack=(1+.03*(level-1))*Math.min(1.32,1+.06*(n-1));
+                if(tags.contains("sol_elite")||tags.contains("sol_chief")){
+                    int trait=Math.floorMod(m.getUUID().hashCode(),3);
+                    if(trait==0&&m.getHealth()<m.getMaxHealth()*.35)attack*=1.22;
+                    if(trait==1&&incoming)hp*=1.15;
+                    if(trait==2&&incoming&&source!=e.getSource().getDirectEntity())hp*=1.25;
+                }
             }
         }
         float raw=e.getNewDamage();
         e.setNewDamage((float)(incoming?raw/hp:raw*attack));
-        if(Boolean.getBoolean("sol.audit")&&incoming)
-            System.out.printf(java.util.Locale.ROOT,"SOL_DMG tick=%d mob=%s id=%s src=%s direct=%s party=%d lv=%.1f raw=%.2f applied=%.2f effectiveHP=%.0f%n",
-                now,type,m.getUUID(),e.getSource().getMsgId(),e.getSource().getDirectEntity()==p?"player":e.getSource().getDirectEntity(),n,level,raw,e.getNewDamage(),hp*m.getMaxHealth());
+        if(Boolean.getBoolean("sol.audit"))
+            System.out.printf(java.util.Locale.ROOT,"SOL_DMG tick=%d target=%s mob=%s id=%s src=%s direct=%s party=%d lv=%.1f raw=%.2f applied=%.2f effectiveHP=%.0f%n",
+                now,incoming?"mob":"player",type,m.getUUID(),e.getSource().getMsgId(),e.getSource().getDirectEntity()==p?"player":e.getSource().getDirectEntity(),n,level,raw,e.getNewDamage(),hp*m.getMaxHealth());
     }
 }

@@ -23,7 +23,7 @@ key_key.epicfight.lock_on_shift_right:key.keyboard.unknown
 key_key.awakened.activate:key.keyboard.c
 key_key.awakened.open_screen:key.keyboard.unknown
 key_key.awakened.open_admin:key.keyboard.unknown
-key_key.awakened.secondary_ability:key.keyboard.unknown
+key_key.awakened.secondary_ability:key.keyboard.g
 key_key.awakened.cycle:key.keyboard.unknown
 key_key.awakened.cycle_back:key.keyboard.unknown
 key_key.awakened.combat_mode:key.keyboard.unknown
@@ -34,6 +34,8 @@ key_key.awakened.slot_2:key.keyboard.unknown
 key_key.awakened.slot_3:key.keyboard.unknown
 key_key.awakened.slot_4:key.keyboard.unknown
 key_key.awakened.slot_5:key.keyboard.unknown
+key_Awakening • Vòng chọn:key.keyboard.tab
+key_key.playerlist:key.keyboard.caps.lock
 key_Bảng nhân vật:key.keyboard.k
 key_key.combat_evolution.execution:key.keyboard.x
 key_key.simplyswords.mainhand_ability:key.keyboard.z
@@ -99,7 +101,7 @@ key_key.entityculling.toggleBoxes:key.keyboard.unknown
 key_key.modernfix.config:key.keyboard.unknown
 key_key.epicfight_curios_compat.open_editor:key.keyboard.unknown
 key_iris.keybind.reload:key.keyboard.unknown
-key_iris.keybind.shaderPackSelection:key.keyboard.unknown
+key_iris.keybind.shaderPackSelection:key.keyboard.f12
 key_iris.keybind.toggleShaders:key.keyboard.unknown
 key_iris.keybind.wireframe:key.keyboard.unknown
 key_key.simplytooltips.cycle_tab:key.keyboard.unknown

@@ -11,8 +11,9 @@
 ## 2. Quy tắc quà tặng & tiến trình (0.9.9)
 - **Khi mới vào world:** Không cấp sẵn đồ hay balo trong túi.
 - **Sau khi nhận Khế ước (`sol:starter_kit`):** Chỉ cấp `16 cooked_beef` + `1 warp_stone` (đá dịch chuyển, hồi chiêu **15 giây**). Vũ khí lấy qua nhiệm vụ chọn vũ khí.
+- **Vũ khí tân thủ** chọn 1 trong 7 tại nhiệm vụ đầu. Lựa chọn cung gọi `sol:starter_bow` để trao 1 Bubbleveil (`simplybows:bubble_bow/bubble_bow`) không nâng cấp và 32 mũi tên cho người nhận. Sáu lựa chọn cũ không nhận tên. Dữ liệu dùng chung nằm trong `Eclipse/starter_bow.py`.
 - **Chính sách Balo:** Chỉ thưởng duy nhất **1 Balo Vàng (`gold_backpack`)** tại Chương 1 (`ch01` `q_a3`, sau khi hạ Kẻ Giữ Chìa và đặt chân tới hành tinh đầu tiên). **Cấm** thêm phần thưởng balo ở các chương khác hoặc ngay từ đầu.
-- **Thưởng XP:** Mọi phần thưởng XP trong FTB Quests dùng lệnh `/solxp @p <số_xp>` để cộng vào **XP RPG của mod The Awakening**, không phát `experience_bottle`.
+- **Thưởng XP bản thử** dùng advancement q1–q81 và enter_sun cho tuyến chính. Ấn cuối dùng `solreward seal8 1103`. FTB phụ dùng `/solreward <ID thưởng> <XP>` theo người nhận, giữ ID cũ. Mỗi khóa chỉ phát một lần trong PlayerPersisted. Lệnh quản trị `/solxp` không nhân thưởng Người.
 
 ## 3. Lưu ý kỹ thuật quan trọng
 - `Eclipse/canon99.py` có xử lý `vow.mcfunction`: tuyệt đối **không ghi đè làm mất lời gọi `sol:starter_kit`** (đã có fallback trong `second.mcfunction` và kiểm tra trong `release99.py`).
@@ -47,3 +48,17 @@ Tám chương đầu chuyển từ `finish/N` sang yêu cầu kiểm tra `check6
 | Mặt Trời | Bốn ký hiệu đúng thứ tự ngược và trục thiên bàn quay qua vạch chuẩn |
 
 SolRPG cấp khí, cấp nước đầu vào, điều khiển động cơ và thúc lúa chín. Máy dùng nguồn quay sáng tạo của Create. Người chơi dùng bệ có sẵn, không cần chế tạo hoặc tiếp nhiên liệu.
+
+
+## 1.1.5 Coop
+
+FTB Quests lưu tiến độ và lượt nhận theo UUID. Gia nhập hoặc rời nhóm không sao chép tiến độ. Khi đăng nhập, hệ thống đọc lại lượt đã nhận của chính người chơi trong nhóm hiện tại. Nhiệm vụ cũ chỉ hoàn thành chung có thể cần làm lại.
+
+Vật phẩm solrpg được trao qua lệnh give sẽ chờ trong PlayerPersisted khi túi đầy. Hệ thống thử giao lại mỗi 20 tick, mỗi lần một chồng. Chìa cùng loại đang chờ chỉ xếp hàng một lần.
+
+
+## Coop hành tinh
+
+Giữ Artifacts 13.2.5. Không thêm Mending hoặc Unbreaking vào thưởng dành riêng cho đồ chiến đấu. Dụng cụ vẫn có thể dùng hai enchant này. Máy chủ có thể cấp bù một lần khi chuyển khỏi Relics bằng serverconfig/sol-artifacts.properties trong từng save. Mỗi dòng là UUID=danh_sách_id_cách_nhau_bằng_dấu_phẩy, bỏ tiền tố artifacts. Cờ PlayerPersisted.solArtifacts13 chống nhận lại, đồ dư chờ trong hộp nhận. Không đóng gói UUID cá nhân.
+
+VeinMiner ưu tiên nhóm sẵn có. Nếu tra cứu không trả nhóm, dùng mã block cho quặng ngoài Minecraft thuộc tag c:ores hoặc có tên theo dạng *_ore, ore_* hoặc ores/*. Giữ điều kiện công cụ, độ bền, cúi và giới hạn 16 khối.

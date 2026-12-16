@@ -85,7 +85,7 @@ def machine_cp():
   for n in mod.namelist():
    if n.endswith('.jar'):
     lib=work/Path(n).name;lib.write_bytes(mod.read(n));cp+=';'+lib.as_posix()
- return cp
+ return cp+';'+ ';'.join(f.as_posix() for f in (root/'__pycache__/xp/mods').glob('*.jar'))
 def templates():
  subprocess.run(['node','.agents/skills/minecraft-builder-skill/scripts/run-build.mjs','Eclipse/drive6.mjs','--out-dir','Eclipse/__pycache__/drive6','--data-version','3955'],check=True)
  subprocess.run(['node','.agents/skills/minecraft-builder-skill/scripts/run-build.mjs','Eclipse/court6.mjs','--out-dir','Eclipse/__pycache__/drive6','--data-version','3955'],check=True)
@@ -99,13 +99,32 @@ def arena_source():
  path=work/'ArenaDraw.java'
  path.write_text('package sol; import java.util.*; import net.minecraft.core.*; import net.minecraft.server.level.*; class ArenaDraw extends ArenaPlan {\n'+draw+'}}',encoding='utf8')
  return path
+def update_xp(z,changes):
+ # The frozen pack already has FTB reward IDs. Keep every unrelated ID intact.
+ for name in z.namelist():
+  if '/ftbquests/quests/chapters/' not in name or not name.endswith('.snbt'):continue
+  chapter=json.loads(changes.get(name,z.read(name)))
+  for quest in chapter['quests']:
+   main=any(re.fullmatch(r'sol:(q[0-9]+|enter_sun)',task.get('advancement','')) for task in quest['tasks'])
+   for reward in list(quest.get('rewards',[])):
+    cmd=reward.get('command','')
+    if not cmd.startswith('/solxp @p '):continue
+    if main:quest['rewards'].remove(reward)
+    else:reward['command']=f"/solreward {reward['id']} {int(cmd.split()[-1])}"
+  changes[name]=json.dumps(chapter,ensure_ascii=False,separators=(',',':')).encode()
+ key=fn+'crown/key8.mcfunction'
+ changes[key]=changes.get(key,z.read(key)).rstrip()+b'\nsolreward seal8 1103\n'
+
 def build():
  work.mkdir(exist_ok=True,parents=True);out.mkdir(exist_ok=True)
  jdk=Path('C:/Program Files/Java/jdk-23/bin')
  templates()
  with ZipFile(base) as z:
   changes=edit_pack(z)
-  for prefix,jar,files in [('sol','solrpg',['Sol','Conquest','Routes','Ritual','Trial5','Courts','Builds','ArenaPlan','Mechanisms','landscape/Sites']),('solhab','sol-habitats',['habitats/'+p.stem for p in (root/'habitats').glob('*.java')])]:
+  update_xp(z,changes)
+  from starter_bow import update_archive
+  update_archive(z,changes)
+  for prefix,jar,files in [('sol','solrpg',['Sol','Gear','Climate','SolarLink','Firmament','PlanetSky','LocalWeather','PersonalClient','PersonalQuests','StoryGive','StoryMail','Panel','RaceForms','RaceVisualLayer','EclipseHud','HubMana','RewardTitle','Balance','WeaponBalance','Loadout','Threat','MobBalance','WorldRules','TrainingGround','Conquest','Routes','Ritual','Trial5','Courts','Builds','ArenaPlan','Mechanisms','landscape/Scenery','landscape/Relief','landscape/Sites']),('solhab','sol-habitats',['habitats/'+p.stem for p in (root/'habitats').glob('*.java')])]:
    key=f'overrides/mods/{jar}.jar'
    source=work/(jar+'.jar');source.write_bytes(z.read(key))
    cp=machine_cp()
@@ -116,6 +135,10 @@ def build():
    subprocess.run([jdk/'javac.exe','@'+str(args),*[root/(f+'.java') for f in files],*([arena_source()] if prefix=='sol' else [])],check=True)
    updates={p.relative_to(classes).as_posix():p.read_bytes() for p in classes.rglob('*.class')}
    if prefix=='sol':
+    with ZipFile(root/'resources/sol/frontier.zip') as extra:
+     updates.update({name:extra.read(name) for name in extra.namelist()})
+    updates['data/sol/structure/kael.nbt']=(root/'resources/sol/kael.nbt').read_bytes()
+    updates['solhub.mixins.json']=(root/'solhub.mixins.json').read_bytes()
     for i in range(9):updates[f'data/sol/structure/court-{i}.nbt']=(root/f'__pycache__/drive6/court-{i}.nbt').read_bytes()
     items=(root/'resources/sol/darkfantasy.tsv').read_text('utf8').splitlines()[1:]
     assert len(items)==110
@@ -140,12 +163,14 @@ def build():
   manifest['files']=[f for f in manifest['files'] if f['projectID']!=1767458]
   changes['modlist.html']=re.sub(rb'<li><a href="[^"]*/locks-neoforked/[^"]*">[^<]*</a></li>',b'',z.read('modlist.html'))
   assert b'locks-neoforked' not in changes['modlist.html']
+  import balance_pack
+  balance_pack.patch(manifest,changes,z)
   changes['manifest.json']=json.dumps(manifest,indent=2,ensure_ascii=False).encode()
   target=out/('Throne-Of-Sol-'+ver+'-LOCAL.zip')
   tmp=target.with_suffix('.tmp')
   with ZipFile(tmp,'w',ZIP_DEFLATED,compresslevel=5) as result:
    for n in z.namelist():
-    if n in changes or n.startswith((src+'function/arc',src+'structure/arc')):continue
+    if n in balance_pack.OLD or n in changes or n.startswith((src+'function/arc',src+'structure/arc')):continue
     result.writestr(n,z.read(n))
    for n,b in changes.items():result.writestr(n,b)
   with ZipFile(tmp) as result:

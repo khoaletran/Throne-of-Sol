@@ -46,7 +46,7 @@ Kael vào thế lấy đà 20 tick trước đòn đánh. Người chơi canh b�
 | 9 | Mặt Trời (`sol:nhat`) | 2 Tầng (Kết thúc) | `mowziesmobs:umvuthi` | `cataclysm:ignis` (Sol-Aureon) | 640 |
 
 ## Bản thử Conquest · Tổ đội
-`Eclipse/Threat.java` điều chỉnh sự kiện sát thương trực tiếp có nguồn Mob hoặc người chơi trong world bật Sites. Cấp hiệu dụng lấy sàn chương cộng 75% phần vượt sàn của trung bình cấp RPG đã ghi nhận, giữ đỉnh trong trận. Đếm tối đa 12 UUID trên mỗi quái trong bán kính 64 khối khi trao đổi sát thương. Reset khi đã hồi đầy và nghỉ hơn 2400 tick. Mỗi thành viên thêm tăng độ bền boss 105% và sát thương 10% (trần bonus nhóm 65%). Quái thường tăng 7% độ bền và 3% sát thương mỗi cấp sau cấp 1. Bật `-Dsol.audit=true` để ghi SOL_DMG tại bước xử lý trước sát thương. Xem [kế hoạch Anti](ANTI-CONQUEST-QA.md).
+`Eclipse/Threat.java` điều chỉnh sự kiện sát thương trực tiếp có nguồn Mob hoặc người chơi trong world bật Sites. Cấp hiệu dụng lấy sàn chương cộng 75% phần vượt sàn của trung bình cấp RPG đã ghi nhận, giữ đỉnh trong trận. Đếm tối đa 12 UUID trên mỗi quái trong bán kính 64 khối khi trao đổi sát thương. Reset khi đã hồi đầy và nghỉ hơn 2400 tick. Mỗi thành viên thêm tăng độ bền boss 105% và sát thương 10% (trần bonus nhóm 65%). Quái thường tăng 7% độ bền và 3% sát thương mỗi cấp sau cấp 1. Bật `-Dsol.audit=true` để ghi SOL_DMG tại bước xử lý trước sát thương. Xem [kế hoạch Anti](qa/ANTI-CONQUEST-QA.md).
 
 
 ## Điều kiện Epic Fight và triệu hồi V3
@@ -71,3 +71,58 @@ Courts.java giới hạn Hộ Vệ theo kích thước phế tích, boss và K�
 ## Võ đài 1.1.2
 
 ArenaPlan dựng trước võ đài từ tọa độ làng Hạ Giới. Lưu tâm #arenaX/Y/Z và con trỏ #arenaStep, khoảng 600 thao tác mỗi đợt, kết thúc trọn cột móng. Chỉ công bố #tr_kael_built sau khi xong. Không thay lớp chiến đấu TrainingGround đã phát hành. Không tự trao Ấn khi dựng xong.
+
+## Balance Test
+
+`Threat.hit` dùng cấp sàn khu vực cho trận Tiêu chuẩn (mode 2) có một người tham gia. Giữ hệ số co-op và các độ khó khác. Trong `TrainingGround`, Người Lùn giảm thêm 10/18/25% chi phí đỡ sau hệ số chung. Kích hoạt Thuận Phong bằng sự kiện né đòn Epic Fight, Bền Bỉ Phường Đúc bằng parry. Không đổi phím R hay điều kiện cổng. Nội tại và thời gian hồi còn lại ở `Balance.java` và `Sol.java`.
+
+## Hệ số vũ khí Balance Test
+
+WeaponBalance.java áp dụng trước giáp. Sát thương gốc lấy trung điểm theo kiếm cùng vật liệu. Không suy đoán cấp vật liệu của đồ độc nhất. Đinh ba đâm dùng mốc kiếm kim cương. Công gốc mỗi điểm là 0,4.
+
+| Nhóm | Gốc | Hệ số Công |
+|---|---:|---:|
+| Dao găm | 60% | 0,45 |
+| Song kiếm | 60% mỗi nhát | 0,35 mỗi nhát |
+| Kiếm | 100% | 1 |
+| Trường kiếm | 115% | 1,10 |
+| Đại kiếm | 147,5% | 1,30 |
+| Katana | 90% | 0,75 |
+| Tachi | 110% | 1 |
+| Rìu một tay | 115% | 1,05 |
+| Thương | 95% | 0,90 |
+| Đinh ba | 100% khi đâm | 0,95 đâm hoặc 0,75 ném |
+| Cung | Theo cung | 0,85 khi kéo đầy |
+
+Song kiếm gồm twinblade, dual_sword hoặc hai tay cầm kiếm nhẹ, dao găm hay katana. Kỹ năng Epic Fight vốn dùng Stamina tốn thêm 15%. Không thêm chi phí cho động tác miễn phí. Cung ghi Công khi bắn, chia đều các tên chung lượt nhả dây. Cung không phát sự kiện nhả dây dùng vận tốc hoặc cờ chí mạng để ước tính và nhóm theo tick. Nhịp đánh, tầm và phá thế phụ thuộc bộ động tác hiện có.
+
+## 1.1.4 Mob Balance
+
+Ở Tiêu chuẩn trong world bật Sites, [bảng Mob Balance](plans/KE-HOACH-MOB-TIEU-CHUAN.md) thay thế công thức tăng theo cấp và số người online mô tả ở trên. Trái Đất tự nhiên giữ cấp 1, HP hiệu dụng ×1 và sát thương thường ×0,65. Quân canh dùng chương của đợt triệu hồi. Threat áp dụng một hệ số cho mỗi nguồn và chỉ tính tổ đội đã giao chiến ở gần. Ba độ khó còn lại giữ công thức cũ. Bật -Dsol.audit=true để xem SOL_DMG theo cả hai chiều, target=player là sát thương nhận bởi người chơi.
+
+## Chọn nền Kael trong Mob Balance
+
+ArenaPlan giữ kiểm tra chunk đã có người ở trên 100 tick trong vùng ±22 khối quanh tâm. Chỉ loại block entity trong vùng này từ Y−24 đến Y+32 để công trình sâu dưới đất không chặn toàn bộ lượt tìm. Giữ tâm và con trỏ khi đang dựng. Ở bước td=1, Routes ẩn ghim Kael khi sân chưa sẵn sàng và hiển thị trạng thái tìm nền hoặc tiến độ mỗi 5 giây. Khi hoàn tất, báo tọa độ và bật chỉ đường. Kael xuất hiện khi tới gần trong phạm vi 96 khối.
+
+## Frontier Test 1.1.5
+
+Khi Sites hoạt động và người chơi đã chọn chế độ, Routes tìm làng từ Tu Viện ở bước 0–1. Khi có mốc làng, Sites ưu tiên dựng sân trước phế tích nền. Chọn trong khoảng 300–500 khối, sau 12 lần tìm chưa được sẽ mở rộng dần tới 1.100 khối. Nếu không có nền an toàn, tiếp tục tìm. Hệ thống giữ mốc làng đã chọn.
+
+Mẫu kael.nbt có 21.363 ô và 13.700 thao tác móng. Đặt tối đa 1.200 bước khi tick trung bình dưới 35 ms, còn lại 600, kết thúc hết cột móng. Giữ định dạng cũ khi #arenaStep đã chạy mà chưa gắn #arenaFormat. Không đụng sân đã hoàn tất. Chỉ báo sẵn sàng sau khi có Waystone ở cổng sân. Kael được gọi ở gần sân theo cơ chế cũ.
+
+Nút xuống làng và nhảy khỏi Tu Viện chờ sân xong rồi tự chuyển nếu còn ở Tu Viện và đã ra khỏi giao tranh. Yêu cầu chờ chỉ tồn tại trong phiên chơi. Waystone chặn thao tác sớm từ Tu Viện về Trái Đất, người chơi chọn lại khi sân xong. Không tự trao Ấn hoặc hoàn thành nhiệm vụ.
+
+
+## 1.1.5 Coop
+
+Khi kéo cung ở góc nhìn thứ nhất trong chế độ R, Minecraft xử lý hoạt ảnh tay. Bảy cung Simply Bows đã đăng ký có cấu hình cung cho Epic Fight. Khi triệu hồi Hộ Vệ, thành viên đủ điều kiện ở bước 2 trong phạm vi 64 khối có thể cùng tham gia. Người đã được ghi nhận trong trận đủ điều kiện nhận chìa dù không trực tiếp gây sát thương.
+
+Máy chủ chặn đánh trực tiếp và sát thương có thể truy về người chơi khác cùng đội FTB, kể cả tên, phép và thú nuôi có chủ. Kiểm tra thành viên ngay khi nhận đòn. Rời đội sẽ mất bảo vệ. Quy tắc này giữ nguyên tự sát thương, sát thương môi trường và PvP ngoài đội.
+
+
+Ở bước 8 của tám hành tinh và tại Mặt Trời, hai bệ ngoài tìm sàn nối liền cách tâm ít nhất 16 khối. Di chuyển nhãn và vùng tương tác, hiển thị khối vàng ảo, giữ nguyên khối xây và máy truyền động cũ. Nếu thiếu sàn hoặc đang có đợt lính tại bệ, giữ vị trí cũ. Cộng hưởng của boss keeper đổi hướng 135° mỗi chu kỳ, thử bán kính từ 17 về 5 khối.
+
+
+## Coop hành tinh
+
+Gear kiểm tra loại item, tag và khả năng NeoForge ở hurtAndBreak. Chặn độ bền cho vũ khí chuyên chiến đấu, giáp, khiên. Cúp, xẻng, cuốc, kéo và dụng cụ vẫn hao bình thường. Rìu chỉ được miễn khi thực hiện hurtEnemy hoặc postHurtEnemy. Timber vẫn gọi đường dùng công cụ. Những mod tự ghi Damage ngoài đường chuẩn cần thử riêng.

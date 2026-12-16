@@ -133,6 +133,26 @@ final class Routes {
   return null;
  }
  static BlockPos destination;
+ static final Map<ServerPlayer,Boolean> pendingKael=new WeakHashMap<>();
+ static boolean preparing(ServerPlayer p){
+  return Sites.enabled(p.server)&&val(p,"td")<=1&&TrainingGround.arenaPos()==null;
+ }
+ static String kaelStatus(){
+  var plan=ArenaPlan.plan;
+  if(destination==null)return "Đang tìm Làng Hạ Giới";
+  if(plan==null||plan.steps.isEmpty())return "Đang tìm đất dựng Võ Đài Tro Tàn";
+  return "Đang dựng Võ Đài Tro Tàn • "+Math.min(99,100L*WorldRules.score("#arenaStep").get()/plan.steps.size())+"%";
+ }
+ static boolean waitForKael(ServerPlayer p,boolean drop){
+  if(!preparing(p))return false;
+  if(drop){
+   p.teleportTo(p.serverLevel(),0.5,121,7.5,Set.of(),180f,0f);
+   p.fallDistance=0;
+  }
+  if(p.level().dimension().location().toString().equals("sol:tuvien"))pendingKael.put(p,drop);
+  p.displayClientMessage(Component.literal("§e"+kaelStatus()),true);
+  return true;
+ }
  static long retry;
  static void villageExit(ServerPlayer p){
   var l=p.server.overworld();
@@ -164,7 +184,7 @@ final class Routes {
  }
  static void install(){
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{
-   destination=null;retry=0;checked.clear();villages.clear();
+   pendingKael.clear();destination=null;retry=0;checked.clear();villages.clear();
   });
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e)->{
    if(e.getLevel() instanceof ServerLevel l&&l.dimension()==Level.OVERWORLD){
@@ -200,6 +220,11 @@ final class Routes {
    var c=e.getContext();if(!(c.getEntity() instanceof ServerPlayer p)||WorldRules.mode==0)return;
    var w=c.getTargetWaystone();String dim=w.getDimension().location().toString();
    boolean ok=val(p,"combat")==0&&WaystonesAPI.isWaystoneActivated(p,w);
+   if(ok&&dim.equals("minecraft:overworld")&&p.level().dimension().location().toString().equals("sol:tuvien")&&preparing(p)){
+    e.setCanceled(true);
+    p.displayClientMessage(Component.literal("§e"+kaelStatus()),true);
+    return;
+   }
    if(gates.containsKey(dim))ok=false;
    if(dim.equals("sol:nhat"))ok&=val(p,"td")>=80;
    for(int i=0;i<8;i++)if(dim.equals(dims[i])){
@@ -343,6 +368,7 @@ final class Routes {
   return actors.isEmpty()?fallback:actors.getFirst().blockPosition();
  }
  static void warpToOverworldKael(ServerPlayer p){
+  if(waitForKael(p,false))return;
   villageExit(p);
   var l=p.server.overworld();
   if(destination==null){
@@ -352,9 +378,11 @@ final class Routes {
   p.teleportTo(l,destination.getX()+0.5,destination.getY(),destination.getZ()+2.5,Set.of(),180f,0f);
   p.fallDistance=0;
   if(TrainingGround.arenaPos()!=null)TrainingGround.ensureArena(p,l,destination);
-  p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới! Hãy đi theo chỉ đường tới Võ Đài Tro Tàn (300–500m) gặp Thầy Kael."));
+  if(TrainingGround.arenaPos()==null)p.sendSystemMessage(Component.literal("§eĐã đến Làng Hạ giới. Chỉ đường tới Kael sẽ hiện khi võ đài sẵn sàng."));
+  else p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới! Hãy đi theo chỉ đường tới Võ Đài Tro Tàn gặp Thầy Kael."));
  }
  static void dropFromAbbeyToOverworld(ServerPlayer p){
+  if(waitForKael(p,true))return;
   villageExit(p);
   var l=p.server.overworld();
   if(destination==null){
@@ -383,7 +411,7 @@ final class Routes {
   }
   if(td==1&&same(l,7)){
    var ka=TrainingGround.arenaPos();
-   return marked(p,"kael",ka!=null?ka:destination);
+   return ka==null?null:marked(p,"kael",ka);
   }
   if(td==80&&dim.equals("sol:nhat")){
    for(int k=0;k<4;k++)if((Conquest.persistent(p).getInt(Trial5.key(8))&(1<<k))==0)return marked(p,"s8_"+k,null);
@@ -430,7 +458,7 @@ final class Routes {
   var gate=gates.get(l.dimension().location().toString());
   if(gate!=null){Courts.exitGallery(p,gate.chapter());return;}
   if(p.tickCount%40==0)Sites.shrineGate(p);
-  point(p);
+  if(p.tickCount%20==0)point(p);
   if(p.tickCount%40==0)retirePlaques(p,l);
   if(l.dimension().location().toString().equals("sol:tuvien")&&p.tickCount%20==0&&WorldRules.score("#ready").get()==1){
    if(p.tickCount%40==0)restoreSockets(p,l);
@@ -441,6 +469,16 @@ final class Routes {
    }
   }
   boolean abbey=l.dimension().location().toString().equals("sol:tuvien");
+  if(!abbey||val(p,"td")>1||p.isSpectator())pendingKael.remove(p);
+  if(abbey&&preparing(p)&&!p.isSpectator()){
+   if(destination==null&&p.tickCount%40==0)villageExit(p);
+   if(p.tickCount%60==0)p.displayClientMessage(Component.literal("§e"+kaelStatus()),true);
+  }
+  if(abbey&&pendingKael.containsKey(p)&&!preparing(p)&&val(p,"combat")==0){
+   boolean drop=pendingKael.remove(p);
+   if(drop)dropFromAbbeyToOverworld(p);else warpToOverworldKael(p);
+   return;
+  }
   if(!abbey)p.removeTag("solAbbeyArrival");
   if(abbey&&WorldRules.score("#ready").get()==1&&p.addTag("solAbbeyArrival")){
    int stage=val(p,"td"),planet=stage/10;
@@ -451,7 +489,10 @@ final class Routes {
   }
   if(same(l,7)){
    if(destination==null)villageExit(p);
-   if(destination!=null)if(TrainingGround.arenaPos()!=null)TrainingGround.ensureArena(p,l,destination);
+   if(destination!=null && TrainingGround.arenaPos()!=null)TrainingGround.ensureArena(p,l,destination);
+   else if(Sites.enabled(p.server)&&val(p,"td")==1&&p.tickCount%100==0){
+    p.displayClientMessage(Component.literal("§e"+kaelStatus()),true);
+   }
   }
   int i=val(p,"trail")-1;
   if(i<0||i>7||!same(l,i)||world(i,"built").get()!=1||p.isSpectator())return;

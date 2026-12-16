@@ -40,15 +40,15 @@ public class Panel extends Screen {
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"+15% XP", "+2 HP, +1 Công, +8 Mana, +25% XP", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP, Ý Chí Quang Miện (<30% HP)"},
-        {"-4 HP, +8% Tốc, Rơi chậm (Chịu hất +15%)", "-3 HP, +14% Tốc, +1 Công, +10% Tốc đánh, Nhảy cao", "-2 HP, +18% Tốc, +2 Công, +18% Tốc đánh, +20% Công trên không, Thuận Phong (Né)"},
-        {"Scale 0.85, +2 Giáp, Đào nhanh Y<56 (Tầm -0.6, Chậm 5%)", "Scale 0.85, +4 Giáp, +1.5 Công, +25% Kháng hất", "Scale 0.85, +6 Giáp, +2.5 Công, +40% Kháng hất, +15% Xuyên giáp, Bền Bỉ (Đỡ/Parry)"},
-        {"+2 Giáp, Kháng lạnh (Sợ lửa +35%)", "+4 Giáp, +10 Mana, Đánh làm chậm I (Sợ lửa +25%)", "+5 Giáp, +2 Toughness, +18 Mana, Đánh làm chậm II, Giáp Hàn Sương (Sợ lửa +20%)"},
-        {"Scale 1.06, +3 Giáp, +2 HP, +35% Kháng hất (Chậm 10%)", "Scale 1.12, +5 Giáp, +5 HP, +55% Kháng hất (Chậm 8%)", "Scale 1.18, +7 Giáp, +8 HP, +2 Toughness, +75% Kháng hất, Bức Tường Bazan (Đòn >=6)"},
-        {"Bơi nhanh, +2 HP (Khô cạn chậm 5%, Sợ lửa +20%)", "Bơi cực nhanh, Thở nước, +4 HP, +1.5 Công khi ướt", "Bá chủ biển sâu, +6 HP, +1.5 Công (+2.5 ướt), Hồi Triều (<40% HP)"},
-        {"Scale 1.02, +18 Mana, +12% Cung/Phép (-4 HP, -10% Cận chiến)", "Scale 1.04, +35 Mana, +20% Cung/Phép, +5% Tốc (-3 HP)", "Scale 1.05, +55 Mana, +28% Cung/Phép, +8% Tốc, Hồi Mana x1.5, Mạch Rừng Cổ"},
-        {"Hút máu 6%, Kháng lửa 25% (-2 HP, Nắng -2 Giáp)", "Hút máu 10%, Kháng lửa 45%, +1 Công, Đêm +10% Công (Nắng -1.5 Giáp)", "Hút máu 13%, Kháng lửa 65%, +2 Công, Đêm +15% Công, Khát Máu Nhật Thực (<40% HP)"},
-        {"Scale 1.03, +2 HP, +1 Công, Long Nộ +10% (Nhanh đói, Sợ băng +20%)", "Scale 1.07, +5 HP, +2 Công, Kháng lửa 50%, Long Nộ +18%", "Scale 1.12, +8 HP, +3 Công, +2 Giáp, Miễn lửa, Long Nộ +25%, Huyết Mạch Cổ Long"}
+        {"+2 HP và Stamina, +5% XP, hồi Mana -5%", "+4 HP và Stamina, +8% XP, hồi Mana -5%", "+6 HP và Stamina, +10% XP, hồi Mana -5%, Ý Chí Quang Miện"},
+        {"-4 HP, chạy +8%, giảm rơi 25%, cúi để lướt", "-3 HP, chạy +14%, giảm rơi 50%", "-2 HP, chạy +18%, giảm rơi 65%, Thuận Phong"},
+        {"+1,6 cận chiến, +1 giáp, đỡ -10%, Mana -15%", "+2,8 cận chiến, +2 giáp, đỡ -18%, Mana -15%", "+4 cận chiến, +3 giáp, đỡ -25%, Bền Bỉ Phường Đúc"},
+        {"+2 giáp, kháng băng 30%, lửa +35%", "+3 giáp, kháng băng 45%, lửa +25%, 2 đòn làm chậm", "+4 giáp, kháng băng 60%, lửa +20%, Hàn Sương"},
+        {"+3 HP, +2 giáp, kháng đẩy 25%, chạy -8%", "+6 HP, +4 giáp, kháng đẩy 40%, chạy -7%", "+9 HP, +6 giáp, kháng đẩy 60%, chạy -6%, Bức Tường Bazan"},
+        {"+2 HP, bơi +40%, thở nước, lửa +20%", "+3 HP, bơi +70%, thở nước, lửa +20%", "+4 HP, bơi +100%, lửa +20%, Hồi Triều"},
+        {"-4 HP, Mana +15%, cung +1,2, Ma lực +4%", "-4 HP, Mana +22%, cung +2,4, Ma lực +7%", "-4 HP, Mana +30%, cung +3,6, Ma lực +10%, Mạch Rừng Cổ"},
+        {"-6 HP, hút máu 5%, kháng lửa 35%, nắng -2 giáp", "-6 HP, hút máu 8%, kháng lửa 55%, nắng -2 giáp", "-6 HP, hút máu 10%, kháng lửa 75%, Khát Máu Nhật Thực"},
+        {"+2 HP, đại kiếm +2, kháng lửa 15%, đói +20%", "+4 HP, đại kiếm +4, kháng lửa 30%, đói +20%", "+6 HP, đại kiếm +6, kháng lửa 45%, Huyết Mạch Cổ Long"}
     };
     static KeyMapping key;
     static boolean compact, cameraInit;
@@ -71,7 +71,35 @@ public class Panel extends Screen {
         bus.addListener((RegisterKeyMappingsEvent e) -> {
             key = new KeyMapping("Bảng nhân vật", 75, "Thái Dương");
             e.register(key);
+            e.register(EclipseHud.wheel);
         });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event)->{
+            Screen parent=event.getScreen();
+            if(!(parent instanceof net.minecraft.client.gui.screens.options.OptionsScreen)
+                    ||!net.neoforged.fml.ModList.get().isLoaded("iris"))return;
+            for(int y=5;y+20<=parent.height;y+=22){
+                int x=parent.width-76;
+                boolean free=true;
+                for(var child:event.getListenersList()){
+                    if(child instanceof net.minecraft.client.gui.components.AbstractWidget w && w.visible
+                        && w.getRight()>x && w.getX()<x+70 && w.getBottom()>y && w.getY()<y+20){
+                        free=false;break;
+                    }
+                }
+                if(!free)continue;
+                event.addListener(Button.builder(Component.literal("Shader"),b->{
+                    try{
+                        var screen=Class.forName("net.irisshaders.iris.gui.screen.ShaderPackScreen");
+                        Minecraft.getInstance().setScreen((Screen)screen.getConstructor(Screen.class).newInstance(parent));
+                    }catch(ReflectiveOperationException ex){
+                        b.setMessage(Component.literal("Lỗi Iris"));
+                        System.err.println("Iris shader screen: "+ex);
+                    }
+                }).bounds(x,y,70,20).build());
+                break;
+            }
+        });
+        LocalWeather.install();
         RaceVisualLayer.register(bus);
         // Epic Fight 21.17 uses a fixed player model scale. Apply Minecraft's
         // synced scale (including Awakened Size Changing) to the mesh and layers.
@@ -81,7 +109,6 @@ public class Panel extends Screen {
                 if (scale != 1.0F) event.getPoseStack().scale(scale, scale, scale);
             }
         });
-        NeoForge.EVENT_BUS.addListener(EclipseHud::key);
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
@@ -103,7 +130,7 @@ public class Panel extends Screen {
         if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
         if(data.startsWith("@form|")){
-            var f=data.split("[|]"); forms.put(UUID.fromString(f[1]),new int[]{Integer.parseInt(f[2]),Integer.parseInt(f[3])});return;
+            RaceForms.receive(forms, data);return;
         }
         if(data.startsWith("@team|")){team=data.split("[|]");if(Minecraft.getInstance().screen instanceof Panel h&&h.tab==4)h.rebuildWidgets();return;}
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
@@ -115,6 +142,7 @@ public class Panel extends Screen {
     }
 
     static void client(ClientTickEvent.Post e) {
+        EclipseHud.input(Minecraft.getInstance());
         var m = Minecraft.getInstance();
         if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; NpcScreen.pin=null; forms.clear();team=new String[0]; cameraInit = false; return; }
         if (!cameraInit) { cameraInit = true; m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
@@ -174,7 +202,7 @@ public class Panel extends Screen {
     static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội","Cài đặt"};
     boolean shaderOpen;
     Photon photon;
-    static final String[] labels={"Sinh lực","Sức mạnh","Sức bền","Trí lực","Ma lực"};
+    static final String[] labels={"Máu","Công","Sức bền","Mana","Ma lực"};
     static final int[] colors={0xff79cf83,0xffff9967,0xffb1c4d0,0xff69aaff,0xff66dada,0xffdc9aff};
     static final int[][] icons={{54,127,127,127,62,28,8},{3,7,14,92,56,52,64},{127,127,119,119,54,28,8},{8,8,28,62,62,62,28},{8,28,8,107,8,28,8},{8,12,45,103,119,62,28}};
     int r(){return state[1];}
@@ -219,7 +247,7 @@ public class Panel extends Screen {
                 btn(420,51+23*i,18,"−",draft[i]>0,()->edit(j,-1));
                 btn(442,51+23*i,18,"+",value(i)<limit(i)&&state[5]>used(),()->edit(j,1));
             }
-            btn(159,271,112,confirm?"Dùng 1 mảnh tím":"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
+            btn(159,271,112,confirm?(state[0]>=2&&state[19]==0?"Hoàn miễn phí":"Dùng 1 mảnh tím"):"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
                 if(confirm)send(epoch+",reset,0,0,0,0");confirm=!confirm;rebuildWidgets();
             });
             btn(321,271,52,"Hủy",confirm||used()>0,()->{confirm=false;Arrays.fill(draft,0);rebuildWidgets();});
@@ -314,16 +342,16 @@ public class Panel extends Screen {
         center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
         label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
         center(g,77,200,power==null?"Chưa thức tỉnh":font.plainSubstrByWidth(power.displayName().getString(),120),GOLD);
-        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*2,0xff4fb574);
+        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*.75f,0xff4fb574);
         meter(g,234,"Mana",s.infiniteStamina()?s.staminaMax():s.stamina(),s.awakened()?s.staminaMax():0,draft[3]*Sol.stats[3].perPoint(),0xff508aea);
-        meter(g,253,"Thể lực",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),draft[2],0xffea963b);
+        meter(g,253,"Stamina",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),draft[2]*.5f,0xffea963b);
         meter(g,272,"EXP",s.skillXp(),s.skillXpForNext(),0,0xffe5b857);
     }
     void trainPage(GuiGraphics g,int mx,int my){
         label(g,161,36,"RÈN LUYỆN",GOLD);
         right(g,460,36,"Còn "+(state[5]-used())+" điểm",JADE);
         var p=minecraft.player;
-        String[] desc={"+2 HP • ¼ giáp","+0,25 công","+1 TL • +2% hồi","+2,5 MP • ¼/s","+1,25%"};
+        String[] desc={"+0,75 HP","+"+num(.4*WeaponBalance.held(p).bonus)+" vật lý","+0,5 • hồi +0,5%","+1,25 • +0,05/s","+0,75%"};
         for(int i=0;i<draft.length;i++){
             int y=49+i*23,base=state[Sol.slots[i]];
             cut(g,159,y,304,21,0xff151313);
@@ -333,14 +361,16 @@ public class Panel extends Screen {
             right(g,413,y+3,(draft[i]>0?base+" → ":"")+value(i)+"/"+limit(i),draft[i]>0?JADE:GOLD);
             bar(g,185,y+14,228,base/(double)limit(i),value(i)/(double)limit(i),colors[i]);
         }
-        label(g,162,170,"Hồi thể lực   +"+(15+2*value(2))+"%",JADE);
-        right(g,460,170,"Sức bền   +"+value(2)+" thể lực",GOLD);
+        label(g,162,170,"Hồi Stamina   +"+(15+.5*value(2))+"%",JADE);
+        right(g,460,170,"Sức bền   +"+(.5*value(2))+" Stamina",GOLD);
         line(g,193,"THUỘC TÍNH CHIẾN ĐẤU");
         var s=ClientPowerState.get();
-        double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE),p.getAttributeValue(Attributes.ATTACK_SPEED),
+        var weapon=WeaponBalance.held(p);
+        double amount=.4*weapon.bonus;
+        double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE)+weapon.adjustment(p.getMainHandItem())+state[8]*amount,p.getAttributeValue(Attributes.ATTACK_SPEED),
             s.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
             p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)*100,p.getAttributeValue(Attributes.MOVEMENT_SPEED)*1000};
-        double[] delta={draft[1]*.25,0,draft[4]*1.25,draft[3]*.25*(r()==7&&tier()==3?2:1),draft[0]*.25,0,0,0};
+        double[] delta={draft[1]*amount,0,draft[4]*.75,draft[3]*.05*(r()==1?.95:1),0,0,0,0};
         String[] titles={"Công","Tốc đánh","Ma lực","Hồi Mana","Giáp","Độ cứng giáp","Kháng đẩy","Tốc độ"};
         String[] units={"","/s","%","/s","","","%","%"};
         for(int i=0;i<8;i++){
@@ -351,7 +381,7 @@ public class Panel extends Screen {
             right(g,x+145,y,val,delta[i]>0?JADE:PALE);
         }
         int room=0;for(int i=0;i<draft.length;i++)room+=limit(i)-value(i);
-        String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
+        String help=confirm?(state[0]>=2&&state[19]==0?"Miễn phí lần đầu sau Kael":"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím"):state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn 60 điểm mỗi nhánh": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
         label(g,161,259,help,confirm?GOLD:MUTED);
     }
     record Cost(int essence,boolean upgrade,boolean catalyst,boolean stage,boolean safe,int need){
@@ -540,7 +570,7 @@ public class Panel extends Screen {
         if(lines.size()>7)label(g,445,171,"↕",GOLD);
         label(g,220,181,"Tiêu hao   "+a.costLabel(minecraft.player),JADE);
         label(g,220,197,"Hồi còn   "+num(s.cooldownLeft(skill)/20d)+"s    •    Mastery "+a.unlockLevel(),MUTED);
-        label(g,220,214,"Alt + 1–5 chọn   •   R thi triển",GOLD);
+        label(g,220,214,EclipseHud.wheel.getTranslatedKeyMessage().getString()+" • Giữ để đổi chiêu",GOLD);
         g.drawWordWrap(font,Component.literal(confirm?"Mastery sẽ giảm. Kỹ năng trên mốc mới sẽ bị khóa lại. Xác nhận để tiếp tục.":"Prestige "+s.prestige()+"   •   Cần Mastery "+PrestigeFormula.requiredLevel(s.prestige())+"   •   +4 điểm Awakening, +1 vật lý"),161,237,299,confirm?GOLD:MUTED);
     }
     void passive(GuiGraphics g){
@@ -611,7 +641,7 @@ public class Panel extends Screen {
                     boolean pct=mod.operation()!=net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                     details.add(Component.literal(src+"   "+num(mod.amount()*(pct?100:1))+(pct?"%":"")));
                 }
-            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +1,25% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
+            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +0,75% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
             g.renderComponentTooltip(font,details,mx,my);
         }
     }

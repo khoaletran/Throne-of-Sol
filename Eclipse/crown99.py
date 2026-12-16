@@ -51,7 +51,7 @@ for i,(typ,title,hp,soldier,sky,deep,clue) in enumerate(roster):
  mini_mob=mob99(two_tier[i]) if i in two_tier else old
  # Two-tier planets (Ch.5, 8, 9) require defeating Tier 1 (seal) before summoning Tier 2; others summon the Final Boss directly.
  event(seal,mini_mob,dim,run(context,f'function sol:crown/key{i}'))
- fn(f'crown/key{i}',f'tag @s add seal{i}\n'+tell('Đã phá ấn '+names99[i]+'. Chạm lại bệ để gọi '+title+'.')+'\n'+tell(clue)+'\nplaysound minecraft:block.beacon.activate master @s')
+ fn(f'crown/key{i}',f'tag @s add seal{i}\n'+('solreward seal8 1103\n' if i==8 else '')+tell('Đã phá ấn '+names99[i]+'. Chạm lại bệ để gọi '+title+'.')+'\n'+tell(clue)+'\nplaysound minecraft:block.beacon.activate master @s')
  event(king,kind,dim,run(context+f' if entity @s[tag=seal{i}]',f'function sol:victory{i}'))
  fn(f'victory{i}',get98(f'victory{i}')+f'kill @e[tag={sold},distance=..96]\n')
  entry=f'execute {context} unless entity @e[tag={king}] unless entity @e[tag={seal}] at @e[tag=court{i},limit=1] '

@@ -81,7 +81,7 @@ public class NpcScreen extends Screen {
         boolean abbey=dim.equals("sol:tuvien");
         if(!abbey&&td==0)return "Dùng Waystone về Tu Viện Quang Miện. Gặp Dẫn Đường.";
         if(td==0)return "Gặp Dẫn Đường ở giữa sảnh. Nhấn chuột phải và chọn Lập lời thề. ([K] Nhân vật • [M] Bản đồ)";
-        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới. ([K] • [M])":"Đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Kael ([R] Chiến đấu • [Chuột Phải] Đỡ • [Left Alt] Dash).";
+        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới. ([K] • [M])":"Đi theo chỉ đường tới Võ Đài Tro Tàn gặp Kael ([R] Chiến đấu • [Chuột Phải] Đỡ • [Left Alt] Dash).";
         if(td>=81)return "Tám chiếc chuông đã ngân cùng một nhịp. Gặp Dẫn Đường để đọc lại lời chứng.";
         if(td==80)return dim.equals("sol:nhat")||who==5?"Đọc bốn Vọng Âm trên đường đến đại điện.":"Gặp Dẫn Đường tại Tu Viện để vào đại điện.";
         int i=td/10;

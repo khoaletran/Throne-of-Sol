@@ -8,15 +8,33 @@ import net.minecraft.server.level.ServerPlayer;
 abstract class HubMana {
     @Inject(method="max",at=@At("RETURN"),cancellable=true)
     private static void maxMana(Player p,CallbackInfoReturnable<Float> result){
-        if(p instanceof ServerPlayer sp) result.setReturnValue(result.getReturnValue()+sol.Sol.bonusMana(sp));
+        if(p instanceof ServerPlayer sp) result.setReturnValue(result.getReturnValue()+com.awakenedmod.awakened.core.stamina.StaminaSystem.baseMax()*sol.Sol.manaRate(sp));
     }
     @Inject(method="regenPerSecond",at=@At("RETURN"),cancellable=true)
     private static void regen(Player p,CallbackInfoReturnable<Float> result){
-        if(p instanceof ServerPlayer sp && sol.Sol.bonusMana(sp)==70)result.setReturnValue(result.getReturnValue()*2);
+        if(p instanceof ServerPlayer sp && sol.Sol.race(sp)==1)result.setReturnValue(result.getReturnValue()*.95f);
     }
 }
 @Mixin(targets="com.awakenedmod.awakened.core.skill.SkillSystem",remap=false)
 abstract class HubSkills {
+    // Bound the already multiplied gain before Awakened runs its level-up loop.
+    @Redirect(method="award",at=@At(value="INVOKE",target="Lcom/awakenedmod/awakened/core/skill/SkillSystem;earned(D)D"))
+    private static double limitGain(double raw,ServerPlayer player,double original){
+        double gain=com.awakenedmod.awakened.core.skill.SkillSystem.earned(raw);
+        var data=com.awakenedmod.awakened.core.skill.SkillSystem.data(player);
+        if(data.level()>=60)return 0;
+        double remaining=-data.xp();
+        for(int i=data.level();i<60;i++)
+            remaining+=com.awakenedmod.awakened.core.skill.SkillFormula.xpForNext(i);
+        return Math.max(0,Math.min(gain,remaining));
+    }
+
+    // Only change the notification. The actual three-point budget belongs to Sol.
+    @Redirect(method="onLevelUp",at=@At(value="INVOKE",target="Lcom/awakenedmod/awakened/core/skill/SkillFormula;pointsForLevel(I)I"))
+    private static int displayedPoints(int level){
+        return 3*Math.max(level-1,0);
+    }
+
     @Inject(method="handleAllocate",at=@At("HEAD"),cancellable=true)
     private static void redirect(ServerPlayer p,int stat,int count,CallbackInfo ci){
         if(p.getScoreboard().getObjective("hubVersion")!=null){
@@ -35,7 +53,13 @@ abstract class HubStat {
     }
     @Inject(method="perPoint",at=@At("RETURN"),cancellable=true)
     private void amount(CallbackInfoReturnable<Float> result){
-        result.setReturnValue(result.getReturnValue()/sol.Sol.SUBDIVISIONS);
+        var stat=(com.awakenedmod.awakened.core.skill.Stat)(Object)this;
+        result.setReturnValue(switch(stat){
+            case MAX_STAMINA -> 1.25f;
+            case STAMINA_REGEN -> .05f;
+            case ABILITY_POWER -> .0025f;
+            default -> result.getReturnValue()/sol.Sol.SUBDIVISIONS;
+        });
     }
 }
 
@@ -61,5 +85,25 @@ abstract class AbbeyLogin {
         var data=new net.minecraft.nbt.CompoundTag();
         data.putString("Dimension","sol:tuvien");
         cb.setReturnValue(java.util.Optional.of(data));
+    }
+}
+
+@Mixin(Player.class)
+abstract class DragonHunger {
+    @ModifyVariable(method="causeFoodExhaustion",at=@At("HEAD"),argsOnly=true)
+    private float dragonCost(float cost){
+        return (Object)this instanceof ServerPlayer p&&cost>0&&sol.Sol.race(p)==9?cost*1.2f:cost;
+    }
+}
+
+// FTB's legacy SNBT migration drops inline titles for command rewards.
+@Mixin(targets="dev.ftb.mods.ftbquests.quest.reward.CommandReward",remap=false)
+abstract class SolRewardTitle {
+    @org.spongepowered.asm.mixin.Shadow private String command;
+
+    @Inject(method="getAltTitle()Lnet/minecraft/network/chat/MutableComponent;",at=@At("HEAD"),cancellable=true)
+    private void solRewardName(CallbackInfoReturnable<net.minecraft.network.chat.MutableComponent> result){
+        String title=sol.RewardTitle.label(command);
+        if(title!=null)result.setReturnValue(net.minecraft.network.chat.Component.literal(title));
     }
 }

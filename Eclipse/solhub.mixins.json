@@ -1,1 +1,33 @@
-{"required":true,"minVersion":"0.8","package":"sol.mixin","compatibilityLevel":"JAVA_21","mixins":["HubMana","HubSkills","HubStat","AbbeyLogin","PlanetSurface","DistrictDensity"],"injectors":{"defaultRequire":1}}
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "sol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "HubMana",
+    "HubSkills",
+    "SolRewardTitle",
+    "DragonHunger",
+    "HubStat",
+    "AbbeyLogin",
+    "PlanetSurface",
+    "DistrictDensity",
+    "PersonalQuests",
+    "PersonalLogin",
+    "PersonalMembers",
+    "PersonalInventory",
+    "StoryGive",
+    "Gear",
+    "OreGroups",
+    "SolarLink"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "PersonalClient",
+    "BowHands",
+    "Firmament",
+    "PlanetClouds"
+  ]
+}

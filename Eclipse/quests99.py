@@ -152,12 +152,13 @@ def build_rewards(rewards):
             out.append(mk_choice_reward(c))
         elif it == 'experience_bottle':
             xp_amt = int(c) * 25
+            reward_id = next_id()
             out.append({
-                'id': next_id(),
+                'id': reward_id,
                 'type': 'command',
                 'title': f'+{xp_amt} RPG EXP',
                 'icon': {'id': 'minecraft:experience_bottle'},
-                'command': f'/solxp @p {xp_amt}',
+                'command': f'/solreward {reward_id} {xp_amt}',
                 'silent': True,
                 'elevate_perms': True,
             })
@@ -191,6 +192,9 @@ def mk_quest(adv_name, title, desc_lines, icon_id, x, y, rewards, deps=(), shape
         }],
         'rewards': build_rewards(rewards)
     }
+    # Consume the original IDs before filtering so later quests keep their save keys.
+    if (adv_name.startswith('q') and adv_name[1:].isdigit()) or adv_name == 'enter_sun':
+        q['rewards'] = [r for r in q['rewards'] if not r.get('command', '').startswith('/solreward ')]
     if shape:
         q['shape'] = shape
     return q
@@ -249,6 +253,9 @@ STARTER_TABLE_INT = int(STARTER_TABLE_HEX, 16)
 DIAMOND_TABLE_HEX = reg_id('0000000000010002')
 DIAMOND_TABLE_INT = int(DIAMOND_TABLE_HEX, 16)
 
+import starter_bow
+reg_id(starter_bow.REWARD_ID)  # Keep the sequential IDs of all existing rewards.
+fn(starter_bow.FUNCTION, starter_bow.COMMANDS)
 wr(rt_dir / 'starter_weapon.snbt', js({
     'id': STARTER_TABLE_HEX,
     'title': 'Chọn Vũ Khí Khởi Đầu',
@@ -266,7 +273,7 @@ wr(rt_dir / 'starter_weapon.snbt', js({
             'epicfight:iron_dagger',
             'epicfight:uchigatana',
         ]
-    ]
+    ] + [starter_bow.reward()]
 }))
 
 wr(rt_dir / 'diamond_weapon.snbt', js({
@@ -389,7 +396,7 @@ write_chapter(
             'q2', 'Giữ Thế Cùng Kael',
             [
                 'Dùng Đá Dịch Chuyển (Warp Stone) hoặc Waystone Tu Viện để xuống Làng Hạ giới tại Overworld.',
-                'Từ Làng Hạ giới, đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Thầy Kael để tập Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử.',
+                'Từ Làng Hạ giới, đi theo chỉ đường tới Võ Đài Tro Tàn gặp Thầy Kael để tập Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử.',
                 'Hoàn tất huấn luyện để nhận Ấn Sao Thủy.'
             ],
             'epicfight:iron_tachi', 7.5, 0.0,

@@ -95,7 +95,7 @@ final class Trial5 {
         var d=persistent(p);int mask=d.getInt(key(8));
         if(mask==15){
             if(d.getBoolean("solar5"))return true;
-            hud(p,"Hồi chuông","Ba bệ ở X 0 · Z 58");
+            hud(p,"Hồi chuông","Tìm hai bệ bên và bệ giữa");
             return false;
         }
         int j=Integer.numberOfTrailingZeros(15^mask);
@@ -169,8 +169,18 @@ final class Trial5 {
         if(!d.contains("v5origin"))d.putLong("v5origin",m.blockPosition().asLong());
         int t=m.tickCount%360;
         if(t<120||t>300||d.getLong("v5until")>l.getGameTime())return;
-        double angle=(i+m.tickCount/360)*Math.PI/4;
-        var c=BlockPos.of(d.getLong("v5origin")).offset((int)Math.round(9*Math.cos(angle)),0,(int)Math.round(9*Math.sin(angle)));
+        int round=m.tickCount/360;
+        if(!d.contains("ringPos")||d.getInt("ringRound")!=round){
+            var origin=BlockPos.of(d.getLong("v5origin"));
+            var point=origin;
+            outer:for(int radius:new int[]{17,14,11,8,5})for(int turn:new int[]{0,1,-1,2,-2,3,-3,4}){
+                double angle=(i+round*3+turn)*Math.PI/4;
+                var at=origin.offset((int)Math.round(radius*Math.cos(angle)),0,(int)Math.round(radius*Math.sin(angle)));
+                if(Courts.walkable(l,at)&&Courts.inside(m,at.getCenter())){point=at;break outer;}
+            }
+            d.putLong("ringPos",point.asLong());d.putInt("ringRound",round);
+        }
+        var c=BlockPos.of(d.getLong("ringPos"));
         for(int a=0;a<12;a++)l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,c.getX()+.5+2*Math.cos(a*Math.PI/6),c.getY()+.35,c.getZ()+.5+2*Math.sin(a*Math.PI/6),1,0,.1,0,0);
         for(var q:l.players())if(Threat.active(q)&&d.getBoolean("in"+q.getUUID())&&q.blockPosition().closerThan(c,3)){
             d.putLong("v5until",l.getGameTime()+200);

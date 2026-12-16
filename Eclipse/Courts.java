@@ -143,12 +143,74 @@ final class Courts {
     static void exitGallery(ServerPlayer p,int i){
         Sol.cmd(p,"execute in "+(i==8?"sol:nhat":Routes.dims[i])+" run tp @s "+(x(i)+.5)+" "+ground(i)+" "+(i==8?66.5:-54.5)+" 180 0");
     }
+    static BlockPos base(int i,int j){
+        return new BlockPos(x(i)+(j-1)*(i==8?4:10),ground(i),i==8?58:-59);
+    }
+    static Interaction dial(ServerLevel l,int i,int j){
+        String tag=i==8?"sunkey"+j:"ans"+i+"_"+j;
+        var hits=l.getEntitiesOfClass(Interaction.class,new AABB(base(i,1)).inflate(34,8,34),e->e.getTags().contains(tag));
+        return hits.isEmpty()?null:hits.getFirst();
+    }
+    static BlockPos station(ServerLevel l,int i,int j){
+        var e=dial(l,i,j);
+        return e==null?base(i,j):e.blockPosition();
+    }
+    static boolean walkable(ServerLevel l,BlockPos b){
+        if(!l.hasChunkAt(b)||!l.isEmptyBlock(b)||!l.isEmptyBlock(b.above()))return false;
+        var floor=l.getBlockState(b.below());
+        return floor.getFluidState().isEmpty()&&floor.isFaceSturdy(l,b.below(),Direction.UP)
+            &&!floor.is(Blocks.MAGMA_BLOCK)&&!floor.is(Blocks.CAMPFIRE)&&!floor.is(Blocks.SOUL_CAMPFIRE);
+    }
+    // Search only connected floor in already loaded chunks, once per outer station.
+    static BlockPos route(ServerLevel l,int i,int j){
+        var start=base(i,j);var mid=base(i,1);
+        int side=j-1;
+        var goal=mid.offset(side*(20+i%4*2),0,(i%2==0?1:-1)*side*(10+i%3*3));
+        if(i==8)goal=mid.offset(side*12,0,side<0?-24:16);
+        var queue=new ArrayDeque<BlockPos>();queue.add(start);
+        var seen=new HashSet<BlockPos>();seen.add(start);
+        BlockPos best=start;
+        double cost=Double.MAX_VALUE;
+        while(!queue.isEmpty()&&seen.size()<3400){
+            var b=queue.remove();
+            for(var dir:Direction.Plane.HORIZONTAL){
+                var n=b.relative(dir);
+                int dx=(n.getX()-mid.getX())*side,dz=n.getZ()-mid.getZ();
+                if(dx<1||dx>30||Math.abs(dz)>28||!seen.add(n)||!walkable(l,n))continue;
+                queue.add(n);
+                if(dx<(i==8?2:13)||n.distSqr(mid)<256||n.distSqr(goal)>=cost||!l.isEmptyBlock(n.above(2)))continue;
+                if(!walkable(l,n.east())||!walkable(l,n.west())||!walkable(l,n.north())||!walkable(l,n.south()))continue;
+                best=n;cost=n.distSqr(goal);
+                if(cost==0)return best;
+            }
+        }
+        return best;
+    }
+    static void spread(ServerPlayer p,int i,int j){
+        var l=p.serverLevel();var from=base(i,j);
+        var e=dial(l,i,j);
+        if(e==null||!e.blockPosition().equals(from)||e.getTags().contains("sol_spread"))return;
+        if(!l.getEntitiesOfClass(Marker.class,new AABB(from).inflate(4),a->a.getTags().contains(lock(i,true,j))).isEmpty())return;
+        var labels=l.getEntitiesOfClass(Display.TextDisplay.class,new AABB(from).inflate(.65,2,.65),
+            a->Math.abs(a.getY()-e.getY()-1.6)<.2);
+        if(labels.size()!=1)return;
+        var to=route(l,i,j);
+        if(to.equals(from))return;
+        var label=labels.getFirst();
+        e.teleportTo(to.getX()+.5,to.getY(),to.getZ()+.5);
+        label.teleportTo(e.getX(),e.getY()+1.6,e.getZ());
+        e.addTag("sol_spread");
+        Sol.cmd(p,"summon minecraft:block_display "+to.getX()+" "+to.getY()+" "+to.getZ()+" {Tags:[\"sol_dial_view\"],block_state:{Name:\"minecraft:gold_block\"}}");
+    }
     static void tick(ServerPlayer p,int i,int s){
         if(!inCourt(p,i))return;
         if(i==8&&p.tickCount%100==0&&p.getZ()>28)Routes.pavilion(p.serverLevel(),new BlockPos(8,81,66),"Cổng • Mặt Trời");
         if(i!=8&&s%10<8)return;
         Mechanisms.tick(p,i,s);
         boolean first=p.addTag("court6_"+i);
+        if((first||p.tickCount%100==0)&&(i==8||s%10==8)&&p.blockPosition().closerThan(base(i,1),44)){
+            spread(p,i,0);spread(p,i,2);
+        }
         if((first||p.tickCount%40==0)&&(i==8||s%10==8))drives(p,i);
         if(i==6&&s==68&&Math.abs(p.getZ()+59)<20&&p.tickCount%20==0){
             var board=p.getScoreboard();var info=board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#gust"),board.getObjective("bell"));

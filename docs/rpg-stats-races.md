@@ -24,3 +24,23 @@
 ## 4. Lệnh quản trị RPG
 - `/solxp <targets> <amount>`: Cộng thẳng RPG EXP của *The Awakening*.
 - `/sol race <set|reset> ...`, `/sol tier ...`, `/sol xp ...`, `/sol level ...`, `/sol essence ...`, `/sol upgrade ...`, `/sol stage ...`, `/sol tp <abbey|village|arena>`, `/sol arena rebuild`, `/sol status`.
+
+## XP chiến dịch bản thử
+
+- Xem [ngân sách XP](plans/KE-HOACH-CAN-BANG-THRONE-OF-SOL.md). Cấp dựa trên Awakened, không nâng theo TD hay đếm thư phụ. Giữ cấp cũ, cộng 3 điểm mỗi cấp mới. HubSkills chặn phần XP vượt cấp 60 trong award sau hệ số máy chủ.
+- Người nhận thêm 5/8/10% cho thưởng Sol, không tăng XP vanilla. XP nội bộ từ các mod khác giữ công thức riêng.
+- Mob dùng cấp vùng Threat.floor, Hạ Giới cấp 1. Overworld dùng vùng khởi đầu trước TD 2, sau đó dùng chương hiện tại, tối đa Trái Đất. Tạm phân hạng theo HP tối đa tại 30, 50, 100. sol_force ít nhất hạng mạnh, sol_raider ít nhất tinh anh.
+- Chỉ người hạ nhận XP mob. Spawner và trial spawner nhân 0,3. Dùng nguồn FinalizeSpawnEvent và chủ sở hữu để loại mob triệu hồi. Mob cũ thiếu dữ liệu nguồn được tính như tự nhiên.
+
+## Bản Balance Test
+
+Công thức ở `Sol.apply`, `HubMana.java`, `Balance.java` và phần xem trước trong `Panel.java`. Nhân vật dùng 3 điểm mỗi cấp, trần 60 mỗi nhánh. Mỗi điểm cho 0,75 HP, 0,40 Công, 0,5 Stamina kèm 0,5% hồi, 1,25 Mana kèm 0,05/s hoặc 0,75 điểm % Ma lực. Máu do Sol quản lý, điểm HP Awakened được đặt về 0 để tránh cộng hai lần. Mỗi đơn vị Ma lực nội bộ ứng với 0,25 điểm %. Stamina cơ bản là 25 cộng thưởng tộc và điểm. Giữ 15% hồi nền của pack.
+
+Khi chuyển hubVersion 3 sang 4, trả lại tổng điểm đã cộng đúng một lần. Cấp và XP cũ được giữ. Sau Kael (TD ≥ 2) có một lần hoàn điểm miễn phí khi ngoài giao tranh, sau đó mỗi lần tốn một mảnh thạch anh tím. Không dùng bản thử trên save chính chưa sao lưu.
+
+Chỉ số chín tộc theo kế hoạch trong docs/plans/KE-HOACH-CAN-BANG-THRONE-OF-SOL.md. Điểu cúi khi rơi để lướt ngắn, ngưỡng giáp nặng thử nghiệm là 15. Mạch Rừng Cổ nhận biết đòn phép qua nguồn sát thương và Mana giảm trong 40 tick gần nhất. Hút máu và thưởng Công cho nhóm tên cùng đích dùng tick làm ranh giới lượt đánh. Cần xác minh riêng các đòn lai và kỹ năng nhiều nhịp.
+
+
+## 1.1.5 Coop
+
+Tăng 35% sát thương phép trực tiếp được nhận diện trong Balance.spell khi người chơi đánh quái thù địch. Không áp dụng cho PvP. Các nguồn này không cộng thêm hệ số vật lý.

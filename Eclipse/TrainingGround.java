@@ -105,11 +105,15 @@ final class TrainingGround {
         },-1);
         EpicFightEventHooks.Player.CONSUME_SKILL.registerContextAwareEvent((ev,ctx)->{
             if(ev.getResourceType()!=yesman.epicfight.skill.Skill.Resource.STAMINA)return;
+            if(ev.getAmount()>0 && ev.getEntityPatch().getOriginal() instanceof ServerPlayer user && WeaponBalance.held(user)==WeaponBalance.DUAL)ev.setAmount(ev.getAmount()*1.15f);
             if(ev.getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill)ev.setAmount(ev.getAmount()*.9f);
             else if(ev.getSkill() instanceof yesman.epicfight.skill.guard.GuardSkill){
                 if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer p && ev.getAmount()>0)
                     guards.put(p,new GuardCost(p.tickCount,ev.getAmount()));
-                ev.setAmount(ev.getAmount()*.85f);
+                float cost=.85f;
+                if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer p&&Sol.race(p)==3)
+                    cost*=switch(Sol.tier(p,3)){case 1->.90f;case 2->.82f;default->.75f;};
+                ev.setAmount(ev.getAmount()*cost);
             }
         },0);
     }

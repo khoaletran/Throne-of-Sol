@@ -37,6 +37,7 @@ public final class Conquest {
         }catch(java.io.IOException ex){throw new ExceptionInInitializerError(ex);}
     }
     public static boolean keep(String key,net.minecraft.world.level.chunk.ChunkGeneratorStructureState state,int x,int z){
+        if(key.startsWith("sol:frontier/") && Math.abs(x)<=28 && Math.abs(z)<=28)return false;
         var spec=density.get(key);
         if(spec==null||spec.policy.equals("native"))return true;
         String dim=dimensions.get(state);
@@ -164,13 +165,17 @@ public final class Conquest {
         mob.addTag("sol_force");
         mob.setTarget(target);
         if(tier>0){
-            var hp=mob.getAttribute(Attributes.MAX_HEALTH);
-            if(hp!=null){
-                hp.setBaseValue(Math.min(400,hp.getBaseValue()*(tier==1?1.6:2.4)+tier*8));
-                mob.setHealth(mob.getMaxHealth());
+            if(WorldRules.mode==2 && Sites.enabled(l.getServer())){
+                mob.addTag("sol_base_stats");
+            }else{
+                var hp=mob.getAttribute(Attributes.MAX_HEALTH);
+                if(hp!=null){
+                    hp.setBaseValue(Math.min(400,hp.getBaseValue()*(tier==1?1.6:2.4)+tier*8));
+                    mob.setHealth(mob.getMaxHealth());
+                }
+                var attack=mob.getAttribute(Attributes.ATTACK_DAMAGE);
+                if(attack!=null)attack.setBaseValue(attack.getBaseValue()+tier);
             }
-            var attack=mob.getAttribute(Attributes.ATTACK_DAMAGE);
-            if(attack!=null)attack.setBaseValue(attack.getBaseValue()+tier);
             mob.setCustomName(Component.literal(tier==1?"§eTinh anh • ":"§6Thủ lĩnh • ").append(mob.getName()));
             mob.addTag(tier==1?"sol_elite":"sol_chief");
         }
@@ -336,7 +341,13 @@ public final class Conquest {
         if(phase!=d.getInt("phase")){
             d.putInt("phase",phase);
             l.sendParticles(particles[i],m.getX(),m.getY()+1,m.getZ(),35,1,.6,1,.12);
-            if(phase>1 && (i==1||i==7))summon(l,BlockPos.containing(center).offset(-4,0,0),ground[i],players.getFirst(),1);
+            if(phase>1 && (i==1||i==7)){
+                var add=summon(l,BlockPos.containing(center).offset(-4,0,0),ground[i],players.getFirst(),1);
+                if(add!=null){
+                    add.addTag("sol_guard_add");
+                    add.addTag("sol_wave_"+i);
+                }
+            }
         }
         if(d.getInt("stun")>0){d.putInt("stun",d.getInt("stun")-1);return;}
         int clock=d.getInt("clock")+1;

@@ -82,6 +82,13 @@ final class Ritual {
         if(e instanceof net.minecraft.world.entity.projectile.Projectile a&&a.getOwner() instanceof ServerPlayer p)return p;
         return null;
     }
+    static boolean friendly(ServerPlayer attacker,ServerPlayer target){
+        if(attacker==null||attacker==target)return false;
+        var api=dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
+        if(!api.isManagerLoaded())return false;
+        var team=api.getManager().getTeamForPlayer(target).orElse(null);
+        return team!=null&&PartyProtection.blocks(attacker.getUUID(),target.getUUID(),team.getMembers());
+    }
     static void install(){
         var bus=NeoForge.EVENT_BUS;
         Courts.install();
@@ -97,11 +104,19 @@ final class Ritual {
                 return leader==null||!Threat.active(leader)||stage(leader)!=entry.getKey();
             });
         });
-        bus.addListener((AttackEntityEvent e)->{
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,(AttackEntityEvent e)->{
+            if(e.getEntity() instanceof ServerPlayer attacker&&e.getTarget() instanceof ServerPlayer target&&friendly(attacker,target)){
+                e.setCanceled(true);
+                return;
+            }
             if(e.getEntity() instanceof ServerPlayer p&&e.getTarget() instanceof LivingEntity&&!(e.getTarget() instanceof ServerPlayer)&&!mode(p))e.setCanceled(true);
         });
         bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,(LivingIncomingDamageEvent e)->{
             var p=owner(e.getSource().getEntity());
+            if(e.getEntity() instanceof ServerPlayer target){
+                var attacker=p!=null?p:owner(e.getSource().getDirectEntity());
+                if(friendly(attacker,target)){e.setCanceled(true);return;}
+            }
             if(p!=null&&e.getEntity() instanceof Mob boss&&boss.getTags().contains("sol_managed")
                 &&Threat.chapter(boss)>=0&&!persistent(boss).getBoolean("in"+p.getUUID())){e.setCanceled(true);return;}
             if(p!=null&&p!=e.getEntity()&&!(e.getEntity() instanceof ServerPlayer)&&!mode(p)){e.setCanceled(true);return;}
@@ -203,7 +218,9 @@ final class Ritual {
                     var u=Conquest.summon(l,at,chief?champions[i]:k%3==2?Conquest.ranged[i]:Conquest.ground[i],team.getFirst(),chief?2:k==1?1:0);
                     if(u==null)continue;
                     if(d.getInt("stage")%10==8)persistent(u).putInt("trial5",i+1);
-                    u.addTag("sol_sentry");persistent(u).putUUID("gate",a.getUUID());persistent(u).putInt("slot",k);
+                    u.addTag("sol_sentry");
+                    u.addTag("sol_wave_"+i);
+                    persistent(u).putUUID("gate",a.getUUID());persistent(u).putInt("slot",k);
                     d.putUUID("unit"+k,u.getUUID());d.remove("miss"+k);made++;break;
                 }
                 if(d.hasUUID("unit"+k))break;
@@ -217,6 +234,16 @@ final class Ritual {
         if(p==null||!Threat.active(p))return;
         var d=persistent(m);
         if(d.getBoolean("in"+p.getUUID())&&p.distanceToSqr(m)<=96*96)d.putBoolean("hit"+p.getUUID(),true);
+    }
+    static boolean teammateAtStep(ServerPlayer player,int step,BlockPos center){
+        var api=dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
+        if(!api.isManagerLoaded())return false;
+        var team=api.getManager().getTeamForPlayer(player).orElse(null);
+        if(team==null)return false;
+        for(var q:player.serverLevel().players())
+            if(q!=player&&Threat.active(q)&&team.getMembers().contains(q.getUUID())
+                    &&stage(q)==step&&q.blockPosition().closerThan(center,64))return true;
+        return false;
     }
     static void bind(Mob m,ServerLevel l){
         int w=Conquest.index(m),i=w>=0?w:Threat.chapter(m);
@@ -233,6 +260,13 @@ final class Ritual {
         for(var q:l.players()){
             if(q.distanceToSqr(m)>4096&&!(w<0&&Courts.enrolled(q,i)&&Courts.inCourt(q,i)))continue;
             PacketDistributor.sendToPlayer(q,new Sol.Sync("@arrival|"+label+"|"+name.getString()+"|"+(w>=0?names[i]:new String[]{"Sao Thủy","Sao Kim","Sao Hỏa","Sao Mộc","Sao Thổ","Thiên Vương","Hải Vương","Trái Đất","Mặt Trời"}[i])));
+            if(w>=0&&Threat.active(q)&&stage(q)==step-1&&teammateAtStep(q,step,m.blockPosition())){
+                // The member is at the shrine with the summoner. Do not clear their held item.
+                Sol.cmd(q,"clear @s solrpg:seal_"+StoryMail.PLANETS[i]+"[custom_data~{seal"+i+":1b}] 1");
+                Sol.score(q,"td").set(step);
+                Sol.score(q,"nav").set(1);
+                Sol.cmd(q,"advancement grant @s only sol:q"+step);
+            }
             if(!(Threat.active(q)||w<0&&Courts.enrolled(q,i)&&!q.isAlive())||stage(q)!=step||step==80&&!persistent(q).getBoolean("solar5")||w<0&&q.getTags().contains("seal"+i)==mini)continue;
             d.putBoolean("in"+q.getUUID(),true);
         }
@@ -249,14 +283,19 @@ final class Ritual {
         if(!d.contains("ritualStep")||d.getBoolean("settled"))return;
         d.putBoolean("settled",true);
         int step=d.getInt("ritualStep");
-        for(String k:d.getAllKeys())if(k.startsWith("in")&&k.length()==38&&(step%10!=3||d.getBoolean("hit"+k.substring(2))))
+        for(String k:d.getAllKeys())if(k.startsWith("in")&&k.length()==38)
             owed(l,k.substring(2)).set(step+(d.getBoolean("minor")?100:0));
     }
     static void tick(ServerPlayer p){
         int s=stage(p),i=s/10;
         var l=p.serverLevel();
         var d=persistent(p);
+        if(p.tickCount%20==0&&p.isAlive()){
+            StoryMail.replacements(p);
+            StoryMail.deliver(p);
+        }
         if(p.tickCount%20==0&&Threat.active(p)){
+            if(StoryMail.recover(p,s))return;
             var reward=owed(l,p.getStringUUID());int value=reward.get();
             if(value>0&&s==value%100){
                 reward.set(0);
@@ -267,7 +306,7 @@ final class Ritual {
         if(!Threat.active(p)||s<2||s>80)return;
         Courts.tick(p,i,s);
         if(s==80&&l.dimension().location().toString().equals("sol:nhat")){
-            for(int j=0;j<3;j++)if(p.removeTag("sol_sunkey"+j)&&p.blockPosition().closerThan(new BlockPos(4*(j-1),81,58),9)&&Courts.powered(p,8,j))Trial5.sunDial(p,j);
+            for(int j=0;j<3;j++)if(p.removeTag("sol_sunkey"+j)&&p.blockPosition().closerThan(Courts.station(l,8,j),6)&&Courts.powered(p,8,j))Trial5.sunDial(p,j);
         }
         if(s==80)for(int j=0;j<4;j++)if(p.removeTag("sol_echo5_"+j))Trial5.echo(p,j);
         if(p.tickCount%20==0&&s%10==3&&l.dimension()==Level.OVERWORLD&&Sites.anchor(i)!=null&&p.blockPosition().closerThan(Sites.anchor(i),40)){
@@ -280,7 +319,7 @@ final class Ritual {
                 for(int n=0;n<(temple?3:required[i]);n++){
                     int j=slot(i,temple,n);
                     BlockPos point;
-                    if(temple)point=center.offset(10*(j-1),0,0);
+                    if(temple)point=Courts.station(l,i,j);
                     else{
                         var off=ShrineTrials.controls[i][j];
                         point=center.offset(off[0],off[1],off[2]);
@@ -297,8 +336,8 @@ final class Ritual {
             for(int j=0;j<3;j++){
                 String id="sol_device"+i+"_"+j;
                 if(!p.removeTag(id))continue;
-                var pos=new BlockPos((i==7?1600:0)+(j-1)*10,Routes.y[i],-59);
-                if(!p.blockPosition().closerThan(pos,9))continue;
+                var pos=Courts.station(l,i,j);
+                if(!p.blockPosition().closerThan(pos,6))continue;
                 var c=new BlockPos(i==7?1600:0,Routes.y[i],-59);
                 if(!gate(p,i,j,true,pos,c))continue;
                 boolean all=true;
@@ -346,5 +385,11 @@ final class Ritual {
         p.addTag("sol_cast");
         try{Sol.cmd(p,"function sol:"+(s%10==3?"touch/call":"battle")+i);}
         finally{p.removeTag("sol_cast");}
+    }
+}
+
+final class PartyProtection {
+    static boolean blocks(UUID attacker,UUID target,Collection<UUID> members){
+        return attacker!=null&&!attacker.equals(target)&&members.contains(attacker)&&members.contains(target);
     }
 }

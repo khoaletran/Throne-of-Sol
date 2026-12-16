@@ -271,9 +271,10 @@ public final class Sites {
                     driver=p;job=8+waiting;priority=10;
                 }
             }
-            if(p.isSpectator()||!p.isAlive()||!p.getTags().contains("sol_started"))continue;
+            if(p.isSpectator()||!p.isAlive())continue;
+            if(!p.getTags().contains("sol_started")&&!(enabled(s)&&t<=1&&Routes.destination!=null))continue;
             busy|=Routes.val(p,"combat")>0;
-            if((t==0||t==1)&&Routes.destination!=null&&TrainingGround.arenaPos()==null&&priority<8){
+            if(enabled(s)&&(t==0||t==1)&&Routes.destination!=null&&TrainingGround.arenaPos()==null&&priority<8){
                 job=25;priority=8;driver=p;continue;
             }
             if(t==80||waiting==8){
@@ -301,7 +302,13 @@ public final class Sites {
             System.out.println("PREP job "+job);
         }
         if(job<0)return;
+        // Never compete with a fight for speculative next-chapter builds.
+        if(priority<=5&&busy)return;
         if(priority<10&&busy&&s.getTickCount()%10!=0)return;
+        if(priority<=5){
+            int interval=s.getAverageTickTimeNanos()>40000000L?8:2;
+            if(s.getTickCount()%interval!=0)return;
+        }
         if(s.getAverageTickTimeNanos()>55000000L&&s.getTickCount()%4!=0)return;
         if(job==25){ArenaPlan.tick(driver);return;}
         if(job==24){planet(driver,8,false);return;}
@@ -343,11 +350,15 @@ public final class Sites {
                 village=Routes.destination;
                 if(village==null)return;
             }
-            do {
-                pending=Relief.candidate(l.getSeed(),index,attempt++);
-            }while(!Relief.separated(pending[0],pending[1],spawn.getX(),spawn.getZ(),Sol.RUINS,8));
-            if(Math.hypot(pending[0]-village.getX(),pending[1]-village.getZ())<1024 ||
-                    !dryPlateau(l,pending[0],pending[1])){
+            int vx=village.getX(),vz=village.getZ();
+            for(int tries=0;tries<96;tries++){
+                var point=Relief.candidate(l.getSeed(),index,attempt++,vx,vz);
+                if(Relief.separated(point[0],point[1],vx,vz,Sol.RUINS,8)
+                    &&Math.hypot(point[0]-spawn.getX(),point[1]-spawn.getZ())>=840){
+                    pending=point;break;
+                }
+            }
+            if(pending==null||!dryPlateau(l,pending[0],pending[1])){
                 score(s,"search"+index,attempt);pending=null;return;
             }
             score(s,"search"+index,attempt-1);reserve(chunks,pending[0],pending[1]);

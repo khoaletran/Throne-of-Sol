@@ -55,3 +55,40 @@ Chạy `python -X utf8 Eclipse/release6.py` từ gốc rồi `python Eclipse/che
 Chạy python -X utf8 Eclipse/release6.py rồi python Eclipse/check_courts6.py. Script trích riêng phần vẽ võ đài trong TrainingGround.java thành ArenaDraw.java ở thư mục tạm, giữ lớp huấn luyện gốc của bản 1.0.0. Kiểm tra thứ tự fill, setblock và summon qua các đợt nhỏ của tám phế tích và chín sân. ZIP nằm trong Eclipse/Throne-Of-Sol-1.1.2. Phải cập nhật đồng thời datapack và JAR qua bản LOCAL. Không cập nhật riêng solrpg.jar.
 Bản LOCAL 1.1.3 loại Locks Neoforked (1767458) khỏi manifest và modlist khi dựng từ ZIP cũ. Giữ Lootr. Với profile cũ, tắt JAR Locks trước khi mở lại game và sao lưu thế giới trước khi nâng cấp.
 Bản 1.1.4 dùng danh sách Eclipse/resources/sol/darkfantasy.tsv để chép 110 model và 110 PNG vào solrpg.jar. Gói tài nguyên độc lập Throne-of-Sol-DarkFantasy-110.zip dùng cho profile 1.21.1 đang cài.
+
+## 1.1.4 Balance Test
+
+Gói CurseForge dùng `Eclipse/balance_pack.py`, `starter_bow.py` và `release6.py`. Bốn JAR dùng để biên dịch nằm trong `Eclipse/__pycache__/xp/mods`, tải theo fileID trong balance_pack.MODS. Phân phối bằng manifest. Loại cả JAR và cấu hình Simple Vein Miner ra khỏi bản này. Không thêm Epicfied. Dùng The Awakening 1.26.1, file 10282228. Nhập ZIP vào profile mới và giữ riêng save chính.
+Giữ ZIP 1.1.4 XP-test, Balance-test và Mob-Balance làm đầu vào và bản đối chứng.
+
+## 1.1.5 Frontier Test
+
+Chạy `python -X utf8 Eclipse/build_balance.py` từ gốc. Đầu vào là bản 1.1.4 XP-test cùng các gói trong Eclipse/resources/sol. Script kiểm tra mã băm hàm dựng Tu Viện, chạy CampaignXpTest, MobBalanceTest, kiểm tra bytecode và ZIP, ghi bản LOCAL cùng SHA-256 vào Eclipse/Throne-Of-Sol-1.1.5. Cài cả ZIP vào profile riêng để JAR và datapack cùng phiên bản. Dùng bản sao save khi thử.
+
+Khi thay hình học, tái tạo đúng tài nguyên trước khi đóng gói. Các script Python đọc nbtlib từ môi trường hoặc Eclipse/__pycache__/landscape/lib.
+
+- `python -X utf8 Eclipse/export_arena.py` dùng JDK 23 và lớp ArenaDraw trích từ TrainingGround để tạo kael.nbt, gồm bảng móng riêng. Đầu vào là JAR trong Mob-Balance.
+- `python -X utf8 Eclipse/abbey_templates.py` chuyển phần hình học từ build/hub trong XP-test thành abbey.zip. Giữ lệnh điều kiện, NPC và các socket tại chỗ.
+- `node .agents/skills/minecraft-builder-skill/scripts/run-build.mjs minecraft-builds/sol-worldgen/plaza.mjs --name plaza --out-dir minecraft-builds/sol-worldgen --data-version 3955` dựng quảng trường. Chạy `python -X utf8 Eclipse/frontier.py` để ghép mẫu này với nhà trong Balance-test và tạo frontier.zip.
+
+## 1.1.5 Frontier MP fix
+
+build_balance.py chạy thêm RaceFormsTest và xuất Throne-Of-Sol-1.1.5-Frontier-MP-fix-LOCAL.zip. Kiểm tra bằng python -X utf8 Eclipse/check_frontier.py. Với profile đã dùng Frontier Test 1.1.5, đóng game và thay đúng mods/solrpg.jar trên cả hai máy bằng bản trong overrides/mods của ZIP mới. Không cài hai bản SolRPG cùng lúc.
+
+
+## 1.1.5 Coop
+
+Dựng bằng `python -X utf8 Eclipse/build_balance.py`, kiểm tra bằng `python -X utf8 Eclipse/check_frontier.py`. Với profile Frontier MP fix, thoát game và thay mods/solrpg.jar trên máy chủ và các máy khách. Khi Activate đang trống, mod đọc phím đơn của vòng chọn cũ từ options.txt để chuyển sang Activate.
+
+Cấp bù theo từng thế giới bằng serverconfig/sol-key-recovery.properties với mỗi dòng dạng UUID=0 (0 là Sao Thủy, chỉ số chương từ 0 đến 7). Khi người chơi ở bước 2 của chương tương ứng, cấp chìa một lần và đưa đến bước 4 để tự mở cổng. Không đưa cấu hình cá nhân vào gói phát hành.
+
+
+Bản Coop dùng thêm hai file NeoForge 1.21.1 trong thư mục Coop (Controlling 19.0.7 và Searchables 1.0.2). Chạy python -X utf8 Eclipse/check_stations.py sau build để mô phỏng mặt sàn của 9 khu vực.
+
+
+## Coop hành tinh
+
+Coop hành tinh giữ project Artifacts 312353, file 8791899, loại Relics và Unbound khỏi manifest. Trước khi cập nhật save cũ cần sao lưu thế giới, kiểm tra vật phẩm/chiều không gian của người chơi và chuẩn bị bù đồ riêng. Khi thay thủ công phải đồng bộ cả solrpg.jar và tám JSON trong config/paxi/datapacks/eclipse/data/sol/worldgen/biome, gỡ Relics và Unbound trên các máy chơi cùng. Tài nguyên cloud1–8 do cloud_fields.py tạo và lưu trong resources/sol/sky. Test geometry chạy cùng build.
+
+
+Thư mục Extras của phiên bản 1.1.5 chứa ba JAR NeoForge và resource pack Shrimp 0.4. Gói đầy đủ dùng manifest CurseForge cho ba mod và overrides/resourcepacks cho pack. Bản vá thủ công Planets-update.zip chứa các tệp thay đổi và hướng dẫn.

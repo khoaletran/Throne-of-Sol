@@ -84,8 +84,28 @@ public final class RaceAssets {
 
     public static void render(Entry e, ModelPart bakedRoot, PoseStack pose, MultiBufferSource buffers,
                               int packedLight, int overlay, Anchor head, Anchor body) {
+        render(e, bakedRoot, pose, buffers, packedLight, overlay, head, body, RaceAnimator.AnimState.STATIC);
+    }
+
+    private static String foldedWingModel(int race, int tier) {
+        if (race == 2) return tier == 1 ? "dieu_c1" : tier == 2 ? "dieu_c2" : tier == 3 ? "dieu_c3" : null;
+        if (race == 8) return tier == 2 ? "ac_quy_c2" : tier == 3 ? "ac_quy_c3" : null;
+        if (race == 9) return tier == 2 ? "long_c2" : tier == 3 ? "long_c3" : null;
+        return null;
+    }
+
+    public static void render(Entry e, ModelPart bakedRoot, PoseStack pose, MultiBufferSource buffers,
+                              int packedLight, int overlay, Anchor head, Anchor body, RaceAnimator.AnimState state) {
+        // The baked tree is shared between players. Reset and animate once before either pass.
+        RaceAnimator.animate(e.race(), e.tier(), bakedRoot, state);
         ModelPart headPart = bakedRoot.getChild(e.headBone());
         ModelPart bodyPart = bakedRoot.getChild(e.bodyBone());
+        String wingModel = foldedWingModel(e.race(), e.tier());
+        boolean useFoldedWing = wingModel != null && sol.magic.SolBlockModel.get(wingModel) != null;
+        if (useFoldedWing) {
+            if (bodyPart.hasChild("anim_wing_l_0")) bodyPart.getChild("anim_wing_l_0").visible = false;
+            if (bodyPart.hasChild("anim_wing_r_0")) bodyPart.getChild("anim_wing_r_0").visible = false;
+        }
         VertexConsumer base = buffers.getBuffer(e.translucent() ? RenderType.entityTranslucent(e.albedo())
                                                              : RenderType.entityCutoutNoCull(e.albedo()));
         anchored(headPart, head, pose, base, packedLight, overlay);
@@ -95,6 +115,30 @@ public final class RaceAssets {
             VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(e.emissive()));
             anchored(headPart, head, pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             anchored(bodyPart, body, pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+        if (useFoldedWing) {
+            float flapDeg = 0f, spreadDeg = 0f, pitchDeg = 0f;
+            if (state != null && state != RaceAnimator.AnimState.STATIC) {
+                float t = state.ageInTicks();
+                boolean air = state.airborne() || state.gliding();
+                float drive = state.moving() ? Math.min(1f, Math.max(state.moveSpeed(), state.limbSwingAmount())) : 0f;
+                if (state.sprinting() && state.moving()) drive = Math.max(0.75f, drive);
+                float freq = e.race() == 9 ? 0.24f : e.race() == 8 ? 0.30f : 0.36f;
+                float wave = net.minecraft.util.Mth.sin(t * (air ? freq : (0.11f + 0.14f * drive)));
+                float flapAmp = air ? (state.gliding() ? 9f : 32f) : (7f + 14f * drive);
+                if (state.crouching() && !air) flapAmp *= 0.45f;
+                flapDeg = wave * flapAmp;
+                spreadDeg = air ? (state.gliding() ? 34f : 26f) : (state.crouching() ? -12f : 4f + 10f * drive);
+                pitchDeg = air ? (state.gliding() ? 14f : 8f) : (state.crouching() ? -6f : 6f * drive);
+            }
+            pose.pushPose();
+            try {
+                body.apply(pose);
+                pose.translate(0.0, 1.50, 0.0);
+                sol.magic.SolBlockModel.renderWingPair(wingModel, pose, buffers, flapDeg, spreadDeg, pitchDeg, packedLight);
+            } finally {
+                pose.popPose();
+            }
         }
     }
 

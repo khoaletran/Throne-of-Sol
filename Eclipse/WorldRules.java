@@ -30,6 +30,7 @@ final class WorldRules {
  static final ArrayDeque<java.lang.ref.WeakReference<Mob>> pending=new ArrayDeque<>();
  static ScoreAccess score(String key){
   var s=server.getScoreboard();
+  if(s.getObjective("td")==null)Sol.ensureStandaloneScoreboard(s);
   return s.getOrCreatePlayerScore(ScoreHolder.forNameOnly(key),s.getObjective("td"));
  }
  static boolean admin(ServerPlayer p){

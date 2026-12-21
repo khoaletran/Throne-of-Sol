@@ -1,0 +1,1202 @@
+{
+  "magic.sol_hoa_dan": {
+    "sounds": [
+      "solrpg:magic/sol_hoa_dan"
+    ]
+  },
+  "magic.sol_hoa_quyen": {
+    "sounds": [
+      "solrpg:magic/sol_hoa_quyen"
+    ]
+  },
+  "magic.sol_hoa_bo": {
+    "sounds": [
+      "solrpg:magic/sol_hoa_bo"
+    ]
+  },
+  "magic.sol_hoa_cau": {
+    "sounds": [
+      "solrpg:magic/sol_hoa_cau"
+    ]
+  },
+  "magic.sol_nhat_viem": {
+    "sounds": [
+      "solrpg:magic/sol_nhat_viem"
+    ]
+  },
+  "magic.rise_hoa": {
+    "sounds": [
+      "solrpg:magic/rise_hoa"
+    ]
+  },
+  "magic.release_hoa": {
+    "sounds": [
+      "solrpg:magic/release_hoa"
+    ]
+  },
+  "magic.impact_hoa": {
+    "sounds": [
+      "solrpg:magic/impact_hoa"
+    ]
+  },
+  "magic.tail_hoa": {
+    "sounds": [
+      "solrpg:magic/tail_hoa"
+    ]
+  },
+  "magic.sol_dien_cham": {
+    "sounds": [
+      "solrpg:magic/sol_dien_cham"
+    ]
+  },
+  "magic.sol_loi_giang": {
+    "sounds": [
+      "solrpg:magic/sol_loi_giang"
+    ]
+  },
+  "magic.sol_thiem_bo": {
+    "sounds": [
+      "solrpg:magic/sol_thiem_bo"
+    ]
+  },
+  "magic.sol_lien_loi": {
+    "sounds": [
+      "solrpg:magic/sol_lien_loi"
+    ]
+  },
+  "magic.sol_thien_loi": {
+    "sounds": [
+      "solrpg:magic/sol_thien_loi"
+    ]
+  },
+  "magic.rise_loi": {
+    "sounds": [
+      "solrpg:magic/rise_loi"
+    ]
+  },
+  "magic.release_loi": {
+    "sounds": [
+      "solrpg:magic/release_loi"
+    ]
+  },
+  "magic.impact_loi": {
+    "sounds": [
+      "solrpg:magic/impact_loi"
+    ]
+  },
+  "magic.tail_loi": {
+    "sounds": [
+      "solrpg:magic/tail_loi"
+    ]
+  },
+  "magic.sol_roi_trieu": {
+    "sounds": [
+      "solrpg:magic/sol_roi_trieu"
+    ]
+  },
+  "magic.sol_hoi_luu": {
+    "sounds": [
+      "solrpg:magic/sol_hoi_luu"
+    ]
+  },
+  "magic.sol_mang_nuoc": {
+    "sounds": [
+      "solrpg:magic/sol_mang_nuoc"
+    ]
+  },
+  "magic.sol_trieu_dao": {
+    "sounds": [
+      "solrpg:magic/sol_trieu_dao"
+    ]
+  },
+  "magic.sol_song_rut": {
+    "sounds": [
+      "solrpg:magic/sol_song_rut"
+    ]
+  },
+  "magic.rise_thuy": {
+    "sounds": [
+      "solrpg:magic/rise_thuy"
+    ]
+  },
+  "magic.release_thuy": {
+    "sounds": [
+      "solrpg:magic/release_thuy"
+    ]
+  },
+  "magic.impact_thuy": {
+    "sounds": [
+      "solrpg:magic/impact_thuy"
+    ]
+  },
+  "magic.tail_thuy": {
+    "sounds": [
+      "solrpg:magic/tail_thuy"
+    ]
+  },
+  "magic.sol_muc_dem": {
+    "sounds": [
+      "solrpg:magic/sol_muc_dem"
+    ]
+  },
+  "magic.sol_bong_moi": {
+    "sounds": [
+      "solrpg:magic/sol_bong_moi"
+    ]
+  },
+  "magic.sol_lan_bong": {
+    "sounds": [
+      "solrpg:magic/sol_lan_bong"
+    ]
+  },
+  "magic.sol_doat_anh": {
+    "sounds": [
+      "solrpg:magic/sol_doat_anh"
+    ]
+  },
+  "magic.sol_nhat_thuc": {
+    "sounds": [
+      "solrpg:magic/sol_nhat_thuc"
+    ]
+  },
+  "magic.rise_bong_toi": {
+    "sounds": [
+      "solrpg:magic/rise_bong_toi"
+    ]
+  },
+  "magic.release_bong_toi": {
+    "sounds": [
+      "solrpg:magic/release_bong_toi"
+    ]
+  },
+  "magic.impact_bong_toi": {
+    "sounds": [
+      "solrpg:magic/impact_bong_toi"
+    ]
+  },
+  "magic.tail_bong_toi": {
+    "sounds": [
+      "solrpg:magic/tail_bong_toi"
+    ]
+  },
+  "magic.sol_tia_som": {
+    "sounds": [
+      "solrpg:magic/sol_tia_som"
+    ]
+  },
+  "magic.sol_tach_quang": {
+    "sounds": [
+      "solrpg:magic/sol_tach_quang"
+    ]
+  },
+  "magic.sol_xuyen_quang": {
+    "sounds": [
+      "solrpg:magic/sol_xuyen_quang"
+    ]
+  },
+  "magic.sol_man_quang": {
+    "sounds": [
+      "solrpg:magic/sol_man_quang"
+    ]
+  },
+  "magic.sol_hoi_tu": {
+    "sounds": [
+      "solrpg:magic/sol_hoi_tu"
+    ]
+  },
+  "magic.rise_anh_sang": {
+    "sounds": [
+      "solrpg:magic/rise_anh_sang"
+    ]
+  },
+  "magic.release_anh_sang": {
+    "sounds": [
+      "solrpg:magic/release_anh_sang"
+    ]
+  },
+  "magic.impact_anh_sang": {
+    "sounds": [
+      "solrpg:magic/impact_anh_sang"
+    ]
+  },
+  "magic.tail_anh_sang": {
+    "sounds": [
+      "solrpg:magic/tail_anh_sang"
+    ]
+  },
+  "magic.sol_manh_suong": {
+    "sounds": [
+      "solrpg:magic/sol_manh_suong"
+    ]
+  },
+  "magic.sol_han_phong": {
+    "sounds": [
+      "solrpg:magic/sol_han_phong"
+    ]
+  },
+  "magic.sol_truot_bang": {
+    "sounds": [
+      "solrpg:magic/sol_truot_bang"
+    ]
+  },
+  "magic.sol_bang_toai": {
+    "sounds": [
+      "solrpg:magic/sol_bang_toai"
+    ]
+  },
+  "magic.sol_dem_trang": {
+    "sounds": [
+      "solrpg:magic/sol_dem_trang"
+    ]
+  },
+  "magic.rise_bang": {
+    "sounds": [
+      "solrpg:magic/rise_bang"
+    ]
+  },
+  "magic.release_bang": {
+    "sounds": [
+      "solrpg:magic/release_bang"
+    ]
+  },
+  "magic.impact_bang": {
+    "sounds": [
+      "solrpg:magic/impact_bang"
+    ]
+  },
+  "magic.tail_bang": {
+    "sounds": [
+      "solrpg:magic/tail_bang"
+    ]
+  },
+  "magic.sol_luoi_gio": {
+    "sounds": [
+      "solrpg:magic/sol_luoi_gio"
+    ]
+  },
+  "magic.sol_doi_luong": {
+    "sounds": [
+      "solrpg:magic/sol_doi_luong"
+    ]
+  },
+  "magic.sol_phong_bo": {
+    "sounds": [
+      "solrpg:magic/sol_phong_bo"
+    ]
+  },
+  "magic.sol_mat_xoay": {
+    "sounds": [
+      "solrpg:magic/sol_mat_xoay"
+    ]
+  },
+  "magic.sol_bao_cheo": {
+    "sounds": [
+      "solrpg:magic/sol_bao_cheo"
+    ]
+  },
+  "magic.rise_gio": {
+    "sounds": [
+      "solrpg:magic/rise_gio"
+    ]
+  },
+  "magic.release_gio": {
+    "sounds": [
+      "solrpg:magic/release_gio"
+    ]
+  },
+  "magic.impact_gio": {
+    "sounds": [
+      "solrpg:magic/impact_gio"
+    ]
+  },
+  "magic.tail_gio": {
+    "sounds": [
+      "solrpg:magic/tail_gio"
+    ]
+  },
+  "magic.sol_hat_gai": {
+    "sounds": [
+      "solrpg:magic/sol_hat_gai"
+    ]
+  },
+  "magic.sol_re_neo": {
+    "sounds": [
+      "solrpg:magic/sol_re_neo"
+    ]
+  },
+  "magic.sol_vo_go": {
+    "sounds": [
+      "solrpg:magic/sol_vo_go"
+    ]
+  },
+  "magic.sol_ghep_canh": {
+    "sounds": [
+      "solrpg:magic/sol_ghep_canh"
+    ]
+  },
+  "magic.sol_rung_thuc": {
+    "sounds": [
+      "solrpg:magic/sol_rung_thuc"
+    ]
+  },
+  "magic.rise_moc": {
+    "sounds": [
+      "solrpg:magic/rise_moc"
+    ]
+  },
+  "magic.release_moc": {
+    "sounds": [
+      "solrpg:magic/release_moc"
+    ]
+  },
+  "magic.impact_moc": {
+    "sounds": [
+      "solrpg:magic/impact_moc"
+    ]
+  },
+  "magic.tail_moc": {
+    "sounds": [
+      "solrpg:magic/tail_moc"
+    ]
+  },
+  "magic.sol_thach_quyen": {
+    "sounds": [
+      "solrpg:magic/sol_thach_quyen"
+    ]
+  },
+  "magic.sol_tru_bazan": {
+    "sounds": [
+      "solrpg:magic/sol_tru_bazan"
+    ]
+  },
+  "magic.sol_bam_dat": {
+    "sounds": [
+      "solrpg:magic/sol_bam_dat"
+    ]
+  },
+  "magic.sol_doi_chan": {
+    "sounds": [
+      "solrpg:magic/sol_doi_chan"
+    ]
+  },
+  "magic.sol_dia_thanh": {
+    "sounds": [
+      "solrpg:magic/sol_dia_thanh"
+    ]
+  },
+  "magic.rise_thach": {
+    "sounds": [
+      "solrpg:magic/rise_thach"
+    ]
+  },
+  "magic.release_thach": {
+    "sounds": [
+      "solrpg:magic/release_thach"
+    ]
+  },
+  "magic.impact_thach": {
+    "sounds": [
+      "solrpg:magic/impact_thach"
+    ]
+  },
+  "magic.tail_thach": {
+    "sounds": [
+      "solrpg:magic/tail_thach"
+    ]
+  },
+  "magic.sol_vet_rach": {
+    "sounds": [
+      "solrpg:magic/sol_vet_rach"
+    ]
+  },
+  "magic.sol_phan_tuyen": {
+    "sounds": [
+      "solrpg:magic/sol_phan_tuyen"
+    ]
+  },
+  "magic.sol_khe_gay": {
+    "sounds": [
+      "solrpg:magic/sol_khe_gay"
+    ]
+  },
+  "magic.sol_luoi_ran": {
+    "sounds": [
+      "solrpg:magic/sol_luoi_ran"
+    ]
+  },
+  "magic.sol_doan_gioi": {
+    "sounds": [
+      "solrpg:magic/sol_doan_gioi"
+    ]
+  },
+  "magic.rise_cat_khong_gian": {
+    "sounds": [
+      "solrpg:magic/rise_cat_khong_gian"
+    ]
+  },
+  "magic.release_cat_khong_gian": {
+    "sounds": [
+      "solrpg:magic/release_cat_khong_gian"
+    ]
+  },
+  "magic.impact_cat_khong_gian": {
+    "sounds": [
+      "solrpg:magic/impact_cat_khong_gian"
+    ]
+  },
+  "magic.tail_cat_khong_gian": {
+    "sounds": [
+      "solrpg:magic/tail_cat_khong_gian"
+    ]
+  },
+  "magic.sol_ap_trong": {
+    "sounds": [
+      "solrpg:magic/sol_ap_trong"
+    ]
+  },
+  "magic.sol_keo_tam": {
+    "sounds": [
+      "solrpg:magic/sol_keo_tam"
+    ]
+  },
+  "magic.sol_buoc_nhe": {
+    "sounds": [
+      "solrpg:magic/sol_buoc_nhe"
+    ]
+  },
+  "magic.sol_dao_trong": {
+    "sounds": [
+      "solrpg:magic/sol_dao_trong"
+    ]
+  },
+  "magic.sol_thien_thach_giang": {
+    "sounds": [
+      "solrpg:magic/sol_thien_thach_giang"
+    ]
+  },
+  "magic.rise_trong_luc": {
+    "sounds": [
+      "solrpg:magic/rise_trong_luc"
+    ]
+  },
+  "magic.release_trong_luc": {
+    "sounds": [
+      "solrpg:magic/release_trong_luc"
+    ]
+  },
+  "magic.impact_trong_luc": {
+    "sounds": [
+      "solrpg:magic/impact_trong_luc"
+    ]
+  },
+  "magic.tail_trong_luc": {
+    "sounds": [
+      "solrpg:magic/tail_trong_luc"
+    ]
+  },
+  "magic.sol_dau_gio": {
+    "sounds": [
+      "solrpg:magic/sol_dau_gio"
+    ]
+  },
+  "magic.sol_tre_nhip": {
+    "sounds": [
+      "solrpg:magic/sol_tre_nhip"
+    ]
+  },
+  "magic.sol_quay_ve": {
+    "sounds": [
+      "solrpg:magic/sol_quay_ve"
+    ]
+  },
+  "magic.sol_khoanh_ngung": {
+    "sounds": [
+      "solrpg:magic/sol_khoanh_ngung"
+    ]
+  },
+  "magic.sol_nhip_kep": {
+    "sounds": [
+      "solrpg:magic/sol_nhip_kep"
+    ]
+  },
+  "magic.rise_khe_gio": {
+    "sounds": [
+      "solrpg:magic/rise_khe_gio"
+    ]
+  },
+  "magic.release_khe_gio": {
+    "sounds": [
+      "solrpg:magic/release_khe_gio"
+    ]
+  },
+  "magic.impact_khe_gio": {
+    "sounds": [
+      "solrpg:magic/impact_khe_gio"
+    ]
+  },
+  "magic.tail_khe_gio": {
+    "sounds": [
+      "solrpg:magic/tail_khe_gio"
+    ]
+  },
+  "magic.sol_nhay_buoc": {
+    "sounds": [
+      "solrpg:magic/sol_nhay_buoc"
+    ]
+  },
+  "magic.sol_dau_neo": {
+    "sounds": [
+      "solrpg:magic/sol_dau_neo"
+    ]
+  },
+  "magic.sol_dot_kich_khe": {
+    "sounds": [
+      "solrpg:magic/sol_dot_kich_khe"
+    ]
+  },
+  "magic.sol_anh_tra": {
+    "sounds": [
+      "solrpg:magic/sol_anh_tra"
+    ]
+  },
+  "magic.sol_tam_diem_lien_tram": {
+    "sounds": [
+      "solrpg:magic/sol_tam_diem_lien_tram"
+    ]
+  },
+  "magic.rise_dich_chuyen": {
+    "sounds": [
+      "solrpg:magic/rise_dich_chuyen"
+    ]
+  },
+  "magic.release_dich_chuyen": {
+    "sounds": [
+      "solrpg:magic/release_dich_chuyen"
+    ]
+  },
+  "magic.impact_dich_chuyen": {
+    "sounds": [
+      "solrpg:magic/impact_dich_chuyen"
+    ]
+  },
+  "magic.tail_dich_chuyen": {
+    "sounds": [
+      "solrpg:magic/tail_dich_chuyen"
+    ]
+  },
+  "magic.sol_du_than": {
+    "sounds": [
+      "solrpg:magic/sol_du_than"
+    ]
+  },
+  "magic.sol_song_kich": {
+    "sounds": [
+      "solrpg:magic/sol_song_kich"
+    ]
+  },
+  "magic.sol_gia_the": {
+    "sounds": [
+      "solrpg:magic/sol_gia_the"
+    ]
+  },
+  "magic.sol_tam_anh": {
+    "sounds": [
+      "solrpg:magic/sol_tam_anh"
+    ]
+  },
+  "magic.sol_bach_anh": {
+    "sounds": [
+      "solrpg:magic/sol_bach_anh"
+    ]
+  },
+  "magic.rise_phan_than": {
+    "sounds": [
+      "solrpg:magic/rise_phan_than"
+    ]
+  },
+  "magic.release_phan_than": {
+    "sounds": [
+      "solrpg:magic/release_phan_than"
+    ]
+  },
+  "magic.impact_phan_than": {
+    "sounds": [
+      "solrpg:magic/impact_phan_than"
+    ]
+  },
+  "magic.tail_phan_than": {
+    "sounds": [
+      "solrpg:magic/tail_phan_than"
+    ]
+  },
+  "magic.sol_xa_to": {
+    "sounds": [
+      "solrpg:magic/sol_xa_to"
+    ]
+  },
+  "magic.sol_keo_chi": {
+    "sounds": [
+      "solrpg:magic/sol_keo_chi"
+    ]
+  },
+  "magic.sol_luoi_to": {
+    "sounds": [
+      "solrpg:magic/sol_luoi_to"
+    ]
+  },
+  "magic.sol_dan_cheo": {
+    "sounds": [
+      "solrpg:magic/sol_dan_cheo"
+    ]
+  },
+  "magic.sol_thien_la": {
+    "sounds": [
+      "solrpg:magic/sol_thien_la"
+    ]
+  },
+  "magic.rise_to_tuyen": {
+    "sounds": [
+      "solrpg:magic/rise_to_tuyen"
+    ]
+  },
+  "magic.release_to_tuyen": {
+    "sounds": [
+      "solrpg:magic/release_to_tuyen"
+    ]
+  },
+  "magic.impact_to_tuyen": {
+    "sounds": [
+      "solrpg:magic/impact_to_tuyen"
+    ]
+  },
+  "magic.tail_to_tuyen": {
+    "sounds": [
+      "solrpg:magic/tail_to_tuyen"
+    ]
+  },
+  "magic.sol_goi_linh": {
+    "sounds": [
+      "solrpg:magic/sol_goi_linh"
+    ]
+  },
+  "magic.sol_giu_chot": {
+    "sounds": [
+      "solrpg:magic/sol_giu_chot"
+    ]
+  },
+  "magic.sol_che_chu": {
+    "sounds": [
+      "solrpg:magic/sol_che_chu"
+    ]
+  },
+  "magic.sol_hoan_linh": {
+    "sounds": [
+      "solrpg:magic/sol_hoan_linh"
+    ]
+  },
+  "magic.sol_hop_linh": {
+    "sounds": [
+      "solrpg:magic/sol_hop_linh"
+    ]
+  },
+  "magic.rise_ho_linh": {
+    "sounds": [
+      "solrpg:magic/rise_ho_linh"
+    ]
+  },
+  "magic.release_ho_linh": {
+    "sounds": [
+      "solrpg:magic/release_ho_linh"
+    ]
+  },
+  "magic.impact_ho_linh": {
+    "sounds": [
+      "solrpg:magic/impact_ho_linh"
+    ]
+  },
+  "magic.tail_ho_linh": {
+    "sounds": [
+      "solrpg:magic/tail_ho_linh"
+    ]
+  },
+  "magic.sol_truy_dau": {
+    "sounds": [
+      "solrpg:magic/sol_truy_dau"
+    ]
+  },
+  "magic.sol_vo_suon": {
+    "sounds": [
+      "solrpg:magic/sol_vo_suon"
+    ]
+  },
+  "magic.sol_xe_moi": {
+    "sounds": [
+      "solrpg:magic/sol_xe_moi"
+    ]
+  },
+  "magic.sol_lang_hoa": {
+    "sounds": [
+      "solrpg:magic/sol_lang_hoa"
+    ]
+  },
+  "magic.rise_fenrir": {
+    "sounds": [
+      "solrpg:magic/rise_fenrir"
+    ]
+  },
+  "magic.release_fenrir": {
+    "sounds": [
+      "solrpg:magic/release_fenrir"
+    ]
+  },
+  "magic.impact_fenrir": {
+    "sounds": [
+      "solrpg:magic/impact_fenrir"
+    ]
+  },
+  "magic.tail_fenrir": {
+    "sounds": [
+      "solrpg:magic/tail_fenrir"
+    ]
+  },
+  "magic.sol_vuot_nang": {
+    "sounds": [
+      "solrpg:magic/sol_vuot_nang"
+    ]
+  },
+  "magic.sol_uy_gam": {
+    "sounds": [
+      "solrpg:magic/sol_uy_gam"
+    ]
+  },
+  "magic.sol_ap_dao": {
+    "sounds": [
+      "solrpg:magic/sol_ap_dao"
+    ]
+  },
+  "magic.sol_su_hoa": {
+    "sounds": [
+      "solrpg:magic/sol_su_hoa"
+    ]
+  },
+  "magic.rise_nemea": {
+    "sounds": [
+      "solrpg:magic/rise_nemea"
+    ]
+  },
+  "magic.release_nemea": {
+    "sounds": [
+      "solrpg:magic/release_nemea"
+    ]
+  },
+  "magic.impact_nemea": {
+    "sounds": [
+      "solrpg:magic/impact_nemea"
+    ]
+  },
+  "magic.tail_nemea": {
+    "sounds": [
+      "solrpg:magic/tail_nemea"
+    ]
+  },
+  "magic.sol_mat_san": {
+    "sounds": [
+      "solrpg:magic/sol_mat_san"
+    ]
+  },
+  "magic.sol_don_gio": {
+    "sounds": [
+      "solrpg:magic/sol_don_gio"
+    ]
+  },
+  "magic.sol_bo_xuong": {
+    "sounds": [
+      "solrpg:magic/sol_bo_xuong"
+    ]
+  },
+  "magic.sol_ung_hoa": {
+    "sounds": [
+      "solrpg:magic/sol_ung_hoa"
+    ]
+  },
+  "magic.rise_roc": {
+    "sounds": [
+      "solrpg:magic/rise_roc"
+    ]
+  },
+  "magic.release_roc": {
+    "sounds": [
+      "solrpg:magic/release_roc"
+    ]
+  },
+  "magic.impact_roc": {
+    "sounds": [
+      "solrpg:magic/impact_roc"
+    ]
+  },
+  "magic.tail_roc": {
+    "sounds": [
+      "solrpg:magic/tail_roc"
+    ]
+  },
+  "magic.sol_cu_hoa": {
+    "sounds": [
+      "solrpg:magic/sol_cu_hoa"
+    ]
+  },
+  "magic.sol_chup_troi": {
+    "sounds": [
+      "solrpg:magic/sol_chup_troi"
+    ]
+  },
+  "magic.sol_luan_thanh": {
+    "sounds": [
+      "solrpg:magic/sol_luan_thanh"
+    ]
+  },
+  "magic.sol_phong_dai_binh_khi": {
+    "sounds": [
+      "solrpg:magic/sol_phong_dai_binh_khi"
+    ]
+  },
+  "magic.sol_dai_hinh": {
+    "sounds": [
+      "solrpg:magic/sol_dai_hinh"
+    ]
+  },
+  "magic.rise_cu_the": {
+    "sounds": [
+      "solrpg:magic/rise_cu_the"
+    ]
+  },
+  "magic.release_cu_the": {
+    "sounds": [
+      "solrpg:magic/release_cu_the"
+    ]
+  },
+  "magic.impact_cu_the": {
+    "sounds": [
+      "solrpg:magic/impact_cu_the"
+    ]
+  },
+  "magic.tail_cu_the": {
+    "sounds": [
+      "solrpg:magic/tail_cu_the"
+    ]
+  },
+  "magic.sol_dan_hach": {
+    "sounds": [
+      "solrpg:magic/sol_dan_hach"
+    ]
+  },
+  "magic.sol_vo_kim": {
+    "sounds": [
+      "solrpg:magic/sol_vo_kim"
+    ]
+  },
+  "magic.sol_thoat_ap": {
+    "sounds": [
+      "solrpg:magic/sol_thoat_ap"
+    ]
+  },
+  "magic.sol_quang_xa": {
+    "sounds": [
+      "solrpg:magic/sol_quang_xa"
+    ]
+  },
+  "magic.sol_tam_bao": {
+    "sounds": [
+      "solrpg:magic/sol_tam_bao"
+    ]
+  },
+  "magic.rise_hat_nhan": {
+    "sounds": [
+      "solrpg:magic/rise_hat_nhan"
+    ]
+  },
+  "magic.release_hat_nhan": {
+    "sounds": [
+      "solrpg:magic/release_hat_nhan"
+    ]
+  },
+  "magic.impact_hat_nhan": {
+    "sounds": [
+      "solrpg:magic/impact_hat_nhan"
+    ]
+  },
+  "magic.tail_hat_nhan": {
+    "sounds": [
+      "solrpg:magic/tail_hat_nhan"
+    ]
+  },
+  "magic.sol_khai_kiem": {
+    "sounds": [
+      "solrpg:magic/sol_khai_kiem"
+    ]
+  },
+  "magic.sol_phi_kiem": {
+    "sounds": [
+      "solrpg:magic/sol_phi_kiem"
+    ]
+  },
+  "magic.sol_buoc_theo_luoi": {
+    "sounds": [
+      "solrpg:magic/sol_buoc_theo_luoi"
+    ]
+  },
+  "magic.sol_kiem_do": {
+    "sounds": [
+      "solrpg:magic/sol_kiem_do"
+    ]
+  },
+  "magic.sol_kiem_tran": {
+    "sounds": [
+      "solrpg:magic/sol_kiem_tran"
+    ]
+  },
+  "magic.rise_kiem_linh": {
+    "sounds": [
+      "solrpg:magic/rise_kiem_linh"
+    ]
+  },
+  "magic.release_kiem_linh": {
+    "sounds": [
+      "solrpg:magic/release_kiem_linh"
+    ]
+  },
+  "magic.impact_kiem_linh": {
+    "sounds": [
+      "solrpg:magic/impact_kiem_linh"
+    ]
+  },
+  "magic.tail_kiem_linh": {
+    "sounds": [
+      "solrpg:magic/tail_kiem_linh"
+    ]
+  },
+  "magic.sol_kim_cham": {
+    "sounds": [
+      "solrpg:magic/sol_kim_cham"
+    ]
+  },
+  "magic.sol_dao_cuc": {
+    "sounds": [
+      "solrpg:magic/sol_dao_cuc"
+    ]
+  },
+  "magic.sol_vanh_tu": {
+    "sounds": [
+      "solrpg:magic/sol_vanh_tu"
+    ]
+  },
+  "magic.sol_cau_cuc": {
+    "sounds": [
+      "solrpg:magic/sol_cau_cuc"
+    ]
+  },
+  "magic.sol_thiet_trieu": {
+    "sounds": [
+      "solrpg:magic/sol_thiet_trieu"
+    ]
+  },
+  "magic.rise_tu_cuc": {
+    "sounds": [
+      "solrpg:magic/rise_tu_cuc"
+    ]
+  },
+  "magic.release_tu_cuc": {
+    "sounds": [
+      "solrpg:magic/release_tu_cuc"
+    ]
+  },
+  "magic.impact_tu_cuc": {
+    "sounds": [
+      "solrpg:magic/impact_tu_cuc"
+    ]
+  },
+  "magic.tail_tu_cuc": {
+    "sounds": [
+      "solrpg:magic/tail_tu_cuc"
+    ]
+  },
+  "magic.sol_lay_mau": {
+    "sounds": [
+      "solrpg:magic/sol_lay_mau"
+    ]
+  },
+  "magic.sol_tong_vo": {
+    "sounds": [
+      "solrpg:magic/sol_tong_vo"
+    ]
+  },
+  "magic.sol_doi_vo": {
+    "sounds": [
+      "solrpg:magic/sol_doi_vo"
+    ]
+  },
+  "magic.sol_truyen_vo": {
+    "sounds": [
+      "solrpg:magic/sol_truyen_vo"
+    ]
+  },
+  "magic.sol_song_chat": {
+    "sounds": [
+      "solrpg:magic/sol_song_chat"
+    ]
+  },
+  "magic.rise_di_chat": {
+    "sounds": [
+      "solrpg:magic/rise_di_chat"
+    ]
+  },
+  "magic.release_di_chat": {
+    "sounds": [
+      "solrpg:magic/release_di_chat"
+    ]
+  },
+  "magic.impact_di_chat": {
+    "sounds": [
+      "solrpg:magic/impact_di_chat"
+    ]
+  },
+  "magic.tail_di_chat": {
+    "sounds": [
+      "solrpg:magic/tail_di_chat"
+    ]
+  },
+  "magic.sol_an_qua_ranh": {
+    "sounds": [
+      "solrpg:magic/sol_an_qua_ranh"
+    ]
+  },
+  "magic.sol_an_ra_don": {
+    "sounds": [
+      "solrpg:magic/sol_an_ra_don"
+    ]
+  },
+  "magic.sol_an_doi_nac": {
+    "sounds": [
+      "solrpg:magic/sol_an_doi_nac"
+    ]
+  },
+  "magic.sol_giao_luat": {
+    "sounds": [
+      "solrpg:magic/sol_giao_luat"
+    ]
+  },
+  "magic.sol_ban_luat_ba_cua": {
+    "sounds": [
+      "solrpg:magic/sol_ban_luat_ba_cua"
+    ]
+  },
+  "magic.rise_luat_an": {
+    "sounds": [
+      "solrpg:magic/rise_luat_an"
+    ]
+  },
+  "magic.release_luat_an": {
+    "sounds": [
+      "solrpg:magic/release_luat_an"
+    ]
+  },
+  "magic.impact_luat_an": {
+    "sounds": [
+      "solrpg:magic/impact_luat_an"
+    ]
+  },
+  "magic.tail_luat_an": {
+    "sounds": [
+      "solrpg:magic/tail_luat_an"
+    ]
+  },
+  "magic.sol_khat_don": {
+    "sounds": [
+      "solrpg:magic/sol_khat_don"
+    ]
+  },
+  "magic.sol_tra_dan": {
+    "sounds": [
+      "solrpg:magic/sol_tra_dan"
+    ]
+  },
+  "magic.sol_bu_no": {
+    "sounds": [
+      "solrpg:magic/sol_bu_no"
+    ]
+  },
+  "magic.sol_chia_ganh": {
+    "sounds": [
+      "solrpg:magic/sol_chia_ganh"
+    ]
+  },
+  "magic.sol_dao_han": {
+    "sounds": [
+      "solrpg:magic/sol_dao_han"
+    ]
+  },
+  "magic.rise_doi_no": {
+    "sounds": [
+      "solrpg:magic/rise_doi_no"
+    ]
+  },
+  "magic.release_doi_no": {
+    "sounds": [
+      "solrpg:magic/release_doi_no"
+    ]
+  },
+  "magic.impact_doi_no": {
+    "sounds": [
+      "solrpg:magic/impact_doi_no"
+    ]
+  },
+  "magic.tail_doi_no": {
+    "sounds": [
+      "solrpg:magic/tail_doi_no"
+    ]
+  },
+  "magic.crater_blast": {
+    "sounds": [
+      "solrpg:magic/crater_blast"
+    ]
+  },
+  "magic.crater_restore": {
+    "sounds": [
+      "solrpg:magic/crater_restore"
+    ]
+  },
+  "magic.gravity_hum_fujitora": {
+    "sounds": [
+      "solrpg:magic/gravity_hum_fujitora"
+    ]
+  },
+  "magic.meteor_whistle": {
+    "sounds": [
+      "solrpg:magic/meteor_whistle"
+    ]
+  },
+  "magic.giant_sword_plunge": {
+    "sounds": [
+      "solrpg:magic/giant_sword_plunge"
+    ]
+  },
+  "magic.tsunami_roar": {
+    "sounds": [
+      "solrpg:magic/tsunami_roar"
+    ]
+  },
+  "magic.thunder_barrage": {
+    "sounds": [
+      "solrpg:magic/thunder_barrage"
+    ]
+  },
+  "magic.ice_shatter_domain": {
+    "sounds": [
+      "solrpg:magic/ice_shatter_domain"
+    ]
+  },
+  "magic.silence_drop": {
+    "sounds": [
+      "solrpg:magic/silence_drop"
+    ]
+  }
+}

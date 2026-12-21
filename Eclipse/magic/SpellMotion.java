@@ -1,0 +1,420 @@
+package sol.magic;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3f;
+
+public final class SpellMotion {
+    private static ClientLevel world;
+    static final Map<Integer,Action> actions=new HashMap<>();
+    private static final Map<Integer,Action> awakenings=new HashMap<>();
+    private static final Map<Integer,Deque<Frame>> history=new HashMap<>();
+    private static final Map<Integer,Long> hits=new HashMap<>();
+    record Frame(Vec3 pos,float yaw,float walk,float speed) {}
+    static final class Action {
+        final String key;
+        final int slot, color, length, peak;
+        int age;
+        Action(SolMagicRegistry.PowerSpec spec,int slot,int length,int peak){
+            this.key=spec.slug(); this.slot=slot; this.color=spec.themeColor();
+            this.length=length; this.peak=peak;
+        }
+        float envelope(float pt){
+            float t=age+pt;
+            return Mth.clamp(Math.min(t/Math.max(1,peak),1-(t-peak)/(length-peak)),0,1);
+        }
+    }
+    private static int quality=1,particles;
+    private static final Map<String,Long> lastAudio=new HashMap<>();
+    static void contact(Vec3 from,Vec3 to,String key,int color,int strength){
+        if(world==null||world.getGameTime()==0)return;
+        var player=Minecraft.getInstance().player;
+        if(player==null||to.distanceToSqr(player.position())>48*48)return;
+        var hit=world.clip(new net.minecraft.world.level.ClipContext(from,to.add(0,-.16,0),
+            net.minecraft.world.level.ClipContext.Block.COLLIDER,
+            net.minecraft.world.level.ClipContext.Fluid.ANY,player));
+        if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS)return;
+        Vec3 point=hit.getLocation();
+        var block=world.getBlockState(hit.getBlockPos());
+        var fluid=block.getFluidState();
+        ParticleOptions material=fluid.is(net.minecraft.tags.FluidTags.WATER)?ParticleTypes.SPLASH:
+            fluid.is(net.minecraft.tags.FluidTags.LAVA)?ParticleTypes.LAVA:
+            block.getSoundType()==net.minecraft.world.level.block.SoundType.METAL?ParticleTypes.ELECTRIC_SPARK:
+            new BlockParticleOption(ParticleTypes.BLOCK,block);
+        var normal=Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        for(int i=0;i<budget(strength*3)&&particles<budget(56);i++){
+            var v=normal.scale(.16).add(world.random.nextGaussian()*.09,world.random.nextDouble()*.16,world.random.nextGaussian()*.09);
+            world.addParticle(material,point.x,point.y,point.z,v.x,v.y,v.z);
+            particles++;
+        }
+        burst(world,point,color,key,4+strength);
+        if(point.distanceToSqr(player.position())<100)kick(key,.19f*strength);
+        if(world.getGameTime()-lastAudio.getOrDefault(key,-100L)>4) {
+            lastAudio.put(key,world.getGameTime());
+            MagicAudio.layer("impact",key,point,.39f);
+        }
+    }
+    private static boolean shake=true, zoom=true;
+    private static float force;
+    private static String impulse="";
+    // Epic Fight normally replaces the whole player renderer. Yield to the
+    // vanilla skeleton only during SOL gestures and beast transformations.
+    private static class EpicAnimation {
+        static void install(){
+            yesman.epicfight.api.client.event.EpicFightClientEventHooks.Render.VALIDATE_PLAYER_MODEL_TO_RENDER.registerEvent(event->{
+                var p=event.getPlayerPatch().getOriginal();
+                var scale=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+                if(scale!=null)for(String key:BeastPowersServer.POWER_IDS)
+                    if(scale.getModifier(BeastPowersServer.formId(key))!=null){event.setShouldRender(false);break;}
+            });
+        }
+    }
+    private static final java.nio.file.Path FX_FILE=net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("sol-magic-fx.properties");
+    public static int quality(){return quality;}
+    public static boolean shaking(){return shake;}
+    public static boolean reduced(){return SolMagicClient.reducedFlash;}
+    private static void loadOptions(){
+        if(!java.nio.file.Files.isRegularFile(FX_FILE))return;
+        Properties opts=new Properties();
+        try(var in=java.nio.file.Files.newInputStream(FX_FILE)){
+            opts.load(in);
+            quality=Math.clamp(Integer.parseInt(opts.getProperty("quality","1")),0,2);
+            shake=Boolean.parseBoolean(opts.getProperty("shake","true"));
+            zoom=Boolean.parseBoolean(opts.getProperty("fov","true"));
+            SolMagicClient.reducedFlash=Boolean.parseBoolean(opts.getProperty("reducedFlash","false"));
+        }catch(java.io.IOException|IllegalArgumentException ex){System.err.println("[SOL FX] "+ex);}
+    }
+    public static String change(String opt){
+        String result=switch(opt){
+            case "shake" -> "Rung camera "+((shake=!shake)?"bật":"tắt");
+            case "fov" -> "Thay đổi FOV "+((zoom=!zoom)?"bật":"tắt");
+            case "flash" -> "Giảm chớp sáng "+((SolMagicClient.reducedFlash=!SolMagicClient.reducedFlash)?"bật":"tắt");
+            default -> {quality=List.of("low","standard","cinematic").indexOf(opt);yield "SOL FX · "+opt;}
+        };
+        Properties props=new Properties();
+        props.setProperty("quality",String.valueOf(quality));
+        props.setProperty("shake",String.valueOf(shake));
+        props.setProperty("fov",String.valueOf(zoom));
+        props.setProperty("reducedFlash",String.valueOf(SolMagicClient.reducedFlash));
+        try(var out=java.nio.file.Files.newOutputStream(FX_FILE)){
+            props.store(out,"SOL Magic");
+        }catch(java.io.IOException ex){System.err.println("[SOL FX] "+ex);}
+        return result;
+    }
+    static void install(){
+        loadOptions();
+        if(net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicAnimation.install();
+        var bus=NeoForge.EVENT_BUS;
+        bus.addListener((RegisterClientCommandsEvent e)->{
+            var root=net.minecraft.commands.Commands.literal("solfx");
+            for(String opt:List.of("low","standard","cinematic","shake","fov","flash")){
+                root.then(net.minecraft.commands.Commands.literal(opt).executes(ctx->{
+                    String result=change(opt);
+                    Minecraft.getInstance().player.displayClientMessage(net.minecraft.network.chat.Component.literal(result),true);
+                    return 1;
+                }));
+            }
+            e.getDispatcher().register(root);
+        });
+        bus.addListener((ViewportEvent.ComputeCameraAngles e)->{
+            if(quality==0||!shake||force<.01||world==null||SolMagicClient.reducedFlash)return;
+            double t=world.getGameTime()+e.getPartialTick();
+            double rate=switch(impulse){case "loi","cat_khong_gian"->2.68;case "thuy","gio","moc"->.46;default->1.42;};
+            float yaw=(float)Math.sin(rate*t)*force,pitch=(float)Math.cos(rate*1.58*t)*force;
+            e.setYaw(e.getYaw()+yaw*(impulse.equals("cat_khong_gian")?1.4f:.55f));
+            e.setPitch(e.getPitch()+(impulse.equals("trong_luc")?force:pitch*.6f));
+            if(impulse.equals("gio")||impulse.equals("roc")) e.setRoll(e.getRoll()+yaw*.85f);
+        });
+        bus.addListener((ViewportEvent.ComputeFov e)->{
+            if(quality!=0 && zoom && !SolMagicClient.reducedFlash && force>.01 && e.usedConfiguredFov())
+                e.setFOV(e.getFOV()*(1+force*(impulse.equals("trong_luc")?-.042:.027)));
+        });
+    }
+    static int budget(int n){return SolMagicClient.reducedFlash||quality==0?Math.max(2,n/2):quality==2?n*3/2:n;}
+    private static void kick(String name,float amount){
+        if(amount>force){force=amount;impulse=name;}
+    }
+    static Action action(int id){return actions.get(id);}
+    static Action awakening(int id){return awakenings.get(id);}
+    static void awaken(int id,SolMagicRegistry.PowerSpec power,boolean brief) {
+        awakenings.put(id,new Action(power,0,brief?14:21,brief?7:17));
+    }
+    static void accept(SolMagicNet.Motion m) {
+        var mc=Minecraft.getInstance();
+        var spec=SolMagicRegistry.power(m.power());
+        if(mc.level==null||spec==null||mc.player==null)return;
+        if(m.slot()==0){
+            var victim=mc.level.getEntity(m.victim());
+            if(victim==null||hits.getOrDefault(m.victim(),-100L)+3>mc.level.getGameTime())return;
+            hits.put(m.victim(),mc.level.getGameTime());
+            Vec3 p=victim.position().add(0,victim.getBbHeight()*.55,0);
+            burst(mc.level,p,spec.themeColor(),spec.slug(),14);
+            if(victim instanceof LivingEntity living && living.isBlocking())
+                burst(mc.level,p.add(living.getLookAngle().scale(.65)),0xfff5b5,"loi",8);
+            if(victim==mc.player||m.caster()==mc.player.getId()) kick(spec.slug(),.29f);
+            MagicAudio.layer("impact",spec.slug(),p,.34f);
+            return;
+        }
+        int slot=m.slot();
+        if(m.power().equals("sol_ho_linh")&&slot==5)Rig.merge.put(m.caster(),mc.level.getGameTime()+240);
+        if(slot<1||slot>spec.skills().size())return;
+        actions.put(m.caster(),new Action(spec,slot,9+slot*3,2+slot));
+        if(m.caster()==mc.player.getId())kick(spec.slug(),.1f+.05f*slot);
+    }
+    static void tick(Minecraft mc){
+        if(mc.level!=world){
+            world=mc.level; SolLayers.history.clear(); Rig.merge.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();force=0;
+            NaturalPowersRenderer.reset();AwakenClientFx.reset();FateRerollClientFx.reset();
+            CutSpaceRenderer.reset();GravityRenderer.reset();
+        }
+        if(world==null||mc.player==null||mc.isPaused())return;
+        force*=.74f; particles=0;
+        hits.entrySet().removeIf(en->world.getGameTime()-en.getValue()>20);
+        history.keySet().removeIf(id->!(world.getEntity(id) instanceof AbstractClientPlayer p)||p.distanceToSqr(mc.player)>4096);
+        for(var p:world.players())if(p.distanceToSqr(mc.player)<4096){
+            var frames=history.computeIfAbsent(p.getId(),ignored->new ArrayDeque<>());
+            frames.addFirst(new Frame(p.position(),p.yBodyRot,p.walkAnimation.position(),p.walkAnimation.speed()));
+            if(frames.size()>48)frames.removeLast();
+        }
+        advance(actions,mc);
+        advance(awakenings,mc);
+    }
+    private static void advance(Map<Integer,Action> active,Minecraft mc){
+        active.entrySet().removeIf(entry->{
+            var e=world.getEntity(entry.getKey()); var a=entry.getValue();
+            if(e==null||!e.isAlive()||++a.age>a.length)return true;
+            if(e.isInvisibleTo(mc.player))return false;
+            boolean wake=a.slot==0;
+            Vec3 chest=e.position().add(0,e.getBbHeight()*.64,0);
+            Vec3 hand=chest.add(e.getLookAngle().scale(.92));
+            if(a.age<a.peak) {
+                int count=budget(wake?5:2);
+                for(int i=0;i<count;i++){
+                    double theta=a.age*.32+Math.PI*2*i/count;
+                    Vec3 off=new Vec3(Math.cos(theta),.55*Math.sin(theta*3),Math.sin(theta))
+                        .scale((wake?2.9:.6)*(1.-a.age/(double)a.peak));
+                    mote(world,(wake?chest:hand).add(off),a.color,.62f);
+                }
+                if(a.age==1 && (wake||a.slot>=4))MagicAudio.layer("rise",a.key,chest,wake?.65f:.28f);
+            }
+            if(a.age==a.peak){
+                burst(world,wake?chest:hand,a.color,a.key,wake?42:4+a.slot*2);
+                if(e==mc.player) kick(a.key,(wake?1.15f:.13f*a.slot)*switch(a.key){
+                    case "moc","thuy","anh_sang"->.36f; case "thach","trong_luc","nemea"->1.3f;default->1;
+                });
+                MagicAudio.layer("release",a.key,chest,wake?.6f:.23f);
+            }
+            if(wake && a.age==a.peak+14)MagicAudio.layer("tail",a.key,chest,.45f);
+            if(wake && a.age>a.peak && a.age%3==0) {
+                double angle=a.age*.52;
+                mote(world,chest.add(1.4*Math.cos(angle),Math.sin(angle*.55),1.4*Math.sin(angle)),a.color,.72f);
+            }
+            return false;
+        });
+    }
+    static void mote(ClientLevel level,Vec3 pos,int color,float scale){
+        if(particles++>budget(56))return;
+        level.addParticle(new DustParticleOptions(new Vector3f(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f),scale),pos.x,pos.y,pos.z,0,0,0);
+    }
+    static void burst(ClientLevel level,Vec3 c,int color,String key,int count){
+        var random=level.random;
+        ParticleOptions type=switch(key){
+            case "hoa"->ParticleTypes.SMALL_FLAME;case "loi"->ParticleTypes.ELECTRIC_SPARK;
+            case "thuy"->ParticleTypes.SPLASH;case "bang"->ParticleTypes.SNOWFLAKE;
+            case "moc"->ParticleTypes.CHERRY_LEAVES;case "bong_toi"->ParticleTypes.SQUID_INK;
+            case "trong_luc","dich_chuyen"->ParticleTypes.REVERSE_PORTAL;
+            case "thach","nemea"->ParticleTypes.POOF;case "gio","roc"->ParticleTypes.CLOUD;
+            case "fenrir","ho_linh"->ParticleTypes.SOUL_FIRE_FLAME;default->ParticleTypes.END_ROD;
+        };
+        for(int i=0;i<budget(count)&&particles<budget(56);i++){
+            Vec3 v=new Vec3(random.nextGaussian(),random.nextGaussian()+.3,random.nextGaussian()).scale(.13);
+            if(i%3==0)mote(level,c.add(v.scale(2)),color,.88f);
+            else {level.addParticle(type,c.x,c.y,c.z,v.x,v.y,v.z);particles++;}
+        }
+    }
+
+    public static void hand(AbstractClientPlayer p,net.minecraft.world.InteractionHand hand,PoseStack ps,float pt){
+        Action a=actions.get(p.getId());
+        if(a==null)a=awakenings.get(p.getId());
+        if(a==null||p.isUsingItem()||SolMagicClient.reducedFlash)return;
+        boolean main=hand==net.minecraft.world.InteractionHand.MAIN_HAND;
+        int sign=main==(p.getMainArm()==net.minecraft.world.entity.HumanoidArm.RIGHT)?1:-1;
+        float k=a.envelope(pt);
+        float release=Mth.clamp((a.age+pt-a.peak+1)/3,0,1);
+        if(a.slot==1&&!main)return;
+        float sweep=switch(a.key){
+            case "cat_khong_gian","to_tuyen","fenrir","gio" -> (release-.5f)*.74f;
+            case "khe_gio","trong_luc","thuy" -> .18f*Mth.sin(k*4);
+            default -> -.09f;
+        };
+        ps.translate(sign*sweep*k,k*(a.slot==5?.26:.13),k*(.15-release*.47));
+        ps.mulPose(Axis.ZP.rotationDegrees(sign*k*(16+35*sweep)));
+        ps.mulPose(Axis.XP.rotationDegrees(k*(a.slot==5?42:21)*(1-release)));
+    }
+
+    public static void pose(PlayerModel<?> model,LivingEntity e,float time){
+        if(ChargeFx.live(e.getId())){
+            model.rightArm.xRot=-1.55f-.5f*ChargeFx.progress(e.getId());
+            model.rightArm.yRot=-.26f;
+            model.rightSleeve.copyFrom(model.rightArm);
+            return;
+        }
+        if(!(e instanceof AbstractClientPlayer)||e.isSleeping()||e.isPassenger()||e.isFallFlying())return;
+        Action a=actions.get(e.getId());
+        if(a==null)a=awakenings.get(e.getId());
+        if(a==null)return;
+        float t=a.age+Mth.clamp(time-e.tickCount,0,1);
+        float k=a.envelope(t-a.age);
+        float release=Mth.clamp((t-a.peak+2)/4,0,1);
+        float right=-1.7f,left=-.46f,spread=.28f,lean=.14f,twist=0;
+        if(a.slot==0){
+            right=left=-.3f-release*1.32f;
+            spread=.12f+1.22f*release;
+            lean=.52f-.67f*release;
+            model.head.xRot+=k*(.54f-release*1.04f);
+        }else if(a.slot==5){
+            right=left=-3.05f+1.5f*release;
+            spread=.7f-.52f*release;
+        }else if(a.key.equals("cat_khong_gian")||a.key.equals("to_tuyen")){
+            left=a.slot==1?0:-1.55f;
+            spread=-.44f+1.4f*release;
+            twist=.64f-1.32f*release;
+        }else if(a.key.equals("thach")||a.key.equals("trong_luc")||a.key.equals("moc")){
+            right=-2.72f+2.4f*release;lean=.54f*release;
+            left=-.84f;
+        }else if(a.slot==3||a.key.equals("roc")||a.key.equals("gio")){
+            right=left=.85f;lean=.56f;spread=.58f;
+        }else if(a.slot==2||a.slot==4){
+            left=-1.44f;right=-1.44f;spread=.92f-.87f*release;
+        }else{
+            right=-.42f-1.23f*release;twist=-.62f+.98f*release;
+        }
+        model.rightArm.xRot=Mth.lerp(k,model.rightArm.xRot,right);
+        model.leftArm.xRot=Mth.lerp(k,model.leftArm.xRot,left);
+        model.rightArm.zRot+=spread*k;model.leftArm.zRot-=spread*k;
+        model.body.xRot+=lean*k; model.body.yRot+=twist*k;
+        model.rightLeg.xRot+=.26f*k;model.leftLeg.xRot-=.26f*k;
+        model.jacket.copyFrom(model.body);model.hat.copyFrom(model.head);
+        model.leftSleeve.copyFrom(model.leftArm);model.rightSleeve.copyFrom(model.rightArm);
+        model.leftPants.copyFrom(model.leftLeg);model.rightPants.copyFrom(model.rightLeg);
+    }
+    private static final Map<Boolean,PlayerModel<AbstractClientPlayer>> models=new HashMap<>();
+    static void echo(PoseStack ps,MultiBufferSource buf,AbstractClientPlayer p,Vec3 pos,float yaw,
+                     float swing,float speed,float size,int tint,boolean spirit){
+        if(p.isInvisible()||p.isSpectator())return;
+        var skin=p.getSkin();
+        boolean slim=skin.model()==net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+        var model=models.computeIfAbsent(slim,k->new PlayerModel<>(Minecraft.getInstance().getEntityModels()
+            .bakeLayer(k?ModelLayers.PLAYER_SLIM:ModelLayers.PLAYER),k));
+        model.setupAnim(p,swing,speed,p.tickCount,0,0);
+        pose(model,p,p.tickCount);
+        if(spirit){
+            model.rightArm.xRot=-1.5f;model.leftArm.xRot=-1.5f;
+            model.rightArm.yRot=-.43f;model.leftArm.yRot=.43f;
+            model.leftSleeve.copyFrom(model.leftArm);model.rightSleeve.copyFrom(model.rightArm);
+        }
+        ps.pushPose();
+        ps.translate(pos.x,pos.y,pos.z);
+        ps.mulPose(Axis.YP.rotationDegrees(180-yaw));
+        ps.scale(-size,-size,size);
+        ps.translate(0,-1.5,0);
+        var texture=spirit?SolLayers.texture("ho_linh",true):skin.texture();
+        model.renderToBuffer(ps,buf.getBuffer(RenderType.entityTranslucent(texture)),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,tint);
+        ps.popPose();
+    }
+    static void projections(PoseStack ps, MultiBufferSource buf,SolMagicNet.NaturalVfxPayload d,Vec3 o,Vec3 end,Vec3 side,float t,float u){
+        if(world==null||!(world.getEntity(d.caster()) instanceof AbstractClientPlayer p))return;
+        int slot=d.skillIndex();
+        float fade=Math.min(1,(1-u)*4);
+        int col=((int)(fade*175)<<24)|0xb9dfff;
+        switch(d.powerId()){
+            case "sol_phan_than","sol_bong_toi" -> { return; }
+            case "sol_ho_linh" -> {return;}
+            case "sol_khe_gio","sol_loi","sol_dich_chuyen","sol_gio","sol_anh_sang" -> {
+                if(slot!=3&&!(slot==1&&d.powerId().equals("sol_dich_chuyen")))return;
+                var frames=history.get(d.caster());
+                if(frames==null)return;
+                int i=0;
+                boolean rewind=d.powerId().equals("sol_khe_gio");
+                for(var f:frames){
+                    if(++i%3!=0)continue;
+                    if(i>budget(15))break;
+                    Vec3 point=rewind?f.pos:o.add(0,-1.15,0).lerp(end.add(0,-.7,0),1-i/24.);
+                    echo(ps,buf,p,point,f.yaw,f.walk,f.speed,1,((int)(fade*(160-i*5))<<24)|(rewind?0xffde8b:0x83deff),false);
+                }
+            }
+        }
+    }
+    static void render(PoseStack ps,Vec3 camera,float pt){
+        if(world==null||awakenings.isEmpty())return;
+        var buffers=Minecraft.getInstance().renderBuffers().bufferSource();
+        ps.pushPose();ps.translate(-camera.x,-camera.y,-camera.z);
+        for(var en:awakenings.entrySet()){
+            if(!(world.getEntity(en.getKey()) instanceof AbstractClientPlayer p)||p.isInvisible())continue;
+            Action a=en.getValue();
+            if(a.age<a.peak-8||a.age>a.peak+32)continue;
+            double q=(a.age+pt-a.peak+8)/40;
+            float e=(float)Math.sin(q*Math.PI);
+            Vec3 pos=p.getPosition(pt);
+            if(a.key.equals("phan_than")){
+                int n=budget(8);
+                for(int i=0;i<n;i++){
+                    double theta=i*Math.PI*2/n;
+                    echo(ps,buffers,p,pos.add(3*e*Math.cos(theta),0,3*e*Math.sin(theta)),90+(float)Math.toDegrees(theta),
+                        i+(float)q*8,.61f,1,((int)(e*152)<<24)|0xbedcff,false);
+                }
+            }else if(a.key.equals("ho_linh")){
+                echo(ps,buffers,p,pos.subtract(p.getLookAngle().multiply(1,0,1).scale(1.6)),p.yBodyRot,0,0,3*e,
+                    ((int)(e*147)<<24)|0xecffca,true);
+            }
+        }
+        ps.popPose();buffers.endBatch();
+    }
+    static void screen(GuiGraphics g,float pt){
+        var p=Minecraft.getInstance().player;
+        if(p==null||SolMagicClient.reducedFlash)return;
+        var a=awakenings.get(p.getId());
+        if(a==null)a=actions.get(p.getId());
+        if(a==null)return;
+        int w=g.guiWidth(),h=g.guiHeight();
+        float intensity=a.envelope(pt)*(a.slot==0?1:a.slot*.085f);
+        int tint=((int)(intensity*88)<<24)|(a.color&0xffffff);
+        g.fillGradient(0,0,w,h/6,tint,0);
+        g.fillGradient(0,h-h/6,w,h,0,tint);
+        float dt=a.age+pt-a.peak;
+        if(dt>=0&&dt<3){
+            int color=a.key.equals("cat_khong_gian")?0x14131a:a.color;
+            g.fill(0,0,w,h,((int)(intensity*(3-dt)*14)<<24)|(color&0xffffff));
+        }
+        if(a.slot!=0 || !(a.key.equals("gio")||a.key.equals("roc")||a.key.equals("cat_khong_gian")))return;
+        int n=budget(12);
+        for(int i=0;i<n;i++){
+            double angle=2*Math.PI*i/n;
+            double r=.54-.14*intensity+.035*Math.sin(i*3+a.age*.14);
+            int x=(int)(w*(.5+r*Math.cos(angle))),y=(int)(h*(.5+r*Math.sin(angle)));
+            g.pose().pushPose();
+            g.pose().translate(x,y,0);
+            g.pose().mulPose(Axis.ZP.rotation((float)Math.atan2(y-h*.5,x-w*.5)));
+            int len=switch(a.key){case "loi","cat_khong_gian","to_tuyen"->24;case "thuy","moc"->4;default->12;};
+            g.fill(0,0,len,1,tint);
+            g.pose().popPose();
+        }
+    }
+}

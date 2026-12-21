@@ -70,23 +70,28 @@ public final class R4T3Layer {
                 .texOffs(57, 18).addBox(-1.155F, -0.745F, -0.275F, 2.31F, 1.49F, 0.55F), PartPose.offsetAndRotation(-2.64F, 2.47F, 3.46F, 0F, 0F, -0.2268928F));
         PartDefinition p21 = p10.addOrReplaceChild("r4_t3_p_31_ice_collar_aperture", CubeListBuilder.create()
                 .texOffs(60, 14).addBox(-0.645F, -0.625F, -0.19F, 1.29F, 1.25F, 0.38F), PartPose.offsetAndRotation(0F, 2.89F, -3.69F, 0F, 0F, 0.78539816F));
-        PartDefinition p22 = p10.addOrReplaceChild("r4_t3_crystal_ring", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 4.3F, 7.71F, 0.05235988F, 0F, 0.2268928F));
-        PartDefinition p23 = p22.addOrReplaceChild("r4_t3_float_crystal_0", CubeListBuilder.create()
+        PartDefinition a1 = p10.addOrReplaceChild("anim_orbit", CubeListBuilder.create(), PartPose.offset(0F, 4.3F, 7.71F));
+        PartDefinition p22 = a1.addOrReplaceChild("r4_t3_crystal_ring", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 0F, 0F, 0.05235988F, 0F, 0.2268928F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_sat_0", CubeListBuilder.create(), PartPose.offset(1.568006493F, -6.79178238F, -0.3653049916F));
+        PartDefinition p23 = a2.addOrReplaceChild("r4_t3_float_crystal_0", CubeListBuilder.create()
                 .texOffs(56, 0).addBox(-0.96F, -1.315F, -0.77F, 1.92F, 2.63F, 1.54F)
                 .texOffs(60, 16).addBox(-0.475F, -2.195F, -0.38F, 0.95F, 0.95F, 0.76F)
-                .texOffs(35, 6).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, -6.98F, 0F, 0.08726646F, 0F, 0F));
-        PartDefinition p24 = p22.addOrReplaceChild("r4_t3_float_crystal_1", CubeListBuilder.create()
+                .texOffs(35, 6).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.13962634F, 0F, 0.2268928F));
+        PartDefinition a3 = a1.addOrReplaceChild("anim_sat_1", CubeListBuilder.create(), PartPose.offset(6.99597707F, 1.615148551F, 0F));
+        PartDefinition p24 = a3.addOrReplaceChild("r4_t3_float_crystal_1", CubeListBuilder.create()
                 .texOffs(56, 5).addBox(-0.96F, -1.315F, -0.77F, 1.92F, 2.63F, 1.54F)
                 .texOffs(27, 19).addBox(-0.475F, -2.195F, -0.38F, 0.95F, 0.95F, 0.76F)
-                .texOffs(12, 21).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(7.18F, 0F, 0F, 0.08726646F, 0F, 1.13446401F));
-        PartDefinition p25 = p22.addOrReplaceChild("r4_t3_float_crystal_2", CubeListBuilder.create()
+                .texOffs(12, 21).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.1094113252F, -0.04745029076F, 1.3608313F));
+        PartDefinition a4 = a1.addOrReplaceChild("anim_sat_2", CubeListBuilder.create(), PartPose.offset(-1.572499348F, 6.811243075F, 0.3663517108F));
+        PartDefinition p25 = a4.addOrReplaceChild("r4_t3_float_crystal_2", CubeListBuilder.create()
                 .texOffs(31, 16).addBox(-0.96F, -1.315F, -0.77F, 1.92F, 2.63F, 1.54F)
                 .texOffs(56, 21).addBox(-0.475F, -2.195F, -0.38F, 0.95F, 0.95F, 0.76F)
-                .texOffs(0, 23).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, 7F, 0F, 0.08726646F, 0F, 0F));
-        PartDefinition p26 = p22.addOrReplaceChild("r4_t3_float_crystal_3", CubeListBuilder.create()
+                .texOffs(0, 23).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.13962634F, 0F, 0.2268928F));
+        PartDefinition a5 = a1.addOrReplaceChild("anim_sat_3", CubeListBuilder.create(), PartPose.offset(-6.99597707F, -1.615148551F, 0F));
+        PartDefinition p26 = a5.addOrReplaceChild("r4_t3_float_crystal_3", CubeListBuilder.create()
                 .texOffs(38, 16).addBox(-0.96F, -1.315F, -0.77F, 1.92F, 2.63F, 1.54F)
                 .texOffs(60, 21).addBox(-0.475F, -2.195F, -0.38F, 0.95F, 0.95F, 0.76F)
-                .texOffs(3, 23).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(-7.18F, 0F, 0F, 0.08726646F, 0F, -1.13446401F));
+                .texOffs(3, 23).addBox(-0.43F, -0.975F, 0.71F, 0.86F, 1.95F, 0.46F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.1094113252F, 0.04745029076F, -0.9070456998F));
         return LayerDefinition.create(mesh,64,64);
     }
 }

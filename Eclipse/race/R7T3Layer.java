@@ -17,18 +17,6 @@ public final class R7T3Layer {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition p0 = root.addOrReplaceChild("r7_t3_head", CubeListBuilder.create(), PartPose.ZERO);
-        PartDefinition p1 = p0.addOrReplaceChild("r7_t3_p_0_ear_leaf_right_1", CubeListBuilder.create()
-                .texOffs(16, 3).addBox(-0.79F, -1.44427527F, -0.405F, 1.58F, 2.88855054F, 0.81F), PartPose.offsetAndRotation(-5.79391789F, -4.6579F, -0.82449849F, 0.46333952F, 0F, 1.77966497F));
-        PartDefinition p2 = p0.addOrReplaceChild("r7_t3_p_1_ear_leaf_right_2", CubeListBuilder.create()
-                .texOffs(21, 3).addBox(-0.55F, -1.71721389F, -0.335F, 1.1F, 3.43442777F, 0.67F), PartPose.offsetAndRotation(-8.5256114F, -5.40802F, 0.57061769F, 0.4517377F, 0F, 1.88822485F));
-        PartDefinition p3 = p0.addOrReplaceChild("r7_t3_p_2_ear_leaf_right_3", CubeListBuilder.create()
-                .texOffs(61, 0).addBox(-0.28F, -1.62166727F, -0.17F, 0.56F, 3.24333454F, 0.34F), PartPose.offsetAndRotation(-11.338848F, -6.47962F, 2.00737912F, 0.43755777F, 0F, 1.98366882F));
-        PartDefinition p4 = p0.addOrReplaceChild("r7_t3_p_3_ear_rose_cartilage_right", CubeListBuilder.create()
-                .texOffs(57, 0).addBox(-0.23F, -2.40541035F, -0.11F, 0.46F, 4.8108207F, 0.22F), PartPose.offsetAndRotation(-7.62863741F, -5.18191F, -0.21248016F, 0.47315191F, 0F, 1.88156919F));
-        PartDefinition p5 = p0.addOrReplaceChild("r7_t3_p_4_leaf_cuff_right", CubeListBuilder.create()
-                .texOffs(54, 4).addBox(-0.2F, -0.65F, -0.425F, 0.4F, 1.3F, 0.85F), PartPose.offsetAndRotation(-8.68869758F, -5.40802F, 0.65390821F, 0.01745329F, 0.55850536F, 0.34906585F));
-        PartDefinition p6 = p0.addOrReplaceChild("r7_t3_p_5_leaf_cuff_tip_right", CubeListBuilder.create()
-                .texOffs(40, 8).addBox(-0.145F, -0.49F, -0.355F, 0.29F, 0.98F, 0.71F), PartPose.offsetAndRotation(-10.1564732F, -5.97061F, 1.40352287F, 0.01745329F, 0.48869219F, 0.38397244F));
         PartDefinition p7 = p0.addOrReplaceChild("r7_t3_p_6_arbor_wreath_band_right_1", CubeListBuilder.create()
                 .texOffs(53, 7).addBox(-0.245F, -1.10077246F, -0.225F, 0.49F, 2.20154491F, 0.45F), PartPose.offsetAndRotation(-1.1F, -7.66F, -4.53F, -0.03634612F, 0F, 1.56170567F));
         PartDefinition p8 = p0.addOrReplaceChild("r7_t3_p_7_arbor_wreath_band_right_2", CubeListBuilder.create()
@@ -43,18 +31,6 @@ public final class R7T3Layer {
                 .texOffs(50, 4).addBox(-0.73F, -0.32F, -0.18F, 1.46F, 0.64F, 0.36F), PartPose.offsetAndRotation(-3.7F, -7.79F, -4.86F, 0F, 0F, -0.45378561F));
         PartDefinition p13 = p0.addOrReplaceChild("r7_t3_p_12_arbor_wreath_blossom_right", CubeListBuilder.create()
                 .texOffs(46, 6).addBox(-0.47F, -0.325F, -0.155F, 0.94F, 0.65F, 0.31F), PartPose.offsetAndRotation(-2.17F, -7.89F, -5.08F, 0F, 0F, -0.41887902F));
-        PartDefinition p14 = p0.addOrReplaceChild("r7_t3_p_16_ear_leaf_left_1", CubeListBuilder.create()
-                .texOffs(25, 3).addBox(-0.79F, -1.44427527F, -0.405F, 1.58F, 2.88855054F, 0.81F), PartPose.offsetAndRotation(5.79391789F, -4.6579F, -0.82449849F, 0.46333952F, 0F, -1.77966497F));
-        PartDefinition p15 = p0.addOrReplaceChild("r7_t3_p_17_ear_leaf_left_2", CubeListBuilder.create()
-                .texOffs(30, 3).addBox(-0.55F, -1.71721389F, -0.335F, 1.1F, 3.43442777F, 0.67F), PartPose.offsetAndRotation(8.5256114F, -5.40802F, 0.57061769F, 0.4517377F, 0F, -1.88822485F));
-        PartDefinition p16 = p0.addOrReplaceChild("r7_t3_p_18_ear_leaf_left_3", CubeListBuilder.create()
-                .texOffs(61, 4).addBox(-0.28F, -1.62166727F, -0.17F, 0.56F, 3.24333454F, 0.34F), PartPose.offsetAndRotation(11.338848F, -6.47962F, 2.00737912F, 0.43755777F, 0F, -1.98366882F));
-        PartDefinition p17 = p0.addOrReplaceChild("r7_t3_p_19_ear_rose_cartilage_left", CubeListBuilder.create()
-                .texOffs(59, 0).addBox(-0.23F, -2.40541035F, -0.11F, 0.46F, 4.8108207F, 0.22F), PartPose.offsetAndRotation(7.62863741F, -5.18191F, -0.21248016F, 0.47315191F, 0F, -1.88156919F));
-        PartDefinition p18 = p0.addOrReplaceChild("r7_t3_p_20_leaf_cuff_left", CubeListBuilder.create()
-                .texOffs(60, 8).addBox(-0.2F, -0.65F, -0.425F, 0.4F, 1.3F, 0.85F), PartPose.offsetAndRotation(8.68869758F, -5.40802F, 0.65390821F, 0.01745329F, -0.55850536F, -0.34906585F));
-        PartDefinition p19 = p0.addOrReplaceChild("r7_t3_p_21_leaf_cuff_tip_left", CubeListBuilder.create()
-                .texOffs(37, 9).addBox(-0.145F, -0.49F, -0.355F, 0.29F, 0.98F, 0.71F), PartPose.offsetAndRotation(10.1564732F, -5.97061F, 1.40352287F, 0.01745329F, -0.48869219F, -0.38397244F));
         PartDefinition p20 = p0.addOrReplaceChild("r7_t3_p_22_arbor_wreath_band_left_1", CubeListBuilder.create()
                 .texOffs(38, 6).addBox(-0.245F, -1.10077246F, -0.225F, 0.49F, 2.20154491F, 0.45F), PartPose.offsetAndRotation(1.1F, -7.66F, -4.53F, -0.03634612F, 0F, -1.56170567F));
         PartDefinition p21 = p0.addOrReplaceChild("r7_t3_p_23_arbor_wreath_band_left_2", CubeListBuilder.create()
@@ -73,23 +49,55 @@ public final class R7T3Layer {
                 .texOffs(43, 6).addBox(-0.47F, -0.47F, -0.18F, 0.94F, 0.94F, 0.36F), PartPose.offsetAndRotation(0F, -7.64F, -4.86F, 0F, 0F, 0.78539816F));
         PartDefinition p28 = p0.addOrReplaceChild("r7_t3_p_43_wreath_center_petal", CubeListBuilder.create()
                 .texOffs(42, 8).addBox(-0.215F, -0.325F, -0.09F, 0.43F, 0.65F, 0.18F), PartPose.offsetAndRotation(0F, -7.19F, -4.91F, 0F, 0F, 0.29670597F));
+        PartDefinition a1 = p0.addOrReplaceChild("anim_ear_l", CubeListBuilder.create(), PartPose.offset(4.03F, -4.389999995F, -1.470000007F));
+        PartDefinition p14 = a1.addOrReplaceChild("r7_t3_p_16_ear_leaf_left_1", CubeListBuilder.create()
+                .texOffs(25, 3).addBox(-0.79F, -1.44427527F, -0.405F, 1.58F, 2.88855054F, 0.81F), PartPose.offsetAndRotation(1.76391789F, -0.2679000046F, 0.6455015167F, 0.46333952F, 0F, -1.77966497F));
+        PartDefinition p15 = a1.addOrReplaceChild("r7_t3_p_17_ear_leaf_left_2", CubeListBuilder.create()
+                .texOffs(30, 3).addBox(-0.55F, -1.71721389F, -0.335F, 1.1F, 3.43442777F, 0.67F), PartPose.offsetAndRotation(4.4956114F, -1.018020005F, 2.040617697F, 0.4517377F, 0F, -1.88822485F));
+        PartDefinition p16 = a1.addOrReplaceChild("r7_t3_p_18_ear_leaf_left_3", CubeListBuilder.create()
+                .texOffs(61, 4).addBox(-0.28F, -1.62166727F, -0.17F, 0.56F, 3.24333454F, 0.34F), PartPose.offsetAndRotation(7.308848F, -2.089620005F, 3.477379127F, 0.43755777F, 0F, -1.98366882F));
+        PartDefinition p17 = a1.addOrReplaceChild("r7_t3_p_19_ear_rose_cartilage_left", CubeListBuilder.create()
+                .texOffs(59, 0).addBox(-0.23F, -2.40541035F, -0.11F, 0.46F, 4.8108207F, 0.22F), PartPose.offsetAndRotation(3.59863741F, -0.7919100046F, 1.257519847F, 0.47315191F, 0F, -1.88156919F));
+        PartDefinition p18 = a1.addOrReplaceChild("r7_t3_p_20_leaf_cuff_left", CubeListBuilder.create()
+                .texOffs(60, 8).addBox(-0.2F, -0.65F, -0.425F, 0.4F, 1.3F, 0.85F), PartPose.offsetAndRotation(4.65869758F, -1.018020005F, 2.123908217F, 0.01745329F, -0.55850536F, -0.34906585F));
+        PartDefinition p19 = a1.addOrReplaceChild("r7_t3_p_21_leaf_cuff_tip_left", CubeListBuilder.create()
+                .texOffs(37, 9).addBox(-0.145F, -0.49F, -0.355F, 0.29F, 0.98F, 0.71F), PartPose.offsetAndRotation(6.1264732F, -1.580610005F, 2.873522877F, 0.01745329F, -0.48869219F, -0.38397244F));
+        PartDefinition a5 = p0.addOrReplaceChild("anim_ear_r", CubeListBuilder.create(), PartPose.offset(-4.03F, -4.389999995F, -1.470000007F));
+        PartDefinition p1 = a5.addOrReplaceChild("r7_t3_p_0_ear_leaf_right_1", CubeListBuilder.create()
+                .texOffs(16, 3).addBox(-0.79F, -1.44427527F, -0.405F, 1.58F, 2.88855054F, 0.81F), PartPose.offsetAndRotation(-1.76391789F, -0.2679000046F, 0.6455015167F, 0.46333952F, 0F, 1.77966497F));
+        PartDefinition p2 = a5.addOrReplaceChild("r7_t3_p_1_ear_leaf_right_2", CubeListBuilder.create()
+                .texOffs(21, 3).addBox(-0.55F, -1.71721389F, -0.335F, 1.1F, 3.43442777F, 0.67F), PartPose.offsetAndRotation(-4.4956114F, -1.018020005F, 2.040617697F, 0.4517377F, 0F, 1.88822485F));
+        PartDefinition p3 = a5.addOrReplaceChild("r7_t3_p_2_ear_leaf_right_3", CubeListBuilder.create()
+                .texOffs(61, 0).addBox(-0.28F, -1.62166727F, -0.17F, 0.56F, 3.24333454F, 0.34F), PartPose.offsetAndRotation(-7.308848F, -2.089620005F, 3.477379127F, 0.43755777F, 0F, 1.98366882F));
+        PartDefinition p4 = a5.addOrReplaceChild("r7_t3_p_3_ear_rose_cartilage_right", CubeListBuilder.create()
+                .texOffs(57, 0).addBox(-0.23F, -2.40541035F, -0.11F, 0.46F, 4.8108207F, 0.22F), PartPose.offsetAndRotation(-3.59863741F, -0.7919100046F, 1.257519847F, 0.47315191F, 0F, 1.88156919F));
+        PartDefinition p5 = a5.addOrReplaceChild("r7_t3_p_4_leaf_cuff_right", CubeListBuilder.create()
+                .texOffs(54, 4).addBox(-0.2F, -0.65F, -0.425F, 0.4F, 1.3F, 0.85F), PartPose.offsetAndRotation(-4.65869758F, -1.018020005F, 2.123908217F, 0.01745329F, 0.55850536F, 0.34906585F));
+        PartDefinition p6 = a5.addOrReplaceChild("r7_t3_p_5_leaf_cuff_tip_right", CubeListBuilder.create()
+                .texOffs(40, 8).addBox(-0.145F, -0.49F, -0.355F, 0.29F, 0.98F, 0.71F), PartPose.offsetAndRotation(-6.1264732F, -1.580610005F, 2.873522877F, 0.01745329F, 0.48869219F, 0.38397244F));
         PartDefinition p29 = root.addOrReplaceChild("r7_t3_body", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-3.48F, 1.33F, -2.66F, 6.96F, 5.46F, 0.56F)
                 .texOffs(16, 0).addBox(-2.33F, 1.4F, -3.055F, 4.66F, 2.06F, 0.51F), PartPose.ZERO);
         PartDefinition p30 = p29.addOrReplaceChild("r7_t3_leaf_ribbon_right", CubeListBuilder.create(), PartPose.offset(-3.53F, 0.38F, 2.59F));
-        PartDefinition p31 = p30.addOrReplaceChild("r7_t3_p_13_trailing_canopy_right_1", CubeListBuilder.create()
+        PartDefinition a6 = p30.addOrReplaceChild("anim_cloth_ribbon_r_0", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition p31 = a6.addOrReplaceChild("r7_t3_p_13_trailing_canopy_right_1", CubeListBuilder.create()
                 .texOffs(59, 11).addBox(-0.32F, -1.08891001F, -0.18F, 0.64F, 2.17782001F, 0.36F), PartPose.offsetAndRotation(-0.475F, 0.95F, 0.24F, 0.22222852F, 0F, 0.46364761F));
-        PartDefinition p32 = p30.addOrReplaceChild("r7_t3_p_14_trailing_canopy_right_2", CubeListBuilder.create()
-                .texOffs(57, 6).addBox(-0.39F, -1.20525931F, -0.185F, 0.78F, 2.41051862F, 0.37F), PartPose.offsetAndRotation(-1.485F, 2.92F, 0.835F, 0.29897667F, 0F, 0.48306264F));
-        PartDefinition p33 = p30.addOrReplaceChild("r7_t3_p_15_trailing_canopy_right_3", CubeListBuilder.create()
-                .texOffs(61, 11).addBox(-0.235F, -1.21285819F, -0.135F, 0.47F, 2.42571639F, 0.27F), PartPose.offsetAndRotation(-1.66F, 5.06F, 1.485F, 0.2456915F, 0F, -0.31099828F));
+        PartDefinition a7 = a6.addOrReplaceChild("anim_cloth_ribbon_r_1", CubeListBuilder.create(), PartPose.offset(-0.9500000017F, 1.899999996F, 0.4799999964F));
+        PartDefinition p32 = a7.addOrReplaceChild("r7_t3_p_14_trailing_canopy_right_2", CubeListBuilder.create()
+                .texOffs(57, 6).addBox(-0.39F, -1.20525931F, -0.185F, 0.78F, 2.41051862F, 0.37F), PartPose.offsetAndRotation(-0.5349999983F, 1.020000004F, 0.3550000036F, 0.29897667F, 0F, 0.48306264F));
+        PartDefinition a8 = a7.addOrReplaceChild("anim_cloth_ribbon_r_2", CubeListBuilder.create(), PartPose.offset(-1.069999995F, 2.040000008F, 0.7100000048F));
+        PartDefinition p33 = a8.addOrReplaceChild("r7_t3_p_15_trailing_canopy_right_3", CubeListBuilder.create()
+                .texOffs(61, 11).addBox(-0.235F, -1.21285819F, -0.135F, 0.47F, 2.42571639F, 0.27F), PartPose.offsetAndRotation(0.3599999966F, 1.119999996F, 0.2949999987F, 0.2456915F, 0F, -0.31099828F));
         PartDefinition p34 = p29.addOrReplaceChild("r7_t3_leaf_ribbon_left", CubeListBuilder.create(), PartPose.offset(3.53F, 0.38F, 2.59F));
-        PartDefinition p35 = p34.addOrReplaceChild("r7_t3_p_29_trailing_canopy_left_1", CubeListBuilder.create()
+        PartDefinition a2 = p34.addOrReplaceChild("anim_cloth_ribbon_l_0", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition p35 = a2.addOrReplaceChild("r7_t3_p_29_trailing_canopy_left_1", CubeListBuilder.create()
                 .texOffs(33, 8).addBox(-0.32F, -1.08891001F, -0.18F, 0.64F, 2.17782001F, 0.36F), PartPose.offsetAndRotation(0.475F, 0.95F, 0.24F, 0.22222852F, 0F, -0.46364761F));
-        PartDefinition p36 = p34.addOrReplaceChild("r7_t3_p_30_trailing_canopy_left_2", CubeListBuilder.create()
-                .texOffs(50, 5).addBox(-0.39F, -1.20525931F, -0.185F, 0.78F, 2.41051862F, 0.37F), PartPose.offsetAndRotation(1.485F, 2.92F, 0.835F, 0.29897667F, 0F, -0.48306264F));
-        PartDefinition p37 = p34.addOrReplaceChild("r7_t3_p_31_trailing_canopy_left_3", CubeListBuilder.create()
-                .texOffs(35, 8).addBox(-0.235F, -1.21285819F, -0.135F, 0.47F, 2.42571639F, 0.27F), PartPose.offsetAndRotation(1.66F, 5.06F, 1.485F, 0.2456915F, 0F, 0.31099828F));
+        PartDefinition a3 = a2.addOrReplaceChild("anim_cloth_ribbon_l_1", CubeListBuilder.create(), PartPose.offset(0.9500000017F, 1.899999996F, 0.4799999964F));
+        PartDefinition p36 = a3.addOrReplaceChild("r7_t3_p_30_trailing_canopy_left_2", CubeListBuilder.create()
+                .texOffs(50, 5).addBox(-0.39F, -1.20525931F, -0.185F, 0.78F, 2.41051862F, 0.37F), PartPose.offsetAndRotation(0.5349999983F, 1.020000004F, 0.3550000036F, 0.29897667F, 0F, -0.48306264F));
+        PartDefinition a4 = a3.addOrReplaceChild("anim_cloth_ribbon_l_2", CubeListBuilder.create(), PartPose.offset(1.069999995F, 2.040000008F, 0.7100000048F));
+        PartDefinition p37 = a4.addOrReplaceChild("r7_t3_p_31_trailing_canopy_left_3", CubeListBuilder.create()
+                .texOffs(35, 8).addBox(-0.235F, -1.21285819F, -0.135F, 0.47F, 2.42571639F, 0.27F), PartPose.offsetAndRotation(-0.3599999966F, 1.119999996F, 0.2949999987F, 0.2456915F, 0F, 0.31099828F));
         PartDefinition p38 = p29.addOrReplaceChild("r7_t3_p_34_leaf_mantle_locket", CubeListBuilder.create()
                 .texOffs(38, 3).addBox(-0.8F, -0.8F, -0.2F, 1.6F, 1.6F, 0.4F), PartPose.offsetAndRotation(0F, 3.44F, -3.19F, 0F, 0F, 0.78539816F));
         PartDefinition p39 = p29.addOrReplaceChild("r7_t3_p_35_leaf_mantle_heart", CubeListBuilder.create()

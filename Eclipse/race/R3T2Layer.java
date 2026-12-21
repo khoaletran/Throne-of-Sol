@@ -29,24 +29,6 @@ public final class R3T2Layer {
                 .texOffs(58, 14).addBox(-0.515F, -1.26175473F, -0.52F, 1.03F, 2.52350946F, 1.04F), PartPose.offsetAndRotation(-1.725F, -2.34F, -5.27F, -0.17525613F, 0F, 1.8479904F));
         PartDefinition p2 = p0.addOrReplaceChild("r3_t2_p_3_beard_heavy_moustache_r", CubeListBuilder.create()
                 .texOffs(7, 19).addBox(-0.515F, -1.26175473F, -0.52F, 1.03F, 2.52350946F, 1.04F), PartPose.offsetAndRotation(1.725F, -2.34F, -5.27F, -0.17525613F, 0F, -1.8479904F));
-        PartDefinition p3 = p0.addOrReplaceChild("r3_t2_p_9_beard_pleat_0_0", CubeListBuilder.create()
-                .texOffs(56, 4).addBox(-1.005F, -1.17833333F, -0.87F, 2.01F, 2.35666667F, 1.74F), PartPose.offsetAndRotation(-1.68F, 0.48333333F, -5.08F, 0F, 0F, 0.2268928F));
-        PartDefinition p4 = p0.addOrReplaceChild("r3_t2_p_10_beard_pleat_0_1", CubeListBuilder.create()
-                .texOffs(30, 13).addBox(-0.92F, -1.17833333F, -0.785F, 1.84F, 2.35666667F, 1.57F), PartPose.offsetAndRotation(-2.08F, 2.49F, -5.39F, 0F, 0F, -0.19198622F));
-        PartDefinition p5 = p0.addOrReplaceChild("r3_t2_p_11_beard_pleat_0_2", CubeListBuilder.create()
-                .texOffs(37, 13).addBox(-0.835F, -1.17833333F, -0.7F, 1.67F, 2.35666667F, 1.4F), PartPose.offsetAndRotation(-1.92F, 4.49666667F, -5.7F, 0F, 0F, 0.15707963F));
-        PartDefinition p6 = p0.addOrReplaceChild("r3_t2_p_14_beard_pleat_1_0", CubeListBuilder.create()
-                .texOffs(56, 9).addBox(-1.005F, -1.30833333F, -0.87F, 2.01F, 2.61666667F, 1.74F), PartPose.offsetAndRotation(-0.14F, 0.61333333F, -5.21F, 0F, 0F, -0.2268928F));
-        PartDefinition p7 = p0.addOrReplaceChild("r3_t2_p_15_beard_pleat_1_1", CubeListBuilder.create()
-                .texOffs(50, 19).addBox(-0.92F, -1.30833333F, -0.785F, 1.84F, 2.61666667F, 1.57F), PartPose.offsetAndRotation(0.14F, 2.88F, -5.52F, 0F, 0F, 0.19198622F));
-        PartDefinition p8 = p0.addOrReplaceChild("r3_t2_p_16_beard_pleat_1_2", CubeListBuilder.create()
-                .texOffs(57, 19).addBox(-0.835F, -1.30833333F, -0.7F, 1.67F, 2.61666667F, 1.4F), PartPose.offsetAndRotation(-0.14F, 5.14666667F, -5.83F, 0F, 0F, -0.15707963F));
-        PartDefinition p9 = p0.addOrReplaceChild("r3_t2_p_19_beard_pleat_2_0", CubeListBuilder.create()
-                .texOffs(50, 14).addBox(-1.005F, -1.17833333F, -0.87F, 2.01F, 2.35666667F, 1.74F), PartPose.offsetAndRotation(1.96F, 0.48333333F, -5.08F, 0F, 0F, 0.2268928F));
-        PartDefinition p10 = p0.addOrReplaceChild("r3_t2_p_20_beard_pleat_2_1", CubeListBuilder.create()
-                .texOffs(0, 15).addBox(-0.92F, -1.17833333F, -0.785F, 1.84F, 2.35666667F, 1.57F), PartPose.offsetAndRotation(1.8F, 2.49F, -5.39F, 0F, 0F, -0.19198622F));
-        PartDefinition p11 = p0.addOrReplaceChild("r3_t2_p_21_beard_pleat_2_2", CubeListBuilder.create()
-                .texOffs(7, 15).addBox(-0.835F, -1.17833333F, -0.7F, 1.67F, 2.35666667F, 1.4F), PartPose.offsetAndRotation(2.2F, 4.49666667F, -5.7F, 0F, 0F, 0.15707963F));
         PartDefinition p12 = p0.addOrReplaceChild("r3_t2_p_31_forge_goggle_bezel_l", CubeListBuilder.create()
                 .texOffs(14, 15).addBox(-1.17F, -0.985F, -0.525F, 2.34F, 1.97F, 1.05F), PartPose.offsetAndRotation(-1.66F, -6.36F, -5.23F, 0F, 0F, -0.20943951F));
         PartDefinition p13 = p0.addOrReplaceChild("r3_t2_p_32_forge_goggle_lens_l", CubeListBuilder.create()
@@ -55,6 +37,33 @@ public final class R3T2Layer {
                 .texOffs(21, 15).addBox(-1.17F, -0.985F, -0.525F, 2.34F, 1.97F, 1.05F), PartPose.offsetAndRotation(1.66F, -6.36F, -5.23F, 0F, 0F, 0.20943951F));
         PartDefinition p15 = p0.addOrReplaceChild("r3_t2_p_35_forge_goggle_lens_r", CubeListBuilder.create()
                 .texOffs(12, 19).addBox(-0.86F, -0.67F, -0.29F, 1.72F, 1.34F, 0.58F), PartPose.offsetAndRotation(1.66F, -6.36F, -5.87F, 0F, 0F, 0.20943951F));
+        PartDefinition a1 = p0.addOrReplaceChild("anim_beard_l_0", CubeListBuilder.create(), PartPose.offset(-1.414932678F, -0.6647993938F, -5.08F));
+        PartDefinition p3 = a1.addOrReplaceChild("r3_t2_p_9_beard_pleat_0_0", CubeListBuilder.create()
+                .texOffs(56, 4).addBox(-1.005F, -1.17833333F, -0.87F, 2.01F, 2.35666667F, 1.74F), PartPose.offsetAndRotation(-0.2650673218F, 1.148132724F, 0F, 0F, 0F, 0.2268928F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_beard_l_1", CubeListBuilder.create(), PartPose.offset(-0.7100192846F, 2.147190412F, -0.155F));
+        PartDefinition p4 = a2.addOrReplaceChild("r3_t2_p_10_beard_pleat_0_1", CubeListBuilder.create()
+                .texOffs(30, 13).addBox(-0.92F, -1.17833333F, -0.785F, 1.84F, 2.35666667F, 1.57F), PartPose.offsetAndRotation(0.04495196279F, 1.007608982F, -0.155F, 0F, 0F, -0.19198622F));
+        PartDefinition a3 = a2.addOrReplaceChild("anim_beard_l_2", CubeListBuilder.create(), PartPose.offset(0.329536235F, 2.00737129F, -0.31F));
+        PartDefinition p5 = a3.addOrReplaceChild("r3_t2_p_11_beard_pleat_0_2", CubeListBuilder.create()
+                .texOffs(37, 13).addBox(-0.835F, -1.17833333F, -0.7F, 1.67F, 2.35666667F, 1.4F), PartPose.offsetAndRotation(-0.1245842722F, 1.006904362F, -0.155F, 0F, 0F, 0.15707963F));
+        PartDefinition a4 = p0.addOrReplaceChild("anim_beard_m_0", CubeListBuilder.create(), PartPose.offset(-0.4343109585F, -0.6614675023F, -5.21F));
+        PartDefinition p6 = a4.addOrReplaceChild("r3_t2_p_14_beard_pleat_1_0", CubeListBuilder.create()
+                .texOffs(56, 9).addBox(-1.005F, -1.30833333F, -0.87F, 2.01F, 2.61666667F, 1.74F), PartPose.offsetAndRotation(0.2943109585F, 1.274800832F, 0F, 0F, 0F, -0.2268928F));
+        PartDefinition a5 = a4.addOrReplaceChild("anim_beard_m_1", CubeListBuilder.create(), PartPose.offset(0.7062873245F, 2.403386808F, -0.155F));
+        PartDefinition p7 = a5.addOrReplaceChild("r3_t2_p_15_beard_pleat_1_1", CubeListBuilder.create()
+                .texOffs(50, 19).addBox(-0.92F, -1.30833333F, -0.785F, 1.84F, 2.61666667F, 1.57F), PartPose.offsetAndRotation(-0.131976366F, 1.138080695F, -0.155F, 0F, 0F, 0.19198622F));
+        PartDefinition a6 = a5.addOrReplaceChild("anim_beard_m_2", CubeListBuilder.create(), PartPose.offset(-0.4991314631F, 2.267449027F, -0.31F));
+        PartDefinition p8 = a6.addOrReplaceChild("r3_t2_p_16_beard_pleat_1_2", CubeListBuilder.create()
+                .texOffs(57, 19).addBox(-0.835F, -1.30833333F, -0.7F, 1.67F, 2.61666667F, 1.4F), PartPose.offsetAndRotation(0.08715509713F, 1.137298338F, -0.155F, 0F, 0F, -0.15707963F));
+        PartDefinition a7 = p0.addOrReplaceChild("anim_beard_r_0", CubeListBuilder.create(), PartPose.offset(2.225067322F, -0.6647993938F, -5.08F));
+        PartDefinition p9 = a7.addOrReplaceChild("r3_t2_p_19_beard_pleat_2_0", CubeListBuilder.create()
+                .texOffs(50, 14).addBox(-1.005F, -1.17833333F, -0.87F, 2.01F, 2.35666667F, 1.74F), PartPose.offsetAndRotation(-0.2650673218F, 1.148132724F, 0F, 0F, 0F, 0.2268928F));
+        PartDefinition a8 = a7.addOrReplaceChild("anim_beard_r_1", CubeListBuilder.create(), PartPose.offset(-0.5900192846F, 2.147190412F, -0.155F));
+        PartDefinition p10 = a8.addOrReplaceChild("r3_t2_p_20_beard_pleat_2_1", CubeListBuilder.create()
+                .texOffs(0, 15).addBox(-0.92F, -1.17833333F, -0.785F, 1.84F, 2.35666667F, 1.57F), PartPose.offsetAndRotation(0.1649519628F, 1.007608982F, -0.155F, 0F, 0F, -0.19198622F));
+        PartDefinition a9 = a8.addOrReplaceChild("anim_beard_r_2", CubeListBuilder.create(), PartPose.offset(0.569536235F, 2.00737129F, -0.31F));
+        PartDefinition p11 = a9.addOrReplaceChild("r3_t2_p_21_beard_pleat_2_2", CubeListBuilder.create()
+                .texOffs(7, 15).addBox(-0.835F, -1.17833333F, -0.7F, 1.67F, 2.35666667F, 1.4F), PartPose.offsetAndRotation(-0.004584272231F, 1.006904362F, -0.155F, 0F, 0F, 0.15707963F));
         PartDefinition p16 = root.addOrReplaceChild("r3_t2_body", CubeListBuilder.create()
                 .texOffs(17, 19).addBox(-2.845F, 1.815F, -3.82F, 0.89F, 1.15F, 0.66F)
                 .texOffs(21, 19).addBox(1.955F, 1.815F, -3.82F, 0.89F, 1.15F, 0.66F)

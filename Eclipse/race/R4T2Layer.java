@@ -44,16 +44,18 @@ public final class R4T2Layer {
                 .texOffs(0, 13).addBox(-1.665F, -0.88F, -0.55F, 3.33F, 1.76F, 1.1F), PartPose.offsetAndRotation(1.97F, 1.61F, -2.72F, 0F, 0F, -0.26179939F));
         PartDefinition p8 = p6.addOrReplaceChild("r4_t2_p_18_ice_collar_l_cut_panel", CubeListBuilder.create()
                 .texOffs(56, 0).addBox(-1.315F, -0.685F, -0.265F, 2.63F, 1.37F, 0.53F), PartPose.offsetAndRotation(1.71F, 1.73F, -3.39F, 0F, 0F, -0.26179939F));
-        PartDefinition p9 = p6.addOrReplaceChild("r4_t2_p_19_ice_collar_l_slate", CubeListBuilder.create()
-                .texOffs(56, 4).addBox(-0.895F, -0.605F, -0.43F, 1.79F, 1.21F, 0.86F), PartPose.offsetAndRotation(2.89F, 2.64F, -2.8F, 0F, 0F, -0.45378561F));
         PartDefinition p10 = p6.addOrReplaceChild("r4_t2_p_20_ice_collar_r_underlay", CubeListBuilder.create()
                 .texOffs(9, 13).addBox(-1.665F, -0.88F, -0.55F, 3.33F, 1.76F, 1.1F), PartPose.offsetAndRotation(-1.97F, 1.61F, -2.72F, 0F, 0F, 0.26179939F));
         PartDefinition p11 = p6.addOrReplaceChild("r4_t2_p_21_ice_collar_r_cut_panel", CubeListBuilder.create()
                 .texOffs(56, 2).addBox(-1.315F, -0.685F, -0.265F, 2.63F, 1.37F, 0.53F), PartPose.offsetAndRotation(-1.71F, 1.73F, -3.39F, 0F, 0F, 0.26179939F));
-        PartDefinition p12 = p6.addOrReplaceChild("r4_t2_p_22_ice_collar_r_slate", CubeListBuilder.create()
-                .texOffs(56, 7).addBox(-0.895F, -0.605F, -0.43F, 1.79F, 1.21F, 0.86F), PartPose.offsetAndRotation(-2.89F, 2.64F, -2.8F, 0F, 0F, 0.45378561F));
         PartDefinition p13 = p6.addOrReplaceChild("r4_t2_p_23_ice_collar_aperture", CubeListBuilder.create()
                 .texOffs(10, 18).addBox(-0.645F, -0.625F, -0.19F, 1.29F, 1.25F, 0.38F), PartPose.offsetAndRotation(0F, 2.31F, -3.69F, 0F, 0F, 0.78539816F));
+        PartDefinition a1 = p6.addOrReplaceChild("anim_shoulder_l", CubeListBuilder.create(), PartPose.offset(2.43F, 2.32F, -2.72F));
+        PartDefinition p9 = a1.addOrReplaceChild("r4_t2_p_19_ice_collar_l_slate", CubeListBuilder.create()
+                .texOffs(56, 4).addBox(-0.895F, -0.605F, -0.43F, 1.79F, 1.21F, 0.86F), PartPose.offsetAndRotation(0.46F, 0.32F, -0.08F, 0F, 0F, -0.45378561F));
+        PartDefinition a2 = p6.addOrReplaceChild("anim_shoulder_r", CubeListBuilder.create(), PartPose.offset(-2.43F, 2.32F, -2.72F));
+        PartDefinition p12 = a2.addOrReplaceChild("r4_t2_p_22_ice_collar_r_slate", CubeListBuilder.create()
+                .texOffs(56, 7).addBox(-0.895F, -0.605F, -0.43F, 1.79F, 1.21F, 0.86F), PartPose.offsetAndRotation(-0.46F, 0.32F, -0.08F, 0F, 0F, 0.45378561F));
         return LayerDefinition.create(mesh,64,64);
     }
 }

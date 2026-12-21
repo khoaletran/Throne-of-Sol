@@ -39,23 +39,30 @@ public final class R1T3Layer {
         PartDefinition p9 = p3.addOrReplaceChild("r1_t3_eclipse_cloak", CubeListBuilder.create(), PartPose.offset(2.92F, 1.52F, 3.34F));
         PartDefinition p10 = p9.addOrReplaceChild("r1_t3_p_11_sun_eclipse_cloak_fold", CubeListBuilder.create()
                 .texOffs(28, 0).addBox(-1.775F, -1.60550615F, -0.53F, 3.55F, 3.2110123F, 1.06F), PartPose.offsetAndRotation(-0.945F, 1.28F, 0.265F, 0.15950389F, 0F, 0.63088348F));
-        PartDefinition p11 = p9.addOrReplaceChild("r1_t3_p_12_sun_eclipse_cloak_left_upper", CubeListBuilder.create()
-                .texOffs(48, 0).addBox(-1.58F, -2.14455706F, -0.515F, 3.16F, 4.28911413F, 1.03F), PartPose.offsetAndRotation(-3.145F, 3.98F, 0.99F, 0.09339507F, 0F, 0.65755171F));
-        PartDefinition p12 = p9.addOrReplaceChild("r1_t3_p_13_sun_eclipse_cloak_left_stride", CubeListBuilder.create()
-                .texOffs(38, 4).addBox(-1.575F, -1.90371348F, -0.5F, 3.15F, 3.80742695F, 1F), PartPose.offsetAndRotation(-5.1F, 7.245F, 1.5F, 0.17956167F, 0F, 0.40033521F));
-        PartDefinition p13 = p9.addOrReplaceChild("r1_t3_p_14_sun_eclipse_cloak_left_curve", CubeListBuilder.create()
-                .texOffs(57, 0).addBox(-1.15F, -2.19174588F, -0.445F, 2.3F, 4.38349176F, 0.89F), PartPose.offsetAndRotation(-5.365F, 10.94F, 2.395F, 0.28441732F, 0F, -0.17921574F));
-        PartDefinition p14 = p9.addOrReplaceChild("r1_t3_p_15_sun_eclipse_cloak_left_selvedge", CubeListBuilder.create()
-                .texOffs(13, 5).addBox(-0.365F, -2.24456009F, -0.335F, 0.73F, 4.48912018F, 0.67F), PartPose.offsetAndRotation(-4.49F, 10.855F, 2.755F, 0.24067071F, 0F, -0.20324345F));
-        PartDefinition p15 = p9.addOrReplaceChild("r1_t3_p_16_sun_eclipse_cloak_right_upper", CubeListBuilder.create()
-                .texOffs(47, 6).addBox(-1.38F, -1.81075261F, -0.525F, 2.76F, 3.62150521F, 1.05F), PartPose.offsetAndRotation(0.44F, 4.075F, 1.12F, 0.11623544F, 0F, -0.16194942F));
-        PartDefinition p16 = p9.addOrReplaceChild("r1_t3_p_17_sun_eclipse_cloak_right_stride", CubeListBuilder.create()
-                .texOffs(55, 6).addBox(-1.25F, -1.86419554F, -0.455F, 2.5F, 3.72839107F, 0.91F), PartPose.offsetAndRotation(1.505F, 7.38F, 1.7F, 0.21076243F, 0F, -0.48818256F));
-        PartDefinition p17 = p9.addOrReplaceChild("r1_t3_p_18_sun_eclipse_cloak_right_curve", CubeListBuilder.create()
-                .texOffs(0, 7).addBox(-0.915F, -1.24991F, -0.415F, 1.83F, 2.49981999F, 0.83F), PartPose.offsetAndRotation(2.505F, 10.015F, 2.575F, 0.4600936F, 0F, -0.21140515F));
-        PartDefinition p18 = p9.addOrReplaceChild("r1_t3_p_19_sun_eclipse_cloak_right_selvedge", CubeListBuilder.create()
-                .texOffs(30, 5).addBox(-0.325F, -1.12348787F, -0.305F, 0.65F, 2.24697575F, 0.61F), PartPose.offsetAndRotation(3.22F, 9.96F, 2.845F, 0.39757876F, 0F, -0.2239045F));
-        PartDefinition p19 = p3.addOrReplaceChild("r1_t3_eclipse_arc", CubeListBuilder.create(), PartPose.offsetAndRotation(0.45F, -0.84F, 7.35F, 0F, 0F, -0.2443461F));
+        PartDefinition a1 = p9.addOrReplaceChild("anim_cloth_cloak_l_0", CubeListBuilder.create(), PartPose.offset(-1.839999997F, 2.290000008F, 0.7899999941F));
+        PartDefinition p11 = a1.addOrReplaceChild("r1_t3_p_12_sun_eclipse_cloak_left_upper", CubeListBuilder.create()
+                .texOffs(48, 0).addBox(-1.58F, -2.14455706F, -0.515F, 3.16F, 4.28911413F, 1.03F), PartPose.offsetAndRotation(-1.305000003F, 1.689999992F, 0.2000000059F, 0.09339507F, 0F, 0.65755171F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_cloth_cloak_l_1", CubeListBuilder.create(), PartPose.offset(-2.570000008F, 3.30499999F, 0.3850000061F));
+        PartDefinition p12 = a2.addOrReplaceChild("r1_t3_p_13_sun_eclipse_cloak_left_stride", CubeListBuilder.create()
+                .texOffs(38, 4).addBox(-1.575F, -1.90371348F, -0.5F, 3.15F, 3.80742695F, 1F), PartPose.offsetAndRotation(-0.6899999951F, 1.650000002F, 0.3249999998F, 0.17956167F, 0F, 0.40033521F));
+        PartDefinition a3 = a2.addOrReplaceChild("anim_cloth_cloak_l_2", CubeListBuilder.create(), PartPose.offset(-1.374999988F, 3.324999999F, 0.6349999972F));
+        PartDefinition p13 = a3.addOrReplaceChild("r1_t3_p_14_sun_eclipse_cloak_left_curve", CubeListBuilder.create()
+                .texOffs(57, 0).addBox(-1.15F, -2.19174588F, -0.445F, 2.3F, 4.38349176F, 0.89F), PartPose.offsetAndRotation(0.4199999928F, 2.020000003F, 0.5850000027F, 0.28441732F, 0F, -0.17921574F));
+        PartDefinition p14 = a3.addOrReplaceChild("r1_t3_p_15_sun_eclipse_cloak_left_selvedge", CubeListBuilder.create()
+                .texOffs(13, 5).addBox(-0.365F, -2.24456009F, -0.335F, 0.73F, 4.48912018F, 0.67F), PartPose.offsetAndRotation(1.294999993F, 1.935000003F, 0.9450000027F, 0.24067071F, 0F, -0.20324345F));
+        PartDefinition a4 = p9.addOrReplaceChild("anim_cloth_cloak_r_0", CubeListBuilder.create(), PartPose.offset(0.1499999987F, 2.299999997F, 0.9099999938F));
+        PartDefinition p15 = a4.addOrReplaceChild("r1_t3_p_16_sun_eclipse_cloak_right_upper", CubeListBuilder.create()
+                .texOffs(47, 6).addBox(-1.38F, -1.81075261F, -0.525F, 2.76F, 3.62150521F, 1.05F), PartPose.offsetAndRotation(0.2900000013F, 1.775000003F, 0.2100000062F, 0.11623544F, 0F, -0.16194942F));
+        PartDefinition a5 = a4.addOrReplaceChild("anim_cloth_cloak_r_1", CubeListBuilder.create(), PartPose.offset(0.5400000018F, 3.509999997F, 0.4100000107F));
+        PartDefinition p16 = a5.addOrReplaceChild("r1_t3_p_17_sun_eclipse_cloak_right_stride", CubeListBuilder.create()
+                .texOffs(55, 6).addBox(-1.25F, -1.86419554F, -0.455F, 2.5F, 3.72839107F, 0.91F), PartPose.offsetAndRotation(0.8149999994F, 1.570000006F, 0.3799999955F, 0.21076243F, 0F, -0.48818256F));
+        PartDefinition a6 = a5.addOrReplaceChild("anim_cloth_cloak_r_2", CubeListBuilder.create(), PartPose.offset(1.624999997F, 3.145000004F, 0.7349999892F));
+        PartDefinition p17 = a6.addOrReplaceChild("r1_t3_p_18_sun_eclipse_cloak_right_curve", CubeListBuilder.create()
+                .texOffs(0, 7).addBox(-0.915F, -1.24991F, -0.415F, 1.83F, 2.49981999F, 0.83F), PartPose.offsetAndRotation(0.1900000025F, 1.060000002F, 0.5200000063F, 0.4600936F, 0F, -0.21140515F));
+        PartDefinition p18 = a6.addOrReplaceChild("r1_t3_p_19_sun_eclipse_cloak_right_selvedge", CubeListBuilder.create()
+                .texOffs(30, 5).addBox(-0.325F, -1.12348787F, -0.305F, 0.65F, 2.24697575F, 0.61F), PartPose.offsetAndRotation(0.9050000025F, 1.005000002F, 0.7900000063F, 0.39757876F, 0F, -0.2239045F));
+        PartDefinition a7 = p3.addOrReplaceChild("anim_orbit", CubeListBuilder.create(), PartPose.offset(0.45F, -0.84F, 7.35F));
+        PartDefinition p19 = a7.addOrReplaceChild("r1_t3_eclipse_arc", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, -0.2443461F));
         PartDefinition p20 = p19.addOrReplaceChild("r1_t3_p_20_sun_eclipse_arc_web_0", CubeListBuilder.create()
                 .texOffs(5, 14).addBox(-0.33F, -1.15740772F, -0.375F, 0.66F, 2.31481543F, 0.75F), PartPose.offsetAndRotation(0.54029395F, -5.94143865F, 0F, 0F, 0F, 1.68377409F));
         PartDefinition p21 = p19.addOrReplaceChild("r1_t3_p_21_sun_eclipse_arc_web_1", CubeListBuilder.create()

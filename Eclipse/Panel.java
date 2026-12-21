@@ -1,7 +1,8 @@
 package sol;
-import com.awakenedmod.awakened.client.*;
-import com.awakenedmod.awakened.core.power.*;
-import com.awakenedmod.awakened.core.progression.*;
+import sol.magic.SpellMotion;
+import sol.magic.SolMagicClientState;
+import sol.magic.SolMagicNet;
+import sol.magic.SolMagicRegistry;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.network.PacketDistributor;
 import static sol.Choice.*;
@@ -16,8 +17,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import yesman.epicfight.world.capabilities.EpicFightCapabilities;
-import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 
 public class Panel extends Screen {
     static int[] state;
@@ -73,14 +72,9 @@ public class Panel extends Screen {
             e.register(key);
         });
         RaceVisualLayer.register(bus);
-        // Epic Fight 21.17 uses a fixed player model scale. Apply Minecraft's
-        // synced scale (including Awakened Size Changing) to the mesh and layers.
-        yesman.epicfight.api.client.event.EpicFightClientEventHooks.Render.PREPARE_MODEL_TO_RENDER.registerEvent(event -> {
-            if (event.getEntityPatch().getOriginal() instanceof net.minecraft.client.player.AbstractClientPlayer player) {
-                float scale = player.getScale();
-                if (scale != 1.0F) event.getPoseStack().scale(scale, scale, scale);
-            }
-        });
+        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
+            EpicFightCompat.installClientScaleHook();
+        }
         NeoForge.EVENT_BUS.addListener(EclipseHud::key);
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
@@ -104,12 +98,28 @@ public class Panel extends Screen {
         } else if (m.screen instanceof Panel p) p.rebuildWidgets();
     }
 
+    static void resolvePanelKey(Minecraft m) {
+        var shift=net.neoforged.neoforge.client.settings.KeyModifier.SHIFT;
+        var none=net.neoforged.neoforge.client.settings.KeyModifier.NONE;
+        if(!"key.keyboard.k".equals(key.saveString()) ||
+            ((net.neoforged.neoforge.client.extensions.IKeyMappingExtension)(Object)key).getKeyModifier()!=none) return;
+        for(var other:m.options.keyMappings) {
+            if(!other.getName().equals("key.cinematicdialogue.open_panel") || !key.saveString().equals(other.saveString())) continue;
+            var ext=(net.neoforged.neoforge.client.extensions.IKeyMappingExtension)(Object)other;
+            if(ext.getKeyModifier()==none){
+                ext.setKeyModifierAndCode(shift,com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.k"));
+                KeyMapping.resetMapping();
+            }
+            return;
+        }
+    }
+
     static void client(ClientTickEvent.Post e) {
         var m = Minecraft.getInstance();
         if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; NpcScreen.pin=null; forms.clear();team=new String[0]; cameraInit = false; return; }
-        if (!cameraInit) { cameraInit = true; m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
+        if (!cameraInit) { resolvePanelKey(m); cameraInit = true; m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
         if (Choice.pending && m.screen == null) { Choice.pending=false; m.setScreen(new Choice()); return; }
-        if (Choice.selected <= 0 || state == null || !m.player.isAlive()) return;
+        if (state == null || (Choice.selected <= 0 && state[1]==0) || !m.player.isAlive()) return;
         if (m.screen == null) {
             if (state[1] == 0) m.setScreen(new Choice(0));
             else if (key.consumeClick()) m.setScreen(new Panel(0));
@@ -180,7 +190,6 @@ public class Panel extends Screen {
             });
         }
         btn(49,165,60,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
-        var s=ClientPowerState.get();
         if(tab==0){
             for(int i=0;i<draft.length;i++){
                 int j=i;
@@ -203,19 +212,17 @@ public class Panel extends Screen {
                 button(319,266,141,17,"Tiến hóa lên C"+(tier()+1),evolution.ready(),evolution.ready(),()->{inspectTier=0;press(41);});
             }
         }else if(tab==2){
-            var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+            var power=SolMagicClientState.currentPower();
             if(power==null)return;
-            if(skill<0||skill>=power.abilityCount())skill=Math.max(0,s.activeSlot());
-            for(int i=0;i<Math.min(5,power.abilityCount());i++){
+            int count=power.skills().size();
+            if(skill<0||skill>=count)skill=Math.max(0,Math.min(SolMagicClientState.activeSlot(),count-1));
+            for(int i=0;i<Math.min(5,count);i++){
                 int j=i;
                 button(161,85+29*i,46,26,"   "+(i+1),skill==i,true,()->{skill=j;scroll=0;rebuildWidgets();});
             }
-            var a=power.ability(skill);
-            btn(327,266,133,"Chọn kỹ năng",a!=null&&s.masteryLevel()>=a.unlockLevel(),()->PacketDistributor.sendToServer(new com.awakenedmod.awakened.core.net.SetActiveSlotPayload(skill)));
-            btn(161,266,137,confirm?"Xác nhận Prestige":"Prestige",s.masteryLevel()>=PrestigeFormula.requiredLevel(s.prestige()),()->{
-                if(confirm)PacketDistributor.sendToServer(new com.awakenedmod.awakened.core.net.PrestigePayload(s.prestige()));
-                confirm=!confirm;rebuildWidgets();
-            });
+            var a=sol.magic.SolMagicClient.display(power,skill);
+            boolean unlocked=a.unlockLevel()==0||SolMagicClientState.rpgLevel()>=a.unlockLevel();
+            btn(327,266,133,"Chọn kỹ năng",unlocked,()->PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(skill)));
         }else if(tab==3){
             for(int i=0;i<2;i++){
                 int j=i,n=state[i==0?15:17],x=164+i*152;
@@ -229,13 +236,24 @@ public class Panel extends Screen {
             if(shaderOpen)shaderButtons();
             else{
                 btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
+                String[] names={"Nhẹ","Tiêu chuẩn","Điện ảnh"};
+                String[] keys={"low","standard","cinematic"};
+                for(int i=0;i<3;i++){
+                    int idx=i;
+                    button(163+i*100,192,94,19,names[i],SpellMotion.quality()==i,true,()->{
+                        SpellMotion.change(keys[idx]);rebuildWidgets();
+                    });
+                }
+                button(368,222,89,18,SpellMotion.reduced()?"Tạm tắt":SpellMotion.shaking()?"Bật":"Tắt",
+                    SpellMotion.shaking()&&!SpellMotion.reduced(),!SpellMotion.reduced(),()->{SpellMotion.change("shake");rebuildWidgets();});
+                button(368,247,89,18,SpellMotion.reduced()?"Bật":"Tắt",SpellMotion.reduced(),true,()->{SpellMotion.change("flash");rebuildWidgets();});
                 btn(347,134,110,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
             }
         }else{
             page=Math.clamp(page,0,Math.max(0,(team.length-3)/6));
             btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
             btn(219,266,25,">",team.length>8+page*6,()->{page++;rebuildWidgets();});
-            btn(297,266,165,"Quản lý • FTB Teams",true,()->{onClose();dev.ftb.mods.ftbteams.net.OpenGUIMessage.sendToServer();});
+            btn(297,266,165,"Quản lý • FTB Teams",net.neoforged.fml.ModList.get().isLoaded("ftbteams"),()->{onClose();if(net.neoforged.fml.ModList.get().isLoaded("ftbteams"))FtbCompat.openTeamsGui();});
         }
     }
     public void tick(){
@@ -264,9 +282,9 @@ public class Panel extends Screen {
         bar(g,16,y+10,123,max<=0?0:cur/(max+add),0,col);
     }
     void profile(GuiGraphics g){
-        var p=minecraft.player;var s=ClientPowerState.get();
-        var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
-        var patch=EpicFightCapabilities.getEntityPatch(p,PlayerPatch.class);
+        var p=minecraft.player;
+        var power=SolMagicClientState.currentPower();
+        float[] efStamina=net.neoforged.fml.ModList.get().isLoaded("epicfight")?EpicFightCompat.playerStamina(p):new float[]{0f,0f};
         cut(g,17,12,121,15,0xffd8bd88);
         center(g,77,16,p.getGameProfile().getName(),0xff372416);
         EclipseHud.disc(g,35,47,16,LINE);EclipseHud.disc(g,35,47,14,0xff172724);
@@ -280,17 +298,17 @@ public class Panel extends Screen {
         Choice.model(g,11,4,r(),preview(),rotation,hideArmor,34f);
         center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
         label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
-        center(g,77,200,power==null?"Chưa thức tỉnh":font.plainSubstrByWidth(power.displayName().getString(),120),GOLD);
+        center(g,77,200,power==null?"Chưa có năng lực":font.plainSubstrByWidth(power.name(),120),GOLD);
         meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*2,0xff4fb574);
-        meter(g,234,"Mana",s.infiniteStamina()?s.staminaMax():s.stamina(),s.awakened()?s.staminaMax():0,draft[3]*Sol.stats[3].perPoint(),0xff508aea);
-        meter(g,253,"Thể lực",patch==null?0:patch.getStamina(),patch==null?0:patch.getMaxStamina(),draft[2],0xffea963b);
-        meter(g,272,"EXP",s.skillXp(),s.skillXpForNext(),0,0xffe5b857);
+        meter(g,234,"Mana",SolMagicClientState.infiniteMana()?SolMagicClientState.manaMax():SolMagicClientState.mana(),SolMagicClientState.manaMax(),draft[3]*8f,0xff508aea);
+        meter(g,253,"Thể lực",efStamina[0],efStamina[1],draft[2],0xffea963b);
+        meter(g,272,"EXP",SolMagicClientState.rpgXp(),SolMagicClientState.rpgXpNext(),0,0xffe5b857);
     }
     void trainPage(GuiGraphics g,int mx,int my){
         label(g,161,36,"RÈN LUYỆN",GOLD);
         right(g,460,36,"Còn "+(state[5]-used())+" điểm",JADE);
         var p=minecraft.player;
-        String[] desc={"+2 HP • ¼ giáp","+0,25 công","+1 TL • +2% hồi","+2,5 MP • ¼/s","+1,25%"};
+        String[] desc={"+2 HP • ¼ giáp","+0,25 công","+1 TL • +2% hồi","+8 MP • +0,5/s","+4%"};
         for(int i=0;i<draft.length;i++){
             int y=49+i*23,base=state[Sol.slots[i]];
             cut(g,159,y,304,21,0xff151313);
@@ -303,11 +321,10 @@ public class Panel extends Screen {
         label(g,162,170,"Hồi thể lực   +"+(15+2*value(2))+"%",JADE);
         right(g,460,170,"Sức bền   +"+value(2)+" thể lực",GOLD);
         line(g,193,"THUỘC TÍNH CHIẾN ĐẤU");
-        var s=ClientPowerState.get();
         double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE),p.getAttributeValue(Attributes.ATTACK_SPEED),
-            s.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
+            SolMagicClientState.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
             p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)*100,p.getAttributeValue(Attributes.MOVEMENT_SPEED)*1000};
-        double[] delta={draft[1]*.25,0,draft[4]*1.25,draft[3]*.25*(r()==7&&tier()==3?2:1),draft[0]*.25,0,0,0};
+        double[] delta={draft[1]*.25,0,draft[4]*4.0,draft[3]*.5*(r()==7&&tier()==3?1.5:1),draft[0]*.25,0,0,0};
         String[] titles={"Công","Tốc đánh","Ma lực","Hồi Mana","Giáp","Độ cứng giáp","Kháng đẩy","Tốc độ"};
         String[] units={"","/s","%","/s","","","%","%"};
         for(int i=0;i<8;i++){
@@ -468,6 +485,10 @@ public class Panel extends Screen {
             line(g,110,"XEM TRƯỚC NHÂN VẬT");
             label(g,163,134,"Hiển thị giáp",PALE);
             label(g,163,148,"Chỉ áp dụng trong menu này",MUTED);
+            line(g,172,"HIỆU ỨNG KỸ NĂNG");
+            label(g,163,227,"Rung camera",PALE);
+            label(g,163,252,"Giảm chớp sáng",PALE);
+            label(g,163,274,SpellMotion.reduced()?"Đã tạm tắt rung và thay đổi góc nhìn.":"Áp dụng ngay và lưu trên máy này.",MUTED);
             return;
         }
         label(g,162,42,"SHADER   •   PHOTON 1.4",GOLD);
@@ -480,35 +501,42 @@ public class Panel extends Screen {
     int scroll;
     public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         if(tab!=2)return super.mouseScrolled(x,y,horizontal,vertical);
-        var s=ClientPowerState.get();var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
-        if(power==null||skill<0||skill>=power.abilityCount()||power.ability(skill)==null)return false;
-        int last=Math.max(0,font.split(power.ability(skill).description(),238).size()-7);
+        var power=SolMagicClientState.currentPower();
+        if(power==null||skill<0||skill>=power.skills().size())return false;
+        int last=Math.max(0,font.split(Component.literal(sol.magic.SolMagicClient.display(power,skill).mechanics()),238).size()-7);
         scroll=Math.clamp(scroll-(int)Math.signum(vertical),0,last);return true;
     }
     void skills(GuiGraphics g){
-        var s=ClientPowerState.get();var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
-        if(power==null){center(g,310,140,"Chưa thức tỉnh năng lực",MUTED);return;}
-        line(g,39,"MASTERY   "+s.masteryLevel());
-        double need=MasteryFormula.progressForNext(s.masteryLevel());
-        bar(g,162,56,195,s.masteryProgress()/Math.max(1,need),0,0xff62bfa0);
-        right(g,460,54,num(s.masteryProgress())+" / "+num(need),PALE);
-        for(int i=0;i<Math.min(5,power.abilityCount());i++){
-            var a=power.ability(i);if(a==null)continue;
-            if(s.masteryLevel()<a.unlockLevel())EclipseHud.glyph(g,169,94+29*i,MUTED,28,34,34,127,119,119,127);
-            else g.blit(AbilityIcons.of(a.id()),165,90+29*i,0f,0f,16,16,16,16);
-            if(i==s.activeSlot())gem(g,208,98+i*29,GOLD);
+        var power=SolMagicClientState.currentPower();
+        if(power==null){center(g,310,140,"Chưa trang bị năng lực SOL (/solmagic give)",MUTED);return;}
+        line(g,39,power.name()+" • Cấp "+SolMagicClientState.rpgLevel()+" • Mastery "+SolMagicClientState.mastery+"/50");
+        var pass=power.passive();
+        g.drawWordWrap(font,Component.literal("Nội tại: "+pass.name()+" — "+pass.description()),162,54,298,PALE);
+        for(int i=0;i<Math.min(5,power.skills().size());i++){
+            var a=sol.magic.SolMagicClient.display(power,i);
+            boolean locked=a.unlockLevel()>0&&SolMagicClientState.rpgLevel()<a.unlockLevel();
+            if(locked)EclipseHud.glyph(g,169,94+29*i,MUTED,28,34,34,127,119,119,127);
+            else g.blit(net.minecraft.resources.ResourceLocation.parse(a.icon()),165,90+29*i,0f,0f,16,16,16,16);
+            if(i==SolMagicClientState.activeSlot())gem(g,208,98+i*29,GOLD);
         }
-        if(skill<0||skill>=power.abilityCount())return;
-        var a=power.ability(skill);if(a==null)return;
-        label(g,220,86,font.plainSubstrByWidth(a.displayName(minecraft.player).getString(),238),GOLD);
-        var lines=font.split(a.description(),238);
+        if(skill<0||skill>=power.skills().size())return;
+        var a=sol.magic.SolMagicClient.display(power,skill);
+        String tag=a.status()==SolMagicRegistry.ImplStatus.COMPLETE?"":" [Dữ liệu]";
+        label(g,220,86,font.plainSubstrByWidth(a.name()+tag,238),GOLD);
+        var lines=font.split(Component.literal(a.mechanics()),238);
         int skip=Math.min(Math.max(0,lines.size()-7),scroll);
         for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,101+(i-skip)*10,PALE);
         if(lines.size()>7)label(g,445,171,"↕",GOLD);
-        label(g,220,181,"Tiêu hao   "+a.costLabel(minecraft.player),JADE);
-        label(g,220,197,"Hồi còn   "+num(s.cooldownLeft(skill)/20d)+"s    •    Mastery "+a.unlockLevel(),MUTED);
-        label(g,220,214,"Alt + 1–5 chọn   •   R thi triển",GOLD);
-        g.drawWordWrap(font,Component.literal(confirm?"Mastery sẽ giảm. Kỹ năng trên mốc mới sẽ bị khóa lại. Xác nhận để tiếp tục.":"Prestige "+s.prestige()+"   •   Cần Mastery "+PrestigeFormula.requiredLevel(s.prestige())+"   •   +4 điểm Awakening, +1 vật lý"),161,237,299,confirm?GOLD:MUTED);
+        label(g,220,181,"Tiêu hao   "+a.manaCost()+(a.slug().equals("goi_linh")?" Mana/s":" Mana"),JADE);
+        label(g,220,197,"Hồi còn   "+num(SolMagicClientState.cooldownLeft(skill)/20d)+"s    •    Cấp "+a.unlockLevel(),MUTED);
+        label(g,220,214,switch(a.castMode()){
+            case "CHARGE" -> "Giữ C tụ lực  •  Thả để tung chiêu";
+            case "CHANNEL" -> "Giữ C duy trì  •  Thả để dừng";
+            case "DRAG" -> "Giữ C, kéo tâm ngắm rồi thả";
+            case "TOGGLE" -> "Nhấn C bật hoặc tắt";
+            case "CHANGE" -> "Nhấn C chuyển trạng thái";
+            default -> "Nhấn C  •  Thi triển ngay";
+        },GOLD);
     }
     void passive(GuiGraphics g){
         line(g,40,"ĐỘT PHÁ   •   "+state[6]+" điểm");
@@ -578,7 +606,7 @@ public class Panel extends Screen {
                     boolean pct=mod.operation()!=net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                     details.add(Component.literal(src+"   "+num(mod.amount()*(pct?100:1))+(pct?"%":"")));
                 }
-            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +1,25% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
+            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +4% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
             g.renderComponentTooltip(font,details,mx,my);
         }
     }

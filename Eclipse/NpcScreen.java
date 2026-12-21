@@ -60,7 +60,7 @@ public class NpcScreen extends Screen {
             if(who==0&&td==80)button(13,182,112,"Vào đại điện",true,()->{onClose();send(4);});
             if(who==0&&!memories.isEmpty())button(190,10,80,"Hồi âm",false,()->{archive=true;change();});
             if(who==0&&td>=40&&td<80)button(130,182,72,extra?"Quay lại":"Đối chất",false,()->{extra=!extra;change();});
-            button(208,182,89,"Sổ nhiệm vụ",false,()->{onClose();dev.ftb.mods.ftbquests.client.ClientQuestFile.openGui();});
+            button(208,182,89,"Sổ nhiệm vụ",net.neoforged.fml.ModList.get().isLoaded("ftbquests"),()->{onClose();if(net.neoforged.fml.ModList.get().isLoaded("ftbquests"))FtbCompat.openQuestsGui();});
         }
         if(offset>0)button(274,42,20,"↑",false,()->{offset--;rebuildWidgets();});
         lines=font.split(Component.literal(body()),248).size();

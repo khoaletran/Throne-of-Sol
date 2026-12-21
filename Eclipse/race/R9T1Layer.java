@@ -39,18 +39,22 @@ public final class R9T1Layer {
         PartDefinition p10 = p7.addOrReplaceChild("r9_t1_p_10_dragon_plastron_gilded_scale_left", CubeListBuilder.create()
                 .texOffs(60, 0).addBox(-0.765F, -0.535F, -0.195F, 1.53F, 1.07F, 0.39F), PartPose.offsetAndRotation(2.14F, 2.53F, -2.92F, 0F, 0F, 0.52359878F));
         PartDefinition p11 = p7.addOrReplaceChild("r9_t1_tail", CubeListBuilder.create(), PartPose.offset(0F, 8.95F, 2.95F));
-        PartDefinition p12 = p11.addOrReplaceChild("r9_t1_p_11_tail_dragon_scale_0", CubeListBuilder.create()
+        PartDefinition a1 = p11.addOrReplaceChild("anim_tail_0", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition p12 = a1.addOrReplaceChild("r9_t1_p_11_tail_dragon_scale_0", CubeListBuilder.create()
                 .texOffs(13, 0).addBox(-1.025F, -1.25252744F, -0.8815F, 2.05F, 2.50505489F, 1.763F), PartPose.offsetAndRotation(0F, 0.46F, 1.165F, 1.19473766F, 0F, 0F));
-        PartDefinition p13 = p11.addOrReplaceChild("r9_t1_p_12_tail_spike_0", CubeListBuilder.create()
+        PartDefinition p13 = a1.addOrReplaceChild("r9_t1_p_12_tail_spike_0", CubeListBuilder.create()
                 .texOffs(47, 3).addBox(-0.23F, -0.61268268F, -0.2F, 0.46F, 1.22536535F, 0.4F), PartPose.offsetAndRotation(0.025F, -0.53975F, 1.6145F, 0.60803798F, 0F, -3.09185769F));
-        PartDefinition p14 = p11.addOrReplaceChild("r9_t1_p_13_tail_dragon_scale_1", CubeListBuilder.create()
-                .texOffs(29, 0).addBox(-0.785F, -1.11969862F, -0.6751F, 1.57F, 2.23939724F, 1.3502F), PartPose.offsetAndRotation(0.21F, 1.1F, 3.415F, 1.32119408F, 0F, -0.86217005F));
-        PartDefinition p15 = p11.addOrReplaceChild("r9_t1_p_14_tail_spike_1", CubeListBuilder.create()
-                .texOffs(49, 3).addBox(-0.23F, -0.52065403F, -0.2F, 0.46F, 1.04130807F, 0.4F), PartPose.offsetAndRotation(0.298F, 0.28265F, 3.8405F, 0.73721872F, 0F, -3.07668979F));
-        PartDefinition p16 = p11.addOrReplaceChild("r9_t1_p_15_tail_dragon_scale_2", CubeListBuilder.create()
-                .texOffs(40, 2).addBox(-0.51F, -1.37976447F, -0.4386F, 1.02F, 2.75952895F, 0.8772F), PartPose.offsetAndRotation(0.87F, 1.005F, 5.775F, 1.17859724F, 0F, -2.11934573F));
-        PartDefinition p17 = p11.addOrReplaceChild("r9_t1_p_16_tail_spike_2", CubeListBuilder.create()
-                .texOffs(55, 2).addBox(-0.23F, -0.43078418F, -0.2F, 0.46F, 0.86156836F, 0.4F), PartPose.offsetAndRotation(1.03F, 0.3564F, 6.2575F, 0.94837947F, 0F, -3.04188438F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_tail_1", CubeListBuilder.create(), PartPose.offset(0F, 0.9200000009F, 2.330000002F));
+        PartDefinition p14 = a2.addOrReplaceChild("r9_t1_p_13_tail_dragon_scale_1", CubeListBuilder.create()
+                .texOffs(29, 0).addBox(-0.785F, -1.11969862F, -0.6751F, 1.57F, 2.23939724F, 1.3502F), PartPose.offsetAndRotation(0.2099999987F, 0.1799999991F, 1.084999998F, 1.32119408F, 0F, -0.86217005F));
+        PartDefinition p15 = a2.addOrReplaceChild("r9_t1_p_14_tail_spike_1", CubeListBuilder.create()
+                .texOffs(49, 3).addBox(-0.23F, -0.52065403F, -0.2F, 0.46F, 1.04130807F, 0.4F), PartPose.offsetAndRotation(0.2979999987F, -0.6373500009F, 1.510499998F, 0.73721872F, 0F, -3.07668979F));
+        PartDefinition a3 = a2.addOrReplaceChild("anim_tail_2", CubeListBuilder.create(), PartPose.offset(0.4199999984F, 0.3599999985F, 2.169999999F));
+        PartDefinition p16 = a3.addOrReplaceChild("r9_t1_p_15_tail_dragon_scale_2", CubeListBuilder.create()
+                .texOffs(40, 2).addBox(-0.51F, -1.37976447F, -0.4386F, 1.02F, 2.75952895F, 0.8772F), PartPose.offsetAndRotation(0.4500000003F, -0.2749999994F, 1.274999999F, 1.17859724F, 0F, -2.11934573F));
+        PartDefinition a4 = a3.addOrReplaceChild("anim_tail_3", CubeListBuilder.create(), PartPose.offset(0.5849999999F, -0.6736999987F, 1.4075F));
+        PartDefinition p17 = a4.addOrReplaceChild("r9_t1_p_16_tail_spike_2", CubeListBuilder.create()
+                .texOffs(55, 2).addBox(-0.23F, -0.43078418F, -0.2F, 0.46F, 0.86156836F, 0.4F), PartPose.offsetAndRotation(0.02500000043F, -0.2499000007F, 0.3499999991F, 0.94837947F, 0F, -3.04188438F));
         return LayerDefinition.create(mesh,64,64);
     }
 }

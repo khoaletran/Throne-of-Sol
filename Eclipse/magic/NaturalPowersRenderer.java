@@ -1,0 +1,175 @@
+package sol.magic;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
+/**
+ * Shader-independent 3D volumetric renderer for all 9 Natural Powers (Batch 1).
+ */
+public final class NaturalPowersRenderer {
+    private static final Set<String> ATTACHED=Set.of("mang_nuoc","vo_go","bam_dat","hop_linh");
+    private static final int FULL_BRIGHT = LightTexture.FULL_BRIGHT;
+
+    static final class ActiveFx {
+        final SolMagicNet.NaturalVfxPayload d;
+        final int color;
+        final String school;
+        final String shape;
+        int age = 0;
+        final long seed;
+        float yaw; int life;
+        ActiveFx(SolMagicRegistry.PowerSpec power,long seed) {
+            this.seed=seed;
+            d=null;
+            shape=power.slug();
+            school=shape;
+            color=power.themeColor();
+        }
+        ActiveFx(SolMagicNet.NaturalVfxPayload d) {
+            this.seed=d.seed();
+            this.d = d;
+            Vec3 forward=new Vec3(d.tx()-d.ox(),0,d.tz()-d.oz());
+            var entity=Minecraft.getInstance().level.getEntity(d.caster());
+            yaw=forward.horizontalDistance()>.05?MagicScene.yaw(forward):entity!=null?-entity.getYRot():MagicScene.yaw(new Vec3(d.fx(),0,d.fz()));
+            life=Math.max(d.durationTicks(),d.skillIndex()==5?104:d.skillIndex()==4?40:22);
+            var ps = SolMagicRegistry.power(d.powerId());
+            this.school=ps.slug();
+            this.shape = ps.skills().get(d.skillIndex()-1).slug();
+            if(shape.equals("dem_trang"))life=180;
+            if(shape.equals("thien_la"))life=240;
+            if(shape.equals("nhip_kep")||shape.equals("rung_thuc")||shape.equals("nhat_thuc"))life=160;
+            if(shape.equals("dia_thanh"))life=120;
+            this.color = ps != null ? ps.themeColor() : 0xFFE6A0;
+        }
+    }
+
+    private static final List<ActiveFx> ACTIVE = new ArrayList<>();
+
+    public static void addCast(SolMagicNet.NaturalVfxPayload msg) {
+        var power=SolMagicRegistry.power(msg.powerId());
+        if(power==null || msg.skillIndex()<1 || msg.skillIndex()>power.skills().size()) return;
+        if(ACTIVE.size()>=40)ACTIVE.remove(0);
+        if(msg.powerId().equals("sol_bang")&&msg.skillIndex()==4&&msg.ox()==msg.tx()&&msg.oz()==msg.tz()){
+            ACTIVE.add(new ActiveFx(msg));
+            return;
+        }
+        if(msg.durationTicks()==0){
+            ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.d.powerId().equals(msg.powerId())&&x.d.skillIndex()==msg.skillIndex());
+            return;
+        }
+        MagicAudio.play(msg.powerId(),msg.skillIndex(),msg.ox(),msg.oy(),msg.oz());
+        ACTIVE.add(new ActiveFx(msg));
+    }
+
+    static void reset(){ ACTIVE.clear(); }
+
+    public static void clientTick() {
+        ACTIVE.removeIf(fx -> {
+            var d=fx.d;
+            int age=++fx.age;
+            if(age<=d.durationTicks()||fx.shape.equals("song_rut")&&age<=90)SolLayers.tick(fx.shape,new Vec3(d.ox(),d.oy(),d.oz()),new Vec3(d.tx(),d.ty(),d.tz()),new Vec3(d.fx(),0,d.fz()),age,d.durationTicks());
+            int impact=switch(fx.shape){
+                case "song_rut" -> 72;
+                case "nhat_viem" -> 56;
+                case "dem_trang" -> 18;
+                case "bang_toai" -> 28;
+                case "loi_giang","dien_cham","tia_som","hoi_tu","xuyen_quang" -> 2;
+                case "hoa_dan","hoa_cau" -> d.durationTicks();
+                case "hat_gai","muc_dem","manh_suong","thach_quyen","xa_to","doi_chan","tru_bazan","ap_dao","bo_xuong" -> d.durationTicks()*2/3;
+                default -> -1;
+            };
+            if(fx.shape.equals("bang_toai")&&d.ox()==d.tx()&&d.oz()==d.tz())return age>28;
+            if(age==impact){
+                var from=new Vec3(d.ox(),d.oy(),d.oz());
+                var to=new Vec3(d.tx(),d.ty(),d.tz());
+                if(from.distanceToSqr(to)<.01)from=to.add(0,1,0);
+                SpellMotion.contact(from,to,d.powerId().substring(4),fx.color,d.skillIndex());
+            }
+            var hit=new Vec3(d.tx(),d.ty(),d.tz());
+            var orig=new Vec3(d.ox(),d.oy(),d.oz());
+            if(age==1){
+                String cue=switch(fx.shape){case "thien_loi"->"thunder_barrage";case "song_rut"->"tsunami_roar";case "dem_trang"->"ice_shatter_domain";default->"release_"+fx.school;};
+                MagicAudio.cue(cue,orig,1);
+                SolVfxEngine.spawnSchoolParticles(d.powerId(),orig,1.2,d.skillIndex()==5?18:8,true);
+                if(Set.of("hoa_bo","thiem_bo","lan_bong","nhay_buoc","vo_suon","ap_dao","don_gio","truot_bang","phong_bo","keo_chi").contains(fx.shape)){
+                    SolVfxEngine.spawnDashTrail(d.powerId(),orig,hit);
+                }
+            }
+            if(age<=d.durationTicks()&&age%2==0){
+                double u=Math.min(1.0,age/(double)Math.max(1,d.durationTicks()));
+                Vec3 samplePos=orig.lerp(hit,u);
+                SolVfxEngine.spawnSchoolParticles(d.powerId(),samplePos,d.skillIndex()==5?Math.min(8.0,d.rHit()*0.5):1.5,d.skillIndex()==5?6:3,false);
+            }
+            if(age==impact){
+                SolVfxEngine.spawnSchoolParticles(d.powerId(),hit,Math.min(6.0,Math.max(1.5,d.rHit()*0.45)),d.skillIndex()==5?28:14,true);
+                SolVfxEngine.spawnImpactFlash(hit,d.skillIndex()==5?4.5f:2.2f,fx.color);
+            }
+            if(age==impact&&(fx.shape.equals("bang_toai")||fx.shape.equals("dem_trang"))){
+                SolVfxEngine.shakeNear(hit,fx.shape.equals("bang_toai")?1:1.8f,12,32);
+                SolVfxEngine.spawnElementBurst("sol_bang",hit,24);
+            }
+            if(age==2&&fx.shape.equals("loi_giang")&&d.rHit()==3.5f&&d.castId()%2==0){
+                SolVfxEngine.spawnImpactDebris(hit,6,.62f);
+                SolVfxEngine.shakeNear(hit,1.6f,8,28);
+            }
+            if(age==52&&fx.shape.equals("nhat_viem"))MagicAudio.cue("silence_drop",hit,1);
+            if(age==impact&&Set.of("song_rut","tru_bazan","nhat_viem","hoa_cau","doi_chan","ap_dao","bo_xuong").contains(fx.shape)){
+                boolean bigBeast=(fx.shape.equals("ap_dao")||fx.shape.equals("bo_xuong"))&&d.rVis()>=6f;
+                SolVfxEngine.spawnImpactDebris(hit,fx.shape.equals("nhat_viem")?20:bigBeast?16:14,bigBeast?1.15f:1);
+                SolVfxEngine.shakeNear(hit,fx.shape.equals("nhat_viem")?2.4f:fx.shape.equals("song_rut")?2.1f:bigBeast?1.8f:1.5f,12,36);
+            }
+            if(age==fx.life-8)MagicAudio.layer("tail",fx.school,hit,.36f);
+            return age>fx.life;
+        });
+    }
+
+    public static void render(PoseStack ps, Vec3 cam, float partialTick) {
+        if (ACTIVE.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+
+
+        ps.pushPose();
+        ps.translate(-cam.x, -cam.y, -cam.z);
+
+
+        for (ActiveFx fx : ACTIVE) {
+            var d = fx.d;
+            float t = fx.age + partialTick;
+            float u = Math.min(1f, t / fx.life);
+
+            Vec3 o = new Vec3(d.ox(), d.oy(), d.oz());
+            Vec3 tgt = new Vec3(d.tx(), d.ty(), d.tz());
+            Vec3 fwd = new Vec3(d.fx(), 0, d.fz());
+            Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
+
+            if(u>=1 || Math.min(o.distanceToSqr(cam),tgt.distanceToSqr(cam))>128*128) continue;
+            if(mc.level.getEntity(d.caster()) instanceof net.minecraft.client.player.AbstractClientPlayer caster){
+                if(caster.isInvisibleTo(mc.player))continue;
+                if(ATTACHED.contains(fx.shape)){
+                    o=tgt=caster.getPosition(partialTick).add(0,fx.shape.equals("bam_dat")?.05:1,0);
+                }
+            }
+            new MagicScene(ps,buf,Math.min(1,(1-u)*5),t,fx.life).natural(fx.shape,d,o,tgt,fwd,t,u,fx.yaw);
+        }
+        buf.endBatch();
+        ps.popPose();
+    }
+
+    static void quad(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u0, float v0, float u1, float v1, float r, float g, float b, float a) {
+        vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+    }
+}

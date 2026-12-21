@@ -48,6 +48,8 @@ public final class SolItems {
     public static final DeferredItem<Item> CORONA_CATALYST = reg("corona_catalyst", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> PRIMORDIAL_DAWN_CORE = reg("primordial_dawn_core", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> VOW_REBIND_SCROLL = reg("vow_rebind_scroll", () -> new VowScrollItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> AN_CHUYEN_MENH = reg("an_chuyen_menh", () -> new AnChuyenMenhItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> KIEM_LINH_SWORD = reg("kiem_linh_sword", () -> new SwordItem(Tiers.DIAMOND, new Item.Properties().stacksTo(1).rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.2F))));
 
     // 2. Race-specific upgrade items (#5-22)
     public static final DeferredItem<Item> UPG_HUMAN_T2 = reg("upg_human_t2", () -> new RaceUpgradeItem(1, 2));
@@ -429,6 +431,25 @@ public final class SolItems {
                 }
                 Sol.performEvolution(sp, r, targetTier, true);
                 if (!sp.isCreative()) stack.shrink(1);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
+    }
+
+    static class AnChuyenMenhItem extends Item {
+        AnChuyenMenhItem(Properties props) { super(props); }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.literal("§7Thức tỉnh hoặc thay bộ năng lực hiện tại bằng một bộ ngẫu nhiên khác."));
+            tooltip.add(Component.literal("§7Dùng được khi chưa có năng lực hoặc đã mở hết chiêu bộ hiện tại (ngoài giao tranh)."));
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (player instanceof ServerPlayer sp) {
+                sol.magic.FateSealServer.requestOpen(sp, hand);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }

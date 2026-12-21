@@ -39,14 +39,17 @@ public final class R1T2Layer {
         PartDefinition p9 = p3.addOrReplaceChild("r1_t2_battle_flag", CubeListBuilder.create(), PartPose.offset(2.89F, 1.49F, 3.3F));
         PartDefinition p10 = p9.addOrReplaceChild("r1_t2_p_11_sun_battle_flag_shoulder_yoke", CubeListBuilder.create()
                 .texOffs(28, 0).addBox(-1.77F, -1.82374614F, -0.525F, 3.54F, 3.64749229F, 1.05F), PartPose.offsetAndRotation(-1.04F, 1.495F, 0.225F, 0.12368757F, 0F, 0.59873016F));
-        PartDefinition p11 = p9.addOrReplaceChild("r1_t2_p_12_sun_battle_flag_half_sun", CubeListBuilder.create()
-                .texOffs(15, 0).addBox(-2.725F, -2.875F, -0.49F, 5.45F, 5.75F, 0.98F), PartPose.offsetAndRotation(-1.29F, 4.96F, 0.85F, 0.06981317F, 0F, -0.08726646F));
-        PartDefinition p12 = p9.addOrReplaceChild("r1_t2_p_13_sun_battle_flag_long_tail", CubeListBuilder.create()
-                .texOffs(48, 0).addBox(-1.31F, -3.26069394F, -0.45F, 2.62F, 6.52138789F, 0.9F), PartPose.offsetAndRotation(-3.625F, 9.98F, 1.45F, 0.13225902F, 0F, 0.28701172F));
-        PartDefinition p13 = p9.addOrReplaceChild("r1_t2_p_14_sun_battle_flag_short_tail", CubeListBuilder.create()
-                .texOffs(56, 2).addBox(-1F, -1.9817732F, -0.425F, 2F, 3.96354639F, 0.85F), PartPose.offsetAndRotation(0.805F, 8.72F, 1.55F, 0.17754075F, 0F, -0.28851057F));
-        PartDefinition p14 = p9.addOrReplaceChild("r1_t2_p_15_sun_battle_flag_selvedge", CubeListBuilder.create()
-                .texOffs(38, 4).addBox(-0.36F, -2.26208422F, -0.315F, 0.72F, 4.52416843F, 0.63F), PartPose.offsetAndRotation(1.1F, 4.985F, 1.38F, 0.07079034F, 0F, -0.03546185F));
+        PartDefinition a1 = p9.addOrReplaceChild("anim_cloth_flag_long_0", CubeListBuilder.create(), PartPose.offset(-1.799981185F, 2.546458477F, 0.5497250721F));
+        PartDefinition p11 = a1.addOrReplaceChild("r1_t2_p_12_sun_battle_flag_half_sun", CubeListBuilder.create()
+                .texOffs(15, 0).addBox(-2.725F, -2.875F, -0.49F, 5.45F, 5.75F, 0.98F), PartPose.offsetAndRotation(0.5099811855F, 2.413541523F, 0.3002749279F, 0.06981317F, 0F, -0.08726646F));
+        PartDefinition p14 = a1.addOrReplaceChild("r1_t2_p_15_sun_battle_flag_selvedge", CubeListBuilder.create()
+                .texOffs(38, 4).addBox(-0.36F, -2.26208422F, -0.315F, 0.72F, 4.52416843F, 0.63F), PartPose.offsetAndRotation(2.899981185F, 2.438541523F, 0.8302749279F, 0.07079034F, 0F, -0.03546185F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_cloth_flag_long_1", CubeListBuilder.create(), PartPose.offset(-0.9100188181F, 4.333541527F, 0.4702749315F));
+        PartDefinition p12 = a2.addOrReplaceChild("r1_t2_p_13_sun_battle_flag_long_tail", CubeListBuilder.create()
+                .texOffs(48, 0).addBox(-1.31F, -3.26069394F, -0.45F, 2.62F, 6.52138789F, 0.9F), PartPose.offsetAndRotation(-0.9149999964F, 3.099999997F, 0.4299999965F, 0.13225902F, 0F, 0.28701172F));
+        PartDefinition a3 = a1.addOrReplaceChild("anim_cloth_flag_short_0", CubeListBuilder.create(), PartPose.offset(2.049981188F, 4.30354152F, 0.6502749205F));
+        PartDefinition p13 = a3.addOrReplaceChild("r1_t2_p_14_sun_battle_flag_short_tail", CubeListBuilder.create()
+                .texOffs(56, 2).addBox(-1F, -1.9817732F, -0.425F, 2F, 3.96354639F, 0.85F), PartPose.offsetAndRotation(0.5549999976F, 1.870000004F, 0.3500000074F, 0.17754075F, 0F, -0.28851057F));
         return LayerDefinition.create(mesh,64,64);
     }
 }

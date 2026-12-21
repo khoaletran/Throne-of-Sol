@@ -70,33 +70,40 @@ public final class R5T3Layer {
                 .texOffs(29, 14).addBox(-0.18F, -0.79011075F, -0.11F, 0.36F, 1.5802215F, 0.22F), PartPose.offsetAndRotation(-2.715F, 6.015F, -4.045F, -0.04431209F, 0F, 1.10431586F));
         PartDefinition p27 = p1.addOrReplaceChild("r5_t3_p_25_stone_rift_splinter_2", CubeListBuilder.create()
                 .texOffs(62, 11).addBox(-0.18F, -0.55879334F, -0.11F, 0.36F, 1.11758669F, 0.22F), PartPose.offsetAndRotation(1.885F, 6.445F, -4.01F, 0F, 0F, -0.81070921F));
-        PartDefinition p28 = p1.addOrReplaceChild("r5_t3_stone_orbit", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 4.42F, 7.92F, 0.03490659F, 0.19198622F, 0.29670597F));
-        PartDefinition p29 = p28.addOrReplaceChild("r5_t3_orbit_rock_0", CubeListBuilder.create()
-                .texOffs(0, 17).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(-7.8F, -0.12F, 0F, 0.15707963F, 0F, 0.2443461F));
+        PartDefinition a1 = p1.addOrReplaceChild("anim_orbit", CubeListBuilder.create(), PartPose.offset(0F, 4.42F, 7.92F));
+        PartDefinition p28 = a1.addOrReplaceChild("r5_t3_stone_orbit", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 0F, 0F, 0.03490659F, 0.19198622F, 0.29670597F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_sat_0", CubeListBuilder.create(), PartPose.offset(-7.287831956F, -2.353520377F, 1.484199185F));
+        PartDefinition p29 = a2.addOrReplaceChild("r5_t3_orbit_rock_0", CubeListBuilder.create()
+                .texOffs(0, 17).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.2378405837F, 0.177788454F, 0.5448926462F));
         PartDefinition p30 = p29.addOrReplaceChild("r5_t3_p_27_orbit_boulder_facet_0", CubeListBuilder.create()
                 .texOffs(8, 18).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
         PartDefinition p31 = p29.addOrReplaceChild("r5_t3_p_28_orbit_ore_0", CubeListBuilder.create()
                 .texOffs(62, 13).addBox(-0.295F, -0.33F, -0.105F, 0.59F, 0.66F, 0.21F), PartPose.offsetAndRotation(0.47F, -0.27F, 1.14F, 0F, 0F, 0.31415927F));
-        PartDefinition p32 = p28.addOrReplaceChild("r5_t3_orbit_rock_1", CubeListBuilder.create()
-                .texOffs(47, 12).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(-4.2F, -5.02F, 0F, -0.15707963F, 0F, 0.82030475F));
+        PartDefinition a3 = a1.addOrReplaceChild("anim_sat_1", CubeListBuilder.create(), PartPose.offset(-2.507842264F, -6.012899153F, 0.6294211265F));
+        PartDefinition p32 = a3.addOrReplaceChild("r5_t3_orbit_rock_1", CubeListBuilder.create()
+                .texOffs(47, 12).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.00748195464F, 0.1052708156F, 1.122338597F));
         PartDefinition p33 = p32.addOrReplaceChild("r5_t3_p_30_orbit_boulder_facet_1", CubeListBuilder.create()
                 .texOffs(22, 16).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
-        PartDefinition p34 = p28.addOrReplaceChild("r5_t3_orbit_rock_2", CubeListBuilder.create()
-                .texOffs(31, 9).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(3.64F, -5.3F, 0F, 0.15707963F, 0F, 1.3962634F));
+        PartDefinition a4 = a1.addOrReplaceChild("anim_sat_2", CubeListBuilder.create(), PartPose.offset(4.931869253F, -4.030966433F, -0.8761137387F));
+        PartDefinition p34 = a4.addOrReplaceChild("r5_t3_orbit_rock_2", CubeListBuilder.create()
+                .texOffs(31, 9).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.3521739911F, -0.0006042039643F, 1.689548783F));
         PartDefinition p35 = p34.addOrReplaceChild("r5_t3_p_32_orbit_boulder_facet_2", CubeListBuilder.create()
                 .texOffs(38, 16).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
-        PartDefinition p36 = p28.addOrReplaceChild("r5_t3_orbit_rock_3", CubeListBuilder.create()
-                .texOffs(54, 15).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(7.76F, -0.46F, 0F, -0.15707963F, 0F, 1.97222205F));
+        PartDefinition a5 = a1.addOrReplaceChild("anim_sat_3", CubeListBuilder.create(), PartPose.offset(7.416061316F, 1.786592273F, -1.496436639F));
+        PartDefinition p36 = a5.addOrReplaceChild("r5_t3_orbit_rock_3", CubeListBuilder.create()
+                .texOffs(54, 15).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.006829015044F, -0.1062899683F, 2.256827909F));
         PartDefinition p37 = p36.addOrReplaceChild("r5_t3_p_34_orbit_boulder_facet_3", CubeListBuilder.create()
                 .texOffs(27, 17).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
         PartDefinition p38 = p36.addOrReplaceChild("r5_t3_p_35_orbit_ore_3", CubeListBuilder.create()
                 .texOffs(62, 14).addBox(-0.295F, -0.33F, -0.105F, 0.59F, 0.66F, 0.21F), PartPose.offsetAndRotation(0.47F, -0.27F, 1.14F, 0F, 0F, 0.31415927F));
-        PartDefinition p39 = p28.addOrReplaceChild("r5_t3_orbit_rock_4", CubeListBuilder.create()
-                .texOffs(39, 9).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(4.46F, 4.45F, 0F, 0.15707963F, 0F, 2.54818071F));
+        PartDefinition a6 = a1.addOrReplaceChild("anim_sat_4", CubeListBuilder.create(), PartPose.offset(2.914833794F, 5.541647743F, -0.6985586966F));
+        PartDefinition p39 = a6.addOrReplaceChild("r5_t3_orbit_rock_4", CubeListBuilder.create()
+                .texOffs(39, 9).addBox(-1.055F, -0.865F, -0.715F, 2.11F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.2367225217F, -0.1782878525F, 2.834402938F));
         PartDefinition p40 = p39.addOrReplaceChild("r5_t3_p_37_orbit_boulder_facet_4", CubeListBuilder.create()
                 .texOffs(32, 17).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
-        PartDefinition p41 = p28.addOrReplaceChild("r5_t3_orbit_rock_5", CubeListBuilder.create()
-                .texOffs(31, 13).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(-3.9F, 4.88F, 0F, -0.15707963F, 0F, 3.12413936F));
+        PartDefinition a7 = a1.addOrReplaceChild("anim_sat_5", CubeListBuilder.create(), PartPose.offset(-5.055893606F, 3.55412539F, 0.9113355923F));
+        PartDefinition p41 = a7.addOrReplaceChild("r5_t3_orbit_rock_5", CubeListBuilder.create()
+                .texOffs(31, 13).addBox(-0.905F, -0.865F, -0.715F, 1.81F, 1.73F, 1.43F), PartPose.offsetAndRotation(0F, 0F, 0F, -0.1885901804F, -0.1925657279F, -2.862657852F));
         PartDefinition p42 = p41.addOrReplaceChild("r5_t3_p_39_orbit_boulder_facet_5", CubeListBuilder.create()
                 .texOffs(43, 16).addBox(-0.655F, -0.575F, -0.48F, 1.31F, 1.15F, 0.96F), PartPose.offsetAndRotation(0.41F, -0.28F, 0.57F, 0F, 0F, 0.36651914F));
         return LayerDefinition.create(mesh,64,64);

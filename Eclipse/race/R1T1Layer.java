@@ -37,12 +37,14 @@ public final class R1T1Layer {
         PartDefinition p8 = p3.addOrReplaceChild("r1_t1_p_10_sun_cloak_shoulder_tuck", CubeListBuilder.create()
                 .texOffs(52, 4).addBox(-0.74F, -1.14061387F, -0.49F, 1.48F, 2.28122774F, 0.98F), PartPose.offsetAndRotation(4.02F, 1.35F, 3.32F, 0.0701953F, 0F, 1.34926752F));
         PartDefinition p9 = p3.addOrReplaceChild("r1_t1_scarf", CubeListBuilder.create(), PartPose.offset(2.85F, 1.58F, 3.18F));
-        PartDefinition p10 = p9.addOrReplaceChild("r1_t1_p_11_sun_cloak_scarf_upper", CubeListBuilder.create()
+        PartDefinition a1 = p9.addOrReplaceChild("anim_cloth_scarf_0", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition p10 = a1.addOrReplaceChild("r1_t1_p_11_sun_cloak_scarf_upper", CubeListBuilder.create()
                 .texOffs(28, 0).addBox(-1.505F, -1.72187398F, -0.51F, 3.01F, 3.44374796F, 1.02F), PartPose.offsetAndRotation(-0.635F, 1.57F, 0.295F, 0.16039658F, 0F, 0.40836802F));
-        PartDefinition p11 = p9.addOrReplaceChild("r1_t1_p_12_sun_cloak_scarf_short_tail", CubeListBuilder.create()
-                .texOffs(46, 2).addBox(-1.05F, -1.21992828F, -0.42F, 2.1F, 2.43985655F, 0.84F), PartPose.offsetAndRotation(-1.61F, 4.245F, 0.79F, 0.1646875F, 0F, 0.21776764F));
-        PartDefinition p12 = p9.addOrReplaceChild("r1_t1_p_13_sun_cloak_scarf_selvedge", CubeListBuilder.create()
+        PartDefinition p12 = a1.addOrReplaceChild("r1_t1_p_13_sun_cloak_scarf_selvedge", CubeListBuilder.create()
                 .texOffs(57, 5).addBox(-0.38F, -1.71024852F, -0.33F, 0.76F, 3.42049704F, 0.66F), PartPose.offsetAndRotation(0.335F, 1.69F, 0.525F, 0.17335655F, 0F, 0.43178589F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_cloth_scarf_1", CubeListBuilder.create(), PartPose.offset(-1.330000001F, 3.099999999F, 0.5799999939F));
+        PartDefinition p11 = a2.addOrReplaceChild("r1_t1_p_12_sun_cloak_scarf_short_tail", CubeListBuilder.create()
+                .texOffs(46, 2).addBox(-1.05F, -1.21992828F, -0.42F, 2.1F, 2.43985655F, 0.84F), PartPose.offsetAndRotation(-0.2799999987F, 1.145000001F, 0.2100000061F, 0.1646875F, 0F, 0.21776764F));
         return LayerDefinition.create(mesh,64,64);
     }
 }

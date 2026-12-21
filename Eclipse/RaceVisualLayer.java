@@ -13,17 +13,11 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import solrpg.client.model.race.RaceAnimator.AnimState;
 import solrpg.client.model.race.RaceAssets;
-import yesman.epicfight.api.client.event.EpicFightClientEventHooks;
-import yesman.epicfight.api.utils.math.MathUtils;
-import yesman.epicfight.api.utils.math.OpenMatrix4f;
-import yesman.epicfight.api.utils.math.Vec3f;
-import yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer;
-import yesman.epicfight.client.renderer.patched.layer.PatchedLayer;
-import yesman.epicfight.client.world.capabilites.entitypatch.player.AbstractClientPlayerPatch;
 
 public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ModelPart[] BAKED = new ModelPart[27];
@@ -46,16 +40,12 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 }
             } catch (Throwable ignored) {}
         });
-        try {
-            EpicFightClientEventHooks.Registry.MODIFY_PATCHED_ENTITY.registerEvent(ev -> {
-                if (ev.get(EntityType.PLAYER) instanceof PatchedLivingEntityRenderer plr) {
-                    plr.addPatchedLayerAlways(RaceVisualLayer.class, new EpicFightLayer());
-                }
-            });
-        } catch (Throwable ignored) {}
+        if (ModList.get().isLoaded("epicfight")) {
+            EpicFightCompat.registerRaceLayer();
+        }
     }
 
-    private static ModelPart baked(int race, int tier) {
+    static ModelPart baked(int race, int tier) {
         int idx = (race - 1) * 3 + (tier - 1);
         ModelPart part = BAKED[idx];
         if (part == null) {
@@ -82,11 +72,12 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 light,
                 OverlayTexture.NO_OVERLAY,
                 pose -> getParentModel().head.translateAndRotate(pose),
-                pose -> getParentModel().body.translateAndRotate(pose)
+                pose -> getParentModel().body.translateAndRotate(pose),
+                AnimState.from(player, partialTick, limbSwing, limbSwingAmount, ageInTicks)
         );
     }
 
-    private static int[] getRaceTier(AbstractClientPlayer player) {
+    static int[] getRaceTier(AbstractClientPlayer player) {
         if (player == null || player.isInvisible()) return null;
         if (player != Minecraft.getInstance().player) return Panel.forms.get(player.getUUID());
         if (previewRace >= 1 && previewRace <= 9) {
@@ -97,37 +88,5 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (race < 1 || race > 9) return null;
         int tier = Math.clamp(Panel.tierOf(Panel.state, race), 1, 3);
         return new int[]{race, tier};
-    }
-
-    public static class EpicFightLayer extends PatchedLayer<AbstractClientPlayer, AbstractClientPlayerPatch<AbstractClientPlayer>, PlayerModel<AbstractClientPlayer>, RaceVisualLayer> {
-        @Override
-        protected void renderLayer(AbstractClientPlayerPatch<AbstractClientPlayer> patch, AbstractClientPlayer player,
-                                   RaceVisualLayer originalLayer, PoseStack ps, MultiBufferSource buf, int light,
-                                   OpenMatrix4f[] poses, float bob, float yRot, float xRot, float partialTicks) {
-            int[] rt = getRaceTier(player);
-            if (rt == null || poses == null || poses.length < 10) return;
-            int race = rt[0], tier = rt[1];
-
-            OpenMatrix4f headMat = new OpenMatrix4f()
-                    .scale(new Vec3f(-1.0f, -1.0f, 1.0f))
-                    .mulFront(poses[9])
-                    .translate(0.0f, 0.014f, 0.0f);
-            OpenMatrix4f bodyMat = new OpenMatrix4f()
-                    .scale(new Vec3f(-1.0f, -1.0f, 1.0f))
-                    .translate(new Vec3f(0.0f, -0.386f, 0.0f))
-                    .mulFront(poses[8]);
-
-            RaceAssets.Entry entry = RaceAssets.entry(race, tier);
-            RaceAssets.render(
-                    entry,
-                    baked(race, tier),
-                    ps,
-                    buf,
-                    light,
-                    OverlayTexture.NO_OVERLAY,
-                    pose -> MathUtils.mulStack(pose, headMat),
-                    pose -> MathUtils.mulStack(pose, bodyMat)
-            );
-        }
     }
 }

@@ -43,23 +43,21 @@ public final class R8T3Layer {
                 .texOffs(41, 21).addBox(-0.52F, -0.14F, -0.075F, 1.04F, 0.28F, 0.15F), PartPose.offsetAndRotation(1.64F, -4.4F, -4.24F, 0F, 0F, 0.15707963F));
         PartDefinition p13 = root.addOrReplaceChild("r8_t3_body", CubeListBuilder.create()
                 .texOffs(33, 0).addBox(-3.8F, 0.925F, -2.745F, 7.6F, 7.03F, 0.61F), PartPose.ZERO);
-        PartDefinition p14 = p13.addOrReplaceChild("r8_t3_wing_right", CubeListBuilder.create()
-                .texOffs(49, 15).addBox(-0.375F, -0.515F, -0.06F, 0.95F, 1.03F, 1.57F)
-                .texOffs(0, 0).addBox(-15.62F, -5.88F, 1.29F, 16F, 14F, 0.18F), PartPose.offsetAndRotation(-3.43F, 1.1F, 2.92F, 0F, 0.13962634F, 0F));
-        PartDefinition p15 = p13.addOrReplaceChild("r8_t3_wing_left", CubeListBuilder.create()
-                .texOffs(33, 16).addBox(-0.575F, -0.515F, -0.06F, 0.95F, 1.03F, 1.57F)
-                .texOffs(0, 15).addBox(-0.38F, -5.88F, 1.29F, 16F, 14F, 0.18F), PartPose.offsetAndRotation(3.43F, 1.1F, 2.92F, 0F, -0.13962634F, 0F));
         PartDefinition p16 = p13.addOrReplaceChild("r8_t3_tail", CubeListBuilder.create(), PartPose.offset(0F, 8.85F, 2.76F));
-        PartDefinition p17 = p16.addOrReplaceChild("r8_t3_p_24_tail_serpent_0", CubeListBuilder.create()
+        PartDefinition a1 = p16.addOrReplaceChild("anim_tail_0", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition p17 = a1.addOrReplaceChild("r8_t3_p_24_tail_serpent_0", CubeListBuilder.create()
                 .texOffs(59, 18).addBox(-0.43F, -1.47919742F, -0.355F, 0.86F, 2.95839484F, 0.71F), PartPose.offsetAndRotation(-0.73F, 0.615F, 1.13F, 0.86937811F, 0F, 0.87069258F));
-        PartDefinition p18 = p16.addOrReplaceChild("r8_t3_p_25_tail_serpent_1", CubeListBuilder.create()
-                .texOffs(57, 22).addBox(-0.34F, -1.41267477F, -0.31F, 0.68F, 2.82534954F, 0.62F), PartPose.offsetAndRotation(-1.185F, 1.355F, 3.64F, 1.35529953F, 0F, -1.14416883F));
-        PartDefinition p19 = p16.addOrReplaceChild("r8_t3_p_26_tail_serpent_2", CubeListBuilder.create()
-                .texOffs(58, 5).addBox(-0.24F, -1.57242647F, -0.25F, 0.48F, 3.14485294F, 0.5F), PartPose.offsetAndRotation(0.22F, 0.995F, 6F, 0.67287971F, 0F, -1.97622202F));
-        PartDefinition p20 = p16.addOrReplaceChild("r8_t3_p_27_tail_spade_flank_0", CubeListBuilder.create()
-                .texOffs(55, 15).addBox(-0.4F, -1.09217673F, -0.205F, 0.8F, 2.18435345F, 0.41F), PartPose.offsetAndRotation(1.18F, 0.395F, 7.835F, 0.70167767F, 0F, -2.05052834F));
-        PartDefinition p21 = p16.addOrReplaceChild("r8_t3_p_28_tail_spade_flank_1", CubeListBuilder.create()
-                .texOffs(60, 22).addBox(-0.4F, -0.82106638F, -0.205F, 0.8F, 1.64213276F, 0.41F), PartPose.offsetAndRotation(2.09F, 0.395F, 7.835F, 1.03260946F, 0F, 2.72578086F));
+        PartDefinition a2 = a1.addOrReplaceChild("anim_tail_1", CubeListBuilder.create(), PartPose.offset(-1.460000002F, 1.23F, 2.259999998F));
+        PartDefinition p18 = a2.addOrReplaceChild("r8_t3_p_25_tail_serpent_1", CubeListBuilder.create()
+                .texOffs(57, 22).addBox(-0.34F, -1.41267477F, -0.31F, 0.68F, 2.82534954F, 0.62F), PartPose.offsetAndRotation(0.2750000018F, 0.1249999996F, 1.380000002F, 1.35529953F, 0F, -1.14416883F));
+        PartDefinition a3 = a2.addOrReplaceChild("anim_tail_2", CubeListBuilder.create(), PartPose.offset(0.5499999997F, 0.2500000023F, 2.760000005F));
+        PartDefinition p19 = a3.addOrReplaceChild("r8_t3_p_26_tail_serpent_2", CubeListBuilder.create()
+                .texOffs(58, 5).addBox(-0.24F, -1.57242647F, -0.25F, 0.48F, 3.14485294F, 0.5F), PartPose.offsetAndRotation(1.130000002F, -0.4850000028F, 0.9799999976F, 0.67287971F, 0F, -1.97622202F));
+        PartDefinition a4 = a3.addOrReplaceChild("anim_tail_3", CubeListBuilder.create(), PartPose.offset(2.260000003F, -0.9700000086F, 1.959999996F));
+        PartDefinition p20 = a4.addOrReplaceChild("r8_t3_p_27_tail_spade_flank_0", CubeListBuilder.create()
+                .texOffs(55, 15).addBox(-0.4F, -1.09217673F, -0.205F, 0.8F, 2.18435345F, 0.41F), PartPose.offsetAndRotation(-0.1700000008F, -0.1149999941F, 0.855000002F, 0.70167767F, 0F, -2.05052834F));
+        PartDefinition p21 = a4.addOrReplaceChild("r8_t3_p_28_tail_spade_flank_1", CubeListBuilder.create()
+                .texOffs(60, 22).addBox(-0.4F, -0.82106638F, -0.205F, 0.8F, 1.64213276F, 0.41F), PartPose.offsetAndRotation(0.7399999992F, -0.1149999941F, 0.855000002F, 1.03260946F, 0F, 2.72578086F));
         PartDefinition p22 = p13.addOrReplaceChild("r8_t3_p_30_rune_mantle_occult_shield", CubeListBuilder.create()
                 .texOffs(50, 0).addBox(-2.135F, -2.205F, -0.255F, 4.27F, 4.41F, 0.51F), PartPose.offsetAndRotation(0F, 4.41F, -2.93F, 0F, 0F, 0.78539816F));
         PartDefinition p23 = p13.addOrReplaceChild("r8_t3_p_31_rune_mantle_blood_gem", CubeListBuilder.create()
@@ -72,7 +70,20 @@ public final class R8T3Layer {
                 .texOffs(33, 12).addBox(-1.13F, -0.72F, -0.965F, 2.26F, 1.44F, 1.93F), PartPose.offsetAndRotation(4.27F, 1.58F, -3.13F, 0F, 0F, 0.40142573F));
         PartDefinition p27 = p13.addOrReplaceChild("r8_t3_p_35_rune_mantle_barbed_border_left", CubeListBuilder.create()
                 .texOffs(44, 16).addBox(-0.865F, -1.94F, -0.235F, 1.73F, 3.88F, 0.47F), PartPose.offsetAndRotation(2.68F, 5.54F, -2.78F, 0F, 0F, -0.41887902F));
-        PartDefinition p28 = p13.addOrReplaceChild("r8_t3_orbit_hexagram", CubeListBuilder.create(), PartPose.offset(0F, 4.31F, 4.61F));
+        PartDefinition a5 = p13.addOrReplaceChild("anim_wing_r_0", CubeListBuilder.create(), PartPose.offset(-3.43F, 1.1F, 2.92F));
+        PartDefinition p14 = a5.addOrReplaceChild("r8_t3_wing_right", CubeListBuilder.create()
+                .texOffs(49, 15).addBox(-0.375F, -0.515F, -0.06F, 0.95F, 1.03F, 1.57F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0.13962634F, 0F));
+        PartDefinition a6 = a5.addOrReplaceChild("anim_wing_r_1", CubeListBuilder.create(), PartPose.offset(0.5683607452F, 0F, 1.313684157F));
+        PartDefinition a7 = a6.addOrReplaceChild("r8_t3_wing_right_piece7", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-15.62F, -5.88F, 1.29F, 16F, 14F, 0.18F), PartPose.offsetAndRotation(-0.5683607452F, 0F, -1.313684157F, 0F, 0.13962634F, 0F));
+        PartDefinition a8 = p13.addOrReplaceChild("anim_wing_l_0", CubeListBuilder.create(), PartPose.offset(3.43F, 1.1F, 2.92F));
+        PartDefinition p15 = a8.addOrReplaceChild("r8_t3_wing_left", CubeListBuilder.create()
+                .texOffs(33, 16).addBox(-0.575F, -0.515F, -0.06F, 0.95F, 1.03F, 1.57F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, -0.13962634F, 0F));
+        PartDefinition a9 = a8.addOrReplaceChild("anim_wing_l_1", CubeListBuilder.create(), PartPose.offset(-0.5683607452F, 0F, 1.313684157F));
+        PartDefinition a10 = a9.addOrReplaceChild("r8_t3_wing_left_piece10", CubeListBuilder.create()
+                .texOffs(0, 15).addBox(-0.38F, -5.88F, 1.29F, 16F, 14F, 0.18F), PartPose.offsetAndRotation(0.5683607452F, 0F, -1.313684157F, 0F, -0.13962634F, 0F));
+        PartDefinition a11 = p13.addOrReplaceChild("anim_orbit", CubeListBuilder.create(), PartPose.offset(0F, 4.31F, 4.61F));
+        PartDefinition p28 = a11.addOrReplaceChild("r8_t3_orbit_hexagram", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition p29 = p28.addOrReplaceChild("r8_t3_p_38_sigil_triangle_0_0", CubeListBuilder.create()
                 .texOffs(60, 0).addBox(-0.17F, -4.63323591F, -0.12F, 0.34F, 9.26647182F, 0.24F), PartPose.offsetAndRotation(2.31661796F, -1.3375F, 0.02F, 0F, 0F, -0.52359878F));
         PartDefinition p30 = p28.addOrReplaceChild("r8_t3_p_39_sigil_triangle_0_1", CubeListBuilder.create()

@@ -44,6 +44,22 @@ final class EclipseHud {
   var p=m.player;var f=m.font;
   float[] efSt=net.neoforged.fml.ModList.get().isLoaded("epicfight")?EpicFightCompat.playerStamina(p):new float[]{0f,0f};
   int tick=p.tickCount;
+  String dim=p.level().dimension().location().toString();
+  boolean solar=dim.equals("sol:nhat");
+  if(!m.options.hideGui&&m.screen==null&&(solar||dim.equals("sol:tuvien"))&&
+     p.distanceToSqr(.5,solar?81:121,solar?66.5:7.5)<18*18&&g.guiWidth()>=420&&g.guiHeight()>=240){
+   String title=solar?"ĐÀI THIÊU NHẬT":"TU VIỆN QUANG MIỆN";
+   int cx=g.guiWidth()/2,y=g.guiHeight()-78,w=f.width(title)/2+23;
+   int edge=solar?0xffdc7749:GOLD;
+   cut(g,cx-w,y,2*w,17,BRASS);
+   cut(g,cx-w+1,y+1,2*w-2,15,DARK);
+   for(int side:new int[]{-1,1}){
+    int x=cx+side*(w-10);
+    disc(g,x,y+8,4,edge);disc(g,x+side,y+7,3,DARK);
+    g.fill(x+side*6,y+8,x+side*14,y+9,edge);
+   }
+   g.drawCenteredString(f,title,cx,y+5,IVORY);
+  }
   float scale=compact||g.guiWidth()<430||g.guiHeight()<275?.75f:1f;
   g.pose().pushPose();g.pose().scale(scale,scale,1);
   float hp=p.getHealth(),cap=p.getMaxHealth();
@@ -98,8 +114,9 @@ final class EclipseHud {
      g.drawCenteredString(f,""+((cd+19)/20),19,y+9,IVORY);
     }else if(!enough)box(g,11,y+5,16,16,tick%16<8?0xa422438d:0x9021233b);
    }
-   if(active)glyph(g,1,y+10,GOLD,64,96,112,120,112,96,64);
-   String key=alt?"Alt+"+(i+1):""+(i+1);
+   if(!active)continue;
+   glyph(g,1,y+10,GOLD,64,96,112,120,112,96,64);
+   String key=AwakenedKeybinds.ACTIVATE.getTranslatedKeyMessage().getString();
    cut(g,30,y+7,f.width(key)+6,12,DARK);g.drawString(f,key,33,y+9,rim);
    if(alt||(active&&tick<showUntil)){
     String name=a.name();
@@ -111,5 +128,132 @@ final class EclipseHud {
   }
   if(SolMagicClientState.flashTicks()>0&&!SolMagicClientState.failMessage().isEmpty())
    g.drawString(f,SolMagicClientState.failMessage(),8,y+2,0xffffa681);
+ }
+ static final KeyMapping wheel=new KeyMapping("Awakening • Vòng chọn",GLFW.GLFW_KEY_TAB,"Thái Dương");
+ static boolean migrated;
+ static void migrate(Minecraft m){
+  if(migrated||m.player==null)return;
+  migrated=true;
+  var activate=AwakenedKeybinds.ACTIVATE;
+
+  String old="key_Awakening • Thi triển / vòng chọn:";
+  try{
+   var lines=java.nio.file.Files.readAllLines(m.gameDirectory.toPath().resolve("options.txt"));
+   if(lines.contains("key_key.playerlist:key.keyboard.tab")&&
+       (lines.contains("key_Awakening • Vòng chọn:key.keyboard.caps.lock")||lines.stream().anyMatch(v->v.startsWith(old)))){
+    wheel.setKey(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.tab"));
+    m.options.keyPlayerList.setKey(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.caps.lock"));
+    KeyMapping.resetMapping();
+    m.options.save();
+   }
+   if(!lines.contains("key_key.awakened.activate:key.keyboard.unknown"))return;
+   for(String line:lines){
+    if(!line.startsWith(old))continue;
+    String key=line.substring(old.length());
+    if(key.equals("key.keyboard.unknown")||key.contains(":"))return;
+    activate.setKey(com.mojang.blaze3d.platform.InputConstants.getKey(key));
+    KeyMapping.resetMapping();
+    m.options.save();
+    return;
+   }
+  }catch(java.io.IOException|IllegalArgumentException ex){System.err.println("Awakening key migration: "+ex);}
+ }
+ static boolean playable(Minecraft m){
+  return m.isWindowActive()&&m.player!=null&&m.player.isAlive()&&!m.player.isSpectator();
+ }
+ static void input(Minecraft m){
+  migrate(m);
+  boolean clicked=false;
+  while(wheel.consumeClick())clicked=true;
+  if(!clicked||m.screen!=null||!playable(m))return;
+  var s=ClientPowerState.get();
+  var power=s.awakened()?PowerRegistry.get(s.powerId()):null;
+  if(power!=null&&power.abilityCount()>0)m.setScreen(new Wheel(power));
+ }
+ static final class Wheel extends Screen {
+  final Power power;
+  final int count;
+  Wheel(Power power){
+   super(Component.literal("Awakening"));
+   this.power=power;
+   count=Math.min(5,power.abilityCount());
+  }
+  @Override public boolean isPauseScreen(){return false;}
+  float scale(){return Math.min(1.35f,Math.min(width,height)/232f);}
+  int hovered(){
+   var mouse=minecraft.mouseHandler;
+   var window=minecraft.getWindow();
+   double x=mouse.xpos()*width/window.getScreenWidth()-width*.5;
+   double y=mouse.ypos()*height/window.getScreenHeight()-height*.5;
+   return sector(x,y,scale(),count);
+  }
+  static int sector(double x,double y,float scale,int count){
+   if(Math.hypot(x,y)<22*scale)return -1;
+   return Math.floorMod((int)Math.round(Math.atan2(x,-y)*count/(2*Math.PI)),count);
+  }
+  @Override public void tick(){
+   var s=ClientPowerState.get();
+   if(!playable(minecraft)||!s.awakened()||PowerRegistry.get(s.powerId())!=power){onClose();return;}
+   if(!com.awakenedmod.awakened.client.screen.RadialWheelScreen.keyHeld(wheel)){
+    int i=hovered();
+    var a=i<0?null:power.ability(i);
+    if(a!=null&&s.masteryLevel()>=a.unlockLevel()&&i!=s.activeSlot())
+     PacketDistributor.sendToServer(new SetActiveSlotPayload(i));
+    onClose();
+   }
+  }
+  void line(GuiGraphics g,String text,int y,int color){
+   float k=Math.min(1f,100f/Math.max(1,font.width(text)));
+   g.pose().pushPose();
+   g.pose().translate(0,y,0);
+   g.pose().scale(k,k,1);
+   g.drawCenteredString(font,text,0,0,color);
+   g.pose().popPose();
+  }
+  @Override public void render(GuiGraphics g,int mx,int my,float partial){
+   var s=ClientPowerState.get();
+   int hover=hovered(),focus=hover<0?s.activeSlot():hover;
+   g.fill(0,0,width,height,0x5508050c);
+   g.pose().pushPose();
+   g.pose().translate(width*.5f,height*.5f,0);
+   g.pose().scale(scale(),scale(),1);
+   disc(g,0,0,96,BRASS);disc(g,0,0,95,0xff211923);
+   disc(g,0,0,84,BRASS);disc(g,0,0,83,0xff30232a);
+   disc(g,0,0,60,BRASS);disc(g,0,0,59,DARK);
+   for(int j=0;j<60;j++){
+    double t=j*Math.PI/30;
+    int x=(int)Math.round(90*Math.sin(t)),y=(int)Math.round(-90*Math.cos(t));
+    if(j%6==0)Choice.gem(g,x,y,GOLD);else box(g,x,y,1,1,BRASS);
+   }
+   for(int i=0;i<count;i++){
+    var a=power.ability(i);
+    if(a==null)continue;
+    double t=i*2*Math.PI/count;
+    int x=(int)Math.round(84*Math.sin(t)),y=(int)Math.round(-84*Math.cos(t));
+    boolean locked=s.masteryLevel()<a.unlockLevel();
+    int cd=s.cooldownLeft(i);
+    disc(g,x,y,21,DARK);
+    disc(g,x,y,20,i==hover?GOLD:i==s.activeSlot()?IVORY:BRASS);
+    disc(g,x,y,i==hover?17:19,i==hover?0xff5a3722:DARK);
+    g.blit(AbilityIcons.of(a.id()),x-8,y-10,0f,0f,16,16,16,16);
+    if(locked){
+     box(g,x-8,y-10,16,16,0xbb100e13);
+     glyph(g,x-3,y-6,GOLD,28,34,34,127,119,119,127);
+    }
+    String label=locked?"M"+a.unlockLevel():cd>0?((cd+19)/20)+"s":""+(i+1);
+    g.drawCenteredString(font,label,x,y+7,locked?GOLD:cd>0?0xffffaa88:IVORY);
+   }
+   line(g,"◆ SOL ◆",-35,GOLD);
+   var a=focus>=0&&focus<count?power.ability(focus):null;
+   if(a!=null&&minecraft.player!=null){
+    line(g,a.displayName(minecraft.player).getString(),-15,IVORY);
+    line(g,"Mana  "+a.costLabel(minecraft.player),1,0xffadd8ff);
+    int cd=s.cooldownLeft(focus);
+    boolean locked=s.masteryLevel()<a.unlockLevel();
+    line(g,hover<0?"Thả để hủy":locked?"Cần Mastery "+a.unlockLevel():
+      cd>0?"Hồi  "+((cd+19)/20)+"s":"Thả để chọn",21,GOLD);
+   }
+   g.pose().popPose();
+  }
  }
 }

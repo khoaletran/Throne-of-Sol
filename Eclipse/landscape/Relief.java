@@ -42,17 +42,18 @@ final class Relief {
         return (int)round(fade*delta);
     }
 
-    // The ±84 margin around district lattice intersections has no wild centers.
-    // Keep all placements outside the entire Earth landing / village envelope.
-    static int[] candidate(long seed,int index,int attempt) {
+    // Relative to the village. Jitter within the clear core of the district lattice.
+    static int[] candidate(long seed,int index,int attempt,int vx,int vz) {
         Random rng=new Random(seed ^ (index+1)*0x9E3779B97F4A7C15L ^ attempt*0xD1B54A32D192ED03L);
-        int radius=6+min(30,attempt/20);
-        return new int[]{384*rng.nextInt(-radius,radius+1),384*rng.nextInt(-radius,radius+1)};
+        int x=384*(Math.floorDiv(vx,384)+rng.nextInt(-8,10));
+        int z=384*(Math.floorDiv(vz,384)+rng.nextInt(-8,10));
+        return new int[]{x+rng.nextInt(-24,25),z+rng.nextInt(-24,25)};
     }
 
-    static boolean separated(int x,int z,int sx,int sz,int[][] sites,int count) {
-        if(hypot(x,z)<840 || hypot(x-sx,z-sz)<840 || hypot(x-1600,z)<3160) return false;
-        for(int k=0;k<count;k++) if(hypot(x-sites[k][0],z-sites[k][1])<840) return false;
+    static boolean separated(int x,int z,int vx,int vz,int[][] sites,int count) {
+        double range=hypot(x-vx,z-vz);
+        if(range<1000 || range>3000 || hypot(x,z)<840 || hypot(x-1600,z)<1100)return false;
+        for(int k=0;k<count;k++)if(hypot(x-sites[k][0],z-sites[k][1])<1000)return false;
         return true;
     }
 }

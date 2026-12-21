@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/abbey_bell_charm"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/abbey_bell_charm"}}

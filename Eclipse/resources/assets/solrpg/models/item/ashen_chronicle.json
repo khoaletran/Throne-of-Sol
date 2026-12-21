@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/ashen_chronicle"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/ashen_chronicle"}}

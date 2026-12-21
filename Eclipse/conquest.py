@@ -28,6 +28,18 @@ def build(dist):
         p.parent.mkdir(exist_ok=True,parents=True)
         p.write_text(s.strip()+'\n',encoding='utf8')
     def msg(t):return 'tellraw @s '+json.dumps(dict(text=t,color='gold'),ensure_ascii=False)
+    inventory={row.split('\t')[0]:row.split('\t')[-1] for row in (Path(__file__).parent/'structure-inventory.tsv').read_text().splitlines()[1:]}
+    rows=(Path(__file__).parent/'resources/sol/districts.tsv').read_text().splitlines()[1:]
+    assert len(rows)==len(inventory)==117
+    for row in rows:
+        key,spacing,tier,target,dim,policy=row.split('\t')
+        if policy!='exclusive' or not dim.startswith('sol:'):continue
+        for tag in inventory[key].split(','):
+            assert tag.startswith('#') and not tag.startswith('#minecraft:')
+            ns,path_id=tag[1:].split(':')
+            file=root.parent/ns/'tags/worldgen/biome'/(path_id+'.json')
+            file.parent.mkdir(parents=True,exist_ok=True)
+            file.write_text(json.dumps(dict(replace=False,values=[dim])),encoding='utf8')
     def pool(n,ids):
         return dict(rolls=n,entries=[dict(type="minecraft:item",name=item if ':' in item else 'minecraft:'+item) for item in ids.split()])
     for tier in range(1,7):
@@ -36,7 +48,10 @@ def build(dist):
         if tier>=3:pools.append(pool(1,'amethyst_shard ender_pearl golden_carrot emerald'))
         if tier>=4:pools.append(pool(tier-3,'diamond golden_apple emerald experience_bottle'))
         if tier>=5:pools.append(pool(1,'solrpg:bloodline_essence diamond emerald_block'))
-        if tier==6:pools.append(pool(1,'netherite_scrap enchanted_golden_apple diamond_block'))
+        if tier==6:pools.append(pool(1,'netherite_scrap diamond_block'))
+        weights=[[75,23,2,0,0,0],[50,40,9,1,0,0],[25,40,30,5,0,0],[10,30,40,18,2,0],[5,15,35,35,9,1],[0,10,25,40,22,3]][tier-1]
+        prizes=['cooked_beef','gold_ingot','golden_carrot','diamond','netherite_scrap','enchanted_golden_apple']
+        pools.append(dict(rolls=1,entries=[dict(type='minecraft:item',name='minecraft:'+item,weight=w) for item,w in zip(prizes,weights) if w]))
         file=root/f'loot_table/conquest/{tier}.json'
         file.parent.mkdir(parents=True,exist_ok=True)
         file.write_text(json.dumps(dict(type="minecraft:chest",pools=pools)),encoding='utf8')
@@ -129,7 +144,7 @@ playsound minecraft:block.amethyst_block.chime master @s
         s=read(key)
         if 'sol_wings' not in s:
             cond=f'execute if dimension minecraft:overworld if score @s td matches {i*10+3} if entity @e[tag=ruin{i},tag=sol_wings,distance=..8] unless entity @s[tag=seal_a{i},tag=seal_b{i}] run return run '
-            locked=f'execute if dimension minecraft:overworld if entity @e[tag=ruin{i},tag=sol_v2,distance=..8] unless entity @s[tag=sol_clear{i}] run return run '+msg(NAMES[i]+' • '+HINTS[i])+'\n'
+            locked=f'execute if dimension minecraft:overworld if entity @e[tag=ruin{i},tag=sol_v2,distance=..8] unless entity @s[tag=sol_clear{i}] run return run '+msg('Trụ đang bị phong ấn. Đọc bia ở lối vào hoặc K → Cài đặt → Nhật ký khám phá.')+'\n'
             write(key,locked+cond+msg(NAMES[i]+' • Chạm hai '+DEVICES[i]+' ở đầu cầu phía đông và tây.')+'\n'+s)
         name=f'story/warden{i}'
         s=read(name)
@@ -139,6 +154,39 @@ playsound minecraft:block.amethyst_block.chime master @s
         s=read(key)
         if 'loot give @s loot sol:conquest' not in s:
             write(key,s+f'\nloot give @s loot sol:conquest/{3+i*3//7}\n')
+    touch+='\nexecute if entity @s[tag=sol_tablet] on target at @s run tag @s add sol_read'
+    for i in range(9):
+        if i<8:
+            key=f'touch/call{i}'
+            lines=read(key).splitlines()
+            assert f'function sol:story/warden{i}' in lines[-1]
+            lines.insert(-1,lines[-1].split(' at @e[tag=ruin')[0]+' unless entity @s[tag=sol_cast] run return run tag @s add sol_begin')
+            write(key,'\n'.join(lines))
+            for j in range(3):
+                key=f'touch/ans{i}_{j}'
+                body=read(key)
+                assert f'function sol:operate/{i}_{j}' in body
+                write(key,body.replace(f'function sol:operate/{i}_{j}',f'tag @s add sol_device{i}_{j}'))
+            body=read(f'found{i}').splitlines()
+            write(f'found{i}','\n'.join(line for line in body if 'tag=sol_v2' not in line)+'\n'+msg('Đọc Bia Cổ Ngữ ở lối vào hoặc mở K → Cài đặt → Nhật ký khám phá.'))
+        king=f'crown/king{i}'
+        write(king,'\n'.join(line for line in read(king).splitlines() if not line.startswith('title @s title ')))
+        key=f'battle{i}'
+        lines=read(key).splitlines()
+        start=lines[0].split(' at @e[tag=court')[0]
+        assert 'if dimension' in start and 'unless entity' in start
+        write(key,start+' unless entity @s[tag=sol_cast] run return run tag @s add sol_begin\n'+read(key))
+        for role in (['warden'] if i<8 else [])+['keeper','keyboss']:
+            key=f'{role}{i}'
+            # Managed boss deaths use the server roster. Keep vanilla triggers for legacy entities.
+            adv=root/f'advancement/{key}.json'
+            data=json.loads(adv.read_text(encoding='utf8'))
+            for criterion in data['criteria'].values():
+                cond=criterion['conditions']
+                pred=cond['entity']
+                cond['entity']=[dict(condition='minecraft:entity_properties',entity='this',predicate=pred),
+                   dict(condition='minecraft:inverted',term=dict(condition='minecraft:entity_properties',entity='this',predicate=dict(nbt='{Tags:["sol_managed"]}')))]
+            adv.write_text(json.dumps(data),encoding='utf8')
     clear='data remove entity @s interaction'
     write('touch',touch.replace(clear,'').strip()+'\n'+clear)
 if __name__=='__main__':

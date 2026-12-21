@@ -674,6 +674,8 @@ if crown:
  apply_data(out,ov)
  from conquest import build as conquest_build
  conquest_build(out)
+ from gallery5 import build as export_v4
+ export_v4(out)
 for f in root.rglob('*.mcfunction'):
  for t in re.findall(r'function sol:([a-z_0-9/]+)',f.read_text(encoding='utf8')):assert (root/f'function/{t}.mcfunction').exists(),t
 print(len(quests),len(list(root.rglob('*.mcfunction'))))

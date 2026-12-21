@@ -1,0 +1,111 @@
+number	id	name_vi	group
+1	solrpg:bloodline_essence	Tinh Chất Huyết Thống	shared
+2	solrpg:corona_catalyst	Kết Tinh Quang Miện	shared
+3	solrpg:primordial_dawn_core	Lõi Bình Minh Cổ Đại	shared
+4	solrpg:vow_rebind_scroll	Khế Ước Cải Huyết	shared
+5	solrpg:upg_human_t2	Huy Ấn Phàm Nhân	race-upgrade
+6	solrpg:upg_human_t3	Tàn Hỏa Ý Chí	race-upgrade
+7	solrpg:upg_avian_t2	Lông Gió Mắt Bão	race-upgrade
+8	solrpg:upg_avian_t3	Tinh Lôi Phượng Hoàng	race-upgrade
+9	solrpg:upg_dwarf_t2	Phôi Đồng Bát Chung	race-upgrade
+10	solrpg:upg_dwarf_t3	Lõi Lò Địa Tâm	race-upgrade
+11	solrpg:upg_frost_t2	Băng Tinh Cực Dạ	race-upgrade
+12	solrpg:upg_frost_t3	Lõi Cực Quang Vĩnh Cửu	race-upgrade
+13	solrpg:upg_stone_t2	Đá Vành Đai Cổ	race-upgrade
+14	solrpg:upg_stone_t3	Tâm Thạch Sao Thổ	race-upgrade
+15	solrpg:upg_tide_t2	Giọt Triều Đen	race-upgrade
+16	solrpg:upg_tide_t3	Minh Châu Đáy Vực	race-upgrade
+17	solrpg:upg_elf_t2	Nhựa Sống Mộc Tâm	race-upgrade
+18	solrpg:upg_elf_t3	Hoa Cổ Thụ Nguyên Sơ	race-upgrade
+19	solrpg:upg_demon_t2	Khế Ước Lưu Huỳnh	race-upgrade
+20	solrpg:upg_demon_t3	Huyết Hỏa Nhật Thực	race-upgrade
+21	solrpg:upg_dragon_t2	Vảy Cổ Hỏa Long	race-upgrade
+22	solrpg:upg_dragon_t3	Long Hồn Thái Dương	race-upgrade
+23	solrpg:relic_human_1	Mảnh Ấn Quang Miện [C1]	race-relic
+24	solrpg:relic_human_2	Ấn Quang Miện [C2]	race-relic
+25	solrpg:relic_human_3	Vương Ấn Bình Minh [C3]	race-relic
+26	solrpg:relic_avian_1	Lông Vũ Gió Nhẹ [C1]	race-relic
+27	solrpg:relic_avian_2	Lông Vũ Mắt Bão [C2]	race-relic
+28	solrpg:relic_avian_3	Dực Vũ Phượng Lôi [C3]	race-relic
+29	solrpg:relic_dwarf_1	Búa Đá Hầm Sâu [C1]	race-relic
+30	solrpg:relic_dwarf_2	Búa Đồng Đúc Chuông [C2]	race-relic
+31	solrpg:relic_dwarf_3	Búa Vương Địa Tâm [C3]	race-relic
+32	solrpg:relic_frost_1	Mảnh Băng Cực Quang [C1]	race-relic
+33	solrpg:relic_frost_2	Tinh Thể Cực Quang [C2]	race-relic
+34	solrpg:relic_frost_3	Trái Tim Đêm Dài [C3]	race-relic
+35	solrpg:relic_stone_1	Mảnh Đá Bazan [C1]	race-relic
+36	solrpg:relic_stone_2	Lõi Vành Đai Sao Thổ [C2]	race-relic
+37	solrpg:relic_stone_3	Vương Lõi Cổ Thạch [C3]	race-relic
+38	solrpg:relic_tide_1	Vảy Triều Vực [C1]	race-relic
+39	solrpg:relic_tide_2	Ngọc Vực Thẳm [C2]	race-relic
+40	solrpg:relic_tide_3	Vương Ngọc Hải Vương [C3]	race-relic
+41	solrpg:relic_elf_1	Hạt Mộc Tâm [C1]	race-relic
+42	solrpg:relic_elf_2	Nhánh Cổ Thụ [C2]	race-relic
+43	solrpg:relic_elf_3	Vương Mộc Tinh Linh [C3]	race-relic
+44	solrpg:relic_demon_1	Mảnh Sừng Quỷ [C1]	race-relic
+45	solrpg:relic_demon_2	Ấn Hắc Viêm [C2]	race-relic
+46	solrpg:relic_demon_3	Vương Ấn Ma Vương [C3]	race-relic
+47	solrpg:relic_dragon_1	Vảy Rồng Tro [C1]	race-relic
+48	solrpg:relic_dragon_2	Long Lân Cổ Hỏa [C2]	race-relic
+49	solrpg:relic_dragon_3	Chân Long Châu [C3]	race-relic
+50	solrpg:seal_mercury	Ấn • Sao Thủy	overworld-seal
+51	solrpg:seal_venus	Ấn • Sao Kim	overworld-seal
+52	solrpg:seal_mars	Ấn • Sao Hỏa	overworld-seal
+53	solrpg:seal_jupiter	Ấn • Sao Mộc	overworld-seal
+54	solrpg:seal_saturn	Ấn • Sao Thổ	overworld-seal
+55	solrpg:seal_uranus	Ấn • Sao Thiên Vương	overworld-seal
+56	solrpg:seal_neptune	Ấn • Sao Hải Vương	overworld-seal
+57	solrpg:seal_earth	Ấn • Trái Đất	overworld-seal
+58	solrpg:planet_seal_mercury	Ấn Hành Tinh • Lò Chuông	planet-seal
+59	solrpg:planet_seal_venus	Ấn Hành Tinh • Bến Hổ Phách	planet-seal
+60	solrpg:planet_seal_mars	Ấn Hành Tinh • Cồn Đỏ	planet-seal
+61	solrpg:planet_seal_jupiter	Ấn Hành Tinh • Đỉnh Sét	planet-seal
+62	solrpg:planet_seal_saturn	Ấn Hành Tinh • Vành Cát	planet-seal
+63	solrpg:planet_seal_uranus	Ấn Hành Tinh • Trạm Sương	planet-seal
+64	solrpg:planet_seal_neptune	Ấn Hành Tinh • Bến Triều	planet-seal
+65	solrpg:planet_seal_earth	Ấn Hành Tinh • Vườn Rễ	planet-seal
+66	solrpg:key_mercury	Chìa • Sao Thủy	portal-key
+67	solrpg:key_venus	Chìa • Sao Kim	portal-key
+68	solrpg:key_mars	Chìa • Sao Hỏa	portal-key
+69	solrpg:key_jupiter	Chìa • Sao Mộc	portal-key
+70	solrpg:key_saturn	Chìa • Sao Thổ	portal-key
+71	solrpg:key_uranus	Chìa • Sao Thiên Vương	portal-key
+72	solrpg:key_neptune	Chìa • Sao Hải Vương	portal-key
+73	solrpg:key_earth	Chìa • Trái Đất	portal-key
+74	solrpg:medal_mercury	Huy hiệu • Sao Thủy	bell-medal
+75	solrpg:medal_venus	Huy hiệu • Sao Kim	bell-medal
+76	solrpg:medal_mars	Huy hiệu • Sao Hỏa	bell-medal
+77	solrpg:medal_jupiter	Huy hiệu • Sao Mộc	bell-medal
+78	solrpg:medal_saturn	Huy hiệu • Sao Thổ	bell-medal
+79	solrpg:medal_uranus	Huy hiệu • Sao Thiên Vương	bell-medal
+80	solrpg:medal_neptune	Huy hiệu • Sao Hải Vương	bell-medal
+81	solrpg:medal_earth	Huy hiệu • Trái Đất	bell-medal
+82	solrpg:free_dawn	Bình Minh Tự Do	bell-medal
+83	solrpg:mars_ice_core	Lõi Băng Hóa Thạch	puzzle
+84	solrpg:mien_letter_1	Thư Miên (1/8) • Hai Cái Bóng (Sao Thủy)	mien-letter
+85	solrpg:mien_letter_2	Thư Miên (2/8) • Bể Nước Lại Vơi (Sao Kim)	mien-letter
+86	solrpg:mien_letter_3	Thư Miên (3/8) • Cờ Phía Đông Khâu Trái (Sao Hỏa)	mien-letter
+87	solrpg:mien_letter_4	Thư Miên (4/8) • Kẻ Hỏi Tên Người Sống (Sao Mộc)	mien-letter
+88	solrpg:mien_letter_5	Thư Miên (5/8) • Chiếc Vành Nhẹ Hẳn Đi (Sao Thổ)	mien-letter
+89	solrpg:mien_letter_6	Thư Miên (6/8) • Người Cuối Cùng Nhớ Nắng (Sao Thiên Vương)	mien-letter
+90	solrpg:mien_letter_7	Thư Miên (7/8) • Tiếng Thở Sau Lớp Kính (Sao Hải Vương)	mien-letter
+91	solrpg:mien_letter_8	Thư Miên (8/8) • Đừng Để Hắn Thắp Đủ Đèn (Trái Đất)	mien-letter
+92	solrpg:mien_letter_epilogue	Mẩu Giấy Hậu Chiến Của Miên	mien-letter
+93	solrpg:curio_black_mirror	Gương Đen (Sao Thủy)	curio
+94	solrpg:curio_cloud_filter	Vườn Lọc Mây (Sao Kim)	curio
+95	solrpg:curio_bone_armor	Mảnh Giáp Hành Lang Xương (Sao Hỏa)	curio
+96	solrpg:curio_storm_coil	Cuộn Thu Sét (Sao Mộc)	curio
+97	solrpg:curio_ring_garden	Mảnh Đá Vườn Vành Đai (Sao Thổ)	curio
+98	solrpg:curio_frost_needle	Kim Băng Cháy Đầu (Sao Thiên Vương)	curio
+99	solrpg:curio_abyss_lamp	Đèn Vực Sâu (Sao Hải Vương)	curio
+100	solrpg:curio_moss_orrery	Thiên Cầu Rêu (Trái Đất)	curio
+101	solrpg:memory_inner_ring	Mảnh Vành Trong (Sao Thổ)	vault-memory
+102	solrpg:memory_abyss_echo	Ký Ức Vực Sâu (Sao Hải Vương)	vault-memory
+103	solrpg:sun_echo_clapper	Lưỡi Chuông Nóng Chảy (Vọng Âm I)	sun-echo
+104	solrpg:sun_echo_ingot	Thỏi Quặng Khắc Tên (Vọng Âm II)	sun-echo
+105	solrpg:sun_echo_mirror	Mảnh Gương Không Bóng (Vọng Âm III)	sun-echo
+106	solrpg:sun_echo_letter	Lá Thư Bỏ Trống Ngày Về (Vọng Âm IV)	sun-echo
+107	solrpg:ashen_chronicle	Bìa Sổ Hồ Sơ Tro Tàn (Patchouli Book)	utility
+108	solrpg:echo_ledger	Sổ Hồi Âm (Mở Lời Chứng & Thư)	utility
+109	solrpg:stat_reset_ash	Chén Tro Tẩy Tủy (Reset Chỉ Số & Passive)	utility
+110	solrpg:abbey_bell_charm	Chuông Hồi Tu Viện (Dịch Chuyển Về Tu Viện)	utility

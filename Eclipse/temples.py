@@ -4,6 +4,7 @@ levels[:8]=[80,96,171,86,162,92,96,88]
 titles[:8]=['Thành Nhật thực','Địa cung Hổ phách','Hạm điện Sa phong','Pháo đài Lôi tích','Vương điện Vành đai','Cung Tuyết tâm','Điện Triều thẳm','Thánh đường Mộc tâm']
 abb='sol:tuvien'
 deep97=(1,6)
+exec((R/'halo5.py').read_text(encoding='utf8'))
 def abbey97():
  global lines
  # The monastery is the only structure in its flat void dimension.
@@ -21,6 +22,7 @@ def abbey97():
  box(-2,-35,47,2,-1,48,'air')
  plaque(0,1,13,'leave97','Overworld • Hạ giới','lodestone')
  begin=len(lines);refine97(9);fn('refine9','\n'.join(lines[begin:]))
+ if crown:halo5(False)
  build('hub',abb,0,120,0,(-64,-68,63,56),None,lines)
  lines=[]
  box(-10,-4,-8,10,0,12,'stone_bricks')
@@ -738,6 +740,11 @@ def links97():
   for x in (-4,4):put(x,h,z,rib)
  marker(0,1,0,'sunhub');plaque(0,1,-3,'ghost','Bóng cũ','lodestone')
  plaque(5,1,6,'enter97','Về Tu viện','lodestone')
+ if crown:
+  halo5(True)
+  for j,mark in enumerate(('◆','●','▲')):
+   plaque(4*(j-1),1,-8,'sunkey'+str(j),mark,'chiseled_tuff')
+   hit('sunkey'+str(j),run('if dimension sol:nhat if score @s td matches 80',f'tag @s add sol_sunkey{j}'))
  fn('build/solarhub','\n'.join(lines))
 
 def final97():

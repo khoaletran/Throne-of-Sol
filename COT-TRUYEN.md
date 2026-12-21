@@ -36,8 +36,8 @@ Khi Sol-Aureon âm thầm phái sứ giả đi tháo lưỡi chuông ở Sao Th�
 Bị khóa ngoài cổng và thân xác đang lụi tàn, Sol-Aureon tách một mảnh hóa thân dịu dàng, mang diện mạo một vị tu sĩ già tên **Hộ Vệ Dẫn Đường**, ngồi chờ tại Tu Viện Quang Miện.
 - Ngài chờ một **kẻ lữ hành phàm trần** (Người chơi) — sinh linh không mang khí tức Thái Dương nên có thể cầm chìa mở cả tám cổng.
 - Ngài dùng **lời nói thật 90%**: *"Mặt Trời đang tắt dần. Tám chiếc chuông đã im tiếng. Nếu không gom đủ Tám Huy Hiệu Chuông về Tu Viện, mọi cõi sẽ chết cóng trong đêm dài. Mang chúng về đây — ta sẽ giữ hộ bình minh."*
-- **Vì sao mỗi Đại Điện có 2 Boss liên tiếp (Kẻ Giữ Ấn → Chủ Điện)?**  
-  Trước khi người chơi kịp lên đường, Dẫn Đường đã dùng tàn lực cuối cùng lén **khắc thêm một cái tên thứ hai** dưới mỗi dòng Hộ Vệ trên chuông Tu Viện (điều Aurelius chứng kiến vào đêm trước khi game bắt đầu). Nét khắc đó thả **9 Vỏ Ấn (Lính Canh Tro Tàn — Boss 1)** vào từng đại điện để **khóa chặt Chủ Điện (Boss 2)** và buộc người chơi phải đổ máu ngay khi bước vào — cắt đứt mọi khả năng đối thoại hòa bình giữa người chơi và các Hộ Vệ!
+- **Cơ chế Chủ Điện & Các Mốc Cao Trào 2 Tầng (0.9.9):**  
+  Dẫn Đường đã lén cài thêm ấn khóa vào 3 đại điện trọng yếu (**Ch.5 Sao Thổ**, **Ch.8 Trái Đất**, **Ch.9 Mặt Trời**), buộc người chơi phải hạ một thực thể giữ ấn (Tầng 1) trước khi đối đầu Chủ Điện tối hậu (Tầng 2). Sáu hành tinh còn lại đi thẳng vào trận chiến tập trung với Chủ Điện Cataclysm / Wroughtnaut (trong đó Sao Kim và Hải Vương có 3 vệ binh mở màn ngay khi chạm bệ).
 
 ---
 
@@ -462,14 +462,26 @@ Thay vì 4 câu cụt lủn, mỗi trạm là một ký ức phơi bày trọn v
 
 # PHẦN VI. BẢNG TỔNG HỢP NHANH CHO AGENT TRIỂN KHAI
 
-| Ch. | Hành tinh | Chìa Overworld (`X, Z`) & Kẻ gác | 3 Trạm Kể Chuyện | Giải đố sân trước (+ Hầm) | Boss 1 (Vỏ Ấn) → Boss 2 (Chủ Điện) | Hồi |
+| Ch. | Hành tinh | Chìa Overworld (`X, Z`) & Kẻ gác | 3 Trạm Kể Chuyện | Giải đố sân trước (+ Hầm) | Nhịp đấu · Tầng 1 → Boss Cuối (Chủ Điện) | Hồi |
 |---|---|---|---|---|---|---|
-| 1 | Sao Thủy | `384, 128` · Người Đóng Cửa (`cataclysm:kobolediator`) | Sổ bà giữ lò / Bia xưởng đúc / Vết khắc giếng | 2 gương nhật thực (2/2) + Thu sáng | Overseer → Harbinger (400 HP) | I |
-| 2 | Sao Kim | `-480, 256` · Kẻ Đếm Hơi Thở (`awakened:archevoker`) | Sổ thợ van / Bia nhà trẻ / Nhật ký đáy bể | Nối ống → Lọc x2 → Xả van + Hầm 3 tầng | Monstrosity → Nether Gauntlet (450 HP) | I |
-| 3 | Sao Hỏa | `192, -640` · Chiến Thú Cờ Rách (`cataclysm:the_prowler`) | Sổ trinh sát / Bia cứu hộ / Bia giếng băng | Khoan băng giếng → Cờ trắng → Cờ đỏ → Bơm | Varkos → Wroughtnaut (96 HP) | I |
-| 4 | Sao Mộc | `720, 430` · Kẻ Cuồng Hỏa (`ignited_berserker`) | Sổ thợ sét / Bia tháp sấm / Mạch giếng | Lights-Out 3 cột thu sét → `111` | Ender Guardian → Night Lich (460 HP) | II |
-| 5 | Sao Thổ | `-820, -320` · Vệ Binh Lửa Tàn (`ignited_revenant`) | Sổ gác lăng / Bia thợ đá / Bia đồng hồ | Đồng bộ 2 vành mod-4 về `0` + Cầu thang sâu | Ancient Remnant → Obsidilith (500 HP) | II |
-| 6 | Sao Thiên Vương | `-210, 920` · Kẻ Quên Bình Minh (`aptrgangr`) | Sổ cực quang / Bia làng tuyết / Vết khắc băng | Bình minh x2 → Xoay thiên cầu → Trả Đêm cực | Maledictus → Frostmaw (540 HP) | II |
-| 7 | Sao Hải Vương | `970, -610` · Kẻ Gác Triều Đen (`deepling_brute`) | Sổ thủy triều / Danh sách đen / Bia cân áp | Đón Gió tây → Gió đông → Cân áp lúc lặng + Hầm 3 tầng | Leviathan → Scylla (580 HP) | III |
-| 8 | Trái Đất | `-1100, 620` · Cổ Tượng Giữ Rễ (`ender_golem`) | Sổ thánh đường / Bia lời thề gốc / Bia mùa | Kênh nước → Gieo → Tưới nở hoa → Thu quả | Arbiter → Void Blossom (620 HP) | III |
-| 9 | Mặt Trời | Tu viện tự chuyển cõi (`sol:nhat`) | 4 Trạm Vọng Âm + Bóng Cũ | Không có khóa giải đố — tiến thẳng Đài Thiêu Nhật | Ignis → Umvuthi / Sol-Aureon (640 HP, 3 Phase) | III |
+| 1 | Sao Thủy | `384, 128` · Người Đóng Cửa (`cataclysm:kobolediator`) | Sổ bà giữ lò / Bia xưởng đúc / Vết khắc giếng | 2 gương nhật thực (2/2) + Thu sáng | 1 Boss · Harbinger (`cataclysm:the_harbinger`, 400 HP) | I |
+| 2 | Sao Kim | `-480, 256` · Kẻ Đếm Hơi Thở (`awakened:archevoker`) | Sổ thợ van / Bia nhà trẻ / Nhật ký đáy bể | Nối ống → Lọc x2 → Xả van + Hầm 3 tầng | 1 Boss + 3 vệ binh · Netherite Monstrosity (450 HP) | I |
+| 3 | Sao Hỏa | `192, -640` · Chiến Thú Cờ Rách (`cataclysm:the_prowler`) | Sổ trinh sát / Bia cứu hộ / Bia giếng băng | Khoan băng giếng → Cờ trắng → Cờ đỏ → Bơm | 1 Boss · Wroughtnaut (`ferrous_wroughtnaut`, 96 HP) | I |
+| 4 | Sao Mộc | `720, 430` · Kẻ Cuồng Hỏa (`ignited_berserker`) | Sổ thợ sét / Bia tháp sấm / Mạch giếng | Lights-Out 3 cột thu sét → `111` | 1 Boss · Ender Guardian (`cataclysm:ender_guardian`, 460 HP) | II |
+| 5 | Sao Thổ | `-820, -320` · Vệ Binh Lửa Tàn (`ignited_revenant`) | Sổ gác lăng / Bia thợ đá / Bia đồng hồ | Đồng bộ 2 vành mod-4 về `0` + Cầu thang sâu | 2 Tầng · Obsidilith → Ancient Remnant (500 HP) | II |
+| 6 | Sao Thiên Vương | `-210, 920` · Kẻ Quên Bình Minh (`aptrgangr`) | Sổ cực quang / Bia làng tuyết / Vết khắc băng | Bình minh x2 → Xoay thiên cầu → Trả Đêm cực | 1 Boss · Maledictus (`cataclysm:maledictus`, 540 HP) | II |
+| 7 | Sao Hải Vương | `970, -610` · Kẻ Gác Triều Đen (`deepling_brute`) | Sổ thủy triều / Danh sách đen / Bia cân áp | Đón Gió tây → Gió đông → Cân áp lúc lặng + Hầm 3 tầng | 1 Boss + 3 vệ binh · Scylla (`cataclysm:scylla`, 580 HP) | III |
+| 8 | Trái Đất | `-1100, 620` · Cổ Tượng Giữ Rễ (`ender_golem`) | Sổ thánh đường / Bia lời thề gốc / Bia mùa | Kênh nước → Gieo → Tưới nở hoa → Thu quả | 2 Tầng · Void Blossom → The Leviathan (620 HP) | III |
+| 9 | Mặt Trời | Tu viện tự chuyển cõi (`sol:nhat`) | 4 Trạm Vọng Âm + Bóng Cũ | Không có khóa giải đố — tiến thẳng Đài Thiêu Nhật | 2 Tầng · Umvuthi → Ignis / Sol-Aureon (640 HP, 3 Phase) | III |
+## Phụ bản V5 · Dấu vết trong tám điện
+
+Mỗi hàng là ba cảnh nối tiếp, được đọc tại hiện trường. Các cảnh này bổ sung lời chứng Sổ, Bia, Giếng. Người chơi không cần trả lời NPC.
+
+[V5-1] Dưới phố, thợ đúc đã đặt sẵn tám chiếc bát cho ca đêm. | Trong bát cuối cùng có một mẩu đồng khắc ngày mai. | Trên cao, quả chuông vẫn rung. Lưỡi chuông đã bị lấy mất.
+[V5-2] Ba xưởng cùng ký nhận một bình dưỡng khí. | Cả ba đường ống đều mang số hiệu của khu dân cư. | Sau lớp hổ phách là một bàn tay vẫn giữ van ở thế mở.
+[V5-3] Trên hai bờ hẻm, lính gác khắc cùng một bài hát. | Bức vẽ cuối bài là cây cầu ngày khánh thành. | Hai lệnh phá cầu mang cùng một dấu mẻ ở mép triện.
+[V5-4] Ở chân núi, mỗi ngôi nhà từng có một dây thu sét. | Lên thêm một tầng, mọi đầu dây đều bị cắt sát tường. | Trên đỉnh, một bó dây mới nối thẳng vào khoảng trời trống.
+[V5-5] Kim bóng chỉ vào một ngày bị cạo mất. | Dưới bản đồ mới còn hằn nét khắc của tám quỹ đạo cũ. | Vành khuyết vừa đủ chỗ cho một dòng chữ. Ai đã sửa ngày tắt nắng?
+[V5-6] Một đứa trẻ áp tay lên băng. Bên kia có người đáp lại. | Bàn tay vẫn còn, khuôn mặt người kia đã bị đục khỏi băng. | Dưới đáy vết đục còn một chữ nhỏ. Miên.
+[V5-7] Tầng trên lưu bảy bản lệnh đã thi hành. | Tầng dưới lưu thư xin hoãn của cả bảy nơi. Không lá nào được mở. | Bản lệnh thứ tám vẫn còn khô. Nơi nhận là Trái Đất.
+[V5-8] Rễ cây giữ lại tiếng bước chân đầu tiên của ngươi ở Tu Viện. | Giọng người dẫn đường vọng lên từ trong lõi. Từng tiếng trùng với nhịp nắng. | Tám nhánh cây cùng đổ một bóng. Dưới bóng ấy, ngươi nhận ra Mặt Trời.

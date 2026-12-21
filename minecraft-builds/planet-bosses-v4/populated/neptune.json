@@ -1,0 +1,381 @@
+{
+ "name": "neptune",
+ "size": [
+  482,
+  161,
+  459
+ ],
+ "solid": 1165741,
+ "sha256": "535fe96fcfc79fba18c9a80424ed5aa8cc856cf59067ea6861543b6dc54b37f6",
+ "dimension": "sol:hai",
+ "v1": "07-dien-trieu-tham-sao-hai-vuong.nbt",
+ "v1offset": [
+  256,
+  12,
+  28
+ ],
+ "v1records": 23572,
+ "v1radius": 25,
+ "lodestonesLocal": [
+  [
+   304,
+   65,
+   106
+  ],
+  [
+   304,
+   24,
+   64
+  ]
+ ],
+ "courtFloorLocal": [
+  304,
+  24,
+  64
+ ],
+ "courtFloorWorld": [
+  0,
+  5,
+  -107
+ ],
+ "origin": [
+  -304,
+  -19,
+  -171
+ ],
+ "routesRelativeToCourt": [
+  [
+   [
+    -35,
+    105,
+    284
+   ],
+   [
+    4,
+    102,
+    284
+   ],
+   [
+    173,
+    102,
+    284
+   ]
+  ],
+  [
+   [
+    -177,
+    122,
+    354
+   ],
+   [
+    -97,
+    105,
+    284
+   ],
+   [
+    -169,
+    88,
+    216
+   ],
+   [
+    -92,
+    70,
+    145
+   ],
+   [
+    -74,
+    54,
+    98
+   ],
+   [
+    62,
+    54,
+    98
+   ],
+   [
+    62,
+    40,
+    63
+   ],
+   [
+    0,
+    40,
+    49
+   ]
+  ],
+  [
+   [
+    -74,
+    54,
+    98
+   ],
+   [
+    -77,
+    23,
+    58
+   ],
+   [
+    -76,
+    0,
+    0
+   ],
+   [
+    -31,
+    0,
+    0
+   ]
+  ],
+  [
+   [
+    -76,
+    0,
+    0
+   ],
+   [
+    -26,
+    0,
+    4
+   ]
+  ],
+  [
+   [
+    0,
+    40,
+    49
+   ],
+   [
+    0,
+    40,
+    66
+   ],
+   [
+    -45,
+    40,
+    66
+   ],
+   [
+    -74,
+    25,
+    57
+   ]
+  ]
+ ],
+ "encounters": [
+  {
+   "local": [
+    292,
+    130,
+    357
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    356,
+    25,
+    78
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    207,
+    96,
+    213
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    233,
+    147,
+    439
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    140,
+    147,
+    421
+   ],
+   "loot": "secret",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    63,
+    147,
+    425
+   ],
+   "loot": "secret",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    105,
+    113,
+    255
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    381,
+    127,
+    358
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    94,
+    147,
+    396
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    287,
+    79,
+    161
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    65,
+    113,
+    286
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    345,
+    79,
+    169
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    472,
+    127,
+    331
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    173,
+    113,
+    296
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    227,
+    37,
+    94
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    165,
+    95,
+    185
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    127,
+    95,
+    184
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    428,
+    127,
+    349
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    22,
+    147,
+    439
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    190,
+    147,
+    423
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    253,
+    130,
+    350
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    359,
+    65,
+    128
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    33,
+    113,
+    254
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    160,
+    130,
+    353
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  }
+ ]
+}

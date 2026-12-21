@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/curio_cloud_filter"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/curio_cloud_filter"}}

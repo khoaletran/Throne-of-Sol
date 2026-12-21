@@ -42,3 +42,152 @@ Mỗi phế tích có **phong cách kiến trúc riêng** và **cơ chế giải
 - Sau khi dùng Ấn tại phế tích, dùng tay chính bấm vào khối có nhãn. Riêng Lõi Rễ dùng chuột trái. Mỗi cờ Sao Hỏa gọi ba Koboleton của Cataclysm, gồm một tinh anh. Đồng hồ Sao Mộc chạy 500 tick tính cả đường quay về trụ.
 - `Eclipse/ShrineTrials.java` lưu tiến độ riêng cho từng người. Nước, lửa và lồng rễ thay đổi chung trong world. Người chơi đến sau vẫn tương tác được tại các vị trí đã thay đổi và phải tự giải ấn để gọi Hộ Vệ.
 - Chạy `python -X utf8 Eclipse/check_shrines.py` để đối chiếu vị trí với Java, kiểm tra đường đi từ phía nam, khoảng trống gọi Hộ Vệ và bốn dòng nước. Phép kiểm tra này chỉ xét hình học của bản dựng.
+
+
+## Bản thử Conquest · Phân bố và phần thưởng
+Nguồn phân loại là `Eclipse/resources/sol/districts.tsv`. 57 nhóm giữ placement gốc, 36 nhóm lọc xác suất, 24 nhóm giới hạn dimension. Các mốc theo hạng là 400, 600, 900, 1150, 1650 và 2400 khối. Lọc chỉ loại bớt ứng viên hợp lệ. Mod có khoảng cách gốc lớn hơn hoặc ràng buộc biome có thể sinh thưa hơn. Đảo và hầm giữ lưới 1248 để bảo toàn tâm cũ, hạng huyền thoại lặp mỗi hai ô. Các mốc cũ chưa dọn có thể đổi hạng.
+Mỗi cánh có hạng trừ một đợt, lõi có số đợt bằng hạng, mỗi đợt 4–6 quái. Rương Conquest có thêm một lượt chọn vật phẩm theo trọng số. Xem [kế hoạch Anti](qa/ANTI-CONQUEST-QA.md).
+
+
+## Phong ấn V3 · Bản thử Conquest
+
+Mặt bằng mới đọc từ NBT trong minecraft-builds/shrines. Tên đường dẫn conquest/v2 và nhãn sol_v2 được giữ để tương thích. Bia Cổ Ngữ nằm lệch hai khối bên phải mốc vào phía nam. Phế tích được dựng trước đây không tự thay mẫu. Dùng nhật ký trong K nếu không thấy bia.
+
+Chạm thiết bị để mở đợt canh, hạ toàn bộ quân được đánh dấu rồi chạm lại. Mỗi điểm có 5–8 quân mỗi đợt. Ba phế tích đầu có một đợt mỗi điểm, năm nơi sau có hai. Sao Mộc phải giải phóng cả hai đảo trước khi chạy. Với Sao Hỏa, giành lại cờ thay cho đợt phục kích cũ. Lõi Rễ dùng chuột trái. Trên hành tinh cần đủ ba dấu và giải phóng cả ba thiết bị, mỗi thiết bị hai đợt.
+
+Những người Survival hoặc Adventure cùng bước trong bán kính 64 khối được chia tiến độ. Không yêu cầu cùng FTB Team. Ấn đã phá không đặt lại khi giải sai. Nước và lồng rễ thay đổi chung trong thế giới. Kiểm tra riêng tình trạng công trình cũ đang dựng dở trước khi chuyển phiên bản.
+
+## Tám công trình cuối chương V3
+
+Bộ mẫu độc lập trong `minecraft-builds/planet-bosses-v3`. Mỗi thư mục chứa một NBT Java DataVersion 3465 và `plan.json`. Tọa độ dưới đây là khối lodestone trên mặt sàn tính từ góc nhỏ nhất của mẫu theo X, Y, Z. Vị trí đứng cao hơn một khối. Đường đen trên `review.png` nối các mốc thiết kế, vòng trắng đánh dấu tâm. Hình chiếu đã cắt bớt vỏ ngoài để nhìn vào trong.
+
+| Hành tinh | Tâm sàn | Bố cục |
+|---|---|---|
+| Sao Thủy | 53,63,64 | Phố chợ dưới cầu, đường lên hai chặng tới sàn treo giữa bốn tháp. |
+| Sao Kim | 140,10,87 | Ba dãy xưởng chữ Y dưới mái kính, hội tụ ở giếng áp suất. |
+| Sao Hỏa | 173,20,39 | Trại và kho đối bờ, ba cầu ngang, đường gấp vào vách đông. |
+| Sao Mộc | 97,99,49 | Ba bệ lệch trục nối bằng sống đá, chênh 40 khối mỗi bậc. |
+| Sao Thổ | 222,54,37 | Bảy đảo nối thành cung hở, trận cuối trên đảo tận cùng. |
+| Thiên Vương | 94,13,98 | Ba hành lang quanh khoang băng bên trong núi tuyết. |
+| Hải Vương | 216,9,25 | Sáu thềm lùi dần, kho, thư viện và hồ trên đường xuống đáy. |
+| Trái Đất | 114,81,116 | Đường xoắn trong thân cây dẫn lên chạc phân tám nhánh. |
+
+Dùng công cụ nhập NBT hỗ trợ cấu trúc lớn trong vùng trống của bản sao thế giới. Mẫu chỉ ghi các khối đã đặt. Đá có sẵn sẽ lấp phòng và đường đi nếu chưa dọn thể tích trước khi nhập. Căn mái Sao Kim và đỉnh vách Sao Hỏa với địa hình ngoài mẫu. Mốc lodestone chỉ dùng định vị. Bộ này chưa gắn với sinh công trình, triệu hồi boss hoặc tiến trình nhiệm vụ. Không thay đổi save cũ.
+
+Chạy `rebuild.ps1` tại thư mục V3 trong repo có minecraft-builder-skill và Lodestone. Kiểm tra bằng `python review.py` trên Windows với NumPy, Pillow và Arial. Script đọc trực tiếp bản ghi NBT của runner, kiểm tra một tâm, vùng 27 × 27 cao sáu khối và khả năng tới các mốc qua bốn hướng với bước cao tối đa một khối, khoảng trống ba khối. Mô hình coi mọi block đã ghi là khối đặc, chưa mô phỏng chất lỏng, va chạm thực tế hoặc AI.
+
+## Kiến trúc cuối chương V4 · Bản duyệt độc lập
+
+Xem [thư viện hình](../minecraft-builds/planet-bosses-v4/index.html), [kiểm thử và tọa độ](../minecraft-builds/planet-bosses-v4/QA.md) và [manifest](../minecraft-builds/planet-bosses-v4/manifest.json). Dùng tuyến V3 làm khung, dựng tám hệ kết cấu riêng và chép nguyên bản ghi NBT V1. Khu chiến đấu được bảo toàn từ mặt sàn đến Y+12 theo bán kính từng lõi. Các tệp này chưa được forge.py gọi.
+
+Origin V4 khớp sàn court tại Z −107. Không lấy Lodestone tiền sảnh thay port tại Z 7, không thay marker theo V3. Khi ghép cần xử lý riêng các mốc retry ở Kim và Hải Vương, back ở Hỏa và s2 ở Thiên Vương và Trái Đất. Giữ nguyên cơ chế shaft của hai hầm, ShrineTrials, cờ sol-landscape-v1 và các save đang chơi. Phạm vi kiểm tra client chỉ là bản sao QA với các mẫu ở vùng riêng trên Overworld.
+
+## Dân làng hành tinh · Sol Citizens 1.21.1
+
+Nguồn nghề, bàn nghề, trang phục và đặc tính trong [citizens.py](../Eclipse/citizens.py). [rpg99.py](../Eclipse/rpg99.py) sinh tám hàm travel/town và xuất datapack Sol-Citizens-1.21.1.zip trong config/paxi/datapacks. Chạy riêng `python Eclipse/citizens.py` để xuất bản bổ sung cho profile 0.9.9 đã có đủ nghề. Dùng một bản datapack trong Paxi.
+
+Mỗi làng có bốn dân làng cấp 2 khi tạo. An làm nghề More Villagers theo bảng. Lâm làm nông dân với thùng ủ, Minh làm giáo sĩ với giàn pha thuốc, Vy vẽ bản đồ với bàn bản đồ. Lính gác là NPC riêng. Trang phục nền dùng kiểu làng có sẵn của Minecraft, kết hợp lớp nghề. Hiệu ứng cấp I không hiện hạt, áp dụng cho cả bốn người.
+
+| Làng | Nghề của An | Bàn nghề | Trang phục | Đặc tính |
+|---|---|---|---|---|
+| Sao Thủy · Lò Chuông | Thợ mỏ | mining_bench | Savanna | Kháng lửa |
+| Sao Kim · Bến Hổ Phách | Hải dương học | oceanography_table | Desert | Kháng lửa |
+| Sao Hỏa · Cồn Đỏ | Thợ săn | hunting_post | Desert | Tăng tốc |
+| Sao Mộc · Đỉnh Sét | Kỹ sư | blueprint_table | Taiga | Rơi chậm |
+| Sao Thổ · Vành Cát | Enderian | purpur_altar | Plains | Rơi chậm |
+| Thiên Vương · Trạm Sương | Thợ mỏ | mining_bench | Snow | Kháng sát thương |
+| Hải Vương · Bến Triều | Hải dương học | oceanography_table | Swamp | Thở dưới nước |
+| Trái Đất · Vườn Rễ | Thợ mộc | woodworking_table | Jungle | Hồi phục |
+
+Sau khi nạp datapack, hàm quét chạy sau một giây rồi mỗi năm giây. Chỉ NPC đã tải có cả tr_citizen và astra_npc, đúng tên gốc gồm hậu tố tên làng và chưa có sol_outfit_v1 mới nhận trang phục và hiệu ứng một lần. Không triệu hồi lại làng, không ghi đè nghề, kinh nghiệm, giao dịch hoặc tên do người chơi đổi. Hiệu ứng có thời hạn vô hạn nhưng không tự cấp lại nếu bị xóa sau khi đánh dấu. Gỡ datapack không hoàn nguyên các NPC đã nhận thay đổi.
+
+## Sinh cảnh hành tinh · solhab 1.1
+
+- Nguồn nằm ở [Eclipse/habitats](../Eclipse/habitats). Chỉ dựng khi nhận NPC gác làng mới hoặc marker cổng mới và công trình đã tạo xong. Không quét sửa làng cũ, không ghi cờ địa hình. Nhà lõi vẫn là 5 × 5 với cửa, giường và bàn nghề cho An, Lâm, Minh, Vy. Sáu lô mở rộng 13 × 17 × 13 chọn không lặp theo seed. Bỏ qua lô bị chắn, ngập hoặc không đủ nền. Xem [phối cảnh](../Eclipse/habitats/review/houses.jpg) và [mặt bằng A/B](../Eclipse/habitats/review/mat-bang.png).
+- Bốn rương tiếp tế trong lõi. Sáu lô phụ có lần lượt 1, 2, 3, 2, 4, 2 rương và mỗi lô có một thú hiền theo hành tinh. Tổng tối đa 18 rương khi đủ lô. Treasure.java tìm đường đi bộ từ cổng, tránh trục giữa và sân boss. Mục tiêu mỗi quần thể là 8–12 rương khám phá, 3–4 rương có canh, 2 rương bí mật. Số thực tùy mặt bằng. Lootr vẫn quản lý phần thưởng riêng của người chơi. Marker canh dùng chung, chỉ gọi đủ 4–5 con một lần khi đến trong 16 khối ngoài vùng bảo vệ. Độ khó Peaceful không kích hoạt.
+- Wildlife.java bổ sung một lượt thử mỗi 5 giây cho mỗi người chơi sinh tồn đã bắt đầu chiến dịch. Ngừng thử khi có ít nhất 10 mob solhab trong hộp bán kính 64 khối. Đây là lớp bổ sung ngoài bảng spawn gốc. Tỷ lệ bốc hiền / phản công / chủ động là 40 / 30 / 30. Mục hiếm chiếm 1/8 lượt hiền trên cạn. Địa hình và va chạm có thể làm tỷ lệ gặp thực tế khác. Trái Đất giới hạn trong hình vuông cách tâm (1600, 0) tối đa 1200 theo từng trục. Sinh vật phản công ghi UUID người gây sát thương, bỏ mục tiêu sau 200 tick hoặc quá 24 khối.
+- Dùng mô hình mod có sẵn. Cá dung nham cần hồ đủ sâu ở Thủy, Kim. Sinh vật biển chỉ được chọn khi có nước thật ở Hải Vương hoặc Thiên Vương. Không thêm nước vào tuyến đi bộ. Bộ V4 populated có 24 rương mỗi công trình. Bốn điểm có quân canh, 10 điểm sinh vật hiền và 10 điểm phản công. Xem hướng dẫn trong minecraft-builds/planet-bosses-v4/POPULATED.md. Các NBT này không tự thay đền chiến dịch.
+
+
+## V5 · Điện ký ức
+
+gallery5.py đọc populated, tách tám công trình thành mẫu 32³ và ghép vào tám chiều trống sol:arc0…sol:arc7. Tạo theo cột khi người chơi đạt bước tìm dấu, lưu chỉ số cột ở #arcN bell. Giá trị -1 cho phép vào điện từ bệ. Mỗi chiều có tọa độ cục bộ của NBT riêng. Sau ba dấu hiện trường, đưa về Z -54.5 của hành tinh để tiếp tục trên sân gốc. Vị trí retry, back và s2 vẫn thuộc sân gốc. Tám chiều không thay thế địa hình hành tinh. Không gỡ datapack khi nhân vật còn ở trong điện.
+
+## V5 · Bản chín điện
+
+Eclipse/v5sites.py phân bổ lại theo thứ tự chương. Các cột dưới đây là rương, lượt quái chủ động, tinh anh và thủ lĩnh trong chín chiều phụ. Các con số tính cho một lượt hoàn chỉnh, không tính rương gốc, làng, Boss Chủ Điện hoặc sinh vật phản công.
+
+| Điện | Rương | Quái | Tinh anh | Thủ lĩnh |
+|---|---:|---:|---:|---:|
+| Thủy | 31 | 60 | 5 | 2 |
+| Kim | 33 | 65 | 5 | 2 |
+| Hỏa | 35 | 80 | 6 | 3 |
+| Mộc | 36 | 75 | 6 | 2 |
+| Thổ | 38 | 80 | 7 | 3 |
+| Thiên Vương | 38 | 85 | 7 | 3 |
+| Hải Vương | 42 | 95 | 8 | 3 |
+| Trái Đất | 44 | 100 | 8 | 3 |
+| Mặt Trời | 44 | 100 | 8 | 3 |
+| Tổng | 341 | 740 | 60 | 24 |
+
+Mẫu solar5.mjs tạo 356 phần cho Đài Thiêu Nhật. Trụ solar dẫn đến sol:arc8 trước khi gọi boss. Bốn cánh sử dụng phím vật liệu ở Y 81. Sau khi giải đủ và đến ngai, người chơi trở lại sol:nhat. Không gỡ mod khi có người trong điện. Chỉ dùng thế giới mới để có đủ các điểm bổ sung.
+
+### Đèn Waystone tại cổng V5
+
+Mẫu sol:den_waystone_5x5 lấy từ Den-Waystone-5x5-Datapack.zip, kích thước 5×6×5. Routes đặt Waystone bằng API tại ô (2,1,2). Chín điểm đến theo Eclipse/resources/sol/gates.txt dùng chung cho gallery5 và Routes. Đèn lệch khỏi trục đi bộ, xuất hiện khi người chơi tới gần cổng. Chỉ dịch chuyển vào đúng lượt thử đang mở, sau khi chạm trụ và ra khỏi giao tranh.
+
+Đảo trên trời và Hầm sâu có nền đèn phía đông thang mặt đất, mở khi dọn lõi. Tu Viện, Võ Đài Kael, đền và làng hành tinh ưu tiên mẫu đèn khi đủ chỗ. Giữ trụ đã đăng ký và dùng trụ đơn nếu không đủ khoảng trống. Không thay cờ tiến trình save.
+Tám phế tích lấy chìa ở Overworld dùng độ lệch cổng riêng của Sites. Khi đến gần, máy chủ tìm nền đặt đèn ở hai bên cửa, lưu dấu #lamp theo chương, tránh sinh trùng.
+
+### 1.1.0 beta • Sân chính II
+V6 đóng gói qua release6.py. Chỉ giữ định nghĩa arc0–8 để thoát save cũ. Giữ mẫu V5 trong nguồn. Không thay hình dáng công trình. Builds.java lưu loại block và tọa độ trong SavedData từng chiều, không ghi UUID. Ai cũng tháo được block người chơi đặt sau nâng cấp. Ngoại lệ bảo vệ vùng máy, điểm gọi và block gốc. Treasure ưu tiên cạnh tường, phải có đường vòng và lối mở rương. districts.tsv quy định khoảng cách đích khi lọc vị trí sinh, không ép các mod có lưới thưa sinh dày hơn.
+
+## Sân II và cơ quan 1.1.1
+
+`Eclipse/court6.mjs` tạo chín mẫu NBT kích thước 9 × 6 × 4. `Mechanisms.place` tìm khoảng trống gần Z −70 hoặc Z 48 ở Mặt Trời, chỉ đặt khi vùng đã tải và không vướng khối hay sinh vật. Marker `bench6_N` ghi vị trí và trạng thái dùng chung. Không tạo điện V5 riêng hay ghi lại cờ địa hình save cũ. Nếu toàn bộ vị trí đều bị lấp, phải dọn chỗ sau bệ.
+
+## Chuẩn bị trước tuyến truyện 1.1.2
+
+Sites.tick chọn một việc mỗi tick máy chủ cho cả thế giới. Yêu cầu đi đã xác nhận được ưu tiên. Khi có giao tranh chỉ chạy trước mỗi 10 tick, khi thời gian tick trung bình trên 55 ms thì chỉ mỗi 4 tick. Một lần xin tối đa 3 ticket chunk mới. Các hàm xây chia theo ngân sách 100 lệnh hoặc khoảng 6.000 khối, một lệnh fill nguyên khối có thể vượt mức. Không cam kết mọi seed đều hết chờ.
+
+* Tu Viện là điểm khởi đầu. Sau khi có tọa độ làng, dựng võ đài Kael, sau đó khảo sát phế tích đầu. Nếu người chơi xong bài trước khi dựng xong thì Routes.point cập nhật pin Hạ Giới mỗi 10 tick.
+* Phế tích hiện tại ưu tiên hơn việc dựng sân hành tinh. Khi phế tích xong hoặc khi vào bước đánh Hộ Vệ, dựng sân, làng, trụ và chọn bãi đáp. Ghi điểm bằng #trNspot, bx/by/bz, giữ chunk đáp tạm thời và kiểm tra nền lại trước khi đưa người chơi đi.
+* Bệ Tu Viện vẫn cần chìa và lần chạm khởi hành riêng. Rời bán kính 7 block, mất bệ, đổi chiều không gian hoặc chết thì hủy chờ. Trong giao tranh chưa đưa đi.
+* Tại hành tinh, nạp sân II, tìm bộ ba manh mối và ba bệ, kiểm tra bệ khoan Sao Hỏa, lắp truyền động và máy tại chỗ. Khi #trNcourt7 đã có, chuẩn bị phế tích tiếp theo. Sau Trái Đất là sân Mặt Trời, gồm điểm đáp, bốn Vọng âm, trụ cuối và thiên bàn.
+* #v2building, #v2batch, #sliceR, #slicePN và #pN bell lưu đợt đang dựng. Giữ tọa độ khảo sát đã chốt và các cờ công trình cũ. Không thay sol-landscape-v1. Tọa độ #rxN, #rzN và #v2yN không phải quyền mở khóa. Thế giới legacy giữ quy tắc tạo phế tích cũ.
+
+## Balance Test
+
+`balance_pack.py` và `Loadout.java` giới hạn thay trang bị vào lượt sinh NATURAL của bảy loài vanilla. Xác suất 75% ngoài khu bảo vệ. Chia nhóm theo UUID để không cộng dồn xác suất. Đồ cận chiến sắt, kim cương và netherite theo nhóm chương 1–3, 4–6 và 7–9. Overworld tham chiếu TD người gần nhất trong 128 khối. Loại trừ mob đã gắn tag hoặc có tên tùy chỉnh, không cho rơi đồ thay. Không thay đổi loot nhiệm vụ.
+
+Timber dùng rìu, bảo vệ gỗ người chơi đặt, bật hoạt ảnh và để land_blocks ở 0 để tránh tạo gỗ trên đường đi. Profet’s Veinminer thay Simple Vein Miner, cần cúi, tối đa 16 khối và kiểm tra tag c:ores ở điểm bắt đầu. Vùng đệm kiểm tra trước khi kích hoạt là 32 khối cho cây và 16 cho quặng.
+
+## Frontier Test 1.1.5
+
+- Tu Viện giữ dimension và tọa độ gốc. Hàm build/hub đặt 96 mảnh NBT xen giữa lệnh gọi NPC và điều kiện cũ. Võ đài Kael đặt bằng mẫu NBT cùng móng khảo sát theo seed. Xem [quy tắc xuống làng](combat-training.md).
+- Bảy hành tinh từ Sao Thủy tới Hải Vương có thêm trạm Jigsaw sol:frontier/station_0 đến station_6. Mỗi trạm gồm sân và bốn hướng ghép nhà, mỗi hành tinh dùng 12 biến thể. Không thay làng nhiệm vụ.
+- Hầm sol:frontier/vault có phòng trung tâm và bốn hướng ghép thư viện hoặc hầm mộ. Đảo sol:frontier/sky dùng nền đá thu nhỏ dần ở Y 184. Các bộ đặt ngẫu nhiên có spacing lần lượt 48, 36 và 56 chunk. Tránh khu trung tâm ±28 chunk theo bộ lọc DistrictDensity khi Sites hoạt động. Chỉ sinh tự nhiên ở chunk mới, không ghi đè công trình đã lưu.
+- Giữ cơ chế phế tích có chìa, các điện Hộ Vệ, sân Boss và Mặt Trời theo chương. Không rải ngẫu nhiên NPC cốt truyện, trụ phá ấn hoặc phần thưởng nhiệm vụ. Công trình phụ không cấp tiến trình truyện.
+
+
+Sites giảm nhịp dựng nền ưu tiên thấp xuống mỗi 2 tick hoặc 8 tick khi trung bình vượt 40 ms, tạm hoãn khi chiến đấu. Lượt di chuyển đang chờ vẫn được ưu tiên. Cập nhật ghim định hướng mỗi giây.
+
+## Hành tinh và khí hậu Coop
+
+Climate.java dùng cùng đồng hồ game cho thời tiết hiển thị và ánh nắng Awakened. SolarLink thay nguồn nắng tự nhiên trong realAmbient và openSunlight, giữ mức tối thiểu của Personal Sun. Hệ số là lựa chọn cân bằng của bản thử, độc lập với đường kính đĩa. Mái che giảm theo ánh sáng trời tại đầu người chơi. Mưa, bụi và chớp là hiệu ứng cục bộ, không sinh sét gây sát thương.
+
+| Vùng | Đĩa | Mây mục tiêu | Hệ số nắng ngoài trời trước thời tiết |
+|---|---:|---:|---:|
+| Thủy | 3 | 0% | 1 |
+| Kim | Quầng | 96% | 0,49 |
+| Hỏa | 0,65 | 10% | 0,78 |
+| Mộc | 0,2 | 80% | 0,48 |
+| Thổ | 0,1 | 17% | 0,45 |
+| Thiên Vương | 0,05 | 23% | 0,35 |
+| Hải Vương | 0,03 | 87% | 0,28 và bằng 0 dưới Y 88 |
+| Vườn Rễ | Vanilla | 42% | Theo giờ và mưa |
+| Cõi Mặt Trời | Mép quang miện | 0% mây nước | 1 |
+
+Khi giông Sao Mộc, nhân 0,45. Đợt khí hậu khác nhân 0,7. Vườn Rễ chỉ áp dụng quanh đền Trái Đất, giữ chu kỳ thời tiết Overworld. Sao Thủy có các mảng địa hình bạc mới trên sườn tây bắc ở chunk mới. Không sửa khối đã xây.
+
+Các đền Hộ Vệ chưa chốt tọa độ chọn tâm trong vành 1.000–3.000 m tính theo X/Z từ đá dịch chuyển làng Hạ Giới. Hai tâm phải cách nhau từ 1.000 m. Tránh vùng đền Trái Đất 1.100 m, vùng spawn và gốc 840 m. Giữ kiểm tra địa hình, nước, giao công trình và chunk có người ở. Nếu chưa thấy chỗ phù hợp, thử tiếp trong vành. Không di chuyển đền cũ, không thay cờ landscape.

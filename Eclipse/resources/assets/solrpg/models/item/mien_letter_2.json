@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/mien_letter_2"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/mien_letter_2"}}

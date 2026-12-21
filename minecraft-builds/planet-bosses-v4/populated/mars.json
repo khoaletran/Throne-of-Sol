@@ -1,0 +1,328 @@
+{
+ "name": "mars",
+ "size": [
+  361,
+  120,
+  524
+ ],
+ "solid": 2407785,
+ "sha256": "c87068a1ec1ce514ff82403eb15c6154351530a3d1993f3b665238852534ace1",
+ "dimension": "sol:hoa",
+ "v1": "03-ham-dien-sa-phong-sao-hoa.nbt",
+ "v1offset": [
+  240,
+  13,
+  32
+ ],
+ "v1records": 47319,
+ "v1radius": 21,
+ "lodestonesLocal": [
+  [
+   288,
+   39,
+   70
+  ],
+  [
+   288,
+   40,
+   114
+  ]
+ ],
+ "courtFloorLocal": [
+  288,
+  39,
+  70
+ ],
+ "courtFloorWorld": [
+  0,
+  171,
+  -107
+ ],
+ "origin": [
+  -288,
+  132,
+  -177
+ ],
+ "routesRelativeToCourt": [
+  [
+   [
+    -208,
+    0,
+    439
+   ],
+   [
+    -208,
+    0,
+    369
+   ],
+   [
+    -8,
+    0,
+    369
+   ],
+   [
+    -8,
+    0,
+    259
+   ],
+   [
+    -208,
+    0,
+    259
+   ],
+   [
+    -208,
+    0,
+    149
+   ],
+   [
+    -8,
+    0,
+    149
+   ],
+   [
+    -8,
+    0,
+    99
+   ],
+   [
+    22,
+    0,
+    99
+   ],
+   [
+    22,
+    0,
+    73
+   ],
+   [
+    0,
+    0,
+    73
+   ],
+   [
+    0,
+    0,
+    47
+   ]
+  ]
+ ],
+ "encounters": [
+  {
+   "local": [
+    121,
+    40,
+    446
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    39,
+    40,
+    218
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    308,
+    40,
+    342
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    309,
+    40,
+    398
+   ],
+   "loot": "guard",
+   "mob": "watch"
+  },
+  {
+   "local": [
+    287,
+    40,
+    262
+   ],
+   "loot": "secret",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    32,
+    40,
+    262
+   ],
+   "loot": "secret",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    66,
+    40,
+    497
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    108,
+    40,
+    323
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    237,
+    39,
+    168
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    270,
+    40,
+    206
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    310,
+    40,
+    209
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    244,
+    40,
+    397
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    82,
+    40,
+    454
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    112,
+    40,
+    269
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    60,
+    40,
+    339
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    152,
+    40,
+    327
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    78,
+    40,
+    291
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    310,
+    40,
+    443
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    241,
+    40,
+    231
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    207,
+    40,
+    327
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    328,
+    40,
+    145
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    125,
+    40,
+    220
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  },
+  {
+   "local": [
+    266,
+    40,
+    450
+   ],
+   "loot": "explore",
+   "mob": "quiet"
+  },
+  {
+   "local": [
+    176,
+    40,
+    446
+   ],
+   "loot": "explore",
+   "mob": "defensive"
+  }
+ ]
+}

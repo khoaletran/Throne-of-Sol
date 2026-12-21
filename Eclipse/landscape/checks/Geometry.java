@@ -27,15 +27,15 @@ public final class Geometry {
             }
         }
         for(int seed=0;seed<10000;seed++){
-            int[][] sites=new int[8][];
+            int vx=seed%1800-900,vz=seed%1637-800;int[][] sites=new int[8][];
             for(int i=0;i<8;i++){
                 for(int a=0;a<5000;a++){
-                    int[] p=Relief.candidate(seed,i,a);
-                    if(!Arrays.equals(p,Relief.candidate(seed,i,a)))throw new AssertionError("unstable");
-                    if(!Relief.separated(p[0],p[1],0,0,sites,i))continue;
-                    if(p[0]%384!=0||p[1]%384!=0||hypot(p[0],p[1])<840||
-                            hypot(p[0]-1600,p[1])<3160)throw new AssertionError("site");
-                    for(int j=0;j<i;j++)if(hypot(sites[j][0]-p[0],sites[j][1]-p[1])<840)
+                    int[] p=Relief.candidate(seed,i,a,vx,vz);
+                    if(!Arrays.equals(p,Relief.candidate(seed,i,a,vx,vz)))throw new AssertionError("unstable");
+                    if(!Relief.separated(p[0],p[1],vx,vz,sites,i))continue;
+                    double r=hypot(p[0]-vx,p[1]-vz);
+                    if(r<1000||r>3000||hypot(p[0]-1600,p[1])<1100)throw new AssertionError("site");
+                    for(int j=0;j<i;j++)if(hypot(sites[j][0]-p[0],sites[j][1]-p[1])<1000)
                         throw new AssertionError("distance");
                     sites[i]=p;break;
                 }

@@ -1,27 +1,21 @@
-# QUY TẮC BẮT BUỘC CHO MỌI AGENT — HỒ SƠ TRO TÀN: NGAI MẶT TRỜI (THRONE OF SOL)
+# ĐIỀU HƯỚNG TÀI LIỆU CHO AGENT — THRONE OF SOL (0.9.9)
 
-> **BẮT BUỘC ĐỌC ĐẦU TIÊN:** Trước khi viết, sửa, tạo mới hoặc kiểm thử bất kỳ nội dung nào liên quan đến nhiệm vụ (FTB Quests), thoại NPC, lời chứng, thư phụ, giải đố, tên boss, phase chiến đấu, vật phẩm lore, tên công trình hay mô tả chủng tộc, **MỌI AGENT PHẢI ĐỌC TOÀN BỘ FILE [`COT-TRUYEN.md`](./COT-TRUYEN.md)**.
+> **NGUYÊN TẮC VÀNG:** **CHỈ đọc file tài liệu khớp với loại nhiệm vụ đang được giao.**
+> **KHÔNG đọc toàn bộ [`COT-TRUYEN.md`](./COT-TRUYEN.md)** (79 KB) nếu nhiệm vụ chỉ là sửa chỉ số, cân bằng combat, sửa UI, tối ưu hiệu năng hoặc đóng gói. Nếu cần tra cứu lore/thoại của một chương cụ thể, xem mục lục số dòng trong [`docs/story-rules.md`](./docs/story-rules.md) và dùng `read_file` với `StartLine`/`EndLine`.
 
-## 1. Nguồn sự thật duy nhất (Single Source of Truth)
-- **`COT-TRUYEN.md`** là Kinh Thánh Cốt Truyện (Story Bible) chính thức của dự án **Throne Of Sol / Hồ Sơ Tro Tàn** (chủ đề lõi: **Mặt Trời Đang Tắt Dần**).
-- Mọi mã định danh trong `COT-TRUYEN.md` (như `[NPC-DD-C1]`, `[KEY-01]`, `[P1-CLUE-1]`, `[P1-BOSS2-P2]`, `[SIDE-01]`) phải được giữ đúng tinh thần và nội dung khi ánh xạ vào code.
-- Nếu cần thay đổi tình tiết, thêm NPC hoặc đổi tên boss, **phải cập nhật `COT-TRUYEN.md` trước**, sau đó mới sửa code.
+## Bảng điều hướng theo nhiệm vụ
 
-## 2. Sáu điều CẤM tuyệt đối khi làm game từ cốt truyện này
-1. **CẤM ghi đè lời chứng kể chuyện bằng hướng dẫn bấm nút:** Lỗi cũ ở `Eclipse/trials.py` (`stories[n] = (*hints, ...)`) đã xóa sạch 24 mảnh lời kể. Phải tách rạch ròi: **3 trạm Sổ / Bia / Giếng** hiển thị lời chứng kể chuyện (`[Px-CLUE-1..3]`), còn hướng dẫn thao tác máy đặt ở **bệ điều khiển sân trước**.
-2. **CẤM lộ cú twist quá sớm ở Hồi I (Chương 1–3):** Hộ Vệ Chương 1–3 chỉ đưa ra *vết lệch* và sự nghi ngờ mơ hồ, tuyệt đối không tố thẳng *"Dẫn Đường là Mặt Trời"* trước Chương 8.
-3. **CẤM để câu kết mâu thuẫn nhau:** Kết thúc chuẩn là **8 chiếc chuông ngân lại cùng một nhịp** (mạng cộng hưởng tự do, không còn ai độc quyền giữ hộ). Không viết câu nào bảo chuông đã "ngừng điểm" ở đoạn kết.
-4. **CẤM để Dẫn Đường câm lặng suốt chiến dịch:** Dẫn Đường phải có thoại riêng sau mỗi chương (từ ân cần ở Hồi I → gắt gỏng/né tránh ở Hồi II → trầm mặc ở Hồi III → đối chất trực diện ở Chương 9) và hỗ trợ lựa chọn đối chất từ Chương 5 trở đi.
-5. **CẤM tách rời Kẻ Giữ Ấn (Boss 1) và Chủ Điện (Boss 2) khỏi cốt truyện:** Theo `COT-TRUYEN.md`, Boss 1 là **Vỏ Ấn / Lính Gác bị Dẫn Đường cài vào** (khớp câu *"đêm qua có kẻ khắc thêm tên"* của Aurelius), Boss 2 là **Hộ Vệ hoặc Di Chứng của hành tinh đó**.
-6. **CẤM chỉ đẩy lore quan trọng qua 1 dòng chat dễ trôi:** Lời chứng sau boss, 8 bức thư của Miên và các đoạn đối thoại dài phải được đọc lại được (qua `Hồi âm`, `Easy NPC` / `NPScenes`, hoặc `Written Book`).
+| Loại nhiệm vụ được yêu cầu | Đọc file này | Bỏ qua |
+|---|---|---|
+| Cốt truyện, lời văn FTB Quests, thoại NPC, lời chứng, thư phụ, tên boss, lore | [`docs/story-rules.md`](./docs/story-rules.md) (+ đúng đoạn cần dùng trong `COT-TRUYEN.md`) | Các file kỹ thuật khác không liên quan |
+| Chỉ số RPG, thể lực Epic Fight, cân bằng 9 tộc, tiến hóa 3 cấp, công thức nâng tộc, scale, `/sol` | [`docs/rpg-stats-races.md`](./docs/rpg-stats-races.md) | `COT-TRUYEN.md` (trừ khi sửa lore mô tả tộc) |
+| Combat Epic Fight (đỡ/né/stamina), Kael, võ đài Hạ Giới, cơ chế Hộ Vệ/Boss | [`docs/combat-training.md`](./docs/combat-training.md) | `COT-TRUYEN.md`, `ui-menu.md` |
+| Nhiệm vụ FTB Quests (cấu trúc/phần thưởng), quà tân thủ, balo, thưởng XP, Patchouli | [`docs/quests-items.md`](./docs/quests-items.md) | `COT-TRUYEN.md` (nếu không sửa lời thoại) |
+| Địa hình 8 hành tinh, phế tích lấy chìa, mật độ công trình, dungeon, rương & loot | [`docs/world-conquest.md`](./docs/world-conquest.md) | `COT-TRUYEN.md`, `rpg-stats-races.md` |
+| FancyMenu, ảnh nền, logo, màn hình loading, HUD, GUI nhân vật/NPC, phím tắt, shader | [`docs/ui-menu.md`](./docs/ui-menu.md) | `COT-TRUYEN.md`, `world-conquest.md` |
+| Biên dịch Java, chạy `forge.py`, đóng gói ZIP CurseForge, đồng bộ profile | [`docs/build-release.md`](./docs/build-release.md) | `COT-TRUYEN.md` |
 
-## 3. Bản đồ ánh xạ từ `COT-TRUYEN.md` sang mã nguồn hiện tại
-| Thành phần cốt truyện | Tệp mã nguồn đích |
-|---|---|
-| 6 Chủng tộc & Khế ước mở đầu | `Eclipse/Panel.java`, `Eclipse/Sol.java`, `Eclipse/forge.py` (`start`, `vow`) |
-| 3 NPC Tu viện (Dẫn Đường, Aurelius, Kael) & nhánh Đối chất | `Eclipse/story99.py`, `Eclipse/forge.py` (`touch/guide`, `touch/archive`), `Easy NPC` |
-| 8 Phế tích lấy Chìa ở Overworld | `Eclipse/forge.py` (`ruins`, `call0..7`, `won0..7`, `key0..7`) |
-| 24 Trạm Sổ / Bia / Giếng & 8 Cơ chế giải đố sân trước | `Eclipse/forge.py` (`stories`, `s0_0..s7_2`), `Eclipse/trials.py` (`devices`, `trial95`), `Eclipse/temples.py` (hầm 3 tầng Sao Kim & Sao Hải Vương) |
-| 8 Thư phụ (Tuyến Miên) & 4 Vọng âm Mặt Trời | `Eclipse/forge.py` (`side0..7`, `s8_0..s8_3`, `touch/ghost`) |
-| 9 Cặp Boss & Thoại chuyển Phase (P1 / P2 / P3) | `Eclipse/crown99.py` (`roster`, `crown/mini`, `crown/king`, `crown/wave`), `Eclipse/forge.py` (`pulse0..8`, `victory0..8`) |
-| Mô tả nhiệm vụ theo 3 Hồi | `Eclipse/forge.py` (sinh `eclip.snbt`) |
+## Quy tắc bất biến
+1. **Giữ nguyên vị trí file đang được script 0.9.9 đọc trực tiếp:** `COT-TRUYEN.md` (gốc), `Eclipse/Guide099.md`, `Eclipse/landscape/*.md`. Tài liệu đời cũ được lưu tại `docs/archive/`.
+2. **Không làm hỏng save cũ:** Không tự ý xóa hoặc ghi đè cờ `sol-landscape-v1` / tiến trình save người chơi đang có.
+3. **Cập nhật đúng nguồn:** Khi thay đổi cơ chế hoặc thiết kế thuộc mảng nào, cập nhật lại file `docs/*.md` tương ứng (hoặc `COT-TRUYEN.md` nếu đổi cốt truyện).

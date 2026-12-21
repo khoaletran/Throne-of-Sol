@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.core.component.DataComponents;
@@ -179,12 +179,9 @@ public class Sol {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent ev) -> {
             if (protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent ev) -> {
-            if (!ev.getPlayer().isCreative() && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent ev) -> {
-            if (!(ev.getEntity() instanceof net.minecraft.world.entity.player.Player pl && pl.isCreative()) && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
+        Builds.install();
+        Loadout.install();
+        WeaponBalance.install();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate ev) ->
             ev.getAffectedBlocks().removeIf(pos -> protectedAt(ev.getLevel(), pos))
         );
@@ -299,7 +296,7 @@ public class Sol {
                                 }))))
                     .then(net.minecraft.commands.Commands.literal("level")
                         .then(net.minecraft.commands.Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
-                            .then(net.minecraft.commands.Commands.argument("level", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 50))
+                            .then(net.minecraft.commands.Commands.argument("level", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 60))
                                 .executes(ctx -> {
                                     int lvl = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "level");
                                     int count = 0;
@@ -322,7 +319,7 @@ public class Sol {
                                     int count = 0;
                                     for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
                                         ItemStack st = new ItemStack(SolItems.BLOODLINE_ESSENCE.get(), amt);
-                                        if (!t.getInventory().add(st)) t.drop(st, false);
+                                        if (!t.getInventory().add(st)) StoryMail.hold(t,st);
                                         count++;
                                     }
                                     return count;
@@ -341,7 +338,7 @@ public class Sol {
                                             continue;
                                         }
                                         ItemStack st = new ItemStack(up, 1);
-                                        if (!t.getInventory().add(st)) t.drop(st, false);
+                                        if (!t.getInventory().add(st)) StoryMail.hold(t,st);
                                         count++;
                                     }
                                     return count;
@@ -444,6 +441,7 @@ public class Sol {
 
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent ev) -> {
             if (ev.getEntity() instanceof ServerPlayer p) {
+                Balance.states.remove(p);
                 t3Cd.remove(p.getUUID());
                 t3BuffUntil.remove(p.getUUID());
             }
@@ -464,6 +462,12 @@ public class Sol {
             if (ev.getSource().getEntity() instanceof ServerPlayer p && ready(p) && ev.getNewDamage() > 0) {
                 int r = score(p, "race").get();
                 int t = r >= 1 && r <= RACE_COUNT ? Math.clamp(score(p, keys[lineageIdx(r)]).get(), 1, 3) : 1;
+                if(ev.getEntity() instanceof net.minecraft.world.entity.Mob mob){
+                    int chapter=Threat.chapter(mob);
+                    if(chapter>=0 && mob.getTags().contains("keeper"+chapter)
+                        && score(p,"td").get()>=(chapter==8?81:10*(chapter+1)))
+                        Conquest.persistent(mob).putBoolean("solReplay_"+p.getUUID(),true);
+                }
                 float dmg = ev.getNewDamage();
                 boolean melee = ev.getSource().getDirectEntity() == p;
                 boolean buffActive = t == 3 && t3BuffUntil.getOrDefault(p.getUUID(), -1) > p.tickCount;
@@ -621,6 +625,12 @@ public class Sol {
                 }
             }
         });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+            (LivingDeathEvent ev) -> {
+                if(!ev.isCanceled() && ev.getSource().getEntity() instanceof ServerPlayer p
+                    && ev.getEntity() instanceof net.minecraft.world.entity.Mob mob && Threat.active(p))
+                    killXp(p,mob);
+            });
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             Panel.install(bus);
@@ -628,9 +638,53 @@ public class Sol {
         }
     }
 
+    static void reward(ServerPlayer p,String key,double amount){
+        if(amount<=0)return;
+        if(key!=null){
+            var data=Conquest.persistent(p);
+            String persisted="PlayerPersisted";
+            var ledger=data.getCompound(persisted);
+            if(ledger.getBoolean("sol_xp_"+key))return;
+            ledger.putBoolean("sol_xp_"+key,true);
+            data.put(persisted,ledger);
+        }
+        int tier=score(p,"race").get()==1 ? Math.clamp(score(p,"lineage1").get(),1,3) : 0;
+        double gained=SkillSystem.award(p,amount*CampaignXp.human(tier));
+        PowerService.syncSkill(p);
+        if(key!=null)p.displayClientMessage(Component.literal("§e✦ +"+Math.round(gained)+" RPG EXP"),true);
+    }
+
+    static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
+        var tags=m.getTags();
+        if(tags.contains("sol_trainer")||m instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID()!=null)return;
+        int boss=Threat.chapter(m);
+        if(boss>=0){
+            if(Conquest.persistent(m).getBoolean("solReplay_"+p.getUUID()))
+                reward(p,null,CampaignXp.BOSS[boss]*.15);
+            return;
+        }
+        if(Conquest.index(m)>=0 || tags.contains("sol_keeper") || !(m instanceof net.minecraft.world.entity.monster.Enemy))return;
+        int source=Conquest.persistent(m).getInt("solXpSource");
+        if(source<0)return;
+        String dim=m.level().dimension().location().toString();
+        int zone=Conquest.realms.indexOf(dim);
+        if(dim.equals("sol:nhat"))zone=8;
+        else if(zone==7){
+            int td=score(p,"td").get();
+            zone=td<2?-1:Math.min(td/10,7);
+        }
+        else if(zone<0&&!dim.equals("minecraft:the_nether"))return;
+        int grade=m.getMaxHealth()>=100?3:m.getMaxHealth()>=50||tags.contains("sol_raider")?2:
+            m.getMaxHealth()>=30||tags.contains("sol_force")?1:0;
+        int level=zone<0?1:Threat.floor[zone];
+        boolean spawner=source==1;
+        reward(p,null,CampaignXp.mob(zone,grade,SkillSystem.data(p).level()-level,spawner));
+    }
+
     static boolean protectedAt(net.minecraft.world.level.LevelAccessor a, net.minecraft.core.BlockPos pos) {
         if (!(a instanceof net.minecraft.world.level.Level l)) return false;
         int x = pos.getX(), z = pos.getZ();
+        if (l.dimension().location().toString().startsWith("sol:arc")) return true;
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
         if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
@@ -833,13 +887,25 @@ public class Sol {
                     arm -= (t == 1 ? 2.0 : 1.5);
                 }
             }
-            case 9 -> { // Long Tộc
-                scale = (t == 1 ? 0.03 : t == 2 ? 0.07 : 0.12);
-                hp += (t == 1 ? 2 : t == 2 ? 5 : 8);
-                dmg += (t == 1 ? 1.0 : t == 2 ? 2.0 : 3.0);
-                arm += (t == 3 ? 2.0 : 0);
-                if (t <= 2) spd -= 0.005;
-                if (dragonFury) aspd += 0.15;
+            case 3 -> {scale=-.15;reach=-.4;arm=t;dmg+=.4+1.2*t;}
+            case 4 -> {arm=t+1;p.setTicksFrozen(0);}
+            case 5 -> {hp+=3*t;arm=2*t;kb=t==1?.25:t==2?.4:.6;spd=(t-9)*.001;aspd=-.32;scale=.06*t;}
+            case 6 -> {
+                hp+=1+t;
+                if(!p.isInWater())spd=t==1?-.005:t==2?-.003:0;
+                else p.setAirSupply(p.getMaxAirSupply());
+                subMine=Attributes.SUBMERGED_MINING_SPEED.value().getDefaultValue()*.25*t;
+            }
+            case 7 -> hp-=4;
+            case 8 -> {
+                hp-=6;
+                if(p.level().isDay()&&!p.level().isRainingAt(p.blockPosition())&&p.level().canSeeSky(p.blockPosition()))arm=-2;
+            }
+            case 9 -> {
+                scale=t==1?.03:t==2?.07:.12;hp+=2*t;
+                String id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).getPath();
+                if(id.contains("greatsword")||id.contains("claymore"))dmg+=2*t;
+                if(dragonFury)aspd=.6;
             }
         }
 
@@ -850,7 +916,8 @@ public class Sol {
         mod(p, Attributes.ARMOR_TOUGHNESS, tough);
         mod(p, Attributes.MOVEMENT_SPEED, spd);
         mod(p, Attributes.KNOCKBACK_RESISTANCE, kb);
-        mod(p, Attributes.BLOCK_INTERACTION_RANGE, reach);
+        mod(p, Attributes.BLOCK_INTERACTION_RANGE, 0);
+        mod(p, Attributes.ENTITY_INTERACTION_RANGE, reach);
         modScale(p, scale);
         mod(p, Attributes.GRAVITY, grav);
         mod(p, Attributes.SAFE_FALL_DISTANCE, safeFall);
@@ -911,7 +978,7 @@ public class Sol {
         tag.putInt("sol_relic_race", race);
         tag.putInt("sol_relic_tier", tier);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        if (!p.getInventory().add(stack)) p.drop(stack, false);
+        if (!p.getInventory().add(stack)) StoryMail.hold(p,stack);
     }
 
     static int countItem(ServerPlayer p, Item item) {
@@ -980,6 +1047,7 @@ public class Sol {
         }
     }
     void train(ServerPlayer p,String raw){
+        if(raw.equals("journal")&&ready(p)){Ritual.book(p);return;}
         if(raw.equals("team")){
             if(teamView.getOrDefault(p,0)<=p.tickCount+60){teamView.put(p,p.tickCount+100);team(p);}
             return;
@@ -1024,6 +1092,7 @@ public class Sol {
         var action = score(p, "choice");
         int a = action.get();
         if(p.tickCount%20==0 && teamView.getOrDefault(p,0)>p.tickCount) team(p);
+        Balance.observe(p);
         if (a == 0 && p.tickCount % 5 != 0) return;
         action.set(0);
 
@@ -1128,5 +1197,33 @@ public class Sol {
             spawnTierParticles(p, v[1], v[li]);
         }
         writeState(p, v, dirty);
+    }
+}
+
+// Pure reward arithmetic shared with the campaign regression test.
+final class CampaignXp {
+    static final int[] BOSS={250,562,875,1462,1912,2362,2812,3850,1837};
+    static final int[] GUARD={150,338,525,878,1148,1418,1688,2310};
+    static final int[] MAIN={550,987,1363,2342,2745,3285,3825,5658};
+    static final int[][] MOB={{3,6,15,40},{5,10,25,60},{8,16,40,100},{12,24,60,150},
+        {18,36,90,225},{24,48,120,300},{30,60,150,375},{36,72,180,450},{45,90,225,560},{55,110,275,690}};
+    static double human(int tier){return switch(tier){case 1->1.05;case 2->1.08;case 3->1.10;default->1;};}
+    static double mob(int zone,int grade,int delta,boolean spawner){
+        double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=5?.8:delta<=10?.5:delta<=15?.25:.1;
+        return MOB[zone+1][grade]*factor*(spawner?.3:1);
+    }
+    static int story(String id){
+        if(id.equals("enter_sun"))return 192;
+        if(!id.matches("q[1-9][0-9]?"))return 0;
+        int n=Integer.parseInt(id.substring(1));
+        if(n==81)return BOSS[8];
+        if(n>80)return 0;
+        int i=n/10,k=n%10;
+        if(k==0)return BOSS[i-1];
+        if(k==4)return GUARD[i];
+        if(k==1&&i>0)return 0;
+        // q1..9 then q12..19 etc., excluding the guardian. Last step takes rounding residue.
+        int count=i==0?8:7;
+        return MAIN[i]/count+(k==9?MAIN[i]%count:0);
     }
 }

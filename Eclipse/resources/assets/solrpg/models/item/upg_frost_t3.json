@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/upg_frost_t3"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/upg_frost_t3"}}

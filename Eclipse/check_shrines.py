@@ -20,6 +20,7 @@ def check(i):
     assert blocks[0,y+1,0]=='lodestone'
     assert all((4,h,0) not in blocks for h in range(y+1,y+4)),('spawn',i)
     if i==6:
+        assert not any(m=='water' or m.startswith('water[') for m in blocks.values()),'Neptune must start dry (0 static water)'
         for x in (-5,5):
             for z in (-5,5):
                 assert all((x,h,z) not in blocks for h in range(-4,7))
@@ -51,7 +52,7 @@ def check_package(path):
         assert pack.testzip() is None
         assert not any('tdprobe' in f for f in pack.namelist())
         with ZipFile(BytesIO(pack.read('overrides/mods/solrpg.jar'))) as jar:
-            assert 'sol/ShrineTrials.class' in jar.namelist()
+            assert {'sol/ShrineTrials.class','sol/Ritual.class','sol/Panel$Tablet.class'}<=set(jar.namelist())
             assert b'sol/Conquest' in jar.read('sol/Sol.class')
             assert b'sol/ShrineTrials' in jar.read('sol/Conquest.class')
         for i in range(8):
@@ -65,6 +66,19 @@ def check_package(path):
                 assert len(commands.splitlines())<=210
                 assert (f'#r{i} td 1' in commands)==(j==count-1)
             assert 'sol_v2' in commands and f'call{i}' in commands
+            assert 'sol_begin' in gate and 'sol_cast' in gate
+            assert any('sol_tablet' in pack.read(prefix+str(j)+'.mcfunction').decode() for j in range(count))
+            for j in range(3):
+                body=pack.read(base+f'touch/ans{i}_{j}.mcfunction').decode()
+                assert f'sol_device{i}_{j}' in body and 'run function sol:operate' not in body
+        for i in range(9):
+            battle=pack.read(base+f'battle{i}.mcfunction').decode()
+            assert 'sol_begin' in battle.splitlines()[0] and 'sol_cast' in battle.splitlines()[0]
+            for role in (['warden'] if i<8 else [])+['keyboss','keeper']:
+                adv=json.loads(pack.read(base.replace('function/','advancement/')+f'{role}{i}.json'))
+                for criterion in adv['criteria'].values():
+                    cond=criterion['conditions']['entity']
+                    assert any(t['condition']=='minecraft:inverted' and 'sol_managed' in str(t) for t in cond)
     print('Conquest ZIP OK')
 
 if __name__=='__main__':

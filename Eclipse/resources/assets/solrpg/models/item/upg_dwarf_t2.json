@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solrpg:item/upg_dwarf_t2"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"solrpg:item/upg_dwarf_t2"}}

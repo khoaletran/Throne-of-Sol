@@ -152,12 +152,13 @@ def build_rewards(rewards):
             out.append(mk_choice_reward(c))
         elif it == 'experience_bottle':
             xp_amt = int(c) * 25
+            reward_id = next_id()
             out.append({
-                'id': next_id(),
+                'id': reward_id,
                 'type': 'command',
                 'title': f'+{xp_amt} RPG EXP',
                 'icon': {'id': 'minecraft:experience_bottle'},
-                'command': f'/solxp @p {xp_amt}',
+                'command': f'/solreward {reward_id} {xp_amt}',
                 'silent': True,
                 'elevate_perms': True,
             })
@@ -191,6 +192,9 @@ def mk_quest(adv_name, title, desc_lines, icon_id, x, y, rewards, deps=(), shape
         }],
         'rewards': build_rewards(rewards)
     }
+    # Consume the original IDs before filtering so later quests keep their save keys.
+    if (adv_name.startswith('q') and adv_name[1:].isdigit()) or adv_name == 'enter_sun':
+        q['rewards'] = [r for r in q['rewards'] if not r.get('command', '').startswith('/solreward ')]
     if shape:
         q['shape'] = shape
     return q
@@ -249,6 +253,9 @@ STARTER_TABLE_INT = int(STARTER_TABLE_HEX, 16)
 DIAMOND_TABLE_HEX = reg_id('0000000000010002')
 DIAMOND_TABLE_INT = int(DIAMOND_TABLE_HEX, 16)
 
+import starter_bow
+reg_id(starter_bow.REWARD_ID)  # Keep the sequential IDs of all existing rewards.
+fn(starter_bow.FUNCTION, starter_bow.COMMANDS)
 wr(rt_dir / 'starter_weapon.snbt', js({
     'id': STARTER_TABLE_HEX,
     'title': 'Chọn Vũ Khí Khởi Đầu',
@@ -266,7 +273,7 @@ wr(rt_dir / 'starter_weapon.snbt', js({
             'epicfight:iron_dagger',
             'epicfight:uchigatana',
         ]
-    ]
+    ] + [starter_bow.reward()]
 }))
 
 wr(rt_dir / 'diamond_weapon.snbt', js({
@@ -389,7 +396,7 @@ write_chapter(
             'q2', 'Giữ Thế Cùng Kael',
             [
                 'Dùng Đá Dịch Chuyển (Warp Stone) hoặc Waystone Tu Viện để xuống Làng Hạ giới tại Overworld.',
-                'Từ Làng Hạ giới, đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Thầy Kael để tập Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử.',
+                'Từ Làng Hạ giới, đi theo chỉ đường tới Võ Đài Tro Tàn gặp Thầy Kael để tập Đỡ đòn (Chuột Phải), Dash/Lách (Left Alt) và Đấu thử.',
                 'Hoàn tất huấn luyện để nhận Ấn Sao Thủy.'
             ],
             'epicfight:iron_tachi', 7.5, 0.0,
@@ -412,7 +419,7 @@ planets = [
         q_b2=('Bia Xưởng Đúc', ['Nhánh đông: chuông sắt chỉ được kéo lên sau khi khuôn vàng đã nguội.', 'Tìm đường xuống giếng tại nhánh thứ ba phía tây.'], 'anvil', [('golden_apple', 1), ('gold_ingot', 3)]),
         q_b3=('Vết Khắc Giếng & Gương Nhật Thực', ['Xuống bậc phía bắc giếng đọc vết khắc cuối.', 'Tại sân Z−59, xoay Gương tây và Gương đông đủ 2/2 rồi bấm Thu sáng.'], 'tinted_glass', [('ender_pearl', 1), ('awakened:relic_focus_lens', 1)]),
         q_b4=('Mở Cửa Lò Chuông', ['Vào đại điện Z−84 đánh thức kẻ canh giữ.', 'Chú ý chuông reo để né khỏi vòng lửa dưới chân.'], 'shield', [('iron_ingot', 4), ('torch', 16)]),
-        q_b5=('Hạ Overseer & Harbinger • Vệ Tinh Cháy', ['Hạ Overseer, chạm lại bệ và thắng Harbinger • Vệ Tinh Cháy.', 'Bám sát chân tháp tránh tia quét; mang cung khi vệ tinh lên cao.'], 'cataclysm:black_steel_sword', [('awakened:relic_vital_core', 1), ('diamond', 2), ('golden_apple', 1)]),
+        q_b5=('Hạ Harbinger • Vệ Tinh Nhật Thực', ['Chạm bệ tại đại điện Z−84 và thắng Harbinger • Vệ Tinh Nhật Thực.', 'Bám sát chân tháp tránh tia quét; mang cung khi vệ tinh lên cao.'], 'cataclysm:black_steel_sword', [('awakened:relic_vital_core', 1), ('diamond', 2), ('golden_apple', 1)]),
         q_next=('Hồi Âm I • Lưỡi Chuông Mất Tích', ['Về Tu Viện đọc Hồi Âm, nghe Dẫn Đường giải thích và nhận Ấn Sao Kim.'], 'echo_shard', [('cooked_beef', 4), ('experience_bottle', 4)]),
         side=('Thư của Miên (1/8) • Hai Cái Bóng', ['Rẽ đông tới mái xa cạnh đầu cầu nhận bức thư đầu tiên của Miên.'], [('emerald', 4), ('experience_bottle', 4)]),
         relic=('Cổ vật • Gương Đen', ['Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:catalyst', 1), ('experience_bottle', 4)]),
@@ -429,7 +436,7 @@ planets = [
         q_b2=('Bia Nhà Trẻ', ['Bể nước sạch ở đáy vẫn vơi đi từng đêm dù chẳng ai dùng.', 'Đi nhánh thứ ba phía tây xuống giếng.'], 'anvil', [('golden_apple', 1), ('awakened:energy_bar', 2)]),
         q_b3=('Nhật Ký Đáy Bể & Ống Áp Suất', ['Đọc nhật ký dưới giếng về đường ống đồng nối thẳng lên Tu Viện.', 'Tại sân Z−59: nối Ống dẫn → nạp Bộ lọc 2 vạch → bấm Van xả.'], 'waxed_copper_grate', [('ender_pearl', 2), ('awakened:relic_vital_core', 1)]),
         q_b4=('Xuống Hầm 3 Tầng (Z−69 → Y5)', ['Mở nắp thang Z−71; giải 2 trạm mỗi tầng để mở thang Z−128 xuống đáy Y5.'], 'ladder', [('golden_apple', 1), ('torch', 16)]),
-        q_b5=('Hạ Monstrosity & Nether Gauntlet', ['Hạ Netherite Monstrosity, chạm lại bệ và thắng Nether Gauntlet • Quả đấm địa nhiệt.', 'Giữ lối ra phía nam trống; né sang bên khi cánh tay lao tới.'], 'cataclysm:belt_of_monstrosity', [('awakened:honed_catalyst', 1), ('diamond', 2), ('golden_apple', 1)]),
+        q_b5=('Hạ Netherite Monstrosity', ['Chạm bệ, dọn 3 vệ binh mở màn và thắng Netherite Monstrosity • Quái Vật Lò Đồng.', 'Giữ lối ra phía nam trống; né cú đập dung nham xuống sàn.'], 'cataclysm:belt_of_monstrosity', [('awakened:honed_catalyst', 1), ('diamond', 2), ('golden_apple', 1)]),
         q_next=('Hồi Âm II • Nước Bốc Hơi', ['Về Tu Viện đọc Hồi Âm và nhận Ấn Sao Hỏa.'], 'echo_shard', [('cooked_beef', 4), ('bosses_of_mass_destruction:brimstone_nectar', 1)]),
         side=('Thư của Miên (2/8) • Bể Nước Lại Vơi', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ hai của Miên.'], [('sophisticatedbackpacks:crafting_upgrade', 1), ('emerald', 4)]),
         relic=('Cổ vật • Vườn Lọc Mây', ['Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:honed_catalyst', 1), ('experience_bottle', 5)]),
@@ -446,7 +453,7 @@ planets = [
         q_b2=('Bia Đội Cứu Hộ', ['Hàng cờ mới bị khâu ngược, chỉ thẳng về một mái nhà duy nhất.', 'Tìm đường xuống giếng tại nhánh thứ ba phía tây.'], 'anvil', [('golden_apple', 1), ('cataclysm:ancient_metal_ingot', 1)]),
         q_b3=('Giếng Băng Cổ & Hàng Cờ Bão', ['Chạm máy khoan cạnh bia giếng lấy lõi băng trước.', 'Ra sân Z−59 bấm theo bão từ đông: Cờ trắng → Cờ đỏ → Bơm nước.'], 'packed_ice', [('ender_pearl', 2), ('awakened:relic_duelists_edge', 1)]),
         q_b4=('Mở Cổng Hào Thành', ['Vào đại điện Z−84 đánh thức kẻ canh giữ sau thành cát.'], 'shield', [('gold_ingot', 4), ('golden_apple', 1)]),
-        q_b5=('Hạ Varkos & Wroughtnaut • Thiết Giáp Sa Mạc', ['Hạ Varkos, chạm lại bệ và thắng Wroughtnaut • Thiết giáp sa mạc.', 'Chờ cú bổ nặng ghim xuống đất rồi vòng ra sau đánh vào lưng.'], 'cataclysm:ancient_spear', [('solrpg:corona_catalyst', 1), ('awakened:relic_power_prism', 1), ('diamond', 2), ('golden_apple', 1)]),
+        q_b5=('Hạ Wroughtnaut • Thiết Giáp Sa Mạc', ['Chạm bệ tại đại điện Z−84 và thắng Wroughtnaut • Thiết Giáp Sa Mạc.', 'Chờ cú bổ nặng ghim rìu xuống đất rồi vòng ra sau đánh vào lưng.'], 'cataclysm:ancient_spear', [('solrpg:corona_catalyst', 1), ('awakened:relic_power_prism', 1), ('diamond', 2), ('golden_apple', 1)]),
         q_next=('Hồi Âm III • Lá Cờ Một Mái', ['Kết thúc Hồi I; về Tu Viện nghe Dẫn Đường và nhận Ấn Sao Mộc.'], 'echo_shard', [('golden_carrot', 4), ('experience_bottle', 6)]),
         side=('Thư của Miên (3/8) • Cờ Phía Đông Khâu Trái', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ ba của Miên.'], [('sophisticatedbackpacks:smelting_upgrade', 1), ('emerald', 4)]),
         relic=('Cổ vật • Hành Lang Xương', ['Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:refined_catalyst', 1), ('experience_bottle', 6)]),
@@ -462,8 +469,8 @@ planets = [
         q_b1=('Sổ Thợ Sét', ['Vị khách Tu Viện ghi tên từng người còn sống vào sổ đồng.', 'Rẽ phải tới Bia Tháp Sấm.'], 'lectern', [('diamond', 1), ('experience_bottle', 6)]),
         q_b2=('Bia Tháp Sấm', ['Tên ai vừa được đọc lên thì cột thu sét cạnh nhà người ấy tắt ngấm.', 'Xuống giếng nhánh tây đọc mạch khóa chéo.'], 'anvil', [('golden_apple', 1), ('arrow', 24)]),
         q_b3=('Mạch Giếng & 3 Cột Thu Sét', ['Cột giữa đảo cả 3 mạch; hai cột ngoài đảo chính nó và cột giữa.', 'Thắp sáng cả 3 cột (111) tại sân Z−59 để mở đại điện.'], 'lightning_rod', [('ender_pearl', 2), ('awakened:relic_swift_cells', 1)]),
-        q_b4=('Mở Lò Sấm', ['Vào đại điện Z−84. Chuẩn bị cung và nhiều tên trước khi chạm bệ.'], 'bow', [('arrow', 32), ('golden_apple', 1)]),
-        q_b5=('Hạ Ender Guardian & Night Lich', ['Hạ Ender Guardian, chạm lại bệ và thắng Night Lich • Chủ nhân mắt bão.', 'Mang cung và nhiều tên; dịch chuyển ngang khi thấy sao chổi.'], 'bosses_of_mass_destruction:soul_star', [('bosses_of_mass_destruction:soul_star', 1), ('awakened:relic_stamina_matrix', 1), ('diamond', 2)]),
+        q_b4=('Mở Lò Sấm', ['Vào đại điện Z−84 đối mặt Hộ Vệ Lôi Tích.'], 'bow', [('arrow', 32), ('golden_apple', 1)]),
+        q_b5=('Hạ Ender Guardian • Hộ Vệ Lôi Tích', ['Chạm bệ tại đại điện Z−84 và thắng Ender Guardian • Hộ Vệ Lôi Tích.', 'Giữ khoảng trống quanh đài; né cú đấm trọng lực và đòn hút vào tâm.'], 'bosses_of_mass_destruction:soul_star', [('bosses_of_mass_destruction:soul_star', 1), ('awakened:relic_stamina_matrix', 1), ('diamond', 2)]),
         q_next=('Hồi Âm IV • Tên Bị Đọc Lên', ['Về Tu Viện hỏi kín Dẫn Đường về nét chữ khắc trên chuông và nhận Ấn Sao Thổ.'], 'echo_shard', [('golden_carrot', 5), ('experience_bottle', 6)]),
         side=('Thư của Miên (4/8) • Kẻ Hỏi Tên Người Sống', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ tư của Miên.'], [('emerald', 5), ('experience_bottle', 6)]),
         relic=('Cổ vật • Cuộn Thu Sét', ['Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:focused_catalyst', 1), ('experience_bottle', 6)]),
@@ -480,7 +487,7 @@ planets = [
         q_b2=('Bia Thợ Đá', ['Có một lỗ tròn bị khoét sạch giữa vành đai như bị lấy đi làm kính đèn.', 'Xuống giếng nhánh tây đọc bia đồng hồ.'], 'anvil', [('golden_apple', 1), ('cataclysm:ancient_metal_ingot', 1)]),
         q_b3=('Bia Đồng Hồ & Khớp Vành Đai', ['Vành ngoài kéo cả vành trong thêm 1 nấc (mỗi vòng 4 nấc).', 'Đưa cả hai về số 0 rồi bấm Khớp vòng tại sân Z−59.'], 'clock', [('ender_pearl', 2), ('bosses_of_mass_destruction:charged_ender_pearl', 1)]),
         q_b4=('Xuống Lăng Tầng Sâu', ['Vào đại điện Z−84, chuẩn bị phá trụ phụ khi lõi khép lại.'], 'shield', [('netherite_scrap', 1), ('golden_apple', 1)]),
-        q_b5=('Hạ Ancient Remnant & Obsidilith', ['Hạ Ancient Remnant, chạm lại bệ và thắng Obsidilith • Trụ vành đai.', 'Khi lõi khép lại, phá các trụ phụ trước; để ý mặt sàn phát sáng.'], 'bosses_of_mass_destruction:obsidian_heart', [('bosses_of_mass_destruction:obsidian_heart', 1), ('awakened:relic_warding_plate', 1), ('netherite_scrap', 1)]),
+        q_b5=('Hạ Obsidilith & Ancient Remnant', ['Hạ Obsidilith mở ấn, chạm lại bệ và thắng Ancient Remnant • Cổ Thú Vành Đai.', 'Phá trụ phụ khi lõi Obsidilith khép, rồi né cú quật đuôi và bão cát của Cổ Thú.'], 'bosses_of_mass_destruction:obsidian_heart', [('bosses_of_mass_destruction:obsidian_heart', 1), ('awakened:relic_warding_plate', 1), ('netherite_scrap', 1)]),
         q_next=('Hồi Âm V • Lỗ Khuyết Đèn Tu Viện', ['Về Tu Viện đối chất Dẫn Đường về ngọn đèn trên trần và nhận Ấn Sao Thiên Vương.'], 'echo_shard', [('golden_carrot', 6), ('netherite_scrap', 1)]),
         side=('Thư của Miên (5/8) • Chiếc Vành Nhẹ Hẳn Đi', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ năm của Miên.'], [('emerald', 5), ('experience_bottle', 6)]),
         relic=('Cổ vật • Vườn Vành Đai', ['Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:precise_catalyst', 1), ('experience_bottle', 8)]),
@@ -496,8 +503,8 @@ planets = [
         q_b1=('Sổ Đài Cực Quang', ['Đèn lam chỉ đường tắt đúng hôm ngọn đèn thứ năm ở Tu Viện bật sáng.', 'Rẽ phải tới Bia Làng Tuyết.'], 'lectern', [('diamond', 1), ('experience_bottle', 6)]),
         q_b2=('Bia Làng Tuyết', ['Người già bảo lửa trên kia đang hút ngược hơi ấm từ dưới này lên.', 'Xuống giếng nhánh tây đọc vết khắc trong băng.'], 'anvil', [('golden_apple', 1), ('experience_bottle', 6)]),
         q_b3=('Vết Khắc Băng & Trả Đêm Cực', ['Tại sân Z−59: tích Bình minh x2 làm tan băng → xoay Thiên cầu → trả ánh sáng lại cho Đêm cực.'], 'sea_lantern', [('ender_pearl', 2), ('awakened:relic_stamina_matrix', 1)]),
-        q_b4=('Mở Cửa Điện Cực Quang', ['Vào đại điện Z−84 đối mặt tướng quân đêm dài và Hàm Băng.'], 'shield', [('netherite_scrap', 1), ('golden_apple', 1)]),
-        q_b5=('Hạ Maledictus & Frostmaw • Hàm Băng', ['Hạ Maledictus, chạm lại bệ và thắng Frostmaw • Hàm băng.', 'Tránh đứng thẳng trước luồng băng; dùng cột đá cắt đường ngắm của xạ thủ.'], 'cataclysm:soul_render', [('solrpg:primordial_dawn_core', 1), ('awakened:relic_flux_conduit', 1), ('netherite_scrap', 1), ('golden_apple', 1)]),
+        q_b4=('Mở Cửa Điện Cực Quang', ['Vào đại điện Z−84 đối mặt Hồn Tướng Đêm Trắng.'], 'shield', [('netherite_scrap', 1), ('golden_apple', 1)]),
+        q_b5=('Hạ Maledictus • Hồn Tướng Đêm Trắng', ['Chạm bệ tại đại điện Z−84 và thắng Maledictus • Hồn Tướng Đêm Trắng.', 'Canh nhịp lao chém và vòng kích băng; tránh đứng thẳng trước mũi thương.'], 'cataclysm:soul_render', [('solrpg:primordial_dawn_core', 1), ('awakened:relic_flux_conduit', 1), ('netherite_scrap', 1), ('golden_apple', 1)]),
         q_next=('Hồi Âm VI • Làng Quên Bình Minh', ['Kết thúc Hồi II; về Tu Viện đọc Hồi Âm và nhận Ấn Sao Hải Vương.'], 'echo_shard', [('golden_carrot', 6), ('experience_bottle', 8)]),
         side=('Thư của Miên (6/8) • Người Cuối Cùng Nhớ Nắng', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ sáu của Miên.'], [('emerald', 6), ('experience_bottle', 6)]),
         relic=('Cổ vật • Kim Băng', ['Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:relic_wardens_eye', 1), ('experience_bottle', 8)]),
@@ -514,7 +521,7 @@ planets = [
         q_b2=('Danh Sách Đen', ['Mật lệnh rơi từ Tu Viện ghi rõ thứ tự ngắt lửa bảy cõi, kết thúc ở Trái Đất.', 'Xuống giếng nhánh tây đọc bia cân áp.'], 'anvil', [('golden_apple', 2), ('awakened:relic_tidecaller_pearl', 1)]),
         q_b3=('Bia Cân Áp & Ba Nhịp Gió', ['Tại sân Z−59, quan sát nhịp gió: mở Cửa tây khi Gió tây → mở Cửa đông khi Gió đông → bấm Cân áp lúc Gió lặng.'], 'prismarine_crystals', [('ender_pearl', 2), ('cataclysm:essence_of_the_storm', 1)]),
         q_b4=('Xuống Hầm Vực Sâu 3 Tầng (Z−69 → Y5)', ['Mở nắp thang Z−71; giải 2 trạm mỗi tầng theo thang Z−128 tới đáy vực Y5.'], 'ladder', [('golden_apple', 2), ('torch', 16)]),
-        q_b5=('Hạ Leviathan & Scylla • Nữ Chúa Vực Sâu', ['Hạ Leviathan, chạm lại bệ và thắng Scylla • Nữ chúa vực sâu.', 'Di chuyển chéo qua sóng; chừa khoảng trống phía sau khi sét đánh.'], 'cataclysm:tidal_claws', [('awakened:relic_titans_heart', 1), ('netherite_scrap', 1), ('golden_apple', 1)]),
+        q_b5=('Hạ Scylla • Nữ Chúa Triều Đen', ['Chạm bệ, dọn 3 vệ binh thủy triều và thắng Scylla • Nữ Chúa Triều Đen.', 'Di chuyển chéo qua sóng; chừa khoảng trống phía sau khi sét đánh.'], 'cataclysm:tidal_claws', [('awakened:relic_titans_heart', 1), ('netherite_scrap', 1), ('golden_apple', 1)]),
         q_next=('Hồi Âm VII • Bảy Tiếng Không Về', ['Về Tu Viện đọc Hồi Âm và nhận Ấn cuối cùng dẫn về Thánh Đường Trái Đất.'], 'echo_shard', [('golden_carrot', 6), ('experience_bottle', 8)]),
         side=('Thư của Miên (7/8) • Tiếng Thở Sau Lớp Kính', ['Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ bảy của Miên.'], [('emerald', 6), ('experience_bottle', 8)]),
         relic=('Cổ vật • Đèn Vực Sâu', ['Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:perfect_catalyst', 1), ('experience_bottle', 8)]),
@@ -530,8 +537,8 @@ planets = [
         q_b1=('Sổ Thánh Đường', ['Chỉ cột giữa còn nguyên những rễ già ôm lấy lời thề đầu tiên.', 'Rẽ phải tới Bia Lời Thề Gốc.'], 'lectern', [('diamond', 2), ('experience_bottle', 8)]),
         q_b2=('Bia Lời Thề Gốc', ['Tám chiếc chuông có thể tự nuôi nhau — nếu có người dám cắt đứt ngai vàng cũ.', 'Xuống giếng nhánh tây đọc Bia Mùa Sinh Trưởng.'], 'anvil', [('golden_apple', 2), ('awakened:relic_scales_of_judgment', 1)]),
         q_b3=('Bia Mùa Sinh Trưởng & Cây Cổ Thụ', ['Tại sân Z−59: mở Kênh nước → Gieo hạt → tưới Kênh nước lần 2 cho cây nở hoa hồng → Thu quả.'], 'cherry_sapling', [('ender_pearl', 2), ('bosses_of_mass_destruction:crystal_fruit', 2)]),
-        q_b4=('Mở Cửa Rễ Cổ', ['Vào đại điện Z−84 đối đầu Arbiter và thanh tẩy Đóa Hoa Ký Sinh.'], 'shield', [('golden_apple', 2), ('experience_bottle', 8)]),
-        q_b5=('Hạ Arbiter & Thanh Tẩy Void Blossom', ['Hạ Arbiter, chạm lại bệ và thắng Void Blossom • Đóa hoa ký sinh.', 'Phá chồi hồi máu trước rồi dồn vào hoa mẹ; đừng đứng yên giữa bào tử.', 'Ở lại bên gốc cây để nghe lời chứng cuối cùng.'], 'cataclysm:ignitium_chestplate', [('awakened:relic_iron_charm', 1), ('netherite_scrap', 2), ('golden_apple', 2)]),
+        q_b4=('Mở Cửa Rễ Cổ', ['Vào đại điện Z−84 thanh tẩy Đóa Hoa Ký Sinh và đối đầu Thủy Quái Hư Không.'], 'shield', [('golden_apple', 2), ('experience_bottle', 8)]),
+        q_b5=('Hạ Void Blossom & The Leviathan', ['Hạ Void Blossom mở ấn, chạm lại bệ và thắng The Leviathan • Thủy Quái Hư Không.', 'Phá chồi hồi máu của Void Blossom trước, rồi né luồng tia hư không của Leviathan.', 'Ở lại bên gốc cây để nghe lời chứng cuối cùng.'], 'cataclysm:ignitium_chestplate', [('awakened:relic_iron_charm', 1), ('netherite_scrap', 2), ('golden_apple', 2)]),
         q_next=None,
         side=('Thư của Miên (8/8) • Đừng Để Hắn Thắp Đủ Đèn', ['Rẽ đông tới mái xa cạnh đầu cầu nhận bức thư cuối cùng của Miên.'], [('emerald', 6), ('experience_bottle', 8)]),
         relic=('Cổ vật • Thiên Cầu Rêu', ['Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành.'], [('awakened:relic_power_prism', 1), ('experience_bottle', 10)]),
@@ -583,8 +590,8 @@ write_chapter(
         mk_quest(
             'q81', 'Ngai Mặt Trời • Tiếng chuông thứ tám',
             [
-                'Hạ Ignis • Đao Phủ Quang Miện, chạm lại bệ và đánh bại Umvuthi, Vua Nhật Thực.',
-                'Lời dặn của Kael: ưu tiên hạ các tư tế chữa trị trước; khi ánh sáng tụ vào tâm ngai, rời xa ngay lập tức.',
+                'Hạ Umvuthi • Hóa Thân Dẫn Đường, chạm lại bệ và đánh bại Ignis • Sol-Aureon, Vua Nhật Thực.',
+                'Lời dặn của Kael: hạ Umvuthi mở ấn trước, sau đó giữ cự ly khi Ignis tụ lửa vào tâm ngai.',
                 'Đánh bại Ngài để tám chiếc chuông đồng loạt ngân vang — trả lại bình minh tự do cho cả tám cõi!'
             ],
             'solrpg:free_dawn', 3.5, 0.0,

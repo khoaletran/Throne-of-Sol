@@ -116,10 +116,12 @@ public final class SolVfxEngine {
         int stemH = ultimate ? 14 : 7;
         for (int y = 0; y <= stemH; y += 2) {
             Vec3 p = center.add((RNG.nextDouble() - 0.5) * 1.4, y, (RNG.nextDouble() - 0.5) * 1.4);
-            spawnSprite("flame_lick_4f", p, new Vec3(0, 0.12 + RNG.nextDouble() * 0.08, 0), ultimate ? 2.6f : 1.4f, ultimate ? 3.8f : 2.1f, 22 + y, -0.004, true);
-            spawnSprite("c4_smoke_puff_4f", p, new Vec3((RNG.nextDouble() - 0.5) * 0.06, 0.10, (RNG.nextDouble() - 0.5) * 0.06), ultimate ? 3.0f : 1.6f, ultimate ? 4.8f : 2.6f, 34 + y, -0.002, false);
-            spawnSprite("heavy_dust_4f", center.add((RNG.nextDouble() - 0.5) * 2.0, 0.4, (RNG.nextDouble() - 0.5) * 2.0),
-                new Vec3((RNG.nextDouble() - 0.5) * 0.25, 0.05, (RNG.nextDouble() - 0.5) * 0.25), 2.2f, 4.0f, 30, 0.002, false);
+            boolean low = y <= 4;
+            float smokeScale = low ? 0.55f : 1.0f;
+            spawnSprite("flame_lick_4f", p, new Vec3(0, 0.12 + RNG.nextDouble() * 0.08, 0), (ultimate ? 2.6f : 1.4f) * (low ? 0.72f : 1.0f), (ultimate ? 3.8f : 2.1f) * (low ? 0.72f : 1.0f), 22 + y, -0.004, true);
+            spawnSprite("c4_smoke_puff_4f", p, new Vec3((RNG.nextDouble() - 0.5) * 0.06, 0.10, (RNG.nextDouble() - 0.5) * 0.06), (ultimate ? 3.0f : 1.6f) * smokeScale, (ultimate ? 4.8f : 2.6f) * smokeScale, 34 + y, -0.002, false);
+            if (low) spawnSprite("heavy_dust_4f", center.add((RNG.nextDouble() - 0.5) * 2.0, 0.4, (RNG.nextDouble() - 0.5) * 2.0),
+                new Vec3((RNG.nextDouble() - 0.5) * 0.25, 0.05, (RNG.nextDouble() - 0.5) * 0.25), 1.2f, 2.2f, 24, 0.002, false);
         }
         int capN = ultimate ? 16 : 8;
         double capR = Math.max(2.5, radius * 0.45);
@@ -426,6 +428,51 @@ public final class SolVfxEngine {
             s.vz *= 0.94;
             if (s.age >= s.life) sit.remove();
         }
+    }
+
+    private static final ResourceLocation SHOCKWAVE_TEX = ResourceLocation.parse("solrpg:textures/solmagic/ribbons/shockwave_ring.png");
+
+    /** Crisp shader-independent ground warning ring + contracting inner countdown ring. */
+    public static void drawTelegraphRing(MultiBufferSource buf, Matrix4f mat, Vec3 center, float radius, int rgb, float progress, float alpha) {
+        if (radius <= 0.1f || alpha <= 0.02f) return;
+        VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(RIBBON_SLASH_WHITE));
+        float y = (float) center.y + 0.08f;
+        int aOuter = Math.clamp(Math.round(alpha * 235f), 0, 255);
+        int colOuter = (aOuter << 24) | (rgb & 0x00FFFFFF);
+        drawFlatRing(vc, mat, (float) center.x, y, (float) center.z, Math.max(0.1f, radius - 0.22f), radius, 48, colOuter);
+        float innerR = radius * (1f - Mth.clamp(progress, 0f, 1f));
+        if (innerR > 0.25f) {
+            int aInner = Math.clamp(Math.round(alpha * 0.75f * 235f), 0, 255);
+            int colInner = (aInner << 24) | (rgb & 0x00FFFFFF);
+            drawFlatRing(vc, mat, (float) center.x, y + 0.02f, (float) center.z, Math.max(0.05f, innerR - 0.14f), innerR, 48, colInner);
+        }
+    }
+
+    private static void drawFlatRing(VertexConsumer vc, Matrix4f mat, float cx, float y, float cz, float rIn, float rOut, int segs, int argb) {
+        for (int i = 0; i < segs; i++) {
+            double a0 = (Math.PI * 2.0 * i) / segs;
+            double a1 = (Math.PI * 2.0 * (i + 1)) / segs;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
+            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            vc.addVertex(mat, cx + c0 * rIn, y, cz + s0 * rIn).setColor(argb).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+            vc.addVertex(mat, cx + c0 * rOut, y, cz + s0 * rOut).setColor(argb).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+            vc.addVertex(mat, cx + c1 * rOut, y, cz + s1 * rOut).setColor(argb).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+            vc.addVertex(mat, cx + c1 * rIn, y, cz + s1 * rIn).setColor(argb).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        }
+    }
+
+    /** Shader-independent fake ground illumination flash at the exact impact frame. */
+    public static void drawGroundGlow(MultiBufferSource buf, Matrix4f mat, Vec3 center, float radius, int rgb, float alpha) {
+        if (radius <= 0.1f || alpha <= 0.02f) return;
+        VertexConsumer vc = buf.getBuffer(RenderType.eyes(SHOCKWAVE_TEX));
+        int a = Math.clamp(Math.round(alpha * 255f), 0, 255);
+        int col = (a << 24) | (rgb & 0x00FFFFFF);
+        float y = (float) center.y + 0.06f;
+        float x = (float) center.x, z = (float) center.z;
+        vc.addVertex(mat, x - radius, y, z - radius).setColor(col).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(mat, x + radius, y, z - radius).setColor(col).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(mat, x + radius, y, z + radius).setColor(col).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        vc.addVertex(mat, x - radius, y, z + radius).setColor(col).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 
     public static void render(PoseStack ps, Vec3 cam, float pt) {

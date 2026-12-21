@@ -38,14 +38,10 @@ public final class Scenery {
                 if(w<.65)ground=max(ground,rim);
             }
             int surface=w>=.65?max(water,ground):ground;
-            // The visible sun is to the north-west. Only cap exposed terrain, never the built courtyard.
-            boolean silver=i==0 && delta>0 && Relief.relief(0,x-2,z-4,phase)<delta &&
-                    sin(x*.18+phase)+cos(z*.21)>.23;
             for(int y=min(top,ground)-4;y<=max(surface,top);y++){
                 Block material=y>surface?AIR:y>ground?WATER:y==ground?CAP[i]:ROCK[i];
                 if(y<=ground){
                     if(i==0 && y%6==0)material=SMOOTH_BASALT;
-                    if(silver&&y==ground)material=sin(x*.38+z*.12)>.62?CALCITE:POLISHED_DIORITE;
                     if(i==1 && y==ground && delta>0)material=YELLOW_TERRACOTTA;
                     if(i==2 && y<ground-1 && sin(x*.16+phase)+cos(z*.21)>1.55)material=PACKED_ICE;
                     if(i==3 && y==ground && delta<28)material=ANDESITE;

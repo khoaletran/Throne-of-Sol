@@ -2,6 +2,7 @@ package sol;
 
 import java.util.*;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.BossEvent;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.*;
@@ -25,29 +26,27 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public final class Conquest {
-    record District(int spacing,int target,String realm,String policy){}
-    static final Map<String,District> density=new HashMap<>();
-    static final Map<Object,String> dimensions=new java.util.concurrent.ConcurrentHashMap<>();
-    static {
-        try(var in=Conquest.class.getResourceAsStream("/sol/districts.tsv")){
-            for(String row:new String(Objects.requireNonNull(in).readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).lines().skip(1).toList()){
-                var v=row.split("\t");
-                density.put(v[0],new District(Integer.parseInt(v[1]),Integer.parseInt(v[3]),v[4],v[5]));
-            }
-        }catch(java.io.IOException ex){throw new ExceptionInInitializerError(ex);}
+    // Effective vanilla spacing in chunks, followed by the target in blocks.
+    static final Map<String,int[]> density=new HashMap<>();
+    static void group(int target,String entries){
+        for(String entry:entries.split(" ")){
+            String[] parts=entry.split("=");
+            density.put(parts[0],new int[]{Integer.parseInt(parts[1]),target});
+        }
     }
-    public static boolean keep(String key,net.minecraft.world.level.chunk.ChunkGeneratorStructureState state,int x,int z){
-        if(key.startsWith("sol:frontier/") && Math.abs(x)<=28 && Math.abs(z)<=28)return false;
-        var spec=density.get(key);
-        if(spec==null||spec.policy.equals("native"))return true;
-        String dim=dimensions.get(state);
-        if(dim==null)return true;
-        if(!dim.equals(spec.realm))return !spec.policy.equals("exclusive");
-        // Keep large starts away from the fixed campaign hub and the quest corridor.
-        if(dim.startsWith("sol:") && Math.abs(x)<=28 && Math.abs(z)<=28)return false;
-
-        double rate=spec.spacing*16.0/spec.target;
-        return rate>=1||new Random(state.getLevelSeed()^((long)x*341873128712L+(long)z*132897987541L)^key.hashCode()).nextDouble()<rate*rate;
+    static {
+        group(352,"iceandfire:pixie_village=8 terralith:underground=11");
+        group(528,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
+        group(864,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
+        group(1248,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
+        group(2144,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
+        group(3520,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
+    }
+    public static boolean keep(String key,long seed,int x,int z){
+        int[] spec=density.get(key);
+        if(spec==null)return true;
+        double rate=spec[0]*16.0/spec[1];
+        return new Random(seed^((long)x*341873128712L+(long)z*132897987541L)^key.hashCode()).nextDouble()<rate*rate;
     }
 
     static final List<String> realms=List.of(Routes.dims);
@@ -60,8 +59,8 @@ public final class Conquest {
         Random random=new Random(seed+planet*1000003L+341873128712L*a+132897987541L*b);
         int x=GRID*a+GRID/2+random.nextInt(-100,101);
         int z=GRID*b+GRID/2+random.nextInt(-100,101);
-        // Stagger legendary sites across alternate grid rows. Preserve the grid anchors.
-        int rank=Math.floorMod(a,2)==0&&Math.floorMod(b,2)==0?6:Math.floorMod(a+b,3)==1?5:4;
+        // One legendary site per nine cells. Remaining sites alternate between two tiers.
+        int rank=Math.floorMod(a,3)==0&&Math.floorMod(b,3)==0?6:Math.floorMod(a+b,3)==1?5:4;
         return new Site(x,z,rank,random.nextBoolean());
     }
     static int status(ServerLevel level,Site site,int value){
@@ -74,24 +73,12 @@ public final class Conquest {
         return entry==null?0:entry.value();
     }
     static void install(){
-        Ritual.install();
         ShrineTrials.install();
         var bus=NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load e)->{
-            if(e.getLevel() instanceof ServerLevel l)dimensions.put(l.getChunkSource().getGeneratorState(),l.dimension().location().toString());
-        });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->dimensions.clear());
         bus.addListener(Conquest::tick);
-        // The client already receives health and attributes while tracking the mob.
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e)->{
-            if(e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof Mob m
-                    && (m.getTags().contains("sol_keeper") || m.getTags().contains("sol_managed")))
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
-                        new Sol.Sync("@encounter|"+m.getId()+"|"+m.getUUID()+"|"+index(m)));
-        });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->bars.clear());
         bus.addListener(Conquest::death);
         bus.addListener(Conquest::damage);
-        bus.addListener(Threat::hit);
         bus.addListener((PlayerInteractEvent.RightClickItem event)->{
             if(event.getEntity() instanceof ServerPlayer p && p.isShiftKeyDown() && event.getItemStack().is(Items.COMPASS)
                     && !p.getCooldowns().isOnCooldown(Items.COMPASS) && Sites.enabled(p.server)){
@@ -148,8 +135,6 @@ public final class Conquest {
         l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withLevel(l).withSuppressedOutput(),cmd);
     }
 
-    static final String[] air={"blaze","vex","phantom","breeze","blaze","vex","vex","breeze"};
-    static final String[] buried={"cataclysm:ignited_berserker","witch","cataclysm:koboleton","cataclysm:the_watcher","cataclysm:draugr","cataclysm:aptrgangr","cataclysm:deepling","cataclysm:draugr"};
     static final String[] ranged={"blaze","bogged","skeleton","breeze","pillager","stray","cataclysm:deepling_angler","skeleton"};
     static final String[] ground={"cataclysm:the_watcher","husk","cataclysm:koboleton","vindicator","cataclysm:draugr","stray","cataclysm:deepling_brute","vindicator"};
     static final String[] chiefs={"cataclysm:ignited_berserker","evoker","ravager","breeze","cataclysm:ignited_revenant","cataclysm:aptrgangr","cataclysm:deepling_priest","evoker"};
@@ -162,20 +147,15 @@ public final class Conquest {
         if(id.equals("pillager"))mob.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.CROSSBOW));
         if(id.equals("skeleton")||id.equals("stray")||id.equals("bogged"))mob.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
         mob.setPersistenceRequired();
-        mob.addTag("sol_force");
         mob.setTarget(target);
         if(tier>0){
-            if(WorldRules.mode==2 && Sites.enabled(l.getServer())){
-                mob.addTag("sol_base_stats");
-            }else{
-                var hp=mob.getAttribute(Attributes.MAX_HEALTH);
-                if(hp!=null){
-                    hp.setBaseValue(Math.min(400,hp.getBaseValue()*(tier==1?1.6:2.4)+tier*8));
-                    mob.setHealth(mob.getMaxHealth());
-                }
-                var attack=mob.getAttribute(Attributes.ATTACK_DAMAGE);
-                if(attack!=null)attack.setBaseValue(attack.getBaseValue()+tier);
+            var hp=mob.getAttribute(Attributes.MAX_HEALTH);
+            if(hp!=null){
+                hp.setBaseValue(Math.min(400,hp.getBaseValue()*(tier==1?1.6:2.4)+tier*8));
+                mob.setHealth(mob.getMaxHealth());
             }
+            var attack=mob.getAttribute(Attributes.ATTACK_DAMAGE);
+            if(attack!=null)attack.setBaseValue(attack.getBaseValue()+tier);
             mob.setCustomName(Component.literal(tier==1?"§eTinh anh • ":"§6Thủ lĩnh • ").append(mob.getName()));
             mob.addTag(tier==1?"sol_elite":"sol_chief");
         }
@@ -185,6 +165,12 @@ public final class Conquest {
     static void tick(ServerTickEvent.Post e){
         var server=e.getServer();
         if(server.getTickCount()%10!=0)return;
+        bars.entrySet().removeIf(entry->{
+            var mob=server.overworld().getEntity(entry.getKey());
+            var bar=entry.getValue();
+            for(var p:List.copyOf(bar.getPlayers()))if(mob==null||!mob.isAlive()||p.level()!=mob.level()||p.distanceToSqr(mob)>40*40)bar.removePlayer(p);
+            return bar.getPlayers().isEmpty();
+        });
         Set<UUID> seen=new HashSet<>();
         for(ServerPlayer p:server.getPlayerList().getPlayers()){
             if(p.isSpectator()||!p.isAlive())continue;
@@ -193,11 +179,10 @@ public final class Conquest {
             if(i<0)continue;
             if(server.getTickCount()%20==0 && Sites.enabled(server) && p.getTags().contains("sol_started"))scan(p,i);
             if(l.getDifficulty()==Difficulty.PEACEFUL)continue;
-            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(112),a->a.getTags().contains("sol_trial")||a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
+            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(40),a->a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
                 if(!seen.add(entity.getUUID()))continue;
                 if(entity instanceof Mob boss)keeper(l,boss);
                 else if(entity instanceof Marker marker){
-                    if(marker.getTags().contains("sol_trial")){Ritual.wave(marker,l);continue;}
                     var near=l.getNearestPlayer(marker,18);
                     if(near instanceof ServerPlayer visitor && !visitor.isSpectator())wave(l,marker,visitor,i);
                 }
@@ -208,26 +193,13 @@ public final class Conquest {
     static net.minecraft.nbt.CompoundTag persistent(Entity entity){
         return ((net.neoforged.neoforge.common.extensions.IEntityExtension)entity).getPersistentData();
     }
-    static void unlockGate(ServerLevel l,Site t,BlockPos core){
-        // Surface ladder starts at ground level for sky sites and ends one below for deep sites.
-        String name=t.label()+" • "+core.getX()+", "+core.getZ();
-        int x=core.getX(),z=core.getZ()+60;
-        for(int y=t.sky?24:198;y>=24&&y<=198;y+=t.sky?1:-1){
-            var floor=new BlockPos(x,y,z);
-            if(!l.getBlockState(t.sky?floor:floor.below()).is(Blocks.LADDER))continue;
-            if(!Routes.pavilion(l,floor.east(7),name)&&!Routes.pavilion(l,floor.west(7),name))
-                Routes.stone(l,floor.offset(2,0,2),name);
-            return;
-        }
-        Routes.stone(l,core.offset(0,0,2),name);
-    }
     static void wave(ServerLevel l,Marker m,ServerPlayer p,int i){
         var data=persistent(m);
         var b=m.blockPosition();
         boolean core=m.getTags().contains("sol_core");
         Site t=site(l.getSeed(),i,Math.floorDiv(b.getX(),GRID),Math.floorDiv(b.getZ(),GRID));
         int round=data.getInt("round"),rank=t.rank;
-        int rounds=core?rank:rank-1;
+        int rounds=core?rank-1:rank-2;
         boolean waiting=false;
         for(int k=0;k<6;k++){
             String slot="unit"+k;
@@ -235,7 +207,7 @@ public final class Conquest {
             Entity unit=l.getEntity(data.getUUID(slot));
             if(unit instanceof Mob mob && mob.isAlive()){
                 waiting=true;
-                if(mob.distanceToSqr(m)>52*52)mob.teleportTo(m.getX(),m.getY(),m.getZ());
+                if(mob.distanceToSqr(m)>225)mob.teleportTo(m.getX(),m.getY(),m.getZ());
                 if(mob.getTarget()==null)mob.setTarget(p);
                 if(mob.getTags().contains("sol_chief") && mob.tickCount%60<10)
                     mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,30,0));
@@ -252,7 +224,7 @@ public final class Conquest {
             String key=m.getTags().stream().filter(s->s.startsWith("vault_")).findFirst().orElseThrow().substring(6);
             String suffix=core?"_core":"";
             var src=l.getServer().createCommandSourceStack().withLevel(l).withPosition(m.position()).withSuppressedOutput();
-            int chests=core?rank-2:Math.max(1,rank-4);
+            int chests=core?rank-2:rank-3;
             for(int k=0;k<chests;k++){
                 int x=k%2==0?1:-1,z=k<2?1:-1;
                 String table=k==0?"wild/"+key+suffix:"conquest/"+(core?rank:rank-1);
@@ -261,20 +233,18 @@ public final class Conquest {
             if(core){
                 status(l,t,2);
                 hint(p,Math.min(6,rank+1),true);
-                unlockGate(l,t,b);
+                Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
             }
             p.sendSystemMessage(Component.literal("§6Đã dọn sạch khu vực. Chạm lại bệ để nhận tiến trình."));
             m.discard();return;
         }
-        int count=rank;
+        int count=rank-1;
         boolean last=round==rounds-1;
         int spawned=0;
         for(int k=0;k<count;k++){
-            int tier=k==0&&last?(core?2:1):(k==1||k==3&&core)?1:0;
+            int tier=k==0&&last?(core?2:1):k==1&&core?1:0;
             String id=tier==2?chiefs[i]:k%3==1?ranged[i]:ground[i];
-            if(k==2&&t.sky)id=air[i];
-            if(k==2&&!t.sky)id=buried[i];
-
+            if(i==7&&k==2)id=b.getY()>100?"spider":"cave_spider";
             BlockPos spawn=b.offset(k%3-1,0,k<3?-1:1);
             if(!l.getBlockState(spawn).getCollisionShape(l,spawn).isEmpty())spawn=b;
             Mob mob=summon(l,spawn,id,p,tier);
@@ -308,6 +278,7 @@ public final class Conquest {
         "Vào cung trống sáng màu","Tới gần đèn ấm","Tránh tâm xoáy","Đứng trên lõi rễ sáng"};
     static final ParticleOptions[] particles={ParticleTypes.CRIT,ParticleTypes.WITCH,ParticleTypes.CLOUD,ParticleTypes.FLAME,
         ParticleTypes.WAX_ON,ParticleTypes.SNOWFLAKE,ParticleTypes.SPLASH,ParticleTypes.HAPPY_VILLAGER};
+    static final Map<UUID,ServerBossEvent> bars=new HashMap<>();
     static int index(Entity mob){
         for(int i=0;i<8;i++)if(mob.getTags().contains("warden"+i))return i;
         return -1;
@@ -334,20 +305,19 @@ public final class Conquest {
             m.setHealth(m.getMaxHealth());m.setCustomName(Component.literal(titles[i]));
         }
         Vec3 center=new Vec3(d.getDouble("cx"),d.getDouble("cy"),d.getDouble("cz"));
-        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&Courts.inside(m,p.position())).toList();
+        if(m.position().distanceToSqr(center)>18*18)m.teleportTo(center.x+4,center.y,center.z);
+        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&p.position().distanceToSqr(center)<24*24).toList();
         if(players.isEmpty())return;
+        var bar=bars.computeIfAbsent(m.getUUID(),id->new ServerBossEvent(m.getName(),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS));
+        players.forEach(bar::addPlayer);
         float ratio=m.getHealth()/m.getMaxHealth();
+        bar.setProgress(Math.clamp(ratio,0,1));
         int phase=i<4?(ratio>.5?1:2):ratio>.66?1:ratio>.33?2:3;
         if(phase!=d.getInt("phase")){
+            bar.setName(Component.literal(titles[i]+" • "+phase));
             d.putInt("phase",phase);
             l.sendParticles(particles[i],m.getX(),m.getY()+1,m.getZ(),35,1,.6,1,.12);
-            if(phase>1 && (i==1||i==7)){
-                var add=summon(l,BlockPos.containing(center).offset(-4,0,0),ground[i],players.getFirst(),1);
-                if(add!=null){
-                    add.addTag("sol_guard_add");
-                    add.addTag("sol_wave_"+i);
-                }
-            }
+            if(phase>1 && (i==1||i==7))summon(l,BlockPos.containing(center).offset(-4,0,0),ground[i],players.getFirst(),1);
         }
         if(d.getInt("stun")>0){d.putInt("stun",d.getInt("stun")-1);return;}
         int clock=d.getInt("clock")+1;

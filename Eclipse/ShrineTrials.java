@@ -65,7 +65,7 @@ final class ShrineTrials {
     static int angle(int v,int ring){return (((v>>(ring*2))&3)+ring+1)%4;}
     static void say(ServerPlayer p,String s){p.displayClientMessage(Component.literal("§6"+s),true);}
     static void finish(ServerPlayer p,int i){
-        for(var q:Ritual.group(p,Sites.anchor(i)))q.addTag("sol_clear"+i);
+        p.addTag("sol_clear"+i);
         say(p,"Đã giải ấn • Gõ trụ giữa sân để gọi kẻ gác.");
         p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,
                 net.minecraft.sounds.SoundSource.PLAYERS,1,1);
@@ -114,10 +114,6 @@ final class ShrineTrials {
             long now=l.getGameTime();
             if(data.getLong("solNextTouch")>now&&data.getLong("solNextTouch")<=now+5)return true;
             data.putLong("solNextTouch",now+5);
-            if(!Ritual.gate(p,i,j,false,pos,c))return true;
-            if(i==3&&(!p.getTags().contains("rite_s3_0")||!p.getTags().contains("rite_s3_1"))){
-                say(p,"Giải phóng cả hai đảo rồi quay lại trụ Tây.");return true;
-            }
             int v=data.getInt(key),bit=1<<j;
             boolean done=false;
             switch(i){
@@ -139,8 +135,20 @@ final class ShrineTrials {
                     }else{done=++v==3;say(p,v==1?"Tới van Trung phía bắc.":"Tới van Cao phía đông.");}
                 }
                 case 2->{
-                    l.setBlockAndUpdate(pos.above(3),Blocks.RED_WOOL.defaultBlockState());
-                    v|=bit;done=v==7;say(p,"Chiến kỳ "+Integer.bitCount(v)+"/3");
+                    if((v&bit)!=0){say(p,"Cờ đã kéo. Hạ lính phục kích còn lại.");return true;}
+                    int count=0;
+                    for(int k=0;k<3;k++){
+                        int slot=j*3+k;
+                        if(data.hasUUID("solRaider"+slot)){count++;continue;}
+                        Mob mob=Conquest.summon(l,pos.offset(k-1,0,2),Conquest.ground[2],p,k==0?1:0);
+                        if(mob==null)continue;
+                        mob.addTag("sol_raider");persistent(mob).putUUID("solOwner",p.getUUID());
+                        persistent(mob).putInt("slot",slot);data.putUUID("solRaider"+slot,mob.getUUID());count++;
+                    }
+                    if(count==3){
+                        l.setBlockAndUpdate(pos.above(3),Blocks.RED_WOOL.defaultBlockState());v|=bit;
+                        say(p,"Cờ "+Integer.bitCount(v)+"/3 • Phá vòng vây!");
+                    }
                 }
                 case 3->{
                     if(j==0){data.putLong("solCircuit",now+500);v=1;}
@@ -182,10 +190,7 @@ final class ShrineTrials {
                     }
                 }
             }
-            for(var member:Ritual.group(p,c)){
-                persistent(member).putInt(key,v);
-                if(i==3)persistent(member).putLong("solCircuit",data.getLong("solCircuit"));
-            }
+            data.putInt(key,v);
             if(done)finish(p,i);
             return true;
         }

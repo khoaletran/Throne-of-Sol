@@ -186,17 +186,27 @@ public final class V3PowersRenderer {
                         scene.ring(o,m.rHit()*MagicScene.unit(t*4),false);
                     }
                 }
+                if(m.skillIndex()==4&&m.phase()==0){
+                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,18.0f,0x9ED8FF,t,0.90f);
+                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,36.0f,0x60C0F0,t*0.5f,0.35f);
+                }
                 if(m.skillIndex()==4&&m.phase()==2){
                     float ex=MagicScene.unit(t*120/24);
+                    if(cast.age<8){
+                        float gAge=cast.age+pt;
+                        SolVfxEngine.drawGroundGlow(buffers,mat,o,22.0f*MagicScene.unit(gAge/4f),0xE8FAFF,Math.max(0f,1f-gAge/8f));
+                    }
                     ps.pushPose();ps.translate(o.x,o.y,o.z);
                     String clip=cast.age<12?"spawn":"loop";
                     float animT=cast.age<12?(cast.age+pt):(cast.age-12+pt);
                     SolBlockModel.renderClip("nam_hat_nhan_3d",ps,buffers,3.2f,0,0,0,Math.min(1,(1-t)*5),net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,true,clip,animT);
                     ps.popPose();
-                    scene.ring(o,m.rHit()*ex,false);
-                    scene.ring(o.add(0,.2,0),36.0f*MagicScene.unit(t*120/48),false);
-                    scene.model("song_chan_dong_3d",o,m.rHit()*ex/5.0,0,0);
-                    scene.ring(o.add(0,t*24.0,0),18.0f*ex,false);
+                    if(t<0.35f){
+                        scene.ring(o,m.rHit()*ex,false);
+                        scene.ring(o.add(0,.2,0),36.0f*MagicScene.unit(t*120/48),false);
+                        scene.model("song_chan_dong_3d",o,m.rHit()*ex/5.0,0,0);
+                        scene.ring(o.add(0,t*24.0,0),18.0f*ex,false);
+                    }
                     scene.cracks(o.add(0,.08,0),m.rHit()*0.9);
                 }
             }

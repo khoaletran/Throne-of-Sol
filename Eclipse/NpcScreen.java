@@ -81,7 +81,7 @@ public class NpcScreen extends Screen {
         boolean abbey=dim.equals("sol:tuvien");
         if(!abbey&&td==0)return "Dùng Waystone về Tu Viện Quang Miện. Gặp Dẫn Đường.";
         if(td==0)return "Gặp Dẫn Đường ở giữa sảnh. Nhấn chuột phải và chọn Lập lời thề. ([K] Nhân vật • [M] Bản đồ)";
-        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới. ([K] • [M])":"Đi theo chỉ đường tới Võ Đài Tro Tàn gặp Kael ([R] Chiến đấu • [Chuột Phải] Đỡ • [Left Alt] Dash).";
+        if(td==1)return abbey?"Dùng Waystone Tu Viện (hoặc gặp Dẫn Đường) xuống Làng Hạ giới. ([K] • [M])":"Đi theo chỉ đường (300–500m) tới Võ Đài Tro Tàn gặp Kael ([R] Chiến đấu • [Chuột Phải] Đỡ • [Left Alt] Dash).";
         if(td>=81)return "Tám chiếc chuông đã ngân cùng một nhịp. Gặp Dẫn Đường để đọc lại lời chứng.";
         if(td==80)return dim.equals("sol:nhat")||who==5?"Đọc bốn Vọng Âm trên đường đến đại điện.":"Gặp Dẫn Đường tại Tu Viện để vào đại điện.";
         int i=td/10;
@@ -133,9 +133,6 @@ public class NpcScreen extends Screen {
         if(py<94&&px>w-104)px=w-104;
         if(py<66&&px<155)py=66;
         if(Math.abs(px-w/2)<8&&Math.abs(py-h/2)<10)py=h/2-12;
-        if(EclipseHud.bossBottom>0 && px>=EclipseHud.bossLeft-24 && px<=EclipseHud.bossRight+24
-                && py>=EclipseHud.bossTop-18 && py<=EclipseHud.bossBottom+18)
-            py=EclipseHud.bossBottom+19;
         Choice.cut(g,px-3,py-3,7,7,0xee211910);
         Choice.cut(g,px-2,py-2,5,5,GOLD);
         g.fill(px-1,py-1,px+2,py+2,0xfffff5c8);

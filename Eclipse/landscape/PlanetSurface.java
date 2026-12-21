@@ -27,7 +27,7 @@ abstract class DistrictDensity {
         for(var set:state.possibleStructureSets()){
             if(set.value().placement()!=(Object)this)continue;
             var key=set.unwrapKey();
-            if(key.isPresent()&&!sol.Conquest.keep(key.get().location().toString(),state,x,z))
+            if(key.isPresent()&&!sol.Conquest.keep(key.get().location().toString(),state.getLevelSeed(),x,z))
                 callback.setReturnValue(false);
             return;
         }

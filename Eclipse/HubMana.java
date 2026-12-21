@@ -28,23 +28,3 @@ abstract class AbbeyLogin {
         cb.setReturnValue(java.util.Optional.of(data));
     }
 }
-
-@Mixin(Player.class)
-abstract class DragonHunger {
-    @ModifyVariable(method="causeFoodExhaustion",at=@At("HEAD"),argsOnly=true)
-    private float dragonCost(float cost){
-        return (Object)this instanceof ServerPlayer p&&cost>0&&sol.Sol.race(p)==9?cost*1.2f:cost;
-    }
-}
-
-// FTB's legacy SNBT migration drops inline titles for command rewards.
-@Mixin(targets="dev.ftb.mods.ftbquests.quest.reward.CommandReward",remap=false)
-abstract class SolRewardTitle {
-    @org.spongepowered.asm.mixin.Shadow private String command;
-
-    @Inject(method="getAltTitle()Lnet/minecraft/network/chat/MutableComponent;",at=@At("HEAD"),cancellable=true)
-    private void solRewardName(CallbackInfoReturnable<net.minecraft.network.chat.MutableComponent> result){
-        String title=sol.RewardTitle.label(command);
-        if(title!=null)result.setReturnValue(net.minecraft.network.chat.Component.literal(title));
-    }
-}

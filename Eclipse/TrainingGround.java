@@ -2,7 +2,6 @@ package sol;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
@@ -47,8 +45,13 @@ final class TrainingGround {
         int progress = 0;
         int cycle = 0;
         int debounce = 0;
+        boolean swung = false, guarded, dodged, counter;
+        int opening, lastHit=-100, pressure, retaliation;
+        boolean passed(){return guarded && dodged && counter;}
+        String goals(){return (guarded?"§a":"§7")+"Đỡ  "+(dodged?"§a":"§7")+"Né  "+(counter?"§a":"§7")+"Phản công";}
+
         UUID trainerId;
-        double fallSpeed;
+        BlockPos origin;
     }
 
     static final Map<UUID, Session> sessions = new HashMap<>();
@@ -59,15 +62,6 @@ final class TrainingGround {
     static void install() {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(TrainingGround::tickServer);
-        bus.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent ev)->{
-            if(ev.getEntity() instanceof ServerPlayer p && ev.getTarget().getTags().contains("sol_trainer")
-                    && !owns(p,ev.getTarget()))ev.setCanceled(true);
-        });
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent ev)->{
-            Entity src=ev.getSource().getEntity(),target=ev.getEntity();
-            if(target.getTags().contains("sol_trainer")&&!owns(src,target)
-                    ||src!=null&&src.getTags().contains("sol_trainer")&&!owns(target,src))ev.setCanceled(true);
-        });
         bus.addListener(TrainingGround::onLivingDamagePre);
         bus.addListener(TrainingGround::onLivingDeath);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
@@ -85,47 +79,51 @@ final class TrainingGround {
                     ev.getEntityPatch() instanceof yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> patch){
                 patch.setStamina(Math.min(patch.getMaxStamina(),patch.getStamina()+last.paid()*.25f));
             }
-            if((ev.getResult()==AttackResult.ResultType.BLOCKED||ev.isParried())&&ev.getDamageSource().getEntity() instanceof net.minecraft.world.entity.Mob attacker)
-                Ritual.credit(attacker,p);
             Session s = sessions.get(p.getUUID());
-            if (s == null || s.stage != 1) return;
+            if (s == null || s.stage == 2) return;
             Entity src = ev.getDamageSource().getEntity();
             if (src == null || !src.getUUID().equals(s.trainerId)) return;
             if (ev.getResult() == AttackResult.ResultType.BLOCKED || ev.isParried()) {
-                p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.PLAYERS,1f,1.15f);
-                p.displayClientMessage(Component.literal("§a✦ Đỡ thành công! 1/1"),false);
-                advanceToStage2(p,s);
+                if(s.stage==3){s.guarded=true;s.opening=32;return;}
+                if (s.debounce <= 0) {
+                    s.progress++;
+                    s.debounce = 15;
+                    p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 1.15f);
+                    p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1.1, p.getZ(), 18, 0.4, 0.5, 0.4, 0.08);
+                    p.displayClientMessage(Component.literal("§a✦ Đỡ thành công! (" + s.progress + "/3)"), false);
+                    if (s.progress >= 3) advanceToStage2(p, s);
+                }
             }
         }, -1);
 
-        EpicFightEventHooks.Player.CAST_SKILL.registerContextAwareEvent((ev,ctx)->{
-            if(ev.getPlayerPatch().getOriginal() instanceof ServerPlayer p && ev.isExecutable()
-                && ev.getSkillContainer().getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill)
-                tryCountDash(p);
-        },-1);
+        EpicFightEventHooks.Entity.ON_DODGE.registerEvent(ev -> {
+            if (ev.getEntityPatch().getOriginal() instanceof ServerPlayer p) {
+                var src=ev.getDamageSource().getEntity();
+                Session s=sessions.get(p.getUUID());
+                if(src!=null && s!=null && src.getUUID().equals(s.trainerId))tryCountDash(p);
+            }
+        });
         EpicFightEventHooks.Player.CONSUME_SKILL.registerContextAwareEvent((ev,ctx)->{
             if(ev.getResourceType()!=yesman.epicfight.skill.Skill.Resource.STAMINA)return;
-            if(ev.getAmount()>0 && ev.getEntityPatch().getOriginal() instanceof ServerPlayer user && WeaponBalance.held(user)==WeaponBalance.DUAL)ev.setAmount(ev.getAmount()*1.15f);
             if(ev.getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill)ev.setAmount(ev.getAmount()*.9f);
             else if(ev.getSkill() instanceof yesman.epicfight.skill.guard.GuardSkill){
                 if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer p && ev.getAmount()>0)
                     guards.put(p,new GuardCost(p.tickCount,ev.getAmount()));
-                float cost=.85f;
-                if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer p&&Sol.race(p)==3)
-                    cost*=switch(Sol.tier(p,3)){case 1->.90f;case 2->.82f;default->.75f;};
-                ev.setAmount(ev.getAmount()*cost);
+                ev.setAmount(ev.getAmount()*.85f);
             }
         },0);
     }
 
     static void tryCountDash(ServerPlayer p) {
         Session s = sessions.get(p.getUUID());
-        if(s==null||s.stage!=2||s.debounce>0)return;
+        if(s==null)return;
+        if(s.stage==3){s.dodged=true;s.opening=32;return;}
+        if(s.stage!=2||s.debounce>0)return;
         s.progress++;
-        s.debounce = 2;
+        s.debounce = 20;
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9f, 1.35f);
         p.serverLevel().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.5, p.getZ(), 16, 0.45, 0.25, 0.45, 0.05);
-        p.displayClientMessage(Component.literal("§b✦ Đã dùng né (" + s.progress + "/3)"), false);
+        p.displayClientMessage(Component.literal("§b✦ Dash né thành công! (" + s.progress + "/3)"), false);
         if (s.progress >= 3) advanceToStage3(p, s);
     }
 
@@ -517,9 +515,7 @@ final class TrainingGround {
         }
 
         // Waystone inside South Gate facing North toward Kael & Eclipse Apse
-        var gateStone=c.offset(0,1,12);
-        if(!Routes.pavilion(l,gateStone,"Võ Đài Kael • Hạ Giới"))
-            Routes.stone(l,gateStone,"Võ Đài Kael • Hạ Giới");
+        Routes.stone(l, c.offset(0, 1, 12), "Võ Đài Kael • Hạ Giới");
     }
 
     static void ensureKaelAtArena(ServerPlayer p, ServerLevel overworld, BlockPos arena) {
@@ -582,25 +578,22 @@ final class TrainingGround {
         Vec3 flat = new Vec3(dir.x, 0, dir.z);
         if (flat.lengthSqr() < 0.01) flat = new Vec3(0, 0, 1);
         flat = flat.normalize();
+        BlockPos approx = BlockPos.containing(p.getX() + flat.x * 2.5, p.getY(), p.getZ() + flat.z * 2.5);
+        BlockPos sp = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, approx);
+        if (Math.abs(sp.getY() - p.getY()) > 4) sp = p.blockPosition();
+
         Zombie trainer = EntityType.ZOMBIE.create(lvl);
         if (trainer == null) return;
-        Vec3 spawn = trainerSpawn(lvl, p, trainer, flat);
-        if (spawn == null) {
-            p.displayClientMessage(Component.literal("§eHãy đứng ở chỗ bằng phẳng, có lối trống trước mặt để tập."), false);
-            return;
-        }
         trainer.setBaby(false);
         trainer.setPersistenceRequired();
         trainer.addTag("sol_trainer");
         trainer.addTag("astra_npc");
         trainer.addTag("sol_tr_" + p.getUUID());
-        trainer.setCustomName(Component.literal("§6Kael §7• §f"+p.getGameProfile().getName()));
+        trainer.setCustomName(Component.literal("§6Phân Thân Thầy Kael"));
         trainer.setCustomNameVisible(true);
         trainer.setNoAi(true);
-        trainer.setNoGravity(false);
         trainer.setInvulnerable(true);
-        trainer.moveTo(spawn.x, spawn.y, spawn.z, p.getYRot() + 180f, 0f);
-        trainer.setOnGround(true);
+        trainer.moveTo(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, p.getYRot() + 180f, 0f);
         trainer.setItemSlot(EquipmentSlot.HEAD, new ItemStack(itemOr("fantasy_armor:eclipse_soldier_helmet", Items.IRON_HELMET)));
         trainer.setItemSlot(EquipmentSlot.CHEST, new ItemStack(itemOr("fantasy_armor:eclipse_soldier_chestplate", Items.IRON_CHESTPLATE)));
         trainer.setItemSlot(EquipmentSlot.LEGS, new ItemStack(itemOr("fantasy_armor:eclipse_soldier_leggings", Items.IRON_LEGGINGS)));
@@ -614,99 +607,43 @@ final class TrainingGround {
 
         Session s = new Session();
         s.trainerId = trainer.getUUID();
+        s.origin = sp;
         sessions.put(p.getUUID(), s);
 
         sendTitle(p, "§6BÀI 1/3 • ĐỠ ĐÒN", "§fNhấn §e[R] §fsang Chiến đấu • Giữ §e[Chuột Phải] §fkhi thầy vung kiếm!");
         p.displayClientMessage(Component.literal("§6Kael • Bài 1: Nhấn [R] bật Chiến đấu, cầm kiếm và giữ [Chuột Phải] khi ta vung đòn (0 sát thương)."), false);
     }
 
-    static Vec3 trainerSpawn(ServerLevel lvl, ServerPlayer p, Zombie trainer, Vec3 forward) {
-        Vec3 side = new Vec3(-forward.z, 0, forward.x);
-        Set<BlockPos> tried = new HashSet<>();
-        for (Vec3 offset : new Vec3[] {forward.scale(2.5), forward.scale(1.5), side.scale(2),
-                side.scale(-2), forward.scale(-2)}) {
-            BlockPos near = BlockPos.containing(p.position().add(offset));
-            if (!tried.add(near) || !lvl.hasChunkAt(near)) continue;
-            for (int dy : new int[] {0, -1, 1, -2, 2}) {
-                BlockPos floor = near.offset(0, dy - 1, 0);
-                var state = lvl.getBlockState(floor);
-                if (!state.getFluidState().isEmpty()) continue;
-                var shape = state.getCollisionShape(lvl, floor);
-                if (shape.isEmpty()) continue;
-                double x = floor.getX() + .5, y = floor.getY() + shape.max(Direction.Axis.Y), z = floor.getZ() + .5;
-                var body = trainer.getDimensions(trainer.getPose()).makeBoundingBox(x, y, z);
-                if (Math.abs(y - p.getY()) <= 2 && !body.intersects(p.getBoundingBox())
-                        && !lvl.containsAnyLiquid(body) && lvl.noCollision(trainer, body)
-                        && !lvl.noCollision(trainer, body.move(0, -.05, 0))) {
-                    return new Vec3(x, y, z);
-                }
-            }
-        }
-        return null;
-    }
-
     static void advanceToStage2(ServerPlayer p, Session s) {
         s.stage = 2;
         s.progress = 0;
         s.cycle = 0;
-        s.debounce = 0;
-        sendTitle(p,"§bBÀI 2/3 • NÉ","§fNhấn §e[Left Alt] §f3 lần, không cần canh đòn");
-        p.displayClientMessage(Component.literal("§bKael • Dùng né 3 lần. Ta sẽ đứng chờ."),false);
+        s.swung = false;
+        s.debounce = 15;
+        sendTitle(p, "§bBÀI 2/3 • DASH / LÁCH", "§fNhấn §e[Left Alt] §fcùng §e[WASD] §fđể lách né đòn!");
+        p.displayClientMessage(Component.literal("§bKael • Tốt lắm! Bài 2: Nhấn [Left Alt] + [WASD] để Dash né kiếm (0 sát thương)."), false);
     }
 
     static void advanceToStage3(ServerPlayer p, Session s) {
-        s.stage = 3;
+        s.stage = 3;s.swung=false;
         s.progress = 0;
         s.cycle = 0;
         s.debounce = 0;
         Entity ent = p.serverLevel().getEntity(s.trainerId);
         if (ent instanceof Zombie trainer) {
-            // Manual attacks only. Vanilla AI could target a different trainee.
+            trainer.setNoAi(false);
             trainer.setInvulnerable(false);
             var maxHp = trainer.getAttribute(Attributes.MAX_HEALTH);
             if (maxHp != null) maxHp.setBaseValue(75.0);
+            var atk = trainer.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (atk != null) atk.setBaseValue(3.3);
+            var spd = trainer.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (spd != null) spd.setBaseValue(0.28);
             trainer.setHealth(75.0f);
+            trainer.setTarget(p);
         }
-        sendTitle(p,"§cBÀI 3/3 • THỰC CHIẾN","§fHạ phân thân mang tên bạn");
-        p.displayClientMessage(Component.literal("§6Kael • Chỉ cần hạ phân thân của con. Không bắt buộc đỡ hay né."),false);
-    }
-
-    static boolean owns(Entity player, Entity trainer) {
-        if (!(player instanceof ServerPlayer p)) return false;
-        Session s=sessions.get(p.getUUID());
-        return s!=null && trainer.getUUID().equals(s.trainerId);
-    }
-
-    static void spar(ServerLevel lvl, ServerPlayer p, Zombie trainer, Session s){
-        trainer.clearFire();
-        // NoAI keeps the clone owner-only; apply downward motion even while it waits.
-        s.fallSpeed = trainer.onGround() ? -.08 : Math.max(-.8, (s.fallSpeed - .08) * .98);
-        trainer.move(MoverType.SELF, new Vec3(0, s.fallSpeed, 0));
-        trainer.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,p.getEyePosition());
-        trainer.setYBodyRot(trainer.getYHeadRot());
-        if(s.stage==2){
-            if(p.tickCount%20==0)p.displayClientMessage(Component.literal("§bNé "+s.progress+"/3  §f[Left Alt] • Không cần canh đòn"),true);
-            return;
-        }
-        double distance=trainer.distanceToSqr(p);
-        if(s.cycle<24 && distance>8){
-            Vec3 dir=p.position().subtract(trainer.position()).multiply(1,0,1).normalize();
-            trainer.move(MoverType.SELF,dir.scale(.15));
-            return;
-        }
-        if(++s.cycle==24){
-            var patch=yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(trainer,
-                yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch.class);
-            trainer.setAggressive(true);
-            if(patch!=null)patch.playAnimationSynchronized(yesman.epicfight.gameasset.Animations.BIPED_LIECHTENAUER_READY,0f);
-        }
-        if(s.cycle==44){
-            s.cycle=0;
-            trainer.setAggressive(false);
-            trainer.swing(InteractionHand.MAIN_HAND);
-            if(distance<=12.25&&trainer.hasLineOfSight(p))
-                p.hurt(trainer.damageSources().mobAttack(trainer),s.stage==1?1f:3f);
-        }
+        sendTitle(p, "§cBÀI 3/3 • THỰC CHIẾN", "§fDùng Đỡ [Chuột Phải], Dash [Left Alt] và đánh bại Thầy Kael!");
+        p.displayClientMessage(Component.literal("§cKael • Bài cuối: Hãy dùng Đỡ đòn và Dash vừa học để đánh bại Phân Thân của ta!"), false);
     }
 
     static void tickServer(ServerTickEvent.Post e) {
@@ -731,21 +668,86 @@ final class TrainingGround {
                 continue;
             }
             if (s.debounce > 0) s.debounce--;
-            spar(lvl,p,trainer,s);
+            if (s.stage <= 2) {
+                trainer.clearFire();
+                trainer.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.getEyePosition());
+                if (trainer.distanceToSqr(p) > 12.0) {
+                    Vec3 dir = new Vec3(p.getX() - trainer.getX(), 0, p.getZ() - trainer.getZ());
+                    if (dir.lengthSqr() > 0.01) {
+                        dir = dir.normalize();
+                        BlockPos np = lvl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p.getX() - dir.x * 2.4, p.getY(), p.getZ() - dir.z * 2.4));
+                        if (Math.abs(np.getY() - p.getY()) <= 3) trainer.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
+                    }
+                }
+                s.cycle++;
+                if (s.cycle == 30) {
+                    s.swung = false;
+                    lvl.playSound(null, trainer.blockPosition(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.HOSTILE, 1.0f, 1.4f);
+                    lvl.sendParticles(ParticleTypes.CRIT, trainer.getX(), trainer.getY() + 1.3, trainer.getZ(), 10, 0.35, 0.35, 0.35, 0.05);
+                    String warn = s.stage == 1
+                        ? "§e✦ THẦY SẮP RA ĐÒN — GIỮ [CHUỘT PHẢI] ĐỂ ĐỠ! ✦"
+                        : "§b✦ THẦY SẮP VUNG KIẾM — NHẤN [LEFT ALT] + [WASD] ĐỂ DASH! ✦";
+                    p.displayClientMessage(Component.literal(warn), true);
+                } else if (s.cycle >= (s.progress==1?42:46) && !s.swung) {
+                    s.swung = true;
+                    trainer.swing(InteractionHand.MAIN_HAND);
+                    if (trainer.distanceToSqr(p) <= 30.25) {
+                        p.hurt(trainer.damageSources().mobAttack(trainer), 1.0f);
+                    }
+                } else if (s.cycle >= 54) {
+                    s.cycle = 0;
+                    s.swung = false;
+                } else if (s.cycle < 30 && p.tickCount % 10 == 0) {
+                    String bar = s.stage == 1
+                        ? "§6[Bài 1/3 • Đỡ Đòn: " + s.progress + "/3] §fNhấn §e[R] §f(Chiến đấu) → Giữ §e[Chuột Phải] §fđể đỡ (0 dmg)"
+                        : "§b[Bài 2/3 • Dash/Lách: " + s.progress + "/3] §fNhấn §e[Left Alt] §f+ §e[WASD] §fđể né đòn (0 dmg)";
+                    p.displayClientMessage(Component.literal(bar), true);
+                }
+            } else {
+                trainer.clearFire();
+                if(s.opening>0)s.opening--;
+                if(trainer.getHealth()<=37.5f && !s.swung){
+                    s.swung=true;
+                    trainer.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.31);
+                    p.displayClientMessage(Component.literal("§6Kael tăng tốc • Chú ý đòn liên hoàn"),false);
+                }
+                if(s.retaliation>0 && --s.retaliation==0 && trainer.distanceToSqr(p)<13){
+                    trainer.swing(InteractionHand.MAIN_HAND);
+                    p.hurt(trainer.damageSources().mobAttack(trainer),s.swung?4:3);
+                }
+                if (trainer.getTarget() != p) trainer.setTarget(p);
+                if (p.tickCount % 10 == 0) {
+                    p.displayClientMessage(Component.literal("§c[Bài 3/3 • Đấu Thử] §fHP Phân Thân Thầy Kael: §e" + (int) Math.ceil(trainer.getHealth()) + "/75  "+s.goals()), true);
+                }
+            }
         }
     }
 
     static void onLivingDamagePre(LivingDamageEvent.Pre ev) {
         if(ev.getEntity().getTags().contains("sol_trainer")){
-            Entity src=ev.getSource().getEntity();
-            if(!owns(src,ev.getEntity())||sessions.get(src.getUUID()).stage!=3)ev.setNewDamage(0);
+            if(!(ev.getSource().getEntity() instanceof ServerPlayer owner)){ev.setNewDamage(0);return;}
+            Session match=sessions.get(owner.getUUID());
+            if(match==null||match.stage!=3||!ev.getEntity().getUUID().equals(match.trainerId)){ev.setNewDamage(0);return;}
+            if(match.opening>0 && ev.getNewDamage()>0){
+                match.counter=true;match.opening=0;match.pressure=0;
+            }else if(owner.tickCount-match.lastHit<24){
+                if(++match.pressure>=2 && match.retaliation==0){
+                    match.pressure=0;match.retaliation=14;ev.setNewDamage(0);
+                    owner.displayClientMessage(Component.literal("§eKael đỡ đòn • Chuẩn bị phản kích!"),true);
+                }
+            }else match.pressure=0;
+            match.lastHit=owner.tickCount;
+            if(!match.passed() && ev.getNewDamage()>=ev.getEntity().getHealth()-1){
+                ev.setNewDamage(0);
+                owner.displayClientMessage(Component.literal("§eĐỡ và né, rồi đánh lại trong 1,6 giây."),true);
+            }
             return;
         }
         if (!(ev.getEntity() instanceof ServerPlayer p)) return;
         Entity src = ev.getSource().getEntity();
         if (src == null || !src.getTags().contains("sol_trainer")) return;
         Session s = sessions.get(p.getUUID());
-        if (!owns(p,src)) {
+        if (s == null) {
             ev.setNewDamage(0.0f);
             return;
         }
@@ -759,8 +761,8 @@ final class TrainingGround {
             p.setHealth(p.getMaxHealth());
             if (src instanceof Zombie trainer) {
                 trainer.setHealth(75.0f);
-                s.cycle=0;
-                trainer.setAggressive(false);
+                s.guarded=s.dodged=s.counter=s.swung=false;s.opening=s.retaliation=s.pressure=0;
+                trainer.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.28);
                 Vec3 away = trainer.position().subtract(p.position());
                 if (away.lengthSqr() > 0.01) {
                     away = away.normalize().scale(4.0);
@@ -784,7 +786,7 @@ final class TrainingGround {
         if (ownerId == null) return;
         Session s = sessions.get(ownerId);
         if(s==null||!dead.getUUID().equals(s.trainerId))return;
-        if(s.stage!=3||!(ev.getSource().getEntity() instanceof ServerPlayer victor)||!victor.getUUID().equals(ownerId)){
+        if(!s.passed()||s.stage!=3||!(ev.getSource().getEntity() instanceof ServerPlayer victor)||!victor.getUUID().equals(ownerId)){
             ev.setCanceled(true);dead.setHealth(10);return;
         }
         sessions.remove(ownerId);

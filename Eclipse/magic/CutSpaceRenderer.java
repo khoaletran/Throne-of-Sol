@@ -340,7 +340,7 @@ public final class CutSpaceRenderer {
             float x1 = (float) (center.x + Math.cos(a1) * hitR);
             float z1 = (float) (center.z + Math.sin(a1) * hitR);
             float y0 = (float) center.y + 0.12f;
-            quad(ringVc, mat, x0, y0, z0, x1, y0, z1, x1, y0 + 1.25f, z1, x0, y0 + 1.25f, z0, 0, 0, 3.14f, 1.25f, 1f, 0.18f, 0.22f, 0.88f * alphaMul);
+            quad(ringVc, mat, x0, y0, z0, x1, y0, z1, x1, y0 + 1.25f, z1, x0, y0 + 1.25f, z0, 0, 0, 3.14f, 1.25f, 1f, 0.18f, 0.22f, 0.82f * alphaMul);
             // Inner floor band
             float ix0 = (float) (center.x + Math.cos(a0) * (hitR - 1.2f));
             float iz0 = (float) (center.z + Math.sin(a0) * (hitR - 1.2f));
@@ -349,13 +349,19 @@ public final class CutSpaceRenderer {
             quad(ringVc, mat, ix0, y0, iz0, ix1, y0, iz1, x1, y0, z1, x0, y0, z0, 0, 0, 3.14f, 1.2f, 0.9f, 0.08f, 0.12f, 0.65f * alphaMul);
         }
 
-        // 2. 16 glowing crimson ground fissure veins radiating across the floor
+        // 2. 16 crimson ground fissure veins — staggered rhythmic pulse so only 2–3 flash bright at a time
         for (int i = 0; i < 16; i++) {
             double ang = (Math.PI * 2.0 * i / 16.0) + Math.sin(i * 3.7) * 0.18;
             Vec3 dir = new Vec3(Math.cos(ang), 0, Math.sin(ang));
             Vec3 side = new Vec3(-dir.z, 0, dir.x);
             Vec3 pMid = center.add(dir.scale(hitR * 0.48)).add(0, 0.08, 0);
-            drawRibbon(buf, TEX_RED_CORE, mat, pMid, dir.scale(hitR * 0.46), side.scale(0.32), 0.72f * alphaMul, 1f, 0.22f, 0.18f);
+            float rawPulse = Math.max(0f, net.minecraft.util.Mth.sin(t * 0.42f - i * 0.85f));
+            float peak = rawPulse * rawPulse * rawPulse * rawPulse;
+            float vAlpha = (0.28f + 0.68f * peak) * alphaMul;
+            float vR = 0.65f + 0.35f * peak;
+            float vG = 0.08f + 0.72f * peak;
+            float vB = 0.10f + 0.70f * peak;
+            drawRibbon(buf, TEX_RED_CORE, mat, pMid, dir.scale(hitR * 0.46), side.scale(0.28 + 0.14 * peak), vAlpha, vR, vG, vB);
         }
 
         // 3. 2-layer counter-rotating crimson-black storm sky dome (never covers HUD)

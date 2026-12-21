@@ -351,10 +351,21 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             case "lang_hoa","su_hoa"->ring(o,3*rise,false);
             case "goi_linh"->model("hao_quang_hop_linh",end,.85,t,0);
             case "giu_chot"->{
+                float beatPhase=(t%6f)/6f;
+                float thrust=0.75f*unit(Math.sin(beatPhase*Math.PI));
+                // Dim trailing afterimage (background fists)
                 ps.pushPose();
-                ps.translate(o.x+f.x*1.2,o.y,o.z+f.z*1.2);
-                SolBlockModel.renderClip("linh_quyen_barrage",ps,buf,1.35f,yaw,pitch(v),0,alpha,LightTexture.FULL_BRIGHT,true,"loop",t);
+                ps.translate(o.x+f.x*0.75,o.y,o.z+f.z*0.75);
+                SolBlockModel.renderClip("linh_quyen_barrage",ps,buf,1.08f,yaw,pitch(v),0,alpha*0.32f,LightTexture.FULL_BRIGHT,true,"loop",Math.max(0f,t-3f));
                 ps.popPose();
+                // Bright active leading punch pair surging forward
+                ps.pushPose();
+                ps.translate(o.x+f.x*(1.35+thrust),o.y,o.z+f.z*(1.35+thrust));
+                SolBlockModel.renderClip("linh_quyen_barrage",ps,buf,1.42f,yaw,pitch(v),0,alpha,LightTexture.FULL_BRIGHT,true,"loop",t);
+                ps.popPose();
+                if(beatPhase>0.35f&&beatPhase<0.65f){
+                    ring(o.add(f.scale(2.1+thrust)),0.85+0.45*beatPhase,false);
+                }
             }
             case "truot_bang"->ring(o,1.5,false);
             case "luoi_to"->{

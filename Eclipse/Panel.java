@@ -39,15 +39,15 @@ public class Panel extends Screen {
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"+2 HP và Stamina, +5% XP, hồi Mana -5%", "+4 HP và Stamina, +8% XP, hồi Mana -5%", "+6 HP và Stamina, +10% XP, hồi Mana -5%, Ý Chí Quang Miện"},
-        {"-4 HP, chạy +8%, giảm rơi 25%, cúi để lướt", "-3 HP, chạy +14%, giảm rơi 50%", "-2 HP, chạy +18%, giảm rơi 65%, Thuận Phong"},
-        {"+1,6 cận chiến, +1 giáp, đỡ -10%, Mana -15%", "+2,8 cận chiến, +2 giáp, đỡ -18%, Mana -15%", "+4 cận chiến, +3 giáp, đỡ -25%, Bền Bỉ Phường Đúc"},
-        {"+2 giáp, kháng băng 30%, lửa +35%", "+3 giáp, kháng băng 45%, lửa +25%, 2 đòn làm chậm", "+4 giáp, kháng băng 60%, lửa +20%, Hàn Sương"},
-        {"+3 HP, +2 giáp, kháng đẩy 25%, chạy -8%", "+6 HP, +4 giáp, kháng đẩy 40%, chạy -7%", "+9 HP, +6 giáp, kháng đẩy 60%, chạy -6%, Bức Tường Bazan"},
-        {"+2 HP, bơi +40%, thở nước, lửa +20%", "+3 HP, bơi +70%, thở nước, lửa +20%", "+4 HP, bơi +100%, lửa +20%, Hồi Triều"},
-        {"-4 HP, Mana +15%, cung +1,2, Ma lực +4%", "-4 HP, Mana +22%, cung +2,4, Ma lực +7%", "-4 HP, Mana +30%, cung +3,6, Ma lực +10%, Mạch Rừng Cổ"},
-        {"-6 HP, hút máu 5%, kháng lửa 35%, nắng -2 giáp", "-6 HP, hút máu 8%, kháng lửa 55%, nắng -2 giáp", "-6 HP, hút máu 10%, kháng lửa 75%, Khát Máu Nhật Thực"},
-        {"+2 HP, đại kiếm +2, kháng lửa 15%, đói +20%", "+4 HP, đại kiếm +4, kháng lửa 30%, đói +20%", "+6 HP, đại kiếm +6, kháng lửa 45%, Huyết Mạch Cổ Long"}
+        {"+15% XP", "+2 HP, +1 Công, +8 Mana, +25% XP", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP, Ý Chí Quang Miện (<30% HP)"},
+        {"-4 HP, +8% Tốc, Rơi chậm (Chịu hất +15%)", "-3 HP, +14% Tốc, +1 Công, +10% Tốc đánh, Nhảy cao", "-2 HP, +18% Tốc, +2 Công, +18% Tốc đánh, +20% Công trên không, Thuận Phong (Né)"},
+        {"Scale 0.85, +2 Giáp, Đào nhanh Y<56 (Tầm -0.6, Chậm 5%)", "Scale 0.85, +4 Giáp, +1.5 Công, +25% Kháng hất", "Scale 0.85, +6 Giáp, +2.5 Công, +40% Kháng hất, +15% Xuyên giáp, Bền Bỉ (Đỡ/Parry)"},
+        {"+2 Giáp, Kháng lạnh (Sợ lửa +35%)", "+4 Giáp, +10 Mana, Đánh làm chậm I (Sợ lửa +25%)", "+5 Giáp, +2 Toughness, +18 Mana, Đánh làm chậm II, Giáp Hàn Sương (Sợ lửa +20%)"},
+        {"Scale 1.06, +3 Giáp, +2 HP, +35% Kháng hất (Chậm 10%)", "Scale 1.12, +5 Giáp, +5 HP, +55% Kháng hất (Chậm 8%)", "Scale 1.18, +7 Giáp, +8 HP, +2 Toughness, +75% Kháng hất, Bức Tường Bazan (Đòn >=6)"},
+        {"Bơi nhanh, +2 HP (Khô cạn chậm 5%, Sợ lửa +20%)", "Bơi cực nhanh, Thở nước, +4 HP, +1.5 Công khi ướt", "Bá chủ biển sâu, +6 HP, +1.5 Công (+2.5 ướt), Hồi Triều (<40% HP)"},
+        {"Scale 1.02, +18 Mana, +12% Cung/Phép (-4 HP, -10% Cận chiến)", "Scale 1.04, +35 Mana, +20% Cung/Phép, +5% Tốc (-3 HP)", "Scale 1.05, +55 Mana, +28% Cung/Phép, +8% Tốc, Hồi Mana x1.5, Mạch Rừng Cổ"},
+        {"Hút máu 6%, Kháng lửa 25% (-2 HP, Nắng -2 Giáp)", "Hút máu 10%, Kháng lửa 45%, +1 Công, Đêm +10% Công (Nắng -1.5 Giáp)", "Hút máu 13%, Kháng lửa 65%, +2 Công, Đêm +15% Công, Khát Máu Nhật Thực (<40% HP)"},
+        {"Scale 1.03, +2 HP, +1 Công, Long Nộ +10% (Nhanh đói, Sợ băng +20%)", "Scale 1.07, +5 HP, +2 Công, Kháng lửa 50%, Long Nộ +18%", "Scale 1.12, +8 HP, +3 Công, +2 Giáp, Miễn lửa, Long Nộ +25%, Huyết Mạch Cổ Long"}
     };
     static KeyMapping key;
     static boolean compact, cameraInit;
@@ -70,35 +70,7 @@ public class Panel extends Screen {
         bus.addListener((RegisterKeyMappingsEvent e) -> {
             key = new KeyMapping("Bảng nhân vật", 75, "Thái Dương");
             e.register(key);
-            e.register(EclipseHud.wheel);
         });
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event)->{
-            Screen parent=event.getScreen();
-            if(!(parent instanceof net.minecraft.client.gui.screens.options.OptionsScreen)
-                    ||!net.neoforged.fml.ModList.get().isLoaded("iris"))return;
-            for(int y=5;y+20<=parent.height;y+=22){
-                int x=parent.width-76;
-                boolean free=true;
-                for(var child:event.getListenersList()){
-                    if(child instanceof net.minecraft.client.gui.components.AbstractWidget w && w.visible
-                        && w.getRight()>x && w.getX()<x+70 && w.getBottom()>y && w.getY()<y+20){
-                        free=false;break;
-                    }
-                }
-                if(!free)continue;
-                event.addListener(Button.builder(Component.literal("Shader"),b->{
-                    try{
-                        var screen=Class.forName("net.irisshaders.iris.gui.screen.ShaderPackScreen");
-                        Minecraft.getInstance().setScreen((Screen)screen.getConstructor(Screen.class).newInstance(parent));
-                    }catch(ReflectiveOperationException ex){
-                        b.setMessage(Component.literal("Lỗi Iris"));
-                        System.err.println("Iris shader screen: "+ex);
-                    }
-                }).bounds(x,y,70,20).build());
-                break;
-            }
-        });
-        LocalWeather.install();
         RaceVisualLayer.register(bus);
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             EpicFightCompat.installClientScaleHook();
@@ -107,25 +79,15 @@ public class Panel extends Screen {
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,EclipseHud::beginBars);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,EclipseHud::endBars);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, EclipseHud::nativeBar);
-        NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Pre e)->EclipseHud.nativeNames.clear());
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->EclipseHud.encounters.clear());
         NeoForge.EVENT_BUS.addListener(NpcScreen::project);
     }
 
-    static String[] arrival;
-    static long arrivalTime;
     static void accept(String data) {
-        if(data.startsWith("@encounter|")){EclipseHud.track(data.split("[|]"));return;}
-        if(data.startsWith("@arrival|")){arrival=data.split("[|]");arrivalTime=net.minecraft.Util.getMillis();return;}
-        if(data.startsWith("@ritual|")){Minecraft.getInstance().setScreen(new Tablet(data.split("[|]")));return;}
         if (data.startsWith("!")) { Choice.receive(data); return; }
         if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
         if(data.startsWith("@form|")){
-            RaceForms.receive(forms, data);return;
+            var f=data.split("[|]"); forms.put(UUID.fromString(f[1]),new int[]{Integer.parseInt(f[2]),Integer.parseInt(f[3])});return;
         }
         if(data.startsWith("@team|")){team=data.split("[|]");if(Minecraft.getInstance().screen instanceof Panel h&&h.tab==4)h.rebuildWidgets();return;}
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
@@ -153,7 +115,6 @@ public class Panel extends Screen {
     }
 
     static void client(ClientTickEvent.Post e) {
-        EclipseHud.input(Minecraft.getInstance());
         var m = Minecraft.getInstance();
         if (m.player == null) { Choice.pending = false; Choice.selected = -1; state = null; NpcScreen.pin=null; forms.clear();team=new String[0]; cameraInit = false; return; }
         if (!cameraInit) { resolvePanelKey(m); cameraInit = true; m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
@@ -173,28 +134,6 @@ public class Panel extends Screen {
 
     static void hud(RenderGuiEvent.Post e) {
         var m = Minecraft.getInstance(); var p = m.player;
-        if(p!=null&&!m.options.hideGui&&m.screen==null&&!p.isSpectator())EclipseHud.boss(e.getGuiGraphics(),m);
-        if(p!=null&&!m.options.hideGui&&arrival!=null){
-            long dt=net.minecraft.Util.getMillis()-arrivalTime;
-            if(dt>=4000)arrival=null;
-            else {
-                var gui=e.getGuiGraphics();
-                int x=gui.guiWidth()/2,y=gui.guiHeight()/2-15;
-                int alpha=(int)(255*Math.min(1,Math.min(dt/500.,(4000-dt)/1000.)));
-                int gold=(alpha<<24)|0xf2c771;
-                if(alpha>4){
-                    int w=Math.min(x-6,207);
-                    gui.fill(x-w,y-32,x+w,y+32,((alpha*4/5)<<24)|0x140f16);
-                    for(int k:new int[]{-30,29})gui.fill(x-w+5,y+k,x+w-5,y+k+1,gold);
-                    gui.drawCenteredString(m.font,"◆  "+arrival[1]+"  ◆",x,y-23,gold);
-                    float scale=Math.min(2f,(2*w-12f)/Math.max(1,m.font.width(arrival[2])));
-                    gui.pose().pushPose();gui.pose().translate(x,y-9,0);gui.pose().scale(scale,scale,1);
-                    gui.drawCenteredString(m.font,arrival[2],0,0,(alpha<<24)|0xffedd0);
-                    gui.pose().popPose();
-                    gui.drawCenteredString(m.font,arrival[3],x,y+15,gold);
-                }
-            }
-        }
         if (p == null || state == null || state[1] == 0 || m.options.hideGui || p.isSpectator() || m.screen != null) return;
         var g = e.getGuiGraphics();
         EclipseHud.render(g, m, state[4], compact);
@@ -213,7 +152,7 @@ public class Panel extends Screen {
     static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội","Cài đặt"};
     boolean shaderOpen;
     Photon photon;
-    static final String[] labels={"Máu","Công","Sức bền","Mana","Ma lực"};
+    static final String[] labels={"Sinh lực","Sức mạnh","Sức bền","Trí lực","Ma lực"};
     static final int[] colors={0xff79cf83,0xffff9967,0xffb1c4d0,0xff69aaff,0xff66dada,0xffdc9aff};
     static final int[][] icons={{54,127,127,127,62,28,8},{3,7,14,92,56,52,64},{127,127,119,119,54,28,8},{8,8,28,62,62,62,28},{8,28,8,107,8,28,8},{8,12,45,103,119,62,28}};
     int r(){return state[1];}
@@ -257,7 +196,7 @@ public class Panel extends Screen {
                 btn(420,51+23*i,18,"−",draft[i]>0,()->edit(j,-1));
                 btn(442,51+23*i,18,"+",value(i)<limit(i)&&state[5]>used(),()->edit(j,1));
             }
-            btn(159,271,112,confirm?(state[0]>=2&&state[19]==0?"Hoàn miễn phí":"Dùng 1 mảnh tím"):"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
+            btn(159,271,112,confirm?"Dùng 1 mảnh tím":"Đặt lại điểm",state[20]==0&&Arrays.stream(Sol.slots).anyMatch(i->state[i]>0),()->{
                 if(confirm)send(epoch+",reset,0,0,0,0");confirm=!confirm;rebuildWidgets();
             });
             btn(321,271,52,"Hủy",confirm||used()>0,()->{confirm=false;Arrays.fill(draft,0);rebuildWidgets();});
@@ -296,7 +235,6 @@ public class Panel extends Screen {
         }else if(tab==5){
             if(shaderOpen)shaderButtons();
             else{
-                btn(160,262,140,"Nhật ký khám phá",true,()->send("journal"));
                 btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
                 String[] names={"Nhẹ","Tiêu chuẩn","Điện ảnh"};
                 String[] keys={"low","standard","cinematic"};
@@ -380,8 +318,8 @@ public class Panel extends Screen {
             right(g,413,y+3,(draft[i]>0?base+" → ":"")+value(i)+"/"+limit(i),draft[i]>0?JADE:GOLD);
             bar(g,185,y+14,228,base/(double)limit(i),value(i)/(double)limit(i),colors[i]);
         }
-        label(g,162,170,"Hồi Stamina   +"+(15+.5*value(2))+"%",JADE);
-        right(g,460,170,"Sức bền   +"+(.5*value(2))+" Stamina",GOLD);
+        label(g,162,170,"Hồi thể lực   +"+(15+2*value(2))+"%",JADE);
+        right(g,460,170,"Sức bền   +"+value(2)+" thể lực",GOLD);
         line(g,193,"THUỘC TÍNH CHIẾN ĐẤU");
         double[] actual={p.getAttributeValue(Attributes.ATTACK_DAMAGE),p.getAttributeValue(Attributes.ATTACK_SPEED),
             SolMagicClientState.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
@@ -397,7 +335,7 @@ public class Panel extends Screen {
             right(g,x+145,y,val,delta[i]>0?JADE:PALE);
         }
         int room=0;for(int i=0;i<draft.length;i++)room+=limit(i)-value(i);
-        String help=confirm?(state[0]>=2&&state[19]==0?"Miễn phí lần đầu sau Kael":"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím"):state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn 60 điểm mỗi nhánh": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
+        String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
         label(g,161,259,help,confirm?GOLD:MUTED);
     }
     record Cost(int essence,boolean upgrade,boolean catalyst,boolean stage,boolean safe,int need){
@@ -683,80 +621,5 @@ public class Panel extends Screen {
     public boolean isPauseScreen(){return false;}
     public boolean keyPressed(int k,int scan,int mods){
         if(key.matches(k,scan)){onClose();return true;}return super.keyPressed(k,scan,mods);
-    }
-
-    static class Tablet extends Screen {
-        final String[] lines;
-        final int done,total;
-        final int[] delays={0,1800,3600,6000};
-        int hint,left,top,w;
-        long age;
-        Tablet(String[] a){
-            super(Component.literal(a[1]));lines=a;age=Long.parseLong(a[4]);
-            var counts=a[3].split("[/ ]");
-            done=Integer.parseInt(counts[0]);total=Integer.parseInt(counts[1]);
-        }
-        public boolean isPauseScreen(){return false;}
-        public void tick(){age++;}
-        void action(int x,int len,String label,boolean primary,Runnable click){
-            addRenderableWidget(new Button(x,top+166,len,20,Component.literal(label),b->click.run(),msg->msg.get()){
-                protected void renderWidget(GuiGraphics g,int mx,int my,float delta){
-                    int y=getY(),u=getX();
-                    boolean hot=isHoveredOrFocused();
-                    int rim=hot?GOLD:primary?JADE:LINE;
-                    cut(g,u,y,len,20,rim);
-                    cut(g,u+1,y+1,len-2,18,hot?0xff533820:primary?0xff163b34:0xff2a221f);
-                    if(primary)gem(g,u+12,y+10,rim);
-                    g.drawCenteredString(font,getMessage(),u+len/2,y+6,hot?GOLD:primary?JADE:PALE);
-                }
-            });
-        }
-        protected void init(){
-            w=Math.min(340,width-16);left=(width-w)/2;
-            top=Math.min(height-204,Math.max(36,(height-198)/2));
-            int half=(w-40)/2;
-            action(left+16,half,"Gợi ý",true,()->hint=(hint+1)%4);
-            action(left+24+half,half,"Đóng bia",false,this::onClose);
-        }
-        public void render(GuiGraphics g,int mx,int my,float t){
-            int x=left,y=top,r=x+w,a=x+16,b=r-16;
-            g.fill(0,0,width,height,0xb508080e);
-            cut(g,x-2,y-2,w+4,202,INK);
-            cut(g,x,y,w,198,LINE);
-            cut(g,x+1,y+1,w-2,196,0xff211b1a);
-            g.fillGradient(x+4,y+4,r-4,y+194,0xff2b2221,0xff121117);
-            for(int u:new int[]{x+3,r-4})for(int v:new int[]{y+3,y+194}){
-                gem(g,u,v,GOLD);gem(g,u+(u<x+w/2?7:-7),v,0xff4b9378);
-            }
-            // Solar seal and chapter heading.
-            int cx=a+13,cy=y+23;
-            EclipseHud.disc(g,cx,cy,13,LINE);EclipseHud.disc(g,cx,cy,12,INK);
-            EclipseHud.disc(g,cx,cy,7,GOLD);EclipseHud.disc(g,cx+2,cy-2,6,0xff192c29);
-            gem(g,cx+4,cy-3,JADE);
-            for(int d:new int[]{-1,1}){gem(g,cx+13*d,cy,GOLD);gem(g,cx,cy+13*d,GOLD);}
-            g.drawString(font,"NHẬT KÝ KHÁM PHÁ",a+36,y+10,MUTED);
-            g.pose().pushPose();g.pose().translate(a+36,y+24,0);
-            float scale=Math.min(1.25f,(b-a-36f)/Math.max(1,font.width(title)));
-            g.pose().scale(scale,scale,1);g.drawString(font,title,0,0,GOLD);g.pose().popPose();
-            g.fill(a,y+44,b,y+45,LINE);gem(g,x+w/2,y+44,GOLD);
-            g.drawWordWrap(font,Component.literal(lines[2]),a,y+53,b-a,PALE);
-            g.drawString(font,"Phong ấn đã phá",a,y+86,JADE);
-            String count=done+" / "+total;
-            g.drawString(font,count,b-font.width(count),y+86,JADE);
-            for(int j=0;j<total;j++){
-                int u=a+(b-a+4)*j/total,len=a+(b-a+4)*(j+1)/total-u-4;
-                cut(g,u,y+99,len,7,j<done?JADE:LINE);
-                cut(g,u+1,y+100,len-2,5,j<done?0xff318f73:INK);
-                gem(g,u+len/2,y+102,j<done?PALE:LINE);
-            }
-            cut(g,a,y+114,b-a,44,0xff594330);cut(g,a+1,y+115,b-a-2,42,0xff17151a);
-            long wait=delays[hint]-age;
-            String head=hint==0?"Cách kích hoạt":"Gợi ý  "+hint+" / 3";
-            String msg=hint==0?"Chạm bệ để gọi quân canh. Hạ hết chúng rồi chạm lại để kích hoạt.":wait>0?"Mở sau "+((wait+19)/20)+" giây.":lines[4+hint];
-            g.drawString(font,head,a+10,y+120,GOLD);
-            for(int j=1;j<=3;j++)gem(g,b-36+8*j,y+124,j==hint?GOLD:age>=delays[j]?JADE:LINE);
-            g.drawWordWrap(font,Component.literal(msg),a+10,y+134,b-a-20,PALE);
-            super.render(g,mx,my,t);
-        }
     }
 }

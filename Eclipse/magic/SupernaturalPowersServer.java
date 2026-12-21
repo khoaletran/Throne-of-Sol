@@ -559,18 +559,17 @@ public final class SupernaturalPowersServer {
                     }
                 }
                 case "sol_to_tuyen" -> {
-                    if(c.slot==4&&t==16){
-                        TempTerrainManager.crater(p,v,3.5,2,160,TempTerrainManager.CraterStyle.SCORCHED);
+                    if(c.slot==4&&(t==12||t==16||t==20||t==24||t==28)){
+                        if(t==12){
+                            TempTerrainManager.crater(p,v,3.5,2,160,TempTerrainManager.CraterStyle.SCORCHED);
+                            l.playSound(null,v.x,v.y,v.z,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.1f,0.9f);
+                        }else{
+                            l.playSound(null,v.x,v.y,v.z,SoundEvents.TRIDENT_HIT,SoundSource.PLAYERS,0.8f,1.3f);
+                        }
                         for(var mob:l.getEntitiesOfClass(LivingEntity.class,new AABB(v,v).inflate(c.radius),e->validTarget(p,e))){
                             float mul=consumeSilkMark(mob,l.getGameTime());
-                            if(c.damage.pulse(p,mob,4,0.6f*mul))SolMagicNet.hit(p,mob);
+                            if(c.damage.pulse(p,mob,4,0.20f*mul))SolMagicNet.hit(p,mob);
                             mob.igniteForSeconds(3);
-                        }
-                        l.playSound(null,v.x,v.y,v.z,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.1f,0.9f);
-                    }
-                    if(c.slot==4&&t==24){
-                        for(var mob:l.getEntitiesOfClass(LivingEntity.class,new AABB(v,v).inflate(c.radius),e->validTarget(p,e))){
-                            if(c.damage.pulse(p,mob,4,0.4f))SolMagicNet.hit(p,mob);
                         }
                     }
                     if(c.slot==5){

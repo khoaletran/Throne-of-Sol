@@ -364,32 +364,7 @@ public final class CutSpaceRenderer {
             drawRibbon(buf, TEX_RED_CORE, mat, pMid, dir.scale(hitR * 0.46), side.scale(0.28 + 0.14 * peak), vAlpha, vR, vG, vB);
         }
 
-        // 3. 2-layer counter-rotating crimson-black storm sky dome (never covers HUD)
-        VertexConsumer skyVc = buf.getBuffer(RenderType.entityTranslucent(TEX_CLOUD_NOISE));
-        int skySegs = 28;
-        float domeY = (float) center.y + 18.0f;
-        float skyAlpha = (SolMagicClient.reducedFlash ? 0.22f : 0.42f) * alphaMul;
-        double rot1 = t * 0.012;
-        double rot2 = -t * 0.018;
-        for (int i = 0; i < skySegs; i++) {
-            double a0 = (Math.PI * 2.0 * i) / skySegs + rot1;
-            double a1 = (Math.PI * 2.0 * (i + 1)) / skySegs + rot1;
-            float x0 = (float) (center.x + Math.cos(a0) * visR);
-            float z0 = (float) (center.z + Math.sin(a0) * visR);
-            float x1 = (float) (center.x + Math.cos(a1) * visR);
-            float z1 = (float) (center.z + Math.sin(a1) * visR);
-            quad(skyVc, mat, (float) center.x, domeY + 6f, (float) center.z, x0, domeY, z0, x1, domeY, z1, (float) center.x, domeY + 6f, (float) center.z, 0, 0, visR, 7.6f, 0.52f, 0.05f, 0.08f, skyAlpha);
-
-            double b0 = (Math.PI * 2.0 * i) / skySegs + rot2;
-            double b1 = (Math.PI * 2.0 * (i + 1)) / skySegs + rot2;
-            float bx0 = (float) (center.x + Math.cos(b0) * (visR * 0.92f));
-            float bz0 = (float) (center.z + Math.sin(b0) * (visR * 0.92f));
-            float bx1 = (float) (center.x + Math.cos(b1) * (visR * 0.92f));
-            float bz1 = (float) (center.z + Math.sin(b1) * (visR * 0.92f));
-            quad(skyVc, mat, (float) center.x, domeY + 3f, (float) center.z, bx0, domeY - 2f, bz0, bx1, domeY - 2f, bz1, (float) center.x, domeY + 3f, (float) center.z, 0, 0, visR, 7f, 0.78f, 0.14f, 0.10f, skyAlpha * 0.55f);
-        }
-
-        // 4. Continuous overlapping long (8-18 block) 3D volumetric criss-crossing slashes + star flares (no cage!)
+        // 3. Continuous overlapping long (8-18 block) 3D volumetric criss-crossing slashes + star flares (no cage, no sky dome!)
         if (t < 4f) return;
         float ramp = Math.min(1f, (t - 4f) / 24f);
         long phase = (long) (t / 7f);

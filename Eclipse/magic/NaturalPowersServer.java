@@ -300,8 +300,8 @@ public final class NaturalPowersServer {
                 Vec3 t = aimPoint(p, 24);
                 float r = (float) (20.0 * SolPlayerMagic.reach(p));
                 lvl.playSound(null, t.x, t.y, t.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.7f, 0.75f);
-                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_hoa", 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 70));
-                broadcast(p, lvl, "sol_hoa", id, 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 8+12*ChargeSystem.progress, 70);
+                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_hoa", 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 110));
+                broadcast(p, lvl, "sol_hoa", id, 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 8+12*ChargeSystem.progress, 110);
             }
         }
     }
@@ -654,11 +654,15 @@ public final class NaturalPowersServer {
             }
             if(c.powerId.equals("sol_gio")&&c.age%3==0)pull(p,c.target,c.radius,.34,.25);
             switch (c.powerId) {
-                case "sol_hoa" -> { // Nhật Viêm impact at tick 56
-                    if(c.age==56)TempTerrainManager.crater(p,c.target,c.tier==3?8:6.5,c.tier==3?4:3,200,TempTerrainManager.CraterStyle.SCORCHED);
-                    if (c.age == 56||c.age==67) {
-                        hitSphere(c,p, c.level, c.target, c.age==56?c.radius*.55:c.radius, c.age==56?.6f:.4f, null, 6);
+                case "sol_hoa" -> { // Nhật Viêm impact at tick 56 + 4 burn pulses
+                    if(c.age==56){
+                        TempTerrainManager.crater(p,c.target,c.tier==3?8:6.5,c.tier==3?4:3,200,TempTerrainManager.CraterStyle.SCORCHED);
+                        hitSphere(c,p, c.level, c.target, c.radius*.65, .50f, null, 6);
                         c.level.playSound(null, c.target.x, c.target.y, c.target.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4f, 0.48f);
+                    }else if(c.age==68||c.age==80||c.age==92||c.age==104){
+                        hitSphere(c,p, c.level, c.target, c.radius, .125f, null, 4);
+                        if(c.age==68||c.age==92)
+                            c.level.playSound(null, c.target.x, c.target.y, c.target.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.9f, 0.72f);
                     }
                 }
                 case "sol_loi" -> { // Thiên Lôi 5 staggered columns
@@ -732,12 +736,12 @@ public final class NaturalPowersServer {
                         }
                     }
                 }
-                case "sol_bang" -> { // Đêm Trắng 9s shatter + frostburn + ice skate speed
+                case "sol_bang" -> { // Đêm Trắng 9s shatter + 6 frost-storm pulses + ice skate speed
                     if (c.age == 18) {
-                        hitSphere(c,p, c.level, c.target, c.radius, 0.7f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2), 0);
+                        hitSphere(c,p, c.level, c.target, c.radius, 0.34f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2), 0);
                         c.level.playSound(null, c.target.x, c.target.y, c.target.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.3f, 0.7f);
-                    } else if (c.age > 18 && c.age % 30 == 0) {
-                        hitSphere(c, p, c.level, c.target, c.radius, 0.06f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), 0);
+                    } else if (c.age > 18 && c.age % 15 == 3 && c.age <= 108) {
+                        hitSphere(c, p, c.level, c.target, c.radius, 0.11f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 2), 0);
                     }
                     if (c.age % 20 == 0 && p.position().distanceToSqr(c.target) <= c.radius * c.radius) {
                         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 35, 1, true, false));

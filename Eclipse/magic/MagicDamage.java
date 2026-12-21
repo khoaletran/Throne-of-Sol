@@ -41,6 +41,7 @@ final class MagicDamage {
     }
     static boolean hit(ServerPlayer p, LivingEntity e, float amount, int slot) {
         float base = baseDamage(p, slot);
+        e.invulnerableTime = 0;
         return e.hurt(p.damageSources().indirectMagic(p, p), cap(e, amount, slot, base));
     }
     static float baseDamage(ServerPlayer p, int slot) {

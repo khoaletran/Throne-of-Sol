@@ -383,7 +383,7 @@ public final class SolMagicNet {
         reg.playToServer(Wing.ID,Wing.CODEC,(msg,ctx)->BeastPowersServer.wing((ServerPlayer)ctx.player(),msg.mode()));
         reg.playToClient(Motion.ID,Motion.CODEC,(msg,ctx)->{
             if(msg.slot()>0&&BeastPowersServer.POWER_IDS.contains(msg.power())) BeastModel.action(msg);
-            if(msg.slot()<=4) SpellMotion.accept(msg);
+            SpellMotion.accept(msg);
         });
         reg.playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
         reg.playToClient(MagicFailPayload.ID, MagicFailPayload.CODEC, (msg, ctx) -> SolMagicClientState.onFail(msg.message()));

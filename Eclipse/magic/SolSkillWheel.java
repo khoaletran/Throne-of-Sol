@@ -103,7 +103,7 @@ public final class SolSkillWheel {
             int req = sol.magic.SolMagicClient.display(power,idx).unlockLevel();
             if (req == 0 || lv >= req) {
                 if (idx != cur) {
-                    PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(idx));
+                    SolMagicClientState.selectSlot(idx);
                     m.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4f, 0.45f));
                 }
                 return;
@@ -185,7 +185,7 @@ public final class SolSkillWheel {
                     var sk = sol.magic.SolMagicClient.display(power,i);
                     boolean unlocked = sk.unlockLevel() == 0 || SolMagicClientState.mastery >= sk.unlockLevel();
                     if (unlocked && i != SolMagicClientState.activeSlot()) {
-                        PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(i));
+                        SolMagicClientState.selectSlot(i);
                         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.35f, 0.5f));
                     }
                 }

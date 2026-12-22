@@ -1,0 +1,202 @@
+{
+  "moc_to_ba_nganh": {
+    "skill": "sol_keo_chi",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 3,
+      "loop": 6,
+      "latch": 3,
+      "hold": 8,
+      "impact": 4
+    }
+  },
+  "luoi_bang_got": {
+    "skill": "sol_truot_bang",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 4,
+      "loop": 8,
+      "impact": 4
+    }
+  },
+  "nep_bong_lan": {
+    "skill": "sol_lan_bong",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 5,
+      "loop": 16,
+      "impact": 5
+    }
+  },
+  "hat_lua_phi_tien": {
+    "skill": "sol_hoa_dan",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 2,
+      "loop": 6,
+      "impact": 3
+    }
+  },
+  "vay_dien_thiem_bo": {
+    "skill": "sol_thiem_bo",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 2,
+      "loop": 4,
+      "impact": 3
+    }
+  },
+  "nut_phan_loi": {
+    "skill": "sol_lien_loi",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 2,
+      "loop": 4,
+      "impact": 2
+    }
+  },
+  "mieng_hut_bong": {
+    "skill": "sol_bong_moi",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 5,
+      "loop": 16,
+      "impact": 5
+    }
+  },
+  "kiem_mua_quang": {
+    "skill": "sol_man_quang",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 3,
+      "loop": 6,
+      "impact": 3
+    }
+  },
+  "canh_be_luong": {
+    "skill": "sol_doi_luong",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 3,
+      "loop": 8,
+      "impact": 4
+    }
+  },
+  "dem_gio_phong_bo": {
+    "skill": "sol_phong_bo",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 4,
+      "loop": 10,
+      "impact": 4
+    }
+  },
+  "choi_gai_cam_dat": {
+    "skill": "sol_hat_gai",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 5,
+      "loop": 14,
+      "impact": 5
+    }
+  },
+  "phien_da_doi_chan": {
+    "skill": "sol_doi_chan",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 2,
+      "loop": 4,
+      "impact": 4
+    }
+  },
+  "gong_dao_trong": {
+    "skill": "sol_dao_trong",
+    "renderer": "GravityRenderer",
+    "ticks": {
+      "spawn": 4,
+      "loop": 12,
+      "impact": 4
+    }
+  },
+  "neo_dong_ho_cat": {
+    "skill": "sol_quay_ve",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 5,
+      "loop": 20,
+      "impact": 6
+    }
+  },
+  "neo_tam_diem": {
+    "skill": "sol_tam_diem_lien_tram",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 3,
+      "loop": 8,
+      "impact": 3
+    }
+  },
+  "manh_guong_gia_the": {
+    "skill": "sol_gia_the",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 3,
+      "loop": 6,
+      "impact": 4
+    }
+  },
+  "ong_phong_to": {
+    "skill": "sol_luoi_to",
+    "renderer": "ChargeFx",
+    "ticks": {
+      "spawn": 2,
+      "loop": 4,
+      "impact": 3
+    }
+  },
+  "tru_lenh_linh_tran": {
+    "skill": "sol_che_chu",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 5,
+      "loop": 16,
+      "impact": 5
+    }
+  },
+  "de_chan_nemea": {
+    "skill": "sol_ap_dao",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 2,
+      "loop": 5,
+      "impact": 5
+    }
+  },
+  "long_nang_roc": {
+    "skill": "sol_don_gio",
+    "renderer": "MagicScene",
+    "ticks": {
+      "spawn": 4,
+      "loop": 8,
+      "impact": 5
+    }
+  },
+  "van_xa_ap": {
+    "skill": "sol_thoat_ap",
+    "renderer": "V3PowersRenderer",
+    "ticks": {
+      "spawn": 2,
+      "loop": 6,
+      "impact": 4
+    }
+  },
+  "bao_kiem_tram_tam": {
+    "skill": "sol_kiem_do",
+    "renderer": "V3PowersRenderer",
+    "ticks": {
+      "spawn": 4,
+      "loop": 10,
+      "impact": 3
+    }
+  }
+}

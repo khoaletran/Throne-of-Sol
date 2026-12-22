@@ -51,7 +51,12 @@ Kael vào thế lấy đà 20 tick trước đòn đánh. Người chơi canh b�
 
 ## Điều kiện Epic Fight và triệu hồi V3
 
-Ritual.java kiểm tra isEpicFightMode ở phía server. Đòn tấn công sinh vật và sát thương có nguồn người chơi hoặc chủ sở hữu truy được bị hủy khi tắt chế độ chiến đấu. Nhắc phím theo keybind mỗi 40 tick. Sát thương môi trường không có chủ cần kiểm thử riêng.
+- **Modpack Throne of Sol** yêu cầu bật chế độ Chiến đấu Epic Fight (mặc định nhấn R) để gây sát thương. Thử cùng đòn khi tắt và bật chế độ, kể cả trường hợp tắt trước khi đạn chạm mục tiêu.
+- **Mod SOL đơn lẻ** cho phép gây sát thương bình thường mà không cần nhấn R hay cài Epic Fight. Không áp điều kiện này vào mã chiến đấu dùng chung. Khi kiểm thử bản đơn lẻ, xác nhận mục tiêu mất máu ngay cả khi chưa nhấn R.
+
+Ở cả hai bản, kiểm tra máu thực tế của mục tiêu. Hình ảnh, âm thanh và hồi chiêu chưa đủ để xác nhận sát thương.
+
+Trong modpack, bộ xử lý của Ritual.java kiểm tra isEpicFightMode ở phía server. Đòn tấn công sinh vật và sát thương có nguồn người chơi hoặc chủ sở hữu truy được bị hủy khi tắt chế độ chiến đấu. Nhắc phím theo keybind mỗi 40 tick. Sát thương môi trường không có chủ cần kiểm thử riêng.
 
 Sau khi giải đố, chạm trụ và đứng trong 7 khối suốt 100 tick. Boss xuất hiện, không gây sát thương trực tiếp trong 40 tick đầu. Người có mặt trong 64 khối cùng dimension xem banner. Danh sách xét công chốt khi boss xuất hiện, chỉ nhận Survival hoặc Adventure đúng bước và đúng trạng thái ấn. Tính công theo sát thương gây ra, chịu đòn, đỡ, parry hoặc cấp Regeneration có nguồn cho đồng đội đã tham chiến. Lưu quyền nhận bằng UUID trên scoreboard, phát khi còn đúng bước và sống lại. Người đến muộn không được nhận thưởng chiến dịch. Vật phẩm rơi tự nhiên và thành tựu ngoài mod vẫn theo quy tắc riêng.
 
@@ -126,3 +131,54 @@ Máy chủ chặn đánh trực tiếp và sát thương có thể truy về ng�
 ## Coop hành tinh
 
 Gear kiểm tra loại item, tag và khả năng NeoForge ở hurtAndBreak. Chặn độ bền cho vũ khí chuyên chiến đấu, giáp, khiên. Cúp, xẻng, cuốc, kéo và dụng cụ vẫn hao bình thường. Rìu chỉ được miễn khi thực hiện hurtEnemy hoặc postHurtEnemy. Timber vẫn gọi đường dùng công cụ. Những mod tự ghi Damage ngoài đường chuẩn cần thử riêng.
+
+## SOL Magic · Âm thanh và hiệu ứng thi triển
+
+- Chạy từ gốc dự án, dùng Python với numpy và imageio-ffmpeg. `python Eclipse/magic/score107.py` tạo 107 OGG mono 48 kHz theo slug trong nhóm awakeningPool, MP3 và mốc thời gian trong SOL-107. Giữ nguyên 20 chiêu dự phòng. `synthesize.py` quản lý lớp âm theo bộ và bỏ qua âm chính của chiêu đang mở.
+- Máy chủ xác nhận thi triển qua Motion. SpellMotion dùng ô 1–5, bỏ qua chỉ số hoạt ảnh ngoài danh sách chiêu của thú. Hạt tại nguồn phân theo hướng lướt, cung chém, vòng quanh thân, quạt hoặc trục ngắm. Không lấy vị trí hạt làm vùng trúng.
+- Liên Hoàn Linh Quyền và Đạn Tơ Liên Thanh dùng gói NaturalVfx theo nhịp 4 tick. Đạn Tơ dùng ô 3. Giữ một lớp âm trúng theo người tung trong cùng tick. Khe Gãy phát vòng âm khi kéo, dừng khi hủy, thả, hết phiên hoặc đổi thế giới. Vệt kéo dùng cùng tầm lấy điểm 20 khối với máy chủ.
+- Tâm Bạo dùng hai biên tại 18 và 36 khối theo V3BodyNuclearSwordServer. Dấu đất tồn tại trong 12 tick nén và 6 tick chờ. Âm nổ gắn với gói wave pha 2. Các thông số này thay cho dự kiến R20 trong tài liệu mỹ thuật cũ.
+- Bốn PNG của Bò Sữa dùng tại Linh Trận, Linh Quyền, Tâm Bạo và Khe Gãy. Model Blockbench giữ nguyên. Các biến thể Đại Hình tiếp tục dùng ID âm của chiêu gốc.
+- Chạy `python -X utf8 Eclipse/magic/verify_magic.py --sound-log SOL-107/live.log --sound-log SOL-107/retry.log` để kiểm JAR trong pack và dist099, đối chiếu hai log PlaySoundEvent đã thu. Log chỉ chứng minh client yêu cầu phát âm. Khi thay đổi mã cần thu lại log mới để kiểm tra lúc chạy.
+
+### Model D1 của Bò Sữa
+
+- Gói nguồn BO-SUA-SOL-MODELS-D1.zip có thể đặt trong thư mục nguồn khi chạy pack_v2_assets.py. Ba JSON đã bake nằm trong Eclipse/resources/assets/solrpg/solmodels. Atlas và mask 128×128 nằm trong textures/solmagic/models.
+- Xé Mồi dùng ham_nanh_fenrir. Vuốt Nặng dùng vuot_su_tu_nemea và một vệt vàng phụ khi bật Standard hoặc cao hơn. MagicScene lấy hướng và tầm từ gói chiêu. Vồ Sườn giữ vệt vuốt băng.
+- Chụp & Đập dùng ban_tay_cu_the. Máy chủ gửi catch lúc mở tay, grip khi bắt đạn, throw khi trả, slam khi Cự Hóa đập mục tiêu và cancel khi hủy. Grip kéo dài tối đa 40 tick, gồm grab rồi hold. V3PowersRenderer loại tư thế cũ theo người tung. Hoạt ảnh chỉ thể hiện hành động, không quyết định sát thương.
+- Khi kiểm thử, so lần chụp hụt với lần bắt được đạn, kiểm tra ném lại trước 40 tick, sau đó dùng Cự Hóa và thử đập quái. Thử Xé Mồi và Vuốt Nặng ở góc sau và góc nghiêng. Không dùng riêng hồi chiêu để kết luận model đã hiển thị.
+
+### Model M04–M25 của Bò Sữa
+
+- Dùng BO-SUA-SOL-M04-M25-FULL.zip với pack_v2_assets.py. Bảng Eclipse/magic/models_m04_m25.json ghi chiêu, lớp vẽ và số tick của từng đoạn hoạt ảnh. Chạy verify_magic.py để kiểm tra JAR sau khi đóng gói.
+- Kéo Chỉ gắn móc theo mục tiêu khi bắt trúng. Quay Về giữ neo tối đa 200 tick và ẩn dư ảnh khi camera ở sát trục cơ thể. Đón Gió đặt lông vũ lệch hai bên. Kiểm tra cả lúc giữ, thả và hủy chiêu. Khi thử Kiếm Đồ, để trống tay chính.
+- Kiểm tra từng model trong bộ nhớ đệm sau khi tung chiêu và đối chiếu ảnh ở nhiều thời điểm. Chỉ thấy tên trong bộ nhớ đệm chưa đủ để kết luận hiệu ứng rõ ở mọi góc nhìn.
+- Hiệu ứng không xử lý sát thương. Yêu cầu bật chế độ chiến đấu bằng R chỉ áp dụng cho modpack. Mod đơn lẻ không yêu cầu R.
+
+### Cắt Không Gian
+
+- Vết Rạch dùng DRAG. Giữ phím thi triển để khóa A, kéo tâm ngắm đến B rồi thả. Máy chủ lấy vật thể sống hoặc mặt khối gần nhất trong 18 khối. Nếu B hướng vào không khí thì dùng khoảng cách từ mắt tới A. Đường dài 0,2–18 khối, dung sai 0,35 khối. Chém ngay một lần trên đoạn, không phóng đạn. Đổi chiêu, mở menu hoặc giữ đủ 120 tick sẽ hủy. Đầu mút khuất hoặc đường quá ngắn không tốn Mana. Đòn hợp lệ rạch đất đá trên đoạn trong 8 giây và dừng ở khối không thể phá.
+- Phân Tuyến và Khe Gãy dùng CHARGE, phóng ngang theo yaw. Chữ X chỉ trúng một lần. Khe Gãy tụ 30 tick, hình rộng 42 khối, vùng trúng rộng 25 khối.
+- Thiên La Trảm giữ ID sol_luoi_ran để tương thích biểu tượng, âm thanh và save. Các nút bạc nối thành lưới. Mỗi nút chớp theo fireTick, sau đó lưới siết lại. Giữ giới hạn hai lần trúng mỗi mục tiêu. Lưới phụ và lúc siết không gây thêm sát thương.
+- Đoạn Giới mở bằng bốn vết đỏ, phủ sắc đỏ trong bán kính 28 khối. Mỗi vệt kéo dài 10 tick và lệch pha. Giảm chớp giới hạn 20 thay vì 42 vết. Vùng đứng yên tối đa 180 tick, bấm lại hoặc rời vùng để hủy.
+
+### Hiệu ứng Cắt Không Gian khi giữ và thả
+- Bỏ các lưỡi chém phụ quanh bàn tay khi giữ chiêu 2–5. Vết Rạch có tia lóe chạy từ A đến B sau khi thả. Phân Tuyến mở nét bạc sau nét đỏ. Thiên La Trảm báo từng nút bằng ánh đỏ.
+- Khe Gãy dùng một mặt cắt trắng bạc ghép từ các đoạn liền nhau, mép tối thu nhọn hai đầu, vệt khí và vụn đá rơi sau khi mặt cắt đi qua. Hình ảnh không đặt hoặc phá khối. Giữ nguyên vùng sát thương và thời gian di chuyển.
+
+### Cự Thể và thời gian giữ phím
+
+- Giữ C liên tục. Máy chủ tự tung đúng một lần khi đủ thời gian. Thả sớm, đổi ô, mở menu hoặc bị ngắt tụ thì hủy. Chỉ trừ Mana và xử lý hồi chiêu khi triển khai thành công. Thu nhỏ và ném trả đạn đã bắt vẫn bấm ngay.
+- Thời gian cơ bản lần lượt là 16, 12, 24, 32 và 36 tick cho Cự Hóa, Chụp & Đập, Xung Phong Thiết Giáp, Bá Quốc và Đại Hình. Cự Hóa nhân 1,30 và Đại Hình nhân 1,65, làm tròn tới tick gần nhất. Kích hoạt đủ thời gian dùng hệ số sát thương tụ 1,0. Cự Hóa và Đại Hình vẫn tiêu hao 3 và 9 Mana mỗi giây sau khi biến hình.
+- Xung Phong ở ô 3 mở lối theo hộp va chạm thực, giữ nền dưới chân. Bá Quốc ở ô 4 mở lối theo kích thước dạng hiện tại, bán kính tối đa 2,8 khối. Đại Hình vẫn đổi các ô giữa thành Xả Hơi Đốt, Cự Dậm Địa Chấn và Bá Quốc Tối Thượng. Cả ba cần giữ đủ thời gian.
+
+### Tâm ngắm và vị trí kỹ năng
+
+- Hỏa Đạn, Hỏa Cầu và Hạt Gai phóng theo tia nhìn từ mắt, tầm lần lượt là 14, 24 và 13 khối. Máy chủ lấy giao điểm đầu tiên với hộp va chạm của mục tiêu hợp lệ hoặc khối chắn. Khi ngắm vào trời, đạn đi hết tầm.
+- Nhật Viêm tụ trên đầu, cao 14 đến 18 khối, đường kính tăng từ 8 lên 20 khối. Thả chiêu để phóng từ vị trí tụ tới điểm ngắm trong tầm 24 khối.
+- Dấu Giờ và Đoạt Tuổi dùng một lần bấm, tạo một vùng cố định ngay tại điểm ngắm trong tầm 16 và 24 khối. Dấu Giờ giữ vùng 30 tick. Đoạt Tuổi áp dụng ngay.
+- Dấu Neo lưu vị trí chân trong 240 tick. Bấm lại trong cùng chiều để về điểm an toàn đã đánh dấu. Hồi chiêu bắt đầu khi trở về hoặc hết hạn. Chỉ Quay Về của Thời Gian mới khôi phục máu.
+- Tia Sớm và Xuyên Quang đi theo đường ngắm, dừng ở vật cản. Tách Quang tạo lăng kính trong tầm 16 khối, tách tia tới 2, 3 hoặc 4 mục tiêu nhìn thấy trong bán kính 6 khối tùy mức tụ, thêm một khi có gương. Mỗi mục tiêu trúng một lần. Màn Quang đánh từ trên xuống. Hội Tụ khóa nền dưới điểm ngắm khi thả chiêu, tầm ngắm 48 khối. Khi ngắm ngang hoặc lên trời mà không trúng mục tiêu, dò nền cách 24 khối về phía trước. Cột sáng giáng thẳng từ độ cao 24 khối trong 6 tick. Trong bán kính 4,5 khối, sáu nhịp cách nhau 6 tick gây sát thương lên địch và xóa độc, yếu, chậm cho đồng minh.
+- Thập Lục Thần Giáo hiển thị 2 hoặc 3 model tùy chất lượng, giữ 5 nhịp sát thương. Thiên La chỉ gây sát thương khi hộp va chạm cắt thành hoặc mái vòm tơ đang co. Đứng hẳn bên trong không mất máu theo nhịp hoặc khi lồng biến mất.
+- Hồi Lưu, Triều Đảo, Mắt Xoáy, Kéo Tâm và các vùng đặt trên địa hình dùng `NaturalPowersServer.groundPoint`. Khi ngắm vào tường, máy chủ dò thẳng xuống phía ngoài mặt tường. Khi ngắm trượt, máy chủ dò theo hướng ngang tối đa 12 khối trong tầm chiêu rồi dò xuống. Nhật Thực và các vùng lấy người tung chiêu làm tâm dò ngay dưới chân. Dùng độ cao mặt va chạm hoặc mặt chất lỏng, kể cả bậc nửa khối. Nếu không tìm được nền thì hủy đặt vùng. Tâm sát thương và hiệu ứng lấy cùng tọa độ.
+- Các đòn định hướng Hỏa, Lôi, Thủy, Băng, Gió, Ánh Sáng, Thạch và tia Hạt Nhân lấy trục nhìn từ mắt. Lưới Tơ kiểm tra giao điểm trên đường ngắm để tránh kéo lệch sang quái đứng bên cạnh. Chiêu lướt và vùng đặt dưới đất giữ cách xác định hướng riêng.

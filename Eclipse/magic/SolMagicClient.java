@@ -39,6 +39,7 @@ public final class SolMagicClient {
             BeastModel.tick(mc);
             if (mc.player == null) {
                 ChargeFx.reset();
+                CutSpaceRenderer.reset();
                 SolMagicClientState.reset();
                 NaturalPowersRenderer.reset();
                 GravityRenderer.reset();
@@ -48,6 +49,7 @@ public final class SolMagicClient {
                 SolVfxEngine.reset();
                 return;
             }
+            if(!mc.isPaused())SolSkillWheel.clientTick();
             ChargeFx.input(mc,castKey);
             if(mc.isPaused())return;
             SolMagicClientState.clientTick();
@@ -58,7 +60,6 @@ public final class SolMagicClient {
             FateRerollClientFx.clientTick();
             V3PowersRenderer.clientTick();
             SolVfxEngine.clientTick();
-            SolSkillWheel.clientTick();
         });
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent ev) -> {
             if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
@@ -76,10 +77,20 @@ public final class SolMagicClient {
                 SolVfxEngine.render(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
             }
         });
+        // Draw the world tint before all GUI layers, including third-party overlays.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Pre ev) -> {
+            var g=ev.getGuiGraphics();
+            float pt=ev.getPartialTick().getGameTimeDeltaPartialTick(false);
+            CutSpaceRenderer.tint(g,pt);
+            g.pose().pushPose();
+            g.pose().translate(0,0,-150);
+            SpellMotion.screen(g,pt);
+            g.pose().popPose();
+            g.flush();
+        });
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Post ev) -> {
             if (ev.getName().equals(VanillaGuiLayers.HOTBAR)) {
                 float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
-                SpellMotion.screen(ev.getGuiGraphics(),pt);
                 ChargeFx.hud(ev.getGuiGraphics());
                 AwakenClientFx.renderHud(ev.getGuiGraphics(), pt);
                 FateRerollClientFx.renderHud(ev.getGuiGraphics(), pt);

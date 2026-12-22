@@ -17,7 +17,7 @@ import org.joml.Quaternionf;
  * Shader-independent 3D volumetric renderer for all 9 Natural Powers (Batch 1).
  */
 public final class NaturalPowersRenderer {
-    private static final Set<String> ATTACHED=Set.of("mang_nuoc","vo_go","bam_dat","hop_linh");
+
     private static final int FULL_BRIGHT = LightTexture.FULL_BRIGHT;
 
     static final class ActiveFx {
@@ -27,6 +27,7 @@ public final class NaturalPowersRenderer {
         final String shape;
         int age = 0;
         final long seed;
+        SolMagicRegistry.Placement placement=SolMagicRegistry.Placement.CUSTOM;
         float yaw; int life;
         ActiveFx(SolMagicRegistry.PowerSpec power,long seed) {
             this.seed=seed;
@@ -44,7 +45,12 @@ public final class NaturalPowersRenderer {
             life=Math.max(d.durationTicks(),d.skillIndex()==5?104:d.skillIndex()==4?40:22);
             var ps = SolMagicRegistry.power(d.powerId());
             this.school=ps.slug();
+            placement=ps.skills().get(d.skillIndex()-1).placement();
             this.shape = ps.skills().get(d.skillIndex()-1).slug();
+            if(shape.equals("hoi_tu"))life=d.durationTicks();
+            if(shape.equals("giu_chot")||shape.equals("luoi_to"))life=4;
+            if(shape.equals("hat_gai"))life=d.durationTicks()+18;
+            if(placement==SolMagicRegistry.Placement.ANCHOR||placement==SolMagicRegistry.Placement.BEAM||shape.equals("dau_gio")||shape.equals("tre_nhip")||shape.equals("keo_chi")||shape.equals("dan_cheo")||shape.equals("tam_diem_lien_tram"))life=d.durationTicks();
             if(shape.equals("dem_trang"))life=180;
             if(shape.equals("thien_la"))life=240;
             if(shape.equals("nhip_kep")||shape.equals("rung_thuc")||shape.equals("nhat_thuc"))life=160;
@@ -67,7 +73,12 @@ public final class NaturalPowersRenderer {
             ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.d.powerId().equals(msg.powerId())&&x.d.skillIndex()==msg.skillIndex());
             return;
         }
-        MagicAudio.play(msg.powerId(),msg.skillIndex(),msg.ox(),msg.oy(),msg.oz());
+        String skill=power.skills().get(msg.skillIndex()-1).slug();
+        if(skill.equals("giu_chot")||skill.equals("luoi_to")){
+            ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.shape.equals(skill));
+            MagicAudio.play(msg.powerId(),msg.skillIndex(),msg.ox(),msg.oy(),msg.oz());
+        }
+        if(skill.equals("che_chu")||skill.equals("dau_neo")||skill.equals("quay_ve")||skill.equals("keo_chi"))ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.shape.equals(skill));
         ACTIVE.add(new ActiveFx(msg));
     }
 
@@ -77,13 +88,32 @@ public final class NaturalPowersRenderer {
         ACTIVE.removeIf(fx -> {
             var d=fx.d;
             int age=++fx.age;
+            if(fx.shape.equals("keo_chi") && d.durationTicks()==80){
+                var level=Minecraft.getInstance().level;
+                if(level==null || level.getEntity(d.castId())==null || level.getEntity(d.caster())==null)return true;
+            }
+            if(fx.placement==SolMagicRegistry.Placement.ANCHOR && d.durationTicks()>16)return age>fx.life;
+            if(fx.shape.equals("hoi_tu")){
+                Vec3 center=new Vec3(d.tx(),d.ty(),d.tz());
+                int pulse=age-NaturalPowersServer.LIGHT_DROP;
+                if(pulse==0){
+                    SolVfxEngine.shakeNear(center,1.35f,8,28);
+                    SolVfxEngine.spawnImpactFlash(center,2.6f,0xffdd84);
+                }
+                if(pulse>=0&&pulse<36&&pulse%6==0)SolVfxEngine.spawnSchoolParticles(d.powerId(),center,4.5,9,true);
+                return age>fx.life;
+            }
+            if(fx.placement==SolMagicRegistry.Placement.BEAM && d.powerId().equals("sol_anh_sang")){
+                if(age==2)SolVfxEngine.spawnSchoolParticles(d.powerId(),new Vec3(d.tx(),d.ty(),d.tz()),.45,3,false);
+                return age>fx.life;
+            }
             if(age<=d.durationTicks()||fx.shape.equals("song_rut")&&age<=90)SolLayers.tick(fx.shape,new Vec3(d.ox(),d.oy(),d.oz()),new Vec3(d.tx(),d.ty(),d.tz()),new Vec3(d.fx(),0,d.fz()),age,d.durationTicks());
             int impact=switch(fx.shape){
                 case "song_rut" -> 72;
                 case "nhat_viem" -> 56;
                 case "dem_trang" -> 18;
                 case "bang_toai" -> 28;
-                case "loi_giang","dien_cham","tia_som","hoi_tu","xuyen_quang" -> 2;
+                case "loi_giang","dien_cham","tia_som","xuyen_quang" -> 2;
                 case "hoa_dan","hoa_cau" -> d.durationTicks();
                 case "hat_gai","muc_dem","manh_suong","thach_quyen","xa_to","doi_chan","tru_bazan","ap_dao","bo_xuong" -> d.durationTicks()*2/3;
                 default -> -1;
@@ -98,8 +128,8 @@ public final class NaturalPowersRenderer {
             var hit=new Vec3(d.tx(),d.ty(),d.tz());
             var orig=new Vec3(d.ox(),d.oy(),d.oz());
             if(age==1){
-                String cue=switch(fx.shape){case "thien_loi"->"thunder_barrage";case "song_rut"->"tsunami_roar";case "dem_trang"->"ice_shatter_domain";default->"release_"+fx.school;};
-                MagicAudio.cue(cue,orig,1);
+                String cue=switch(fx.shape){case "thien_loi"->"thunder_barrage";case "song_rut"->"tsunami_roar";case "dem_trang"->"ice_shatter_domain";default->null;};
+                if(cue!=null)MagicAudio.cue(cue,orig,1);
                 SolVfxEngine.spawnSchoolParticles(d.powerId(),orig,1.2,d.skillIndex()==5?18:8,true);
                 if(Set.of("hoa_bo","thiem_bo","lan_bong","nhay_buoc","vo_suon","ap_dao","don_gio","truot_bang","phong_bo","keo_chi").contains(fx.shape)){
                     SolVfxEngine.spawnDashTrail(d.powerId(),orig,hit);
@@ -107,7 +137,11 @@ public final class NaturalPowersRenderer {
             }
             if(age<=d.durationTicks()&&age%2==0){
                 double u=Math.min(1.0,age/(double)Math.max(1,d.durationTicks()));
-                Vec3 samplePos=orig.lerp(hit,u);
+                Vec3 samplePos=switch(fx.placement){
+                    case GROUND, SPACE, CAGE, ANCHOR -> hit;
+                    case BODY -> orig;
+                    default -> SolLayers.firePoint(fx.shape,orig,hit,age,u);
+                };
                 SolVfxEngine.spawnSchoolParticles(d.powerId(),samplePos,d.skillIndex()==5?Math.min(8.0,d.rHit()*0.5):1.5,d.skillIndex()==5?6:3,false);
             }
             if(age==impact){
@@ -156,7 +190,15 @@ public final class NaturalPowersRenderer {
             if(u>=1 || Math.min(o.distanceToSqr(cam),tgt.distanceToSqr(cam))>128*128) continue;
             if(mc.level.getEntity(d.caster()) instanceof net.minecraft.client.player.AbstractClientPlayer caster){
                 if(caster.isInvisibleTo(mc.player))continue;
-                if(ATTACHED.contains(fx.shape)){
+                if(fx.shape.equals("lan_bong"))tgt=caster.getPosition(partialTick);
+                if(fx.shape.equals("don_gio"))o=caster.getPosition(partialTick);
+                if(fx.shape.equals("keo_chi")&&d.durationTicks()==80){
+                    var target=mc.level.getEntity(d.castId());
+                    if(target==null||!target.isAlive()||target.isInvisibleTo(mc.player))continue;
+                    o=caster.getEyePosition(partialTick).add(0,-.23,0);
+                    tgt=target.getPosition(partialTick).add(0,target.getBbHeight()*.5,0);
+                }
+                if(fx.placement==SolMagicRegistry.Placement.BODY){
                     o=tgt=caster.getPosition(partialTick).add(0,fx.shape.equals("bam_dat")?.05:1,0);
                 }
             }

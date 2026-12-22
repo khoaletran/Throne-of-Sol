@@ -73,7 +73,7 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 OverlayTexture.NO_OVERLAY,
                 pose -> getParentModel().head.translateAndRotate(pose),
                 pose -> getParentModel().body.translateAndRotate(pose),
-                AnimState.from(player, partialTick, limbSwing, limbSwingAmount, ageInTicks)
+                previewRace != 0 ? AnimState.STATIC : AnimState.from(player, partialTick, limbSwing, limbSwingAmount, ageInTicks)
         );
     }
 

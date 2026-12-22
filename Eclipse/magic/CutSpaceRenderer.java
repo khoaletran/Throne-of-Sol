@@ -16,22 +16,21 @@ import org.joml.Quaternionf;
 /**
  * High-impact 3D volumetric V8 renderer for Cắt Không Gian (shader-independent).
  * Uses crossed 3D blade planes, opaque dark cores, bright rim halos, 4-point star flares,
- * spatial fracture shards, 2-layer crimson storm sky dome, and 16 ground fissure veins.
+ * spatial fracture shards, crimson domain tint, and 16 ground fissure veins.
  */
 public final class CutSpaceRenderer {
-    private static final ResourceLocation TEX_WHITE_CORE = SolVfxEngine.RIBBON_SLASH_WHITE;
-    private static final ResourceLocation TEX_RED_CORE = SolVfxEngine.RIBBON_SLASH_RED;
+    private static final ResourceLocation TEX_WHITE_CORE = ResourceLocation.parse("solrpg:textures/solmagic/sharp/white_lip_black_core.png");
+    private static final ResourceLocation TEX_RED_CORE = ResourceLocation.parse("solrpg:textures/solmagic/sharp/red_lip_black_core.png");
     private static final ResourceLocation TEX_WORLD_WHITE = ResourceLocation.parse("solrpg:textures/solmagic/sharp/world_white_core.png");
     private static final ResourceLocation TEX_SPEED_FADE = ResourceLocation.parse("solrpg:textures/solmagic/sharp/white_speed_fade.png");
-    private static final ResourceLocation TEX_DARK_WAKE = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_DOMAIN_RING = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_GROUND_MARK = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_CLOUD_NOISE = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_COLD_SPARK = ResourceLocation.withDefaultNamespace("textures/particle/glow.png");
-    private static final ResourceLocation TEX_RED_SPARK = ResourceLocation.withDefaultNamespace("textures/particle/glow.png");
-    private static final ResourceLocation TEX_STONE_ATLAS = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_DUST_ATLAS = SolLayers.texture("cat_khong_gian",true);
-    private static final ResourceLocation TEX_FAINT_SPARK = ResourceLocation.withDefaultNamespace("textures/particle/glow.png");
+    private static final ResourceLocation TEX_DARK_WAKE = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/dark_wake.png");
+    private static final ResourceLocation TEX_DOMAIN_RING = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/domain_boundary.png");
+    private static final ResourceLocation TEX_GROUND_MARK = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/ground_drop_mark.png");
+    private static final ResourceLocation TEX_COLD_SPARK = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/impact_cold_spark_atlas.png");
+    private static final ResourceLocation TEX_RED_SPARK = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/impact_red_spark_atlas.png");
+    private static final ResourceLocation TEX_STONE_ATLAS = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/impact_stone_atlas.png");
+    private static final ResourceLocation TEX_DUST_ATLAS = ResourceLocation.parse("solrpg:textures/solmagic/cut_v8/cut_dust_atlas.png");
+    private static final ResourceLocation TEX_FAINT_SPARK = TEX_WORLD_WHITE;
 
     private static final int FULL_BRIGHT = LightTexture.FULL_BRIGHT;
     private static final double PARTICLE_CULL_DIST_SQ = 56.0 * 56.0;
@@ -40,7 +39,6 @@ public final class CutSpaceRenderer {
 
     private static final class ActiveFx {
         final SolMagicNet.CutVfxPayload data;
-        final NaturalPowersRenderer.ActiveFx atlas;
         final List<DropFx> drops = new ArrayList<>();
         int age = 0;
         boolean stopping = false;
@@ -48,7 +46,6 @@ public final class CutSpaceRenderer {
 
         ActiveFx(SolMagicNet.CutVfxPayload data) {
             this.data = data;
-            atlas=new NaturalPowersRenderer.ActiveFx(SolMagicRegistry.power("sol_cat_khong_gian"),data.seed());
             if (data.skillIndex() == 4 && data.extraData() != null && !data.extraData().isEmpty()) {
                 for (String part : data.extraData().split(";")) {
                     String[] tok = part.split(",");
@@ -84,12 +81,15 @@ public final class CutSpaceRenderer {
         }
     }
 
+    private record Contact(Vec3 point, int born, float angle) {}
+    private static final List<Contact> contacts = new ArrayList<>();
+    private static int clock;
     private static final List<ActiveFx> ACTIVE_FX = new ArrayList<>();
     private static final List<SpriteParticle> PARTICLES = new ArrayList<>();
     private static final Random RNG = new Random();
 
     public static void addCast(SolMagicNet.CutVfxPayload msg) {
-        MagicAudio.play("sol_cat_khong_gian",msg.skillIndex(),msg.ox(),msg.oy(),msg.oz());
+
         ACTIVE_FX.add(new ActiveFx(msg));
     }
 
@@ -104,6 +104,10 @@ public final class CutSpaceRenderer {
         if (mc.player == null) return;
         if (mc.player.distanceToSqr(msg.x(), msg.y(), msg.z()) > PARTICLE_CULL_DIST_SQ) return;
 
+        if(msg.kind()==SolMagicNet.CutHitFxPayload.KIND_COLD_SPARK){
+            if(contacts.size()>=32)contacts.remove(0);
+            contacts.add(new Contact(new Vec3(msg.x(),msg.y(),msg.z()),clock,RNG.nextFloat()*3));
+        }
         int count = (msg.kind() == SolMagicNet.CutHitFxPayload.KIND_STONE_DUST) ? 14 : 10;
         for (int i = 0; i < count; i++) {
             double sp = 0.10 + RNG.nextDouble() * 0.22;
@@ -121,8 +125,10 @@ public final class CutSpaceRenderer {
         }
     }
 
-    static void reset(){ACTIVE_FX.clear();PARTICLES.clear();}
+    static void reset(){contacts.clear();ACTIVE_FX.clear();PARTICLES.clear();}
     public static void clientTick() {
+        clock++;
+        contacts.removeIf(c->clock-c.born>=7);
         Iterator<ActiveFx> it = ACTIVE_FX.iterator();
         while (it.hasNext()) {
             ActiveFx fx = it.next();
@@ -131,7 +137,10 @@ public final class CutSpaceRenderer {
                 var d = fx.data;
                 Vec3 c = new Vec3(d.ox(), d.oy(), d.oz());
                 if (d.skillIndex() == 5) SolVfxEngine.spawnSchoolParticles("sol_cat_khong_gian", c, Math.min(12.0, d.visualWidth() * 0.5), 6, false);
-                else SolVfxEngine.spawnSchoolParticles("sol_cat_khong_gian", c.add(d.fx() * fx.age * 0.8, 0, d.fz() * fx.age * 0.8), 1.4, 3, false);
+                else if (d.skillIndex() >= 2 && d.skillIndex() <= 3 && fx.age <= d.durationTicks()) {
+                    double travel = d.range() * fx.age / d.durationTicks();
+                    SolVfxEngine.spawnSchoolParticles("sol_cat_khong_gian", c.add(d.fx()*travel, 0, d.fz()*travel), 1.4, 3, false);
+                }
             }
             if (fx.stopping) {
                 fx.stopFade++;
@@ -152,7 +161,7 @@ public final class CutSpaceRenderer {
     }
 
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
-        if (ACTIVE_FX.isEmpty() && PARTICLES.isEmpty()) return;
+        if (ACTIVE_FX.isEmpty() && PARTICLES.isEmpty() && contacts.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
@@ -166,18 +175,6 @@ public final class CutSpaceRenderer {
             float t = fx.age + partialTick;
             float stopMul = fx.stopping ? Math.max(0f, 1f - (fx.stopFade + partialTick) / 14f) : 1f;
             if (stopMul <= 0.01f) continue;
-            if(!fx.stopping){
-                var d=fx.data;
-                Vec3 dir=new Vec3(d.fx(),d.fy(),d.fz()), c=new Vec3(d.ox(),d.oy(),d.oz());
-                if(dir.lengthSqr()>1e-6) dir=dir.normalize();
-                Vec3 rVec=new Vec3(d.rx(),d.ry(),d.rz());
-                if(rVec.lengthSqr()>1e-6) rVec=rVec.normalize();
-                if(d.skillIndex()<=3) c=c.add(dir.scale(d.range()*Math.min(1,t/Math.max(1,d.durationTicks()))));
-                var scene=new MagicScene(ps,buffers,MagicScene.unit((d.durationTicks()+12-t)/12)*flashScale,t,d.durationTicks()+12);
-                if(d.skillIndex()==2)scene.model("luoi_cat_cong_3d",c,1,MagicScene.yaw(dir),MagicScene.pitch(dir));
-                if(d.skillIndex()==3)scene.model("tuong_rach_doc_3d",c,1,MagicScene.yaw(dir),MagicScene.pitch(dir));
-                if(d.skillIndex()==1)scene.slash("cut_white",c,rVec,d.visualWidth()*.5,25);
-            }
             switch (fx.data.skillIndex()) {
                 case 1 -> renderSkill1(buffers, ps, camRot, mat, fx.data, t, stopMul * flashScale);
                 case 2 -> renderSkill2(buffers, ps, camRot, mat, fx.data, t, stopMul * flashScale);
@@ -187,34 +184,72 @@ public final class CutSpaceRenderer {
             }
         }
 
+        for(Contact hit:contacts){
+            float age=clock-hit.born+partialTick;
+            ps.pushPose();
+            ps.translate(hit.point.x,hit.point.y,hit.point.z);
+            ps.mulPose(camRot);
+            for(int i=0;i<3;i++){
+                float life=(age-i)/5;
+                if(life<0||life>1)continue;
+                double angle=hit.angle+i*1.17;
+                Vec3 axis=new Vec3(Math.cos(angle),Math.sin(angle),0);
+                Vec3 across=new Vec3(-axis.y,axis.x,0);
+                drawRibbon(buffers,i==1?TEX_RED_CORE:TEX_WORLD_WHITE,ps.last().pose(),
+                    across.scale((i-1)*.22).add(0,0,.38),axis.scale(.48+life*.55),across.scale(.10*(1-life)),
+                    flashScale*(1-life),1,1,1);
+            }
+            ps.popPose();
+        }
         renderParticles(buffers, ps, camRot);
         buffers.endBatch();
         ps.popPose();
     }
 
+    static void guide(MultiBufferSource buf, PoseStack ps, Vec3 cam, Vec3 a, Vec3 b) {
+        Vec3 delta=b.subtract(a), mid=a.lerp(b,.5);
+        Vec3 side=delta.cross(cam.subtract(mid)).normalize();
+        var rot=Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
+        float size=(float)Math.max(.12,cam.distanceTo(mid)*.025);
+        drawStarGlint(buf,ps,rot,a,size,1,1,.42f,.45f);
+        if(delta.lengthSqr()<.04)return;
+        drawRibbon(buf,TEX_WORLD_WHITE,ps.last().pose(),mid,delta.scale(.5),side.scale(size*.16),.96f,1,1,1);
+        drawStarGlint(buf,ps,rot,b,size,1,1,1,1);
+    }
+
+    static void tint(net.minecraft.client.gui.GuiGraphics g,float pt){
+        var player=Minecraft.getInstance().player;
+        if(player==null)return;
+        float amount=0;
+        for(var fx:ACTIVE_FX){
+            var d=fx.data;
+            if(d.skillIndex()!=5)continue;
+            double dist=Math.hypot(player.getX()-d.ox(),player.getZ()-d.oz());
+            float edge=(float)Math.clamp((d.range()-dist)/3,0,1);
+            float fade=fx.stopping?1-(fx.stopFade+pt)/14:Math.min(1,(fx.age+pt)/7);
+            amount=Math.max(amount,edge*fade);
+        }
+        if(amount<=0)return;
+        g.pose().pushPose();
+        g.pose().translate(0,0,-100);
+        int a=(int)(amount*(SolMagicClient.reducedFlash?52:138));
+        g.fillGradient(0,0,g.guiWidth(),g.guiHeight(),(a<<24)|0x420008,((a/5)<<24)|0x7a0010);
+        g.pose().popPose();
+    }
+
     private static void renderSkill1(MultiBufferSource buf, PoseStack ps, Quaternionf camRot, Matrix4f mat,
                                      SolMagicNet.CutVfxPayload d, float t, float alphaMul) {
-        float dur = d.durationTicks();
-        if (t > dur + 10f) return;
-        float progress = Math.min(1f, t / dur);
-        float alpha = (t <= dur ? 1f : Math.max(0f, 1f - (t - dur) / 10f)) * alphaMul;
-
-        Vec3 fwd = new Vec3(d.fx(), d.fy(), d.fz());
-        if (fwd.lengthSqr() > 1e-6) fwd = fwd.normalize();
-        Vec3 right = new Vec3(d.rx(), d.ry(), d.rz());
-        if (right.lengthSqr() > 1e-6) right = right.normalize();
-        Vec3 up = right.cross(fwd);
-        if (up.lengthSqr() > 1e-6) up = up.normalize(); else up = new Vec3(0, 1, 0);
-        Vec3 center = new Vec3(d.ox(), d.oy(), d.oz()).add(fwd.scale(progress * d.range()));
-
-        // Bold 3D crossed-plane horizontal silver-white black-core blade
-        float halfLen = 2.7f;
-        drawVolumetricSlash(buf, TEX_WHITE_CORE, mat, center, right.scale(halfLen), up.scale(0.34), fwd.scale(0.45), alpha, 1f, 1f, 1f);
-        // Trailing vacuum speed fade & dark wake
-        drawRibbon(buf, TEX_SPEED_FADE, mat, center.subtract(fwd.scale(0.65)), right.scale(halfLen * 0.92), fwd.scale(0.75), alpha * 0.72f, 0.92f, 0.96f, 1f);
-        drawRibbon(buf, TEX_DARK_WAKE, mat, center.subtract(fwd.scale(1.1)), right.scale(halfLen * 0.88), up.scale(0.22), alpha * 0.55f, 1f, 1f, 1f);
-        // Crisp 4-point center flash star
-        drawStarGlint(buf, ps, camRot, center, 1.15f, alpha * 0.9f, 0.9f, 0.96f, 1f);
+        float fade=Math.max(0,1-t/d.durationTicks());
+        if(fade<=0)return;
+        Vec3 mid=new Vec3(d.ox(),d.oy(),d.oz()), axis=new Vec3(d.rx(),d.ry(),d.rz()).normalize();
+        Vec3 normal=axis.cross(Math.abs(axis.y)>.95?new Vec3(1,0,0):new Vec3(0,1,0)).normalize();
+        Vec3 side=axis.cross(normal);
+        Vec3 length=axis.scale(d.visualWidth()*.5);
+        double w=.055+Math.min(.45,d.visualWidth()*.12)*fade;
+        float sweep=Math.min(1,t/2);
+        drawStarGlint(buf,ps,camRot,mid.add(length.scale(sweep*2-1)),.84f*fade,fade*alphaMul,1,1,1);
+        drawVolumetricSlash(buf,TEX_WHITE_CORE,mat,mid,length,side.scale(w),normal.scale(w),fade*alphaMul,1,1,1);
+        drawStarGlint(buf,ps,camRot,mid.add(length),.65f*fade,fade*alphaMul,1,.24f,.31f);
     }
 
     private static void renderSkill2(MultiBufferSource buf, PoseStack ps, Quaternionf camRot, Matrix4f mat,
@@ -234,24 +269,24 @@ public final class CutSpaceRenderer {
 
         double ang = Math.toRadians(28.0);
         float cs = (float) Math.cos(ang), sn = (float) Math.sin(ang);
-        float halfLen = 5.4f;
+        float halfLen = d.visualWidth() * 0.5f / cs;
 
         Vec3 axisA = right.scale(cs).add(up.scale(sn));
         Vec3 perpA = right.scale(-sn).add(up.scale(cs));
         Vec3 axisB = right.scale(cs).add(up.scale(-sn));
         Vec3 perpB = right.scale(sn).add(up.scale(cs));
 
-        // Crimson trailing wind curtain behind blade A
-        drawRibbon(buf, TEX_SPEED_FADE, mat, center.subtract(fwd.scale(0.75)), axisA.scale(halfLen * 0.95), perpA.scale(1.15), alpha * 0.42f, 1f, 0.16f, 0.16f);
         // Red-lipped black-core 3D volumetric blade
         drawVolumetricSlash(buf, TEX_RED_CORE, mat, center, axisA.scale(halfLen), perpA.scale(0.42), fwd.scale(0.55), alpha, 1f, 0.28f, 0.28f);
 
+        // Crimson trailing wind curtain behind blade A
+        drawRibbon(buf, TEX_SPEED_FADE, mat, center.subtract(fwd.scale(0.75)), axisA.scale(halfLen * 0.95), perpA.scale(.85), alpha * 0.21f, 1f, 0.16f, 0.16f);
         // Silver-white 3D volumetric blade (1-tick visual stagger, identical horizontal trajectory)
-        float alphaB = (t >= 0.8f ? alpha : alpha * (t / 0.8f));
+        float alphaB = alpha * Math.clamp((t-.6f)/1.4f,0,1);
         drawVolumetricSlash(buf, TEX_WHITE_CORE, mat, center.add(fwd.scale(0.12)), axisB.scale(halfLen * 0.96), perpB.scale(0.36), fwd.scale(0.5), alphaB, 0.95f, 0.97f, 1f);
 
         // White-hot 4-point intersection star flare!
-        drawStarGlint(buf, ps, camRot, center.add(fwd.scale(0.15)), 2.2f, alpha, 1f, 0.85f, 0.85f);
+        drawStarGlint(buf, ps, camRot, center.subtract(fwd.scale(0.15)), 2.2f, alpha * Math.max(0, 1-t/5), 1f, 0.85f, 0.85f);
         // Subtle dark ground scar directly underneath
         drawRibbon(buf, TEX_DARK_WAKE, mat, new Vec3(center.x, d.oy() - 1.05, center.z), right.scale(3.6), fwd.scale(0.55), alpha * 0.45f, 0.8f, 0.1f, 0.1f);
     }
@@ -271,56 +306,117 @@ public final class CutSpaceRenderer {
         if (up.lengthSqr() > 1e-6) up = up.normalize(); else up = new Vec3(0, 1, 0);
         Vec3 center = new Vec3(d.ox(), d.oy(), d.oz()).add(fwd.scale(progress * d.range()));
 
-        // Massive 44-block wide 3D horizontal white-silver dimensional tear
-        float halfW = Math.max(22.0f, d.visualWidth() * 0.52f);
-        drawVolumetricSlash(buf, TEX_WORLD_WHITE, mat, center, right.scale(halfW), up.scale(0.72), fwd.scale(1.1), alpha, 0.95f, 0.98f, 1f);
-        // Billowing white air-compression fog/mist curtain behind the tear
-        drawRibbon(buf, TEX_SPEED_FADE, mat, center.subtract(fwd.scale(1.1)), right.scale(halfW * 0.98), up.scale(2.1), alpha * 0.42f, 0.92f, 0.96f, 1f);
-        drawRibbon(buf, TEX_SPEED_FADE, mat, center.subtract(fwd.scale(1.8)), right.scale(halfW * 0.94), fwd.scale(2.6), alpha * 0.48f, 1f, 1f, 1f);
-        drawRibbon(buf, TEX_DARK_WAKE, mat, center.subtract(fwd.scale(2.4)), right.scale(halfW * 0.90), up.scale(0.42), alpha * 0.52f, 1f, 1f, 1f);
-
-        // 28 hovering/streaking mini black-and-white spatial fracture shards (matches reference!)
-        Random rng = new Random(d.seed() + 99L);
-        int shards = SolMagicClient.reducedFlash ? 14 : 28;
-        for (int i = 0; i < shards; i++) {
-            double offR = (rng.nextDouble() - 0.5) * (halfW * 1.65);
-            double offY = (rng.nextDouble() - 0.5) * 4.8;
-            double offF = (rng.nextDouble() - 0.5) * 5.2;
-            Vec3 sp = center.add(right.scale(offR)).add(up.scale(offY)).add(fwd.scale(offF));
-            float len = 0.8f + rng.nextFloat() * 2.2f;
-            float tilt = (rng.nextFloat() - 0.5f) * 0.28f;
-            Vec3 dir = right.scale(len).add(up.scale(len * tilt));
-            drawRibbon(buf, TEX_WHITE_CORE, mat, sp, dir, up.scale(0.11 + rng.nextFloat() * 0.08), alpha * 0.92f, 1f, 1f, 1f);
+        // A single bright fissure. A shallow bow gives the moving edge depth from the side.
+        double span=d.visualWidth()*.5;
+        float envelope=Math.min(1,Math.max(0,(dur+5-t)/5));
+        float light=alphaMul*envelope;
+        float burst=Math.max(0,1-t/5);
+        double thickness=(.105+.16*burst)*envelope;
+        Vec3 vertical=new Vec3(0,1,0);
+        if(light>.01f){
+            VertexConsumer vc=buf.getBuffer(RenderType.entityTranslucentEmissive(TEX_WORLD_WHITE));
+            int segments=SolMagicClient.reducedFlash?32:64;
+            Vec3 prev=null;
+            double prevW=0;
+            for(int i=0;i<=segments;i++){
+                double x=2.0*i/segments-1, taper=1-x*x;
+                double wave=Math.sin(i*4.7+d.seed()%97+t*.18)*.025;
+                Vec3 edge=center.add(right.scale(x*span)).add(0,wave*taper,0)
+                    .subtract(fwd.scale(Math.min(progress*d.range(),1.6)*x*x));
+                double width=thickness*taper*(1+.18*Math.sin(i*7.5));
+                if(prev!=null){
+                    // Contiguous strips avoid repeated, stretched sprite tips along the cut.
+                    strip(vc,mat,prev,edge,vertical,prevW,width,-1,1,1,1,1,light);
+                    for(int sign:new int[]{-1,1}){
+                        strip(vc,mat,prev,edge,vertical,prevW,width,sign,sign*1.42,.70f,.86f,1,light);
+                        strip(vc,mat,prev,edge,vertical,prevW,width,sign*1.42,sign*1.95,.021f,.016f,.048f,light);
+                        strip(vc,mat,prev,edge,vertical,prevW,width,sign*1.95,sign*3.8,.76f,.88f,1,light*.24f);
+                    }
+                    strip(vc,mat,prev,edge,fwd,prevW,width,-4,0,.89f,.96f,1,light*.78f);
+                }
+                prev=edge;
+                prevW=width;
+            }
+            drawStarGlint(buf,ps,camRot,center.subtract(fwd.scale(.15)),1.8f+burst*2,light,1,1,1);
         }
+        // Thin pressure arcs peel away from the leading edge, leaving the center readable.
+        Random rng=new Random(d.seed());
+        int count=SolMagicClient.reducedFlash?8:18;
+        for(int i=0;i<count;i++){
+            double x=rng.nextDouble()*2-1, life=(rng.nextDouble()+t/8)%1;
+            double sign=(i&1)==0?-1:1;
+            Vec3 pos=center.add(right.scale(x*span*.85)).add(0,sign*(.23+life*life*1.35),0)
+                .subtract(fwd.scale(Math.min(progress*d.range(),.2+life*3.2)));
+            Vec3 axis=right.scale(1+rng.nextDouble()*3).add(0,sign*x*.32,0);
+            drawRibbon(buf,TEX_WORLD_WHITE,mat,pos,axis,vertical.scale(.06),light*(float)(1-life),1,1,1);
+        }
+        // Debris stays where the front passed and falls under gravity.
+        SpellMaterials debris=new SpellMaterials(buf,mat,alphaMul);
+        for(int i=0;i<count*2;i++){
+            double u=rng.nextDouble(), age=t-u*dur;
+            double x=(rng.nextDouble()-.5)*d.gameplayWidth();
+            double speed=.24+rng.nextDouble()*.25;
+            if(age<0||age>12)continue;
+            Vec3 chip=center.subtract(fwd.scale((progress-u)*d.range()))
+                .add(right.scale(x*(1+age*.018))).add(0,-1.14+age*(speed-.036*age),0);
+            float opacity=(float)(1-age/12);
+            debris.block("stone",chip,.08+.13*(i%4)/3,age*.42+i,0xc1c6d0,opacity);
+            drawRibbon(buf,TEX_SPEED_FADE,mat,chip.add(0,.08,0),right.scale(.38+age*.07),
+                vertical.scale(.18+age*.035),.37f*opacity*alphaMul,.83f,.87f,.95f);
+        }
+    }
+
+    private static void strip(VertexConsumer vc,Matrix4f mat,Vec3 a,Vec3 b,Vec3 normal,
+                              double wa,double wb,double lo,double hi,float r,float g,float blue,float alpha){
+        Vec3 p=a.add(normal.scale(wa*lo)), q=b.add(normal.scale(wb*lo));
+        Vec3 u=b.add(normal.scale(wb*hi)), v=a.add(normal.scale(wa*hi));
+        quad(vc,mat,(float)p.x,(float)p.y,(float)p.z,(float)q.x,(float)q.y,(float)q.z,
+            (float)u.x,(float)u.y,(float)u.z,(float)v.x,(float)v.y,(float)v.z,
+            .5f,.5f,.5f,.5f,r,g,blue,alpha);
     }
 
     private static void renderSkill4(MultiBufferSource buf, PoseStack ps, Quaternionf camRot, Matrix4f mat,
                                      ActiveFx fx, float t, float alphaMul) {
-        for (int i = 0; i < fx.drops.size(); i++) {
-            DropFx dp = fx.drops.get(i);
-            float dt = t - dp.fireTick;
-            if (dt < 0f) {
-                float warn = Math.min(1f, t / Math.max(1f, dp.fireTick));
-                Vec3 ground = new Vec3(dp.x, dp.endY + 0.06, dp.z);
-                float r = 1.65f;
-                drawRibbon(buf, TEX_GROUND_MARK, mat, ground, new Vec3(r, 0, 0), new Vec3(0, 0, r), (0.4f + 0.58f * warn) * alphaMul, 1f, 0.3f, 0.3f);
-            } else if (dt < 16f) {
-                float fade = Math.max(0f, 1f - dt / 16f) * alphaMul;
-                Vec3 mid = new Vec3(dp.x, (dp.startY + dp.endY) * 0.5, dp.z);
-                Vec3 halfVert = new Vec3(0, (dp.startY - dp.endY) * 0.52, 0);
-                double ang = (i * 1.12);
-                Vec3 side = new Vec3(Math.cos(ang), 0, Math.sin(ang));
-                Vec3 cross = new Vec3(-Math.sin(ang), 0, Math.cos(ang));
-                boolean isRed = (i % 2 != 0);
-                ResourceLocation tex = isRed ? TEX_RED_CORE : TEX_WHITE_CORE;
-                drawVolumetricSlash(buf, tex, mat, mid, halfVert, side.scale(0.48), cross.scale(0.48), fade,
-                    isRed ? 1f : 0.95f, isRed ? 0.28f : 0.97f, isRed ? 0.28f : 1f);
-                drawStarGlint(buf, ps, camRot, new Vec3(dp.x, dp.endY + 0.35, dp.z), 1.8f, fade,
-                    isRed ? 1f : 0.92f, isRed ? 0.45f : 0.96f, isRed ? 0.45f : 1f);
-                Vec3 ground = new Vec3(dp.x, dp.endY + 0.07, dp.z);
-                drawRibbon(buf, TEX_DARK_WAKE, mat, ground, side.scale(1.6), cross.scale(0.42), fade * 0.7f, 0.85f, 0.15f, 0.15f);
+        int count=fx.drops.size();
+        if(count<2)return;
+        var d=fx.data;
+        Vec3 center=new Vec3(d.ox(),d.oy()+1.4,d.oz());
+        float finish=fx.drops.get(count-1).fireTick+3;
+        float close=Math.clamp((t-finish)/8,0,1);
+        if(close>=1)return;
+        float alpha=alphaMul*(1-close);
+        for(int i=0;i<count;i++){
+            DropFx dp=fx.drops.get(i);
+            Vec3 foot=new Vec3(dp.x,dp.endY+.06,dp.z);
+            Vec3 pivot=foot.add(0,Math.min(1.25,(dp.startY-dp.endY)*.5),0);
+            float dt=t-dp.fireTick;
+            if(dt<0)drawRibbon(buf,TEX_GROUND_MARK,mat,foot,new Vec3(1.6,0,0),new Vec3(0,0,1.6),
+                alpha*.8f,1,.18f,.23f);
+            // Each warning node connects across the web at two different heights.
+            for(int j=0;j<2;j++){
+                DropFx other=fx.drops.get((i+count/2+j)%count);
+                Vec3 far=new Vec3(other.x,Math.min(other.startY,other.endY+1+j*3+i%3),other.z);
+                Vec3 a=pivot.lerp(center,close*close);
+                Vec3 b=far.lerp(center,close*close);
+                Vec3 half=b.subtract(a).scale(.5*Math.min(1,t/7));
+                Vec3 side=half.normalize().cross(new Vec3(0,1,0)).normalize();
+                drawRibbon(buf,TEX_WORLD_WHITE,mat,a.add(half),half,side.add(0,1,0).scale(.085+.06*close),
+                    alpha*.95f,1,.89f,.92f);
             }
+            if(dt<0){
+                drawStarGlint(buf,ps,camRot,pivot,.3f+.42f*Math.max(0,1+dt/6),alpha,1,.14f,.19f);
+                continue;
+            }
+            if(dt>9)continue;
+            float f=1-dt/9;
+            double angle=i*2.4;
+            Vec3 dir=new Vec3(Math.cos(angle),i%2==0?.52:-.52,Math.sin(angle)).normalize();
+            Vec3 side=new Vec3(-Math.sin(angle),0,Math.cos(angle));
+            drawVolumetricSlash(buf,i%3==1?TEX_WHITE_CORE:TEX_RED_CORE,mat,pivot,dir.scale(3.8),
+                side.scale(.35*f),dir.cross(side).scale(.35*f),alpha*f,1,.18f,.24f);
+            drawStarGlint(buf,ps,camRot,pivot,1.7f*f,alpha*f,1,.77f,.78f);
         }
+        if(close>0)drawStarGlint(buf,ps,camRot,center,4*close,alpha,1,.85f,.9f);
     }
 
     private static void renderSkill5(MultiBufferSource buf, PoseStack ps, Quaternionf camRot, Matrix4f mat,
@@ -329,6 +425,16 @@ public final class CutSpaceRenderer {
         float hitR = d.range(); // 28.0 -> Ø56 gameplay ring
         float visR = d.visualWidth() * 0.5f; // 34.0 -> Ø68 outer ring
 
+        if(t<9){
+            for(int i=0;i<4;i++){
+                double angle=i*Math.PI/2+.6;
+                Vec3 radial=new Vec3(Math.cos(angle),0,Math.sin(angle));
+                Vec3 side=new Vec3(-radial.z,0,radial.x);
+                drawVolumetricSlash(buf,TEX_RED_CORE,mat,center.add(radial.scale(1.4+t*.72)).add(0,1.6,0),
+                    side.scale(2+t*.35).add(0,i%2==0?2:-2,0),radial.scale(.34),new Vec3(0,.38,0),
+                    alphaMul*(1-t/9),1,.12f,.16f);
+            }
+        }
         // 1. Double-layered Ø56 circular perimeter ring
         int segs = 56;
         VertexConsumer ringVc = buf.getBuffer(RenderType.entityTranslucent(TEX_DOMAIN_RING));
@@ -367,19 +473,24 @@ public final class CutSpaceRenderer {
         // 3. Continuous overlapping long (8-18 block) 3D volumetric criss-crossing slashes + star flares (no cage, no sky dome!)
         if (t < 4f) return;
         float ramp = Math.min(1f, (t - 4f) / 24f);
-        long phase = (long) (t / 7f);
-        float pulse = 1f - ((t % 7f) / 7f);
-        float cutAlpha = (0.50f + 0.50f * pulse) * alphaMul;
         int baseCuts = SolMagicClient.reducedFlash ? 12 : 18;
         int maxCuts = SolMagicClient.reducedFlash ? 20 : 42;
         int cuts = baseCuts + Math.round((maxCuts - baseCuts) * ramp);
-        Random rng = new Random(d.seed() + phase * 37L);
+        Random rng = new Random();
         for (int i = 0; i < cuts; i++) {
+            // Independent, continuous strokes. Changing quality preserves the first lanes.
+            float clock = t - 4 + (i * 3.71f) % 10;
+            long cycle = (long)(clock / 10);
+            float life = (clock % 10) / 10;
+            float reach = Math.min(1, life * 5);
+            float fade = Math.min(1, (1-life) * 2);
+            float cutAlpha = alphaMul * reach * fade * Math.min(1, (t-4)/3);
+            rng.setSeed(d.seed() + i * 0x9E3779B97F4A7C15L + cycle * 0x632BE59BD9B4E019L);
             double ang = rng.nextDouble() * Math.PI * 2.0;
-            double rad = rng.nextDouble() * (hitR - 3.5);
-            double cy = center.y + 0.8 + rng.nextDouble() * 11.0;
+            double rad = 4 + (i%3)*6 + rng.nextDouble()*4;
+            double cy = center.y + .85 + rng.nextDouble() * (i%3==0 ? 2.4 : 6.2);
             Vec3 pos = new Vec3(center.x + Math.cos(ang) * rad, cy, center.z + Math.sin(ang) * rad);
-            double yaw = rng.nextDouble() * Math.PI;
+            double yaw = ang + Math.PI*.5 + (rng.nextDouble()-.5)*.65;
             double pitch = (rng.nextDouble() - 0.5) * Math.PI * 0.78;
             Vec3 dir = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
             Vec3 side = dir.cross(new Vec3(0, 1, 0));
@@ -387,14 +498,18 @@ public final class CutSpaceRenderer {
             side = side.normalize();
             Vec3 cross = dir.cross(side).normalize();
 
-            float halfLen = 4.0f + rng.nextFloat() * 5.0f; // 8-18 block long blades!
-            boolean isWhite = (i % 3 == 0);
-            ResourceLocation tex = isWhite ? TEX_WHITE_CORE : TEX_RED_CORE;
-            float thick = isWhite ? 0.16f : 0.28f;
-            drawVolumetricSlash(buf, tex, mat, pos, dir.scale(halfLen), side.scale(thick), cross.scale(thick), cutAlpha,
-                isWhite ? 1f : 1f, isWhite ? 0.96f : 0.20f, isWhite ? 0.96f : 0.20f);
-            if (i < (SolMagicClient.reducedFlash ? 4 : 8)) {
-                drawStarGlint(buf, ps, camRot, pos, 1.55f + rng.nextFloat() * 0.7f, cutAlpha, 1f, isWhite ? 0.95f : 0.65f, isWhite ? 0.95f : 0.65f);
+            boolean fine = i % 3 == 2;
+            float halfLen = fine ? 12 + rng.nextFloat()*7 : 4 + rng.nextFloat()*5;
+            boolean silver = i % 3 == 0 || fine;
+            ResourceLocation tex = fine && silver ? TEX_WORLD_WHITE : silver ? TEX_WHITE_CORE : TEX_RED_CORE;
+            float thick = (fine ? .092f : silver ? .23f : .29f) * fade;
+            Vec3 mid = pos.add(dir.scale(halfLen * (reach-1)));
+            drawVolumetricSlash(buf, tex, mat, mid, dir.scale(halfLen * reach),
+                side.scale(thick), cross.scale(thick), cutAlpha, 1f, silver ? .96f : .2f, silver ? .96f : .2f);
+            if (!fine && life < .6f) {
+                Vec3 head = mid.add(dir.scale(halfLen * reach * .42));
+                drawStarGlint(buf, ps, camRot, head, 1.65f + rng.nextFloat(), cutAlpha * (1-life/.6f),
+                    1f, silver ? .95f : .45f, silver ? .95f : .45f);
             }
         }
     }
@@ -416,11 +531,17 @@ public final class CutSpaceRenderer {
         ps.pushPose();
         ps.translate(pos.x, pos.y, pos.z);
         ps.mulPose(camRot);
+        ps.mulPose(new Quaternionf().rotateZ((float)Math.sin(pos.x + pos.z) * .65f));
         Matrix4f m = ps.last().pose();
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(TEX_FAINT_SPARK));
-        float l = size * 0.5f, t = size * 0.09f;
-        quad(vc, m, -l, -t, 0, l, -t, 0, l, t, 0, -l, t, 0, 0, 1, 1, 0, r, g, b, alpha);
-        quad(vc, m, -t, -l, 0, t, -l, 0, t, l, 0, -t, l, 0, 0, 1, 1, 0, r, g, b, alpha);
+        // Four tapered rays, sampling the bright center texel of the silver blade.
+        float l=size*.5f, inner=size*.066f;
+        for(int i=0;i<4;i++){
+            float x=i==0?1:i==2?-1:0, y=i==1?1:i==3?-1:0;
+            float reach=x==0?l*.74f:l;
+            quad(vc,m,0,0,0,(x+y)*inner,(y-x)*inner,0,x*reach,y*reach,0,
+                (x-y)*inner,(y+x)*inner,0,.5f,.5f,.5f,.5f,r,g,b,alpha);
+        }
         ps.popPose();
     }
 

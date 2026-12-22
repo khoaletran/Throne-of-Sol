@@ -77,3 +77,25 @@ PlanetSky, Firmament và LocalWeather vẽ bầu trời SOL và áp dụng sươ
 
 
 Inventory Essentials 21.1.16 dùng chuột giữa để sắp xếp túi. Đeo đèn ở ô Belt của Curios với Traveler’s Lantern 0.4.30, bật tắt bằng phím `\`, giữ B cho ba lô. Visual Workbench 21.1.2 giữ và hiển thị vật liệu trên bàn. Shrimp’s Immersive Interfaces 0.4 bật trong resourcePacks. Tắt mây LOD của Distant Horizons để tránh lớp mây xám phủ lên bầu trời SOL.
+
+### HUD khi dùng Cắt Không Gian
+- Lớp màu Đoạn Giới vẽ tại RenderGuiEvent.Pre, phía sau giao diện. Bỏ chớp toàn màn hình và dải màu trên dưới của SpellMotion cho năm chiêu này. Thanh cấp tụ vẫn nằm dưới tâm ngắm, Vết Rạch vẫn hiện chỉ A → B.
+- Tab đổi chiêu, giữ Tab mở vòng chọn. Client gửi ô được chọn trước gói bắt đầu tụ trong cùng tick. Không tự đổi ô khi mở Đoạn Giới. Chọn lại ô 5 và bấm C để thu hồi.
+- Khi thử, bật HUD, kiểm tra thanh máu, Mana và các ô chiêu lúc giữ, lúc nhả và 8 tick sau khi nhả. Mở vùng rồi dùng các ô 1–4 trước khi vùng tự hết. F1 vẫn ẩn HUD theo lựa chọn của người chơi.
+
+### Bảng K và cánh nhân vật
+
+- Khi xuất lại cánh từ `SOL-Canh-Trang-Tri-7-Mau.zip`, giữ cây 5 xương của từng mẫu. Mỗi bên có một khớp gốc và một khớp ngọn kế thừa chuyển động gốc, vỗ trễ 0,62 radian. Dùng vị trí trục X của khớp để xác định chiều xoay vì quy ước trái/phải của Điểu khác Long và Ác Quỷ. Cả hai lượt vẽ dùng chung tư thế.
+
+- Bảy mẫu cánh Điểu C1–C3, Ác Quỷ C2–C3 và Long Tộc C2–C3 dùng mặt nạ phát sáng có nền đen đục. `SolBlockModel.glowBuffer` dùng `RenderType.eyes` để cộng ánh sáng, giữ màu gốc ở vùng đen. Phụ kiện tộc `race_parts` vẫn dùng độ trong suốt. Kiểm tra từ sau lưng bằng F5 và mở lại bảng K.
+- Khi giữ kỹ năng, `MagicScene.charge` vẽ `luoi_bang_got` ở hai chân, `dem_gio_phong_bo` dưới người và `kiem_mua_quang` theo hướng mưa kiếm. Danh sách model tương ứng nằm trong `Eclipse/magic/models_m04_m25.json`.
+
+- Khi dựng nhân vật trong Panel.profile, SolBlockModel.renderWingPair vẽ xong phần giữa và hai cánh bằng lớp nền trước khi xin bộ đệm phát sáng. Không dùng lại bộ đệm cũ sau khi đổi RenderType. Kiểm thử bằng cách mở, đóng và mở lại K khi nhân vật Long Tộc cấp 3 có cánh, bật Epic Fight và Sodium.
+- Cự Thể hiển thị phần trăm khi giữ C. Đủ 100% thì tự tung, thả sớm thì hủy.
+
+### Hiệu ứng theo tâm ngắm và mặt đất
+
+- Ở góc nhìn thứ nhất của người tung chiêu, giới hạn kích thước hiển thị của quả cầu lửa theo khoảng cách tới camera để thấy tâm ngắm. Tầm bay, kích thước ở góc nhìn khác và bán kính sát thương giữ nguyên.
+- Với hiệu ứng đã có điểm đặt trên nền từ máy chủ, dùng `MagicScene.onSurface` để bù độ cao đáy model. Dò lại từ trên xuống có thể kéo xoáy nước hoặc hố đen lên mái nhà. Hồi Lưu và Triều Đảo phát hạt tại điểm đặt, Roi Triều giữ dải nước từ người tung chiêu.
+- Phân loại vị trí hiệu ứng bằng SolMagicRegistry.Placement, tách khỏi cách bấm phím. Đạn, tia, chiêu trên cao, vùng cố định trong không gian, mặt đất, điểm neo, hiệu ứng bám người, lồng và lướt dùng vị trí riêng. Hội Tụ hiện ba vòng hào quang thu dần trên trời, các tia dẫn tới vòng báo dưới đất và cột sáng giáng xuống với sáu nhịp phát sáng. Giảm độ đục của lõi khi camera nằm trong cột. Nhật Viêm giữ kích thước khi tụ trên đầu và phóng đi.
+- Cánh dùng chuyển động xương riêng cho mỗi người chơi. Tích lũy góc vỗ theo thời gian giữa các khung hình, làm mượt tốc độ, biên độ, độ mở và độ nghiêng khi chuyển trạng thái. Vẽ lại cùng thời điểm không làm cánh vỗ thêm.

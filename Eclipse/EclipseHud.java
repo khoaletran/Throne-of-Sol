@@ -1,22 +1,16 @@
 package sol;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import sol.magic.SolMagicClientState;
-import sol.magic.SolMagicNet;
 import sol.magic.SolMagicRegistry;
-import org.lwjgl.glfw.GLFW;
 
 final class EclipseHud {
  static final int DARK=0xff100e13,BRASS=0xff96703d,GOLD=0xffffd47b,IVORY=0xffffefd1;
  static int prev=-1,showUntil;
  static float trail;
  static int lastTick;
- static void key(InputEvent.Key e){}
  static void box(GuiGraphics g,int x,int y,int w,int h,int c){
   if(w>0&&h>0)g.fill(x,y,x+w,y+h,c);
  }
@@ -72,13 +66,12 @@ final class EclipseHud {
   g.drawCenteredString(f,""+level,0,0,GOLD);g.pose().popPose();
   cut(g,12,36,23,11,DARK);g.drawCenteredString(f,"LV",23,38,IVORY);
   var power=SolMagicClientState.currentPower();
-  if(power!=null&&m.screen==null&&!sol.magic.FateRerollClientFx.spinning())skills(g,m,power,tick,(int)(g.guiHeight()/scale));
+  if(power!=null&&!sol.magic.FateRerollClientFx.spinning())skills(g,m,power,tick,(int)(g.guiHeight()/scale));
   g.pose().popPose();
  }
  static void skills(GuiGraphics g,Minecraft m,SolMagicRegistry.PowerSpec power,int tick,int h){
   var f=m.font;int count=Math.min(5,power.skills().size()),sel=SolMagicClientState.activeSlot();
   if(prev!=sel){prev=sel;showUntil=tick+36;}
-  boolean alt=Screen.hasAltDown();
   int y=Math.max(77,(h-count*28)/2);
   for(int i=0;i<count;i++,y+=28){
    var a=sol.magic.SolMagicClient.display(power,i);
@@ -99,9 +92,9 @@ final class EclipseHud {
     }else if(!enough)box(g,11,y+5,16,16,tick%16<8?0xa422438d:0x9021233b);
    }
    if(active)glyph(g,1,y+10,GOLD,64,96,112,120,112,96,64);
-   String key=alt?"Alt+"+(i+1):""+(i+1);
+   String key=Integer.toString(i+1);
    cut(g,30,y+7,f.width(key)+6,12,DARK);g.drawString(f,key,33,y+9,rim);
-   if(alt||(active&&tick<showUntil)){
+   if(active&&tick<showUntil){
     String name=a.name();
     String note=locked?"Cấp "+reqLv:(active?"[C]  ":"")+"◆ "+(int)a.manaCost();
     int x=39+f.width(key);

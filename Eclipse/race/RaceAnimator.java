@@ -44,10 +44,10 @@ public final class RaceAnimator {
                             boolean crouching, boolean inWater, boolean swimming,
                             boolean airborne, boolean combat, float moveSpeed,
                             boolean hurt, boolean wet, boolean gliding,
-                            float headTurn, float verticalSpeed) {
+                            float headTurn, float verticalSpeed, AbstractClientPlayer owner) {
         public static final AnimState STATIC = new AnimState(0F, 0F, 0F, 0F,
                 false, false, false, false, false, false, false,
-                0F, false, false, false, 0F, 0F);
+                0F, false, false, false, 0F, 0F, null);
 
         public AnimState {
             ageInTicks = finite(ageInTicks);
@@ -76,7 +76,7 @@ public final class RaceAnimator {
             return new AnimState(ageInTicks, partialTick, limbSwing, limbSwingAmount,
                     speed > .025F, player.isSprinting(), player.isCrouching(), player.isInWater(), swimming,
                     !player.onGround() && !swimming, combat, speed, player.hurtTime > 0,
-                    player.isInWaterOrRain(), player.isFallFlying(), turn, (float) delta.y);
+                    player.isInWaterOrRain(), player.isFallFlying(), turn, (float) delta.y, player);
         }
 
         /** Epic Fight's render events do not supply the vanilla limb parameters. */
@@ -107,6 +107,7 @@ public final class RaceAnimator {
 
     private static void resetPart(ModelPart part) {
         part.loadPose(part.getInitialPose());
+        part.visible = true;
         part.xScale = 1F;
         part.yScale = 1F;
         part.zScale = 1F;

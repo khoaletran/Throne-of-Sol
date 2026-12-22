@@ -7,9 +7,7 @@ import com.mojang.math.Axis;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Universal dual-pass Blockbench 3D renderer for all 35 baked SOL Magic V2 assets.
+ * Dual-pass Blockbench renderer for SOL models and folded wings.
  * Renders BOTH cube and beveled mesh geometry identically to Blockbench, with:
  *   Pass 1: Base atlas PNG (pixel-nearest cutout or translucent)
  *   Pass 2: Optional _emissive.png mask at LightTexture.FULL_BRIGHT (God Wand-style rim/core glow)
@@ -99,9 +97,6 @@ public final class SolBlockModel {
         ResourceLocation atlas;
         ResourceLocation emissive;
         boolean hasEmissive;
-        Quad[] wingCenter;
-        Quad[] wingLeft;
-        Quad[] wingRight;
     }
 
     private static final Map<String, BakedMesh> CACHE = new HashMap<>();
@@ -176,7 +171,7 @@ public final class SolBlockModel {
         if (mesh.hasEmissive && mesh.emissive != null) {
             int em = Math.clamp(Math.round(alpha * 255f), 0, 255);
             int emArgb = 0xFF000000 | (em << 16) | (em << 8) | em;
-            VertexConsumer evc = buf.getBuffer(RenderType.eyes(mesh.emissive));
+            VertexConsumer evc = glowBuffer(buf, mesh);
             emitQuads(pose, poses, evc, mesh.quads, emArgb, LightTexture.FULL_BRIGHT);
         }
 
@@ -223,60 +218,54 @@ public final class SolBlockModel {
         ps.popPose();
     }
 
-    private static void ensureWingSplit(BakedMesh mesh) {
-        if (mesh.wingLeft != null) return;
-        List<Quad> center = new ArrayList<>();
-        List<Quad> left = new ArrayList<>();
-        List<Quad> right = new ArrayList<>();
-        for (Quad q : mesh.quads) {
-            float cx = (q.p[0][0] + q.p[1][0] + q.p[2][0] + q.p[3][0]) * 0.25f;
-            if (cx < -0.01f) left.add(q);
-            else if (cx > 0.01f) right.add(q);
-            else center.add(q);
-        }
-        mesh.wingCenter = center.toArray(new Quad[0]);
-        mesh.wingLeft = left.toArray(new Quad[0]);
-        mesh.wingRight = right.toArray(new Quad[0]);
+    private static VertexConsumer glowBuffer(MultiBufferSource buf, BakedMesh mesh) {
+        // Model masks encode no light as opaque black. Add RGB so it leaves the
+        // base intact. Race part masks use alpha instead and render separately.
+        return buf.getBuffer(RenderType.eyes(mesh.emissive));
+    }
+
+    public static boolean hasWingRig(String name) {
+        var mesh = get(name);
+        return mesh != null && mesh.bones != null && mesh.bones.length == 5
+            && mesh.quads != null && mesh.quads.length > 0;
     }
 
     public static void renderWingPair(String name, PoseStack ps, MultiBufferSource buf,
-                                      float flapDeg, float spreadDeg, float pitchDeg, int packedLight) {
-        BakedMesh mesh = get(name);
-        if (mesh == null || mesh.quads == null || mesh.quads.length == 0) return;
-        ensureWingSplit(mesh);
-        VertexConsumer baseVc = buf.getBuffer(RenderType.entityCutoutNoCull(mesh.atlas));
-        VertexConsumer emVc = (mesh.hasEmissive && mesh.emissive != null)
-            ? buf.getBuffer(RenderType.eyes(mesh.emissive)) : null;
-
+                                      float flap, float flex, float spread, float pitch, int light) {
+        var mesh = get(name);
         ps.pushPose();
-        ps.mulPose(Axis.XP.rotationDegrees(180f));
-
-        if (mesh.wingCenter.length > 0) {
-            emitQuads(ps.last(), null, baseVc, mesh.wingCenter, 0xFFFFFFFF, packedLight);
-            if (emVc != null) emitQuads(ps.last(), null, emVc, mesh.wingCenter, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
+        try {
+            ps.mulPose(Axis.XP.rotationDegrees(180f));
+            var poses = new PoseStack.Pose[mesh.bones.length];
+            poses[0] = ps.last();
+            for (int i = 1; i < poses.length; i++) {
+                Bone bone = mesh.bones[i];
+                var pivot = bone.pivot;
+                // Left and right labels differ between the bird and dragon exports.
+                float side = Math.signum(pivot[0]);
+                boolean outer = bone.parent != 0;
+                ps.pushPose();
+                var parent = poses[bone.parent];
+                ps.last().pose().set(parent.pose());
+                ps.last().normal().set(parent.normal());
+                ps.translate(pivot[0], pivot[1], pivot[2]);
+                float sweep = outer ? flex * .26f : spread + flap * .4f;
+                float lift = outer ? flex * .42f + spread * .25f : flap * .68f + spread * .46f;
+                ps.mulPose(Axis.YP.rotationDegrees(-side * sweep));
+                ps.mulPose(Axis.ZP.rotationDegrees(side * lift));
+                if (!outer) ps.mulPose(Axis.XP.rotationDegrees(pitch));
+                ps.translate(-pivot[0], -pivot[1], -pivot[2]);
+                poses[i] = ps.last().copy();
+                ps.popPose();
+            }
+            // Complete each pass on one buffer with the same joint transforms.
+            emitQuads(ps.last(), poses, buf.getBuffer(RenderType.entityCutoutNoCull(mesh.atlas)),
+                      mesh.quads, 0xFFFFFFFF, light);
+            if (mesh.hasEmissive)
+                emitQuads(ps.last(), poses, glowBuffer(buf, mesh), mesh.quads, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
+        } finally {
+            ps.popPose();
         }
-
-        ps.pushPose();
-        ps.translate(-0.14f, 1.32f, -0.15f);
-        ps.mulPose(Axis.YP.rotationDegrees(spreadDeg + flapDeg));
-        ps.mulPose(Axis.ZP.rotationDegrees(-flapDeg * 0.45f));
-        ps.mulPose(Axis.XP.rotationDegrees(pitchDeg));
-        ps.translate(0.14f, -1.32f, 0.15f);
-        emitQuads(ps.last(), null, baseVc, mesh.wingLeft, 0xFFFFFFFF, packedLight);
-        if (emVc != null) emitQuads(ps.last(), null, emVc, mesh.wingLeft, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
-        ps.popPose();
-
-        ps.pushPose();
-        ps.translate(0.14f, 1.32f, -0.15f);
-        ps.mulPose(Axis.YP.rotationDegrees(-(spreadDeg + flapDeg)));
-        ps.mulPose(Axis.ZP.rotationDegrees(flapDeg * 0.45f));
-        ps.mulPose(Axis.XP.rotationDegrees(pitchDeg));
-        ps.translate(-0.14f, -1.32f, 0.15f);
-        emitQuads(ps.last(), null, baseVc, mesh.wingRight, 0xFFFFFFFF, packedLight);
-        if (emVc != null) emitQuads(ps.last(), null, emVc, mesh.wingRight, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
-        ps.popPose();
-
-        ps.popPose();
     }
 
     private static void emitQuads(PoseStack.Pose base, PoseStack.Pose[] poses, VertexConsumer vc, Quad[] quads, int argb, int light) {

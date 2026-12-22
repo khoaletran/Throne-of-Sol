@@ -87,6 +87,31 @@ public final class RaceAssets {
         render(e, bakedRoot, pose, buffers, packedLight, overlay, head, body, RaceAnimator.AnimState.STATIC);
     }
 
+    // Rendering may be called several times per frame (Epic Fight, inventory).
+    // Advance only by elapsed player ticks, never by frame count or age * current speed.
+    private static final java.util.WeakHashMap<net.minecraft.client.player.AbstractClientPlayer,WingMotion> wings=new java.util.WeakHashMap<>();
+    private static final class WingMotion {
+        double last=-1;
+        float phase, speed=.11f, amplitude=7, spread=4, pitch;
+        void update(int race,RaceAnimator.AnimState s){
+            double now=s.owner().tickCount+(double)s.partialTick();
+            if(last<0 || now<last-1)last=now;
+            if(now<=last)return;
+            float dt=(float)Math.min(3,now-last);
+            last=now;
+            boolean air=s.airborne()||s.gliding();
+            float drive=s.moving()?Math.max(s.moveSpeed(),s.sprinting()?.75f:0):0;
+            float blend=1-(float)Math.exp(-dt*.32);
+            float frequency=air?(race==9?.24f:race==8?.30f:.36f):.11f+.14f*drive;
+            speed+=blend*(frequency-speed);
+            phase=(phase+dt*speed)%(2*(float)Math.PI);
+            float amp=air?(s.gliding()?9:32):(7+14*drive)*(s.crouching()?.45f:1);
+            amplitude+=blend*(amp-amplitude);
+            spread+=blend*((air?(s.gliding()?34:26):(s.crouching()?-12:4+10*drive))-spread);
+            pitch+=blend*((air?(s.gliding()?14:8):(s.crouching()?-6:6*drive))-pitch);
+        }
+    }
+
     private static String foldedWingModel(int race, int tier) {
         if (race == 2) return tier == 1 ? "dieu_c1" : tier == 2 ? "dieu_c2" : tier == 3 ? "dieu_c3" : null;
         if (race == 8) return tier == 2 ? "ac_quy_c2" : tier == 3 ? "ac_quy_c3" : null;
@@ -101,7 +126,7 @@ public final class RaceAssets {
         ModelPart headPart = bakedRoot.getChild(e.headBone());
         ModelPart bodyPart = bakedRoot.getChild(e.bodyBone());
         String wingModel = foldedWingModel(e.race(), e.tier());
-        boolean useFoldedWing = wingModel != null && sol.magic.SolBlockModel.get(wingModel) != null;
+        boolean useFoldedWing = wingModel != null && sol.magic.SolBlockModel.hasWingRig(wingModel);
         if (useFoldedWing) {
             if (bodyPart.hasChild("anim_wing_l_0")) bodyPart.getChild("anim_wing_l_0").visible = false;
             if (bodyPart.hasChild("anim_wing_r_0")) bodyPart.getChild("anim_wing_r_0").visible = false;
@@ -117,25 +142,20 @@ public final class RaceAssets {
             anchored(bodyPart, body, pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
         if (useFoldedWing) {
-            float flapDeg = 0f, spreadDeg = 0f, pitchDeg = 0f;
-            if (state != null && state != RaceAnimator.AnimState.STATIC) {
-                float t = state.ageInTicks();
-                boolean air = state.airborne() || state.gliding();
-                float drive = state.moving() ? Math.min(1f, Math.max(state.moveSpeed(), state.limbSwingAmount())) : 0f;
-                if (state.sprinting() && state.moving()) drive = Math.max(0.75f, drive);
-                float freq = e.race() == 9 ? 0.24f : e.race() == 8 ? 0.30f : 0.36f;
-                float wave = net.minecraft.util.Mth.sin(t * (air ? freq : (0.11f + 0.14f * drive)));
-                float flapAmp = air ? (state.gliding() ? 9f : 32f) : (7f + 14f * drive);
-                if (state.crouching() && !air) flapAmp *= 0.45f;
-                flapDeg = wave * flapAmp;
-                spreadDeg = air ? (state.gliding() ? 34f : 26f) : (state.crouching() ? -12f : 4f + 10f * drive);
-                pitchDeg = air ? (state.gliding() ? 14f : 8f) : (state.crouching() ? -6f : 6f * drive);
+            float flapDeg = 0f, flexDeg = 0f, spreadDeg = 6f, pitchDeg = 0f;
+            if (state!=null && state.owner()!=null) {
+                var motion=wings.computeIfAbsent(state.owner(),player->new WingMotion());
+                motion.update(e.race(),state);
+                flapDeg=net.minecraft.util.Mth.sin(motion.phase)*motion.amplitude;
+                flexDeg=net.minecraft.util.Mth.sin(motion.phase-.62f)*motion.amplitude;
+                spreadDeg=motion.spread;
+                pitchDeg=motion.pitch;
             }
             pose.pushPose();
             try {
                 body.apply(pose);
                 pose.translate(0.0, 1.50, 0.0);
-                sol.magic.SolBlockModel.renderWingPair(wingModel, pose, buffers, flapDeg, spreadDeg, pitchDeg, packedLight);
+                sol.magic.SolBlockModel.renderWingPair(wingModel, pose, buffers, flapDeg, flexDeg, spreadDeg, pitchDeg, packedLight);
             } finally {
                 pose.popPose();
             }

@@ -7,7 +7,9 @@ from zipfile import ZipFile
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--jar',type=Path)
+parser.add_argument('--assets-only',action='store_true',help='Check packaged assets independently of gameplay cast modes')
 parser.add_argument('--cast-log',type=Path,action='append',help='Integrated server test logs with QA-DIRECT and QA-HELD lines')
+parser.add_argument('--sound-log',type=Path,action='append',help='Client PlaySoundEvent QA logs, combined across worlds')
 parser.add_argument('--icons',type=Path)
 parser.add_argument('--log',type=Path,action='append',help='Combine logs from multiple sandbox sessions')
 args=parser.parse_args()
@@ -17,6 +19,18 @@ assert builds[0].read_bytes()==builds[1].read_bytes(), 'pack and dist099 differ'
 prefix='assets/solrpg/'
 with ZipFile(builds[0]) as jar:
     assert jar.testzip() is None
+    asset_files={p.relative_to(root/'resources').as_posix():p for p in (root/'resources/assets').rglob('*') if p.is_file()}
+    packaged=[n for n in jar.namelist() if n.startswith('assets/') and not n.endswith('/')]
+    assert len(packaged)==len(set(packaged)), 'Duplicate asset paths'
+    assert set(packaged)==asset_files.keys(),set(packaged)^asset_files.keys()
+    for name,path in asset_files.items():
+        data=jar.read(name)
+        assert data==path.read_bytes(),name
+        if name.endswith('.json'):json.loads(data)
+        if name.endswith('.ogg'):assert data.startswith(b'OggS') and b'vorbis' in data,name
+        if name.endswith('.png'):
+            assert data.startswith(b'\x89PNG\r\n\x1a\n') and data[-8:]==b'IEND\xaeB`\x82',name
+    print(len(packaged),'assets match source')
     assert b'qaTicks' not in jar.read('sol/magic/SolSkillWheel.class')
     for mixin in json.loads(jar.read('solhub.mixins.json'))['client']:
         assert 'sol/mixin/'+mixin+'.class' in jar.namelist()
@@ -28,12 +42,20 @@ with ZipFile(builds[0]) as jar:
     test_log='\n'.join(f.read_text(errors='replace') for f in args.log or [])
     scene=jar.read('sol/magic/MagicScene.class')
     assert b'eyes' in jar.read('sol/magic/SolBlockModel.class')
+    wings={'dieu_c1','dieu_c2','dieu_c3','ac_quy_c2','ac_quy_c3','long_c2','long_c3'}
+    assert all(prefix+'solmodels/'+key+'.json' in jar.namelist() for key in wings)
+    assert 'Failed to load texture: solrpg:' not in test_log
     animated=set()
     for model in jar.namelist():
         if not model.startswith(prefix+'solmodels/') or not model.endswith('.json'):continue
         mesh=json.loads(jar.read(model))
         assert mesh['height']>0 and mesh['quads'],model
         bones=mesh.get('bones',[])
+        if Path(model).stem in wings:
+            assert [b['parent'] for b in bones]==[-1,0,1,0,3],model
+            assert bones[1]['pivot'][0]*bones[3]['pivot'][0]<0,model
+            assert {1,2,3,4}<={q['bone'] for q in mesh['quads']},model
+            assert jar.read(model)==(root/'resources'/model).read_bytes(),model
         assert all(-1<=bone['parent']<i for i,bone in enumerate(bones)),model
         assert all(-1<=q.get('bone',-1)<len(bones) and len(q['p'])==len(q['u'])==4 for q in mesh['quads']),model
         for clip in mesh.get('clips',{}).values():
@@ -46,6 +68,19 @@ with ZipFile(builds[0]) as jar:
         name=Path(model).stem.removesuffix('_animate')
         for suffix in ('atlas','emissive'):
             assert jar.read(prefix+'textures/solmagic/models/'+name+'_'+suffix+'.png').startswith(b'\x89PNG')
+    additions=json.loads((root/'magic/models_m04_m25.json').read_text())
+    assert len(additions)==22 and sum(len(x['ticks']) for x in additions.values())==68
+    assert set(x['skill'] for x in additions.values()) <= {s['id'] for p in powers if p['awakeningPool'] for s in p['skills']}
+    for name, renderer in [(name,info['renderer']) for name,info in additions.items()]+[('ham_nanh_fenrir','MagicScene'), ('vuot_su_tu_nemea','MagicScene'), ('ban_tay_cu_the','V3PowersRenderer')]:
+        assert name in animated and name.encode() in jar.read('sol/magic/'+renderer+'.class'),name
+        model=json.loads(jar.read(prefix+'solmodels/'+name+'.json'))
+        if name in additions:
+            assert {k:v['ticks'] for k,v in model['clips'].items()}==additions[name]['ticks'],name
+            assert all(c['loop']==(k in ('loop','hold')) for k,c in model['clips'].items()),name
+        if name=='ban_tay_cu_the':
+            assert {'grab','hold','release'}<=model['clips'].keys()
+        for path in ['solmodels/'+name+'.json', 'textures/solmagic/models/'+name+'_atlas.png', 'textures/solmagic/models/'+name+'_emissive.png']:
+            assert jar.read(prefix+path)==(root/'resources'/prefix/path).read_bytes(),path
     for key,count in [('fenrir',7),('nemea',6),('roc',6)]:
         beast=json.loads(jar.read(prefix+'solmodels/'+key+'.json'))
         assert len(beast['clips'])==count and all(k.encode() in jar.read('sol/magic/BeastModel.class') for k in beast['clips'])
@@ -59,6 +94,17 @@ with ZipFile(builds[0]) as jar:
     for cue in 'crater_blast crater_restore gravity_hum_fujitora meteor_whistle giant_sword_plunge tsunami_roar thunder_barrage ice_shatter_domain silence_drop'.split():
         expected_audio.add('magic.'+cue)
     active=[p for p in powers if p["awakeningPool"]]
+    if args.sound_log:
+        import re
+        played=set()
+        for path in args.sound_log:
+            log=path.read_text(encoding='utf8',errors='replace')
+            assert 'All dimensions are saved' in log and 'Reported exception' not in log,path
+            played.update(re.findall(r'QA-SOUND magic\.(\w+)',log))
+        expected={s['id'] for p in active for s in p['skills']}
+        assert expected<=played, expected-played
+        assert {'rift_drag_hold','spirit_fist_contact'}<=played
+        print('107 active skill IDs and 2 additional events observed on client')
     for path in args.cast_log or []:
         import re
         log=path.read_text(encoding='utf8',errors='replace')
@@ -117,7 +163,15 @@ with ZipFile(builds[0]) as jar:
                 assert 'QA-RESULT '+s['id']+' true' in test_log,s['id']
     assert len(skills)==127 and len(powers)==26 and {p["slug"] for p in powers if not p["awakeningPool"]}=={"tu_cuc","di_chat","luat_an","doi_no"}
     from collections import Counter
-    assert Counter(s['castMode'] for p in powers for s in p['skills'])==dict(TAP=60,CHARGE=34,CHANNEL=5,TOGGLE=14,CHANGE=10,DRAG=4)
+    time_skills=next(p['skills'] for p in powers if p['slug']=='khe_gio')
+    assert [s['castMode'] for s in time_skills[:2]]==['TAP','TAP']
+    if not args.assets_only:
+        assert Counter(s['castMode'] for p in powers for s in p['skills'])==dict(TAP=56,CHARGE=38,CHANNEL=6,TOGGLE=15,CHANGE=9,DRAG=3)
+        body=next(p['skills'] for p in powers if p['slug']=='cu_the')
+        assert all(s['castMode']=='CHARGE' and s['chargeTicks']>0 for s in body)
+    cuts=next(p['skills'] for p in powers if p['slug']=='cat_khong_gian')
+    assert [s['castMode'] for s in cuts]==['DRAG','CHARGE','CHARGE','CHARGE','CHARGE']
+    assert cuts[3]['name']=='Thiên La Trảm'
     assert len({p['passive']['id'] for p in powers})==26
     for name in ('SolCloneEntity','SolSpiritEntity','ChargeSystem','ChargeFx','CompanionRenderer','Companions','TempTerrainManager','MicroPixelFx','Rig'):
         assert b'CHARGE-QA' not in jar.read('sol/magic/'+name+'.class')
@@ -132,6 +186,24 @@ with ZipFile(builds[0]) as jar:
         assert 'QA-RESULT sol_hop_linh true' in test_log
         assert all(b'QA-RESULT' not in jar.read('sol/magic/'+name+'.class') for name in ('SolPlayerMagic','ChargeSystem','SolMagicBootstrap'))
         assert 'All dimensions are saved' in test_log or 'Releasing all resources during client shutdown' in test_log
+    for name in ('ho_linh_anchor','rift_drag_cap','spirit_knuckle_wake','nuclear_charge_limit'):
+        path=prefix+'textures/solmagic/ribbons/'+name+'.png'
+        assert jar.read(path)==(root/'resources'/path).read_bytes(),name
+    expected_audio.update(('magic.spirit_fist_contact','magic.rift_drag_hold'))
+    import hashlib
+    hashes=set()
+    for power in active:
+        for skill in power['skills']:
+            path=prefix+'sounds/magic/'+skill['id']+'.ogg'
+            assert events['magic.'+skill['id']]['sounds']==['solrpg:magic/'+skill['id']]
+            data=jar.read(path)
+            assert data==(root/'resources'/path).read_bytes(),path
+            head=data.index(b'\x01vorbis')
+            assert data[head+11]==1 and int.from_bytes(data[head+12:head+16],'little')==48000,path
+            hashes.add(hashlib.sha256(data).digest())
+    assert len(hashes)==107
+    for sound in events['magic.spirit_fist_contact']['sounds']:
+        assert jar.read(prefix+'sounds/'+sound.split(':')[1]+'.ogg').startswith(b'OggS')
     for k in expected_audio:
         name=events[k]['sounds'][0].split(':')[1]
         data=jar.read(prefix+'sounds/'+name+'.ogg')

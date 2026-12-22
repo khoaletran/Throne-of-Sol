@@ -55,7 +55,7 @@ final class MagicDamage {
     static float skillBase(ServerPlayer p, int slot) { return baseDamage(p, slot); }
     boolean pulse(ServerPlayer p,LivingEntity e,int slot,float fraction){
         float base=baseDamage(p,slot);
-        float total=base*charge*SolPlayerMagic.abilityPower(p);
+        float total=base*charge*SolPlayerMagic.abilityPower(p,slot-1);
         float used=spent.getOrDefault(e.getUUID(),0f);
         float dmg=Math.min(total*fraction,cap(e,total,slot,base)-used);
         if(dmg<=0||!hit(p,e,dmg,slot))return false;

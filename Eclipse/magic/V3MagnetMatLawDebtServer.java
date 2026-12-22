@@ -393,10 +393,11 @@ public final class V3MagnetMatLawDebtServer {
             }
             case 3 -> { // Lv20 Cầu Cực (pole pair along aim axis up to 14m)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 b = NaturalPowersServer.groundPoint(p, 14.0);
+                if (b == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 Vec3 a = p.position().add(p.getLookAngle().scale(2.0));
-                Vec3 b = raycastGround(p.serverLevel(), p, 14.0);
                 addPole(ms, p.serverLevel(), a);
                 addPole(ms, p.serverLevel(), b);
                 ms.bridgeA = a; ms.bridgeB = b; ms.bridgeLevel = p.serverLevel(); ms.bridgeDelay = 10; // 0.5s telegraph
@@ -406,9 +407,10 @@ public final class V3MagnetMatLawDebtServer {
             }
             case 4 -> { // Lv29 Thiết Triều (spawns 2 flanking poles, 3 staggered streams with 2–3m dodge gaps)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 center = NaturalPowersServer.groundPoint(p, 20.0);
+                if (center == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
-                Vec3 center = raycastGround(p.serverLevel(), p, 20.0);
                 Vec3 fwd = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
                 if (fwd.lengthSqr() < 1e-4) fwd = new Vec3(0, 0, 1);
                 fwd = fwd.normalize();
@@ -575,9 +577,10 @@ public final class V3MagnetMatLawDebtServer {
         return switch (slot) {
             case 0 -> { // Lv0 Ấn Qua Ranh (6m ground line, 0.5s arming)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 center = NaturalPowersServer.groundPoint(p, 14.0);
+                if (center == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
-                Vec3 center = raycastGround(p.serverLevel(), p, 14.0);
                 Vec3 fwd = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z).normalize();
                 Vec3 lineDir = new Vec3(-fwd.z, 0, fwd.x);
                 ls.zones.add(new SealZone(SealRule.CROSS, p.serverLevel(), center, lineDir, 3.0f, 10, 160));
@@ -588,9 +591,10 @@ public final class V3MagnetMatLawDebtServer {
             }
             case 1 -> { // Lv6 Ấn Ra Đòn (R4 zone, 0.5s arming)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 center = NaturalPowersServer.groundPoint(p, 14.0);
+                if (center == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
-                Vec3 center = raycastGround(p.serverLevel(), p, 14.0);
                 ls.zones.add(new SealZone(SealRule.ATTACK, p.serverLevel(), center, new Vec3(1, 0, 0), 4.0f, 10, 160));
                 p.level().playSound(null, BlockPos.containing(center), SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 0.85f, 0.9f);
                 emitVfx(p, "sol_luat_an", 1, 0, center, center, new Vec3(0, 1, 0), 4.0f, 4.2f, 160, "ATTACK");
@@ -599,10 +603,11 @@ public final class V3MagnetMatLawDebtServer {
             }
             case 2 -> { // Lv12 Ấn Đổi Nấc (switch rule without resetting per-target ICDs)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 center = ls.zones.isEmpty() ? NaturalPowersServer.groundPoint(p, 14.0) : null;
+                if (ls.zones.isEmpty() && center == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 if (ls.zones.isEmpty()) {
-                    Vec3 center = raycastGround(p.serverLevel(), p, 14.0);
                     Vec3 lineDir = new Vec3(-p.getLookAngle().z, 0, p.getLookAngle().x).normalize();
                     ls.zones.add(new SealZone(SealRule.CROSS, p.serverLevel(), center, lineDir, 3.0f, 8, 160));
                     emitVfx(p, "sol_luat_an", 2, 0, center, center, lineDir, 3.0f, 3.2f, 160, "CROSS");
@@ -618,9 +623,10 @@ public final class V3MagnetMatLawDebtServer {
             }
             case 3 -> { // Lv20 Giao Luật (2 independent zones; overlap dedups)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
+                Vec3 c = NaturalPowersServer.groundPoint(p, 14.0);
+                if (c == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
-                Vec3 c = raycastGround(p.serverLevel(), p, 14.0);
                 Vec3 right = new Vec3(-p.getLookAngle().z, 0, p.getLookAngle().x).normalize();
                 ls.zones.add(new SealZone(SealRule.CROSS, p.serverLevel(), c.add(right.scale(-2.2)), right, 3.0f, 10, 180));
                 ls.zones.add(new SealZone(SealRule.ATTACK, p.serverLevel(), c.add(right.scale(2.2)), right, 4.0f, 10, 180));
@@ -1004,15 +1010,7 @@ public final class V3MagnetMatLawDebtServer {
         return hit.getType() != HitResult.Type.MISS ? hit.getLocation() : to;
     }
 
-    private static Vec3 raycastGround(ServerLevel level, ServerPlayer p, double maxDist) {
-        Vec3 start = p.getEyePosition();
-        Vec3 end = start.add(p.getLookAngle().scale(maxDist));
-        BlockHitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
-        Vec3 fb = start.add(p.getLookAngle().scale(Math.min(10.0, maxDist)));
-        BlockHitResult down = level.clip(new ClipContext(fb, fb.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        return down.getType() != HitResult.Type.MISS ? down.getLocation() : p.position();
-    }
+
 
     private static void emitVfx(ServerPlayer p, String powerId, int slot, int phase, Vec3 o, Vec3 t, Vec3 f, float rHit, float rVis, int dur, String extra) {
         PacketDistributor.sendToPlayersNear(p.serverLevel(), null, o.x, o.y, o.z, 96.0,

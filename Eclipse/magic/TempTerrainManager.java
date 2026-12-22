@@ -67,10 +67,8 @@ final class TempTerrainManager extends SavedData {
                 if(!l.hasChunkAt(pos))continue;
                 if(l.getBlockState(pos).equals(tile.placed)){
                     if(tile.placed.isAir()&&now!=Long.MAX_VALUE){
-                        for(var e:l.getEntitiesOfClass(LivingEntity.class,new AABB(pos))){
-                            double lift=pos.getY()+1-e.getY();
-                            if(lift>0&&l.noCollision(e,e.getBoundingBox().move(0,lift,0)))e.teleportTo(e.getX(),e.getY()+lift,e.getZ());
-                        }
+                        // A tunnel can have a solid roof. Do not seal an occupied cell.
+                        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(pos)).isEmpty())continue;
                         if(!sounded){sound(l,pos,"crater_restore");sounded=true;}
                         if(l.random.nextInt(12)==0)l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
                             net.minecraft.core.particles.ParticleTypes.BLOCK,tile.before),pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,2,.15,.12,.15,.04);
@@ -88,11 +86,30 @@ final class TempTerrainManager extends SavedData {
     static boolean ground(BlockState s){
         return s.is(Blocks.GRASS_BLOCK)||s.is(Blocks.STONE)||s.is(Blocks.DIRT)||s.is(Blocks.DEEPSLATE)||s.is(Blocks.SAND)||s.is(Blocks.GRAVEL);
     }
+    static boolean freezableGround(BlockState s){
+        return ground(s)||s.is(net.minecraft.tags.BlockTags.DIRT)||s.is(net.minecraft.tags.BlockTags.SAND)
+            ||s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)||s.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+            ||s.is(Blocks.COARSE_DIRT)||s.is(Blocks.PODZOL)||s.is(Blocks.DIRT_PATH)||s.is(Blocks.ROOTED_DIRT)
+            ||s.is(Blocks.MUD)||s.is(Blocks.MUDDY_MANGROVE_ROOTS)||s.is(Blocks.CLAY)
+            ||s.is(Blocks.SANDSTONE)||s.is(Blocks.RED_SAND)||s.is(Blocks.RED_SANDSTONE)
+            ||s.is(Blocks.MOSS_BLOCK)||s.is(Blocks.MYCELIUM)||s.is(Blocks.SNOW_BLOCK)
+            ||s.is(Blocks.COBBLESTONE)||s.is(Blocks.MOSSY_COBBLESTONE)||s.is(Blocks.TUFF)
+            ||s.is(Blocks.ANDESITE)||s.is(Blocks.DIORITE)||s.is(Blocks.GRANITE)
+            ||s.is(Blocks.CALCITE)||s.is(Blocks.DRIPSTONE_BLOCK)||s.is(Blocks.PACKED_MUD)
+            ||s.is(Blocks.NETHERRACK)||s.is(Blocks.END_STONE)||s.is(Blocks.SOUL_SAND)||s.is(Blocks.SOUL_SOIL);
+    }
+    static boolean disposableFoliage(ServerLevel l,BlockPos pos,BlockState st){
+        return !st.isAir()&&st.getFluidState().isEmpty()&&!st.hasBlockEntity()&&st.getCollisionShape(l,pos).isEmpty()
+            &&(st.canBeReplaced()||st.is(net.minecraft.tags.BlockTags.FLOWERS)||st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)
+            ||st.is(net.minecraft.tags.BlockTags.REPLACEABLE_BY_TREES)||st.is(Blocks.SNOW)||st.is(Blocks.SHORT_GRASS)
+            ||st.is(Blocks.TALL_GRASS)||st.is(Blocks.FERN)||st.is(Blocks.LARGE_FERN)||st.is(Blocks.DEAD_BUSH));
+    }
     boolean put(ServerPlayer player,BlockPos pos,Block block,int duration){
         ServerLevel l=player.serverLevel();
         if(tiles.size()>=4096||tiles.containsKey(pos)||!l.hasChunkAt(pos)||!l.mayInteract(player,pos)||!player.mayBuild()||!l.getWorldBorder().isWithinBounds(pos))return false;
         BlockState old=l.getBlockState(pos);
-        if(l.isOutsideBuildHeight(pos)||old.hasBlockEntity()||old.getDestroySpeed(l,pos)<0||!old.isAir()&&!ground(old)&&!water(old)&&!old.is(Blocks.FIRE))return false;
+        boolean ice=block==Blocks.BLUE_ICE||block==Blocks.PACKED_ICE;
+        if(l.isOutsideBuildHeight(pos)||old.hasBlockEntity()||old.getDestroySpeed(l,pos)<0||!old.isAir()&&!(ice?freezableGround(old):ground(old))&&!water(old)&&!old.is(Blocks.FIRE))return false;
         if(old.isAir()&&block!=Blocks.COBWEB&&!l.getEntitiesOfClass(LivingEntity.class,new AABB(pos)).isEmpty())return false;
         if(NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(l,pos,old,player)).isCanceled())return false;
         BlockState replacement=block.defaultBlockState();
@@ -163,24 +180,71 @@ final class TempTerrainManager extends SavedData {
         for(int i=0;i<8;i++)for(int j=2;j<=8;j++)
             crater(p,c.add(Math.sin(i*Math.PI/4)*j,0,Math.cos(i*Math.PI/4)*j),.55,1,160,CraterStyle.STONE);
     }
-    static void breachWall(ServerPlayer p,Vec3 center,double radius,int restoreTicks){
-        ServerLevel l=p.serverLevel();
+    // Only natural terrain; put() also enforces protections, chunk and tile limits.
+    private boolean excavate(ServerPlayer p,BlockPos pos){
+        var l=p.serverLevel();
+        if(!l.hasChunkAt(pos)||l.isOutsideBuildHeight(pos))return false;
+        var state=l.getBlockState(pos);
+        if(state.isAir())return true;
+        if(!ground(state)||!state.getFluidState().isEmpty())return false;
+        // Flowing liquid would replace the temporary air and prevent restoration.
+        for(Direction side:Direction.values()){
+            var neighbor=pos.relative(side);
+            if(!l.hasChunkAt(neighbor)||!l.getFluidState(neighbor).isEmpty())return false;
+        }
+        return put(p,pos,Blocks.AIR,160);
+    }
+
+    private static Iterable<BlockPos> covered(AABB b){
+        return BlockPos.betweenClosed(BlockPos.containing(b.minX,b.minY,b.minZ),
+            BlockPos.containing(b.maxX,b.maxY,b.maxZ));
+    }
+
+    static void rush(ServerPlayer p,AABB path){
+        var l=p.serverLevel();
         var m=get(l);
-        int lim=(int)Math.ceil(radius);
-        double r2=radius*radius;
-        BlockPos base=BlockPos.containing(center);
-        for(int dx=-lim;dx<=lim;dx++)for(int dy=-1;dy<=lim;dy++)for(int dz=-lim;dz<=lim;dz++){
-            if(dx*dx+dy*dy+dz*dz>r2)continue;
-            if(m.tiles.size()>=4096)return;
-            BlockPos pos=base.offset(dx,dy,dz);
-            if(m.tiles.containsKey(pos)||!l.hasChunkAt(pos)||l.isOutsideBuildHeight(pos)||!l.mayInteract(p,pos)||!p.mayBuild()||!l.getWorldBorder().isWithinBounds(pos))continue;
-            BlockState st=l.getBlockState(pos);
-            float spd=st.getDestroySpeed(l,pos);
-            if(st.isAir()||st.hasBlockEntity()||spd<0||spd>10.0f)continue;
-            if(NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(l,pos,st,p)).isCanceled())continue;
-            if(l.setBlock(pos,Blocks.AIR.defaultBlockState(),2|16|32)){
-                m.tiles.put(pos.immutable(),new Tile(st,Blocks.AIR.defaultBlockState(),l.getGameTime()+restoreTicks,p.getUUID()));
-                m.setDirty();
+        // Sweep the actual scaled collision box without removing the floor.
+        int budget=64;
+        for(BlockPos pos:covered(path)){
+            if(!l.hasChunkAt(pos)||!ground(l.getBlockState(pos)))continue;
+            if(m.excavate(p,pos)&&--budget==0)break;
+        }
+    }
+
+    static Vec3 breachWave(ServerPlayer p,Vec3 start,Vec3 dir,double length,double radius){
+        var l=p.serverLevel();
+        var m=get(l);
+        int before=m.tiles.size();
+        Vec3 last=start;
+        for(double d=.5;d<=length+.5;d+=.5){
+            Vec3 c=start.add(dir.scale(Math.min(length,d)));
+            BlockPos middle=BlockPos.containing(c);
+            if(!l.hasChunkAt(middle)||m.tiles.size()-before>=768)return last;
+            var state=l.getBlockState(middle);
+            if(!state.getCollisionShape(l,middle).isEmpty()&&!m.excavate(p,middle))return last;
+            if(d%1==0||d>=length){
+                for(BlockPos pos:covered(new AABB(c,c).inflate(radius))){
+                    if(m.tiles.size()-before>=768)return c;
+                    if(pos.getCenter().distanceToSqr(c)<=radius*radius)m.excavate(p,pos);
+                }
+            }
+            last=c;
+            if(d>=length)break;
+        }
+        return last;
+    }
+
+    static void incision(ServerPlayer p,Vec3 a,Vec3 b){
+        var m=get(p.serverLevel());
+        int steps=Math.max(1,(int)Math.ceil(a.distanceTo(b)*4));
+        for(int i=0;i<=steps;i++){
+            Vec3 c=a.lerp(b,i/(double)steps);
+            var level=p.serverLevel();
+            var center=BlockPos.containing(c);
+            if(!level.hasChunkAt(center))return;
+            if(!level.getBlockState(center).getCollisionShape(level,center).isEmpty()&&!m.excavate(p,center))return;
+            for(BlockPos pos:covered(new AABB(c,c).inflate(.35))){
+                m.excavate(p,pos);
             }
         }
     }
@@ -214,15 +278,33 @@ final class TempTerrainManager extends SavedData {
         BlockPos origin=BlockPos.containing(center);
         for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++){
             int d=x*x+z*z;if(d>r*r)continue;
-            BlockPos pos=origin.offset(x,2,z);
+            boolean isFreeze=key.equals("dem_trang");
+            BlockPos pos=origin.offset(x,isFreeze?8:2,z);
             if(!l.hasChunkAt(pos))continue;
-            for(int k=0;k<6&&l.getBlockState(pos).isAir();k++)pos=pos.below();
+            if(isFreeze){
+                for(int k=0;k<16;k++){
+                    BlockState st=l.getBlockState(pos);
+                    if(!st.isAir()&&!disposableFoliage(l,pos,st))break;
+                    pos=pos.below();
+                }
+            }else{
+                for(int k=0;k<6&&l.getBlockState(pos).isAir();k++)pos=pos.below();
+            }
             BlockState atState=l.getBlockState(pos);
-            boolean isWater=key.equals("dem_trang")&&water(atState);
-            if((!ground(atState)&&!isWater)||(!l.getBlockState(pos.above()).isAir()))continue;
+            boolean isWater=isFreeze&&water(atState);
+            BlockPos abovePos=pos.above();
+            BlockState aboveState=l.getBlockState(abovePos);
+            if(isFreeze){
+                boolean clearAbove=aboveState.isAir()||disposableFoliage(l,abovePos,aboveState);
+                if((!freezableGround(atState)&&!isWater)||!clearAbove)continue;
+            }else{
+                if(!ground(atState)||!aboveState.isAir())continue;
+            }
             int seed=Math.floorMod(31*x+17*z+x*z,37);
             switch(key){
                 case "dem_trang"->{
+                    if(!aboveState.isAir()&&disposableFoliage(l,abovePos,aboveState)&&l.mayInteract(p,abovePos)&&p.mayBuild())
+                        l.removeBlock(abovePos,false);
                     if(m.put(p,pos,seed<8?Blocks.BLUE_ICE:Blocks.PACKED_ICE,180)&&seed==3&&d>8&&!isWater)
                         for(int j=1;j<=2+d%4&&l.getBlockState(pos.above(j)).isAir();j++)if(!m.put(p,pos.above(j),Blocks.BLUE_ICE,180))break;
                 }

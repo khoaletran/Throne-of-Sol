@@ -10,6 +10,15 @@ PATCH_ZIPS = [source/("SOL-Magic-"+name+".zip") for name in (
 DOT = Path.home()/".gemini/antigravity/brain/ea2728f6-d8d9-4b27-b10b-2c3a91f435aa/.user_uploaded"
 for filename in ("media_1797822905499_474796b0.zip","media_1797823168251_59615e70.zip"):
     PATCH_ZIPS.append(source/filename if (source/filename).exists() else DOT/filename)
+d1 = source/"BO-SUA-SOL-MODELS-D1.zip"
+if d1.exists():
+    PATCH_ZIPS.append(d1)
+full = source/"BO-SUA-SOL-M04-M25-FULL.zip"
+if full.exists():
+    PATCH_ZIPS.append(full)
+wings = source/"SOL-Canh-Trang-Tri-7-Mau.zip"
+if wings.exists():
+    PATCH_ZIPS.append(wings)
 ROOT = Path(__file__).resolve().parents[1]  # Eclipse/
 OUT_MODELS = ROOT / "resources" / "assets" / "solrpg" / "solmodels"
 OUT_TEX_MODELS = ROOT / "resources" / "assets" / "solrpg" / "textures" / "solmagic" / "models"

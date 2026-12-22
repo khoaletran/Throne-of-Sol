@@ -17,6 +17,10 @@ public final class SolMagicRegistry {
 
     public record PassiveSpec(String id, String name, String description, ImplStatus status) {}
 
+    // Placement and key handling are independent: a held spell may be a
+    // beam, an overhead summon or a ground field rather than a projectile.
+    public enum Placement { SHOT, BEAM, OVERHEAD, SPACE, GROUND, ANCHOR, BODY, CAGE, MOVEMENT, CUSTOM }
+
     public record SkillSpec(
         String id,
         String slug,
@@ -35,15 +39,32 @@ public final class SolMagicRegistry {
         List<String> textureExtras,
         String icon, String castMode,
         float baseDamage, int chargeTicks
-    ) {}
+    ) {
+        public Placement placement(){
+            return switch(slug){
+                case "hoa_dan","hoa_cau","hat_gai","xa_to","dan_cheo","manh_suong","luoi_gio" -> Placement.SHOT;
+                case "tia_som","tach_quang","xuyen_quang","dan_hach","dien_cham","luoi_to" -> Placement.BEAM;
+                case "nhat_viem","hoi_tu","thien_thach_giang","man_quang","loi_giang","thien_loi" -> Placement.OVERHEAD;
+                case "dau_gio","tre_nhip","khoanh_ngung","nhip_kep","khe_gay","doan_gioi" -> Placement.SPACE;
+                case "muc_dem","bong_moi","doat_anh","nhat_thuc","hoi_luu","trieu_dao","song_rut",
+                     "mat_xoay","bao_cheo","dem_trang","rung_thuc","tru_bazan","doi_chan","dia_thanh",
+                     "keo_tam","ap_trong","dao_trong","re_neo","ghep_canh","quang_xa" -> Placement.GROUND;
+                case "quay_ve","dau_neo" -> Placement.ANCHOR;
+                case "bam_dat","mang_nuoc","vo_go","hop_linh" -> Placement.BODY;
+                case "thien_la" -> Placement.CAGE;
+                case "hoa_bo","nhay_buoc","thiem_bo","lan_bong","phong_bo","truot_bang","don_gio" -> Placement.MOVEMENT;
+                default -> Placement.CUSTOM;
+            };
+        }
+    }
 
     static SkillSpec variant(SkillSpec s,boolean giant){
         if(!giant||s.slot()<1||s.slot()>3)return s;
         int i=s.slot();
         String name=i==1?"Xả Hơi Đốt":i==2?"Cự Dậm Địa Chấn":"Bá Quốc Tối Thượng";
-        String desc=i==1?"Hất quái và đạn quanh chân, đốt nhẹ.":i==2?"Dậm nứt đất bán kính 12 khối. Hố khép sau 8 giây.":"Tụ lực phóng sóng đường kính 7 khối, dài 32 khối.";
+        String desc=i==1?"Hất quái và đạn quanh chân, đốt nhẹ.":i==2?"Dậm nứt đất bán kính 12 khối. Hố khép sau 8 giây.":"Giữ đủ lực để phóng sóng đường kính 7 khối, tầm tối đa 44 khối. Đất đá khép sau 8 giây.";
         return new SkillSpec(s.id(),s.slug(),i,name,s.unlockLevel(),s.impactRange(),s.visualRange(),desc,desc,
-            i==1?28:i==2?40:64,i==1?120:i==2?160:240,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==3?"CHARGE":"TAP",s.baseDamage(),s.chargeTicks());
+            i==1?28:i==2?40:64,i==1?120:i==2?160:240,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
     }
 
     public record PowerSpec(

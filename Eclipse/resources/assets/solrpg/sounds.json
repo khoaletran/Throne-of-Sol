@@ -1198,5 +1198,17 @@
     "sounds": [
       "solrpg:magic/silence_drop"
     ]
+  },
+  "magic.spirit_fist_contact": {
+    "sounds": [
+      "solrpg:magic/spirit_fist_contact_01",
+      "solrpg:magic/spirit_fist_contact_02",
+      "solrpg:magic/spirit_fist_contact_03"
+    ]
+  },
+  "magic.rift_drag_hold": {
+    "sounds": [
+      "solrpg:magic/rift_drag_hold"
+    ]
   }
 }

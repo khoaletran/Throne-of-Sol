@@ -25,7 +25,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
@@ -167,15 +166,65 @@ public final class NaturalPowersServer {
         return true;
     }
 
-    private static Vec3 aimPoint(ServerPlayer p, double maxRange) {
+    // Projectiles stop at the first visible hit, even when the crosshair points into the sky.
+    static Vec3 projectilePoint(ServerPlayer p, double range) {
         Vec3 eye = p.getEyePosition();
-        Vec3 end = eye.add(p.getLookAngle().scale(maxRange));
-        BlockHitResult hit = p.serverLevel().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() == HitResult.Type.BLOCK) return hit.getLocation();
-        Vec3 fwd = CutSpaceServer.horizontalForward(p);
-        Vec3 fb = p.position().add(fwd.scale(Math.min(12.0, maxRange)));
-        BlockHitResult down = p.serverLevel().clip(new ClipContext(fb.add(0, 6, 0), fb.add(0, -14, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        return down.getType() == HitResult.Type.BLOCK ? down.getLocation() : fb;
+        return nearestTarget(p,eye,p.pick(range,1f,false).getLocation());
+    }
+
+    private static Vec3 nearestTarget(ServerPlayer p,Vec3 eye,Vec3 end){
+        for (var target : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                new AABB(eye, end).inflate(.01), e -> validTarget(p, e) && e.isPickable())) {
+            var bounds = target.getBoundingBox();
+            if (bounds.contains(eye)) return eye;
+            end = bounds.clip(eye, end).orElse(end);
+        }
+        return end;
+    }
+
+    // Project the visible aim point onto the surface before locking the vertical drop.
+    static Vec3 lightTarget(ServerPlayer p) {
+        Vec3 eye=p.getEyePosition();
+        var hit=surfaceRay(p,eye,eye.add(p.getLookAngle().scale(48)));
+        Vec3 point=nearestTarget(p,eye,hit.getLocation());
+        if(point.distanceToSqr(hit.getLocation())<1e-8){
+            if(hit.getType()==HitResult.Type.BLOCK){
+                if(hit.getDirection()==net.minecraft.core.Direction.UP)return hit.getLocation();
+                point=hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(.002));
+            }else if(point.y>=eye.y){
+                point=eye.add(CutSpaceServer.horizontalForward(p).scale(24));
+            }
+        }
+        var down=surfaceRay(p,point,new Vec3(point.x,p.level().getMinBuildHeight()-1,point.z));
+        return down.getType()==HitResult.Type.BLOCK&&!down.isInside()?down.getLocation():null;
+    }
+
+    static final int LIGHT_HEIGHT=24, LIGHT_DROP=6, LIGHT_LIFE=44;
+
+    // Zero range means an area centered below the caster. A miss in the sky
+    // uses the old horizontal reach, clipped against walls before dropping.
+    static Vec3 groundPoint(ServerPlayer p, double range) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 from = eye;
+        if (range > 0) {
+            var hit = surfaceRay(p, eye, eye.add(p.getLookAngle().scale(range)));
+            if (hit.getType() == HitResult.Type.MISS)
+                hit = surfaceRay(p, eye, eye.add(CutSpaceServer.horizontalForward(p).scale(Math.min(12, range))));
+            from = hit.getLocation();
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                if (hit.getDirection() == net.minecraft.core.Direction.UP) return from;
+                // Drop on the exposed side of the wall, never inside it or on its roof.
+                from = from.add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(.002));
+            }
+        }
+        var down = surfaceRay(p, from, new Vec3(from.x, p.level().getMinBuildHeight()-1, from.z));
+        if (down.getType() == HitResult.Type.BLOCK && !down.isInside()) return down.getLocation();
+        SolPlayerMagic.fail(p, "Không tìm thấy mặt đất hoặc mặt nước.");
+        return null;
+    }
+
+    private static BlockHitResult surfaceRay(ServerPlayer p, Vec3 a, Vec3 b) {
+        return p.serverLevel().clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,p));
     }
 
     private static void spawnVisualLightning(ServerLevel level, double x, double y, double z) {
@@ -199,7 +248,9 @@ public final class NaturalPowersServer {
     private static void hitSphere(DelayedCast cast,ServerPlayer p, ServerLevel level, Vec3 c, double r, float dmg, MobEffectInstance eff, int igniteSec) {
         AABB box = new AABB(c.x - r, c.y - 3, c.z - r, c.x + r, c.y + 6, c.z + r);
         for (LivingEntity le : level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(p, e))) {
-            if (Math.hypot(le.getX() - c.x, le.getZ() - c.z) > r) continue;
+            if (cast != null && cast.powerId.equals("sol_hoa") && cast.slot == 1) {
+                if (le.getBoundingBox().distanceToSqr(c) > r*r) continue;
+            } else if (Math.hypot(le.getX() - c.x, le.getZ() - c.z) > r) continue;
             if ((cast==null?MagicDamage.hit(p,le,dmg*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor()):cast.damage.pulse(p,le,cast.slot,dmg))) SolMagicNet.hit(p,le);
             if (eff != null) le.addEffect(new MobEffectInstance(eff));
             if (igniteSec > 0) le.igniteForSeconds(igniteSec);
@@ -215,7 +266,7 @@ public final class NaturalPowersServer {
             double d = to.length();
             if (d > range || d < 0.1) continue;
             double dot = to.dot(dir) / d;
-            if (dot < cosMin) continue;
+            if (dot < cosMin && le.getBoundingBox().clip(origin, origin.add(dir.scale(range))).isEmpty()) continue;
             if (MagicDamage.hit(p,le,dmg*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor())) SolMagicNet.hit(p,le);
             if (eff != null) le.addEffect(new MobEffectInstance(eff));
             if (igniteSec > 0) le.igniteForSeconds(igniteSec);
@@ -242,6 +293,22 @@ public final class NaturalPowersServer {
         if(spec.slug().equals("bang_toai")&&iceTarget(p)==null){
             SolPlayerMagic.fail(p,"Hãy ngắm một mục tiêu trong 16 khối.");return false;
         }
+        int groundRange = switch (spec.slug()) {
+            case "loi_giang" -> 22;
+            case "mat_xoay" -> 18;
+            case "bong_moi","doat_anh" -> 16;
+            case "muc_dem" -> 15;
+            case "hoi_luu","trieu_dao","re_neo","tru_bazan" -> 14;
+            case "ghep_canh" -> 12;
+            case "thien_loi","song_rut","nhat_thuc","dem_trang","bao_cheo","rung_thuc","doi_chan","dia_thanh" -> 0;
+            default -> -1;
+        };
+        Vec3 ground = groundRange < 0 ? null : groundPoint(p, groundRange);
+        if (groundRange >= 0 && ground == null) return false;
+        if(spec.slug().equals("hoi_tu")){
+            ground=lightTarget(p);
+            if(ground==null){SolPlayerMagic.fail(p,"Không tìm thấy điểm giáng Hội Tụ.");return false;}
+        }
         if (!SolPlayerMagic.consumeMana(p, spec.manaCost())) return false;
         SolPlayerMagic.startCooldown(p, slot, spec.cooldownTicks());
 
@@ -251,16 +318,25 @@ public final class NaturalPowersServer {
         int castId = NEXT_ID.getAndIncrement();
         int idx = slot + 1;
 
+        // Keep dash and ground anchors at body height. Directional spells use the sight line.
+        boolean aimed = switch (powerId) {
+            case "sol_hoa", "sol_bang", "sol_gio" -> idx <= 2;
+            case "sol_anh_sang" -> idx <= 3;
+            case "sol_loi", "sol_thuy", "sol_moc", "sol_thach" -> idx == 1;
+            default -> false;
+        };
+        if (aimed) chest = p.getEyePosition();
+
         switch (powerId) {
             case "sol_hoa" -> castFire(p, level, castId, idx, chest, fwd);
-            case "sol_loi" -> castLightning(p, level, castId, idx, chest, fwd);
-            case "sol_thuy" -> castWater(p, level, castId, idx, chest, fwd);
-            case "sol_bong_toi" -> castShadow(p, level, castId, idx, chest, fwd);
-            case "sol_anh_sang" -> castLight(p, level, castId, idx, chest, fwd);
-            case "sol_bang" -> castIce(p, level, castId, idx, chest, fwd);
-            case "sol_gio" -> castWind(p, level, castId, idx, chest, fwd);
-            case "sol_moc" -> castWood(p, level, castId, idx, chest, fwd);
-            case "sol_thach" -> castStone(p, level, castId, idx, chest, fwd);
+            case "sol_loi" -> castLightning(p, level, castId, idx, chest, fwd, ground);
+            case "sol_thuy" -> castWater(p, level, castId, idx, chest, fwd, ground);
+            case "sol_bong_toi" -> castShadow(p, level, castId, idx, chest, fwd, ground);
+            case "sol_anh_sang" -> castLight(p, level, castId, idx, chest, fwd, ground);
+            case "sol_bang" -> castIce(p, level, castId, idx, chest, fwd, ground);
+            case "sol_gio" -> castWind(p, level, castId, idx, chest, fwd, ground);
+            case "sol_moc" -> castWood(p, level, castId, idx, chest, fwd, ground);
+            case "sol_thach" -> castStone(p, level, castId, idx, chest, fwd, ground);
             default -> { return false; }
         }
         System.out.printf("[SOL Natural] %s S%d cast=%d player=%s%n", powerId, idx, castId, p.getScoreboardName());
@@ -271,11 +347,11 @@ public final class NaturalPowersServer {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { // Hỏa Đạn
-                Vec3 t=aimPoint(p,14);
+                Vec3 t=projectilePoint(p,14);
                 float r=ChargeSystem.tier()==3?3.5f:ChargeSystem.tier()==2?2.5f:.6f;
-                ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_hoa",1,chest,t,fwd,r,12));
+                ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_hoa",1,chest,t,aim,r,12));
                 lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.85f, 1.15f);
-                broadcast(p, lvl, "sol_hoa", id, 1, chest, t, fwd, r, r, 12);
+                broadcast(p, lvl, "sol_hoa", id, 1, chest, t, aim, r, r, 12);
             }
             case 2 -> { // Hỏa Quyền (3-blade fire fan, NO fist model)
                 hitCone(p, lvl, chest, aim, 4+1.5*(ChargeSystem.tier()-1), 28, 13f, null, 4, 0.45);
@@ -290,23 +366,24 @@ public final class NaturalPowersServer {
                 broadcast(p, lvl, "sol_hoa", id, 3, chest, chest.add(fwd.scale(8)), fwd, 2f, 11f, 16);
             }
             case 4 -> { // Hỏa Cầu (range 24, explode Ø10)
-                Vec3 t = aimPoint(p, 24);
+                Vec3 t = projectilePoint(p, 24);
                 float r=ChargeSystem.tier()==3?6.8f:ChargeSystem.tier()==2?5:3.5f;
-                ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_hoa",4,p.position().add(0,3.2+1.6*ChargeSystem.progress,0),t,fwd,r,18));
-
-                broadcast(p, lvl, "sol_hoa", id, 4, p.position().add(0,3.2+1.6*ChargeSystem.progress,0), t, fwd, r, 1.8f+2.7f*ChargeSystem.progress, 18);
+                Vec3 origin = p.getEyePosition();
+                ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_hoa",4,origin,t,aim,r,18));
+                broadcast(p, lvl, "sol_hoa", id, 4, origin, t, aim, r, 1.8f+2.7f*ChargeSystem.progress, 18);
             }
             case 5 -> { // Nhật Viêm (scales with Mastery)
-                Vec3 t = aimPoint(p, 24);
+                Vec3 t = projectilePoint(p, 24);
                 float r = (float) (20.0 * SolPlayerMagic.reach(p));
                 lvl.playSound(null, t.x, t.y, t.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.7f, 0.75f);
-                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_hoa", 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 110));
-                broadcast(p, lvl, "sol_hoa", id, 5, p.position().add(0,14+4*ChargeSystem.progress,0), t, fwd, r, 8+12*ChargeSystem.progress, 110);
+                Vec3 sun=p.position().add(0,14+4*ChargeSystem.progress,0);
+                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_hoa", 5, sun, t, aim, r, 110));
+                broadcast(p, lvl, "sol_hoa", id, 5, sun, t, aim, r, 8+12*ChargeSystem.progress, 110);
             }
         }
     }
 
-    private static void castLightning(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castLightning(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { // Điện Châm
@@ -316,7 +393,7 @@ public final class NaturalPowersServer {
                 broadcast(p, lvl, "sol_loi", id, 1, chest, t, aim, 0.5f, 1.0f, 10);
             }
             case 2 -> { // Lôi Giáng (visual-only bolt + separate SOL damage)
-                Vec3 t=aimPoint(p,22);
+                Vec3 t=ground;
                 ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_loi",2,chest,t,fwd,2.5f,Math.max(1,ChargeSystem.tier())*8));
                 
 
@@ -330,7 +407,7 @@ public final class NaturalPowersServer {
                 broadcast(p, lvl, "sol_loi", id, 3, chest, t.add(0, 1, 0), fwd, 1f, 2f, 10);
             }
             case 4 -> { // Liên Lôi (chain up to 2 jumps)
-                Vec3 first = aimPoint(p, 18);
+                Vec3 first = projectilePoint(p, 18);
                 Vec3 prev=chest;
                 var seen=new java.util.HashSet<UUID>();
                 for(int n=0;n<1+2*ChargeSystem.tier();n++){
@@ -351,7 +428,7 @@ public final class NaturalPowersServer {
                 if(seen.isEmpty())broadcast(p, lvl, "sol_loi", id, 4, chest, first, fwd, 8f, 10f, 14);
             }
             case 5 -> { // Thiên Lôi (scales with Mastery)
-                Vec3 c = p.position();
+                Vec3 c = ground;
                 float r = (float) (16.0 * SolPlayerMagic.reach(p));
                 ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_loi", 5, c, c, fwd, r, 100));
                 broadcast(p, lvl, "sol_loi", id, 5, c, c, fwd, r, r, 100);
@@ -359,38 +436,38 @@ public final class NaturalPowersServer {
         }
     }
 
-    private static void castWater(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castWater(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { hitCone(p, lvl, chest, aim, 9, 25, 8f, null, 0, -0.35); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.9f, 1.3f); broadcast(p, lvl, "sol_thuy", id, 1, chest, chest.add(aim.scale(9)), aim, 2f, 4f, 12); }
                 case 2 -> {
-                    Vec3 c=aimPoint(p,14);
+                    Vec3 c=ground;
                     float r=2.5f+1.5f*ChargeSystem.tier();
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_thuy",2,chest,c,fwd,r,40));
-                    broadcast(p,lvl,"sol_thuy",id,2,chest,c,fwd,r,r,40);
+                    broadcast(p,lvl,"sol_thuy",id,2,c,c,fwd,r,r,40);
                 }
             case 3 -> { p.clearFire(); SHIELD_AMOUNT.put(p.getUUID(), 0.35f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WATER_AMBIENT, SoundSource.PLAYERS, 1f, 1.2f); broadcast(p, lvl, "sol_thuy", id, 3, chest, chest, fwd, 1.3f, 1.5f, SolPlayerMagic.duration(p,200)); }
                 case 4 -> {
-                    Vec3 c=aimPoint(p,14);
+                    Vec3 c=ground;
                     float r=4;
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_thuy",4,chest,c,fwd,r,20));
-                    broadcast(p,lvl,"sol_thuy",id,4,chest,c,fwd,r,r,20);
+                    broadcast(p,lvl,"sol_thuy",id,4,c,c,fwd,r,r,20);
                 }
             case 5 -> { // Sóng Rút (2 giant tsunamis advancing from 26b out toward fixed cast origin)
-                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_thuy", 5, p.position(), p.position(), fwd, 16f, 76));
+                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_thuy", 5, ground, ground, fwd, 16f, 76));
                 lvl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.2f, 0.55f);
-                broadcast(p, lvl, "sol_thuy", id, 5, p.position(), p.position(), fwd, 16f, 16f, 76);
+                broadcast(p, lvl, "sol_thuy", id, 5, ground, ground, fwd, 16f, 16f, 76);
             }
         }
     }
 
-    private static void castShadow(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castShadow(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         switch (idx) {
-            case 1 -> { Vec3 t = aimPoint(p, 15); hitSphere(null,p, lvl, t, 2.5, 8f, new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.45f, 1.4f); broadcast(p, lvl, "sol_bong_toi", id, 1, chest, t, fwd, 2.5f, 3.5f, 14); }
-            case 2 -> { Vec3 c = aimPoint(p, 16); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_bong_toi", 2, chest, c, fwd, 5f, 32)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.65f); broadcast(p, lvl, "sol_bong_toi", id, 2, c, c, fwd, 5f, 5.5f, 32); }
+            case 1 -> { Vec3 t = ground; hitSphere(null,p, lvl, t, 2.5, 8f, new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.45f, 1.4f); broadcast(p, lvl, "sol_bong_toi", id, 1, chest, t, fwd, 2.5f, 3.5f, 14); }
+            case 2 -> { Vec3 c = ground; ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_bong_toi", 2, chest, c, fwd, 5f, 32)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.65f); broadcast(p, lvl, "sol_bong_toi", id, 2, c, c, fwd, 5f, 5.5f, 32); }
             case 3 -> { Vec3 t=Companions.destination(p,7); if(t==null)t=p.position(); p.teleportTo(t.x,t.y,t.z); SHIELD_AMOUNT.put(p.getUUID(),.4f); SHIELD_EXPIRE.put(p.getUUID(),lvl.getGameTime()+SolPlayerMagic.duration(p,200)); p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, true, false)); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.65f, 0.8f); broadcast(p, lvl, "sol_bong_toi", id, 3, chest, t, fwd, 1f, 2f, 12); }
             case 4 -> {
-                Vec3 c = aimPoint(p, 16);
+                Vec3 c = ground;
                 AABB box = new AABB(c.x - 5, c.y - 3, c.z - 5, c.x + 5, c.y + 5, c.z + 5);
                 for (LivingEntity le : lvl.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(p, e))) {
                     if (Math.hypot(le.getX() - c.x, le.getZ() - c.z) > 5.0) continue;
@@ -402,7 +479,7 @@ public final class NaturalPowersServer {
                 broadcast(p, lvl, "sol_bong_toi", id, 4, chest, c, fwd, 5f, 5.5f, 26);
             }
             case 5 -> { // Nhật Thực (8s sinking swamp)
-                Vec3 c = p.position();
+                Vec3 c = ground;
                 float r = (float) (18.0 * SolPlayerMagic.reach(p));
                 ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_bong_toi", 5, c, c, fwd, r, 160));
                 lvl.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.75f, 0.45f);
@@ -418,36 +495,51 @@ public final class NaturalPowersServer {
         ACTIVE.add(new DelayedCast(id,p.getUUID(),p.serverLevel(),"sol_anh_sang",4,p.position(),center,normal,3,80));
         broadcast(p,p.serverLevel(),"sol_anh_sang",id,4,p.position(),center,normal,3,4,80);
     }
-    private static void castLight(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
-        Vec3 aim = p.getLookAngle().normalize();
-        switch (idx) {
-            case 1 -> { hitCone(p, lvl, chest, aim, 18, 12, 8f, new MobEffectInstance(MobEffects.GLOWING, 60, 0), 0, 0); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85f, 1.5f); broadcast(p, lvl, "sol_anh_sang", id, 1, chest, chest.add(aim.scale(18)), aim, 0.5f, 1.2f, 12); }
-            case 2 -> {
-                for(var mirror:ACTIVE)if(mirror.level==lvl&&mirror.powerId.equals("sol_anh_sang")&&mirror.slot==4&&
-                    mirror.target.distanceToSqr(chest)<256&&mirror.target.subtract(chest).normalize().dot(fwd)>.8){
-                    for(int j:new int[]{-1,1}){
-                        var v=fwd.yRot(j*.62f);
-                        hitCone(p,lvl,mirror.target,v,14,12,8,null,0,.15);
-                        broadcast(p,lvl,"sol_anh_sang",NEXT_ID.getAndIncrement(),2,mirror.target,mirror.target.add(v.scale(14)),v,1,2,12);
-                    }
-                }
-                int spread=Math.max(1,ChargeSystem.tier());
-                for(int i=-spread;i<=spread;i++)
-                    hitCone(p,lvl,chest,aim.yRot(i*.13f),16,4,13f,null,0,0); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.65f, 1.7f); broadcast(p, lvl, "sol_anh_sang", id, 2, chest, chest.add(aim.scale(16)), aim, 2f, spread, 14); }
-            case 3 -> { hitCone(p, lvl, chest, aim, 25, 14, 18f, new MobEffectInstance(MobEffects.GLOWING, 80, 0), 0, 0.35); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.85f, 1.35f); broadcast(p, lvl, "sol_anh_sang", id, 3, chest, chest.add(aim.scale(25)), aim, 1f, 2f, 16); }
-            case 4 -> {
-                var v=chest.add(fwd.scale(2.4));
-                ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_anh_sang",4,chest,v,fwd,3,80));
-                broadcast(p,lvl,"sol_anh_sang",id,4,chest,v,fwd,3,3,80);
+    private static void castLight(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 eye, Vec3 fwd, Vec3 ground) {
+        Vec3 aim=p.getLookAngle().normalize();
+        if(idx==4){mirror(p,eye);return;}
+        if(idx==2){
+            Vec3 hit=projectilePoint(p,16);
+            Vec3 prism=hit.lerp(eye,.01);
+            int limit=1+Math.max(1,ChargeSystem.tier());
+            // A deployed mirror adds one branch. A victim can only be hit once per cast.
+            if(ACTIVE.stream().anyMatch(c->c.level==lvl && c.casterId.equals(p.getUUID()) &&
+                    c.powerId.equals("sol_anh_sang") && c.slot==4 && c.target.distanceToSqr(eye)<256))limit++;
+            broadcast(p,lvl,"sol_anh_sang",id,2,eye,prism,aim,0,limit,14);
+            var targets=lvl.getEntitiesOfClass(LivingEntity.class,new AABB(prism,prism).inflate(6),
+                e->validTarget(p,e) && e.getBoundingBox().distanceToSqr(prism)<=36 &&
+                lvl.clip(new ClipContext(prism,e.getBoundingBox().getCenter(),ClipContext.Block.COLLIDER,
+                        ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS);
+            targets.sort(Comparator.comparingDouble(e->e.getBoundingBox().distanceToSqr(hit)));
+            int n=0;
+            for(var mob:targets){
+                if(n>=limit)break;
+                Vec3 center=mob.getBoundingBox().getCenter();
+                if(MagicDamage.hit(p,mob,13*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor(),2))SolMagicNet.hit(p,mob);
+                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,40,0));
+                broadcast(p,lvl,"sol_anh_sang",NEXT_ID.getAndIncrement(),2,prism,center,aim,++n,limit,14);
             }
-            case 5 -> { // Hội Tụ (48m solar pillar beam lasting 2.0s)
-                Vec3 end = chest.add(aim.scale(48));
-                ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_anh_sang", 5, chest, end, aim, 4.5f, 40));
-                lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.3f, 1.15f);
-                lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.9f, 1.45f);
-                broadcast(p, lvl, "sol_anh_sang", id, 5, chest, end, aim, 4.5f, 6.0f, 40);
-            }
+            lvl.playSound(null,hit.x,hit.y,hit.z,SoundEvents.AMETHYST_CLUSTER_BREAK,SoundSource.PLAYERS,.9f,1.25f);
+            return;
         }
+        if(idx==5){
+            Vec3 sky=ground.add(0,LIGHT_HEIGHT,0), down=new Vec3(0,-1,0);
+            ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_anh_sang",5,sky,ground,down,4.5f,LIGHT_LIFE));
+            broadcast(p,lvl,"sol_anh_sang",id,5,sky,ground,down,4.5f,9,LIGHT_LIFE);
+            lvl.playSound(null,ground.x,ground.y,ground.z,SoundEvents.BEACON_ACTIVATE,SoundSource.PLAYERS,1.3f,1.15f);
+            return;
+        }
+        Vec3 end=p.pick(idx==3?25:18,1,false).getLocation();
+        float width=idx==3?1:.5f;
+        for(var mob:lvl.getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(width),e->validTarget(p,e)&&p.hasLineOfSight(e))){
+            var box=mob.getBoundingBox().inflate(width);
+            if(!box.contains(eye)&&box.clip(eye,end).isEmpty())continue;
+            if(MagicDamage.hit(p,mob,(idx==3?18:8)*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor(),idx))SolMagicNet.hit(p,mob);
+            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,idx==3?80:60,0));
+            if(idx==3){mob.push(aim.x*.35,.2,aim.z*.35);mob.hurtMarked=true;}
+        }
+        lvl.playSound(null,eye.x,eye.y,eye.z,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.85f,idx==3?1.2f:1.5f);
+        broadcast(p,lvl,"sol_anh_sang",id,idx,eye,end,aim,width,width*2,idx==3?16:12);
     }
 
     private static LivingEntity iceTarget(ServerPlayer p){
@@ -463,7 +555,7 @@ public final class NaturalPowersServer {
         broadcast(p,p.serverLevel(),"sol_bang",cast.castId,4,cast.origin,victim.position(),cast.fwd,1.3f,2.4f,28);
     }
 
-    private static void castIce(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castIce(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { hitCone(p, lvl, chest, aim, 15, 16, 8f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), 0, 0); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.55f, 1.55f); broadcast(p, lvl, "sol_bang", id, 1, chest, chest.add(aim.scale(15)), aim, 0.8f, 1.5f, 12); }
@@ -474,11 +566,11 @@ public final class NaturalPowersServer {
                     var cast=new DelayedCast(id,p.getUUID(),lvl,"sol_bang",4,p.position(),victim.position(),fwd,1.3f,28);
                     encase(p,victim,cast);
                 }
-            case 5 -> { Vec3 c = p.position(); float r = (float) (18.0 * SolPlayerMagic.reach(p)); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_bang", 5, c, c, fwd, r, 180)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.65f); broadcast(p, lvl, "sol_bang", id, 5, c, c, fwd, r, r + 4f, 180); }
+            case 5 -> { Vec3 c = ground; float r = (float) (18.0 * SolPlayerMagic.reach(p)); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_bang", 5, c, c, fwd, r, 180)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.65f); broadcast(p, lvl, "sol_bang", id, 5, c, c, fwd, r, r + 4f, 180); }
         }
     }
 
-    private static void castWind(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castWind(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { hitCone(p, lvl, chest, aim, 17, 18, 8f, null, 0, 0.35); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9f, 1.65f); broadcast(p, lvl, "sol_gio", id, 1, chest, chest.add(aim.scale(17)), aim, 2f, 4f, 12); }
@@ -489,8 +581,8 @@ public final class NaturalPowersServer {
                 }
                 hitCone(p, lvl, chest, aim, 6, 40, 13f, null, 0, 0.95); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.8f, 1.3f); broadcast(p, lvl, "sol_gio", id, 2, chest, chest.add(aim.scale(6)), aim, 3f, 5f, 14); }
             case 3 -> { p.setDeltaMovement(fwd.x * 1.55, 0.3, fwd.z * 1.55); p.hurtMarked = true; lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.75f, 1.6f); broadcast(p, lvl, "sol_gio", id, 3, chest, chest.add(fwd.scale(11)), fwd, 1f, 2.5f, 12); }
-            case 4 -> { Vec3 c = aimPoint(p, 18); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_gio", 4, c, c, fwd, 9f, 30)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.7f, 1.15f); broadcast(p, lvl, "sol_gio", id, 4, c, c, fwd, 9f, 11f, 30); }
-            case 5 -> { Vec3 c = p.position();
+            case 4 -> { Vec3 c = ground; ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_gio", 4, c, c, fwd, 9f, 30)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.7f, 1.15f); broadcast(p, lvl, "sol_gio", id, 4, c, c, fwd, 9f, 11f, 30); }
+            case 5 -> { Vec3 c = ground;
                 for(var friend:lvl.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(14),e->p.isAlliedTo(e)&&e!=p)){
                     friend.push(fwd.x*.48,.55,fwd.z*.48);friend.hurtMarked=true;
                     friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,65,0));
@@ -500,40 +592,40 @@ public final class NaturalPowersServer {
         }
     }
 
-    private static void castWood(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castWood(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         switch (idx) {
-            case 1 -> { Vec3 t = aimPoint(p, 13); hitSphere(null,p, lvl, t, 2.0, 8f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 0.9f, 0.8f); broadcast(p, lvl, "sol_moc", id, 1, chest, t, fwd, 2f, 2.5f, 16); }
+            case 1 -> { Vec3 t = projectilePoint(p, 13); hitSphere(null,p, lvl, t, 2.0, 8f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 0.9f, 0.8f); broadcast(p, lvl, "sol_moc", id, 1, chest, t, fwd, 2f, 2.5f, 16); }
                 case 2 -> {
-                    Vec3 c=aimPoint(p,14);
+                    Vec3 c=ground;
                     float r=1.25f+1.75f*ChargeSystem.tier();
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",2,chest,c,fwd,r,36));
                     broadcast(p,lvl,"sol_moc",id,2,chest,c,fwd,r,r,36);
                 }
             case 3 -> { ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",3,chest,chest,fwd,1,100)); SHIELD_AMOUNT.put(p.getUUID(), 0.45f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); p.heal(2.0f); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.9f, 0.9f); broadcast(p, lvl, "sol_moc", id, 3, chest, chest, fwd, 1.5f, 1.8f, SolPlayerMagic.duration(p,200)); }
-            case 4 -> { Vec3 t = aimPoint(p, 12); hitSphere(null,p, lvl, t, 4.0, 27f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 1.0f, 0.6f); broadcast(p, lvl, "sol_moc", id, 4, t, t, fwd, 4f, 5f, 22); }
-            case 5 -> { Vec3 c = p.position(); float r = (float) (15.0 * SolPlayerMagic.reach(p)); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_moc", 5, c, c, fwd, r, 160)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 1.1f, 0.55f); broadcast(p, lvl, "sol_moc", id, 5, c, c, fwd, r, r + 4f, 160); }
+            case 4 -> { Vec3 t = ground; hitSphere(null,p, lvl, t, 4.0, 27f, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1), 0); lvl.playSound(null, t.x, t.y, t.z, SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 1.0f, 0.6f); broadcast(p, lvl, "sol_moc", id, 4, t, t, fwd, 4f, 5f, 22); }
+            case 5 -> { Vec3 c = ground; float r = (float) (15.0 * SolPlayerMagic.reach(p)); ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_moc", 5, c, c, fwd, r, 160)); lvl.playSound(null, c.x, c.y, c.z, SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 1.1f, 0.55f); broadcast(p, lvl, "sol_moc", id, 5, c, c, fwd, r, r + 4f, 160); }
         }
     }
 
-    private static void castStone(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd) {
+    private static void castStone(ServerPlayer p, ServerLevel lvl, int id, int idx, Vec3 chest, Vec3 fwd, Vec3 ground) {
         Vec3 aim = p.getLookAngle().normalize();
         switch (idx) {
             case 1 -> { hitCone(p, lvl, chest, aim, 4.5, 45, 7.5f, null, 0, 0.65); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1f, 0.6f); broadcast(p, lvl, "sol_thach", id, 1, chest, chest.add(aim.scale(4.5)), aim, 2.5f, 3.5f, 12); }
                 case 2 -> {
-                    Vec3 c=aimPoint(p,14);
+                    Vec3 c=ground;
                     float r=2;
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_thach",2,chest,c,fwd,r,24));
                     broadcast(p,lvl,"sol_thach",id,2,chest,c,fwd,r,r,24);
                 }
             case 3 -> { SHIELD_EXPIRE.put(p.getUUID(),lvl.getGameTime()+SolPlayerMagic.duration(p,200));p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SolPlayerMagic.duration(p,200), 1, true, false)); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1f, 0.5f); broadcast(p, lvl, "sol_thach", id, 3, p.position(), p.position(), fwd, 2f, 2.5f, 20); }
                 case 4 -> {
-                    Vec3 c=p.position();
+                    Vec3 c=ground;
                     float r=2.75f+2.25f*ChargeSystem.tier();
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_thach",4,chest,c,fwd,r,28));
                     broadcast(p,lvl,"sol_thach",id,4,chest,c,fwd,r,r,28);
                 }
             case 5 -> {
-                Vec3 c = p.position();
+                Vec3 c = ground;
                 TempTerrainManager.raiseStonePillar(p, c, 6, 130);
                 float r = (float) (16.0 * SolPlayerMagic.reach(p));
                 ACTIVE.add(new DelayedCast(id, p.getUUID(), lvl, "sol_thach", 5, c, c, fwd, r, 120));
@@ -714,8 +806,10 @@ public final class NaturalPowersServer {
                         }
                     }
                 }
-                case "sol_anh_sang" -> { // Hội Tụ 48m beam (6 pulses)
-                    if (c.age % 6 == 1 && c.age <= 36) {
+                case "sol_anh_sang" -> { // Six pulses, starting when the column reaches the surface.
+                    int elapsed=c.age-LIGHT_DROP;
+                    if(elapsed==0)c.level.playSound(null,c.target.x,c.target.y,c.target.z,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1f,1.55f);
+                    if (elapsed>=0 && elapsed<36 && elapsed%6==0) {
                         Vec3 o = c.origin, dir = c.target.subtract(o);
                         double len = Math.max(0.1, dir.length());
                         dir = dir.scale(1.0 / len);

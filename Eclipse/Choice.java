@@ -109,25 +109,29 @@ class Choice extends Screen {
   }
  }
  static void model(GuiGraphics g,int x,int y,int pick,int t,float rotation,boolean hide,float size){
-   int cx=x+66;
-   var p=Minecraft.getInstance().player;if(p==null)return;
-   float body=p.yBodyRot,head=p.yHeadRot,old=p.yHeadRotO,turn=p.getYRot(),tilt=p.getXRot();
+  model(g,x,y,x+14,y+40,x+118,y+159,pick,t,rotation,hide,size);
+ }
+ static void model(GuiGraphics g,int x,int y,int sx1,int sy1,int sx2,int sy2,int pick,int t,float rotation,boolean hide,float size){
+  int cx=x+66;
+  var p=Minecraft.getInstance().player;if(p==null)return;
+  float body=p.yBodyRot,bodyO=p.yBodyRotO,head=p.yHeadRot,old=p.yHeadRotO,turn=p.getYRot(),turnO=p.yRotO,tilt=p.getXRot(),tiltO=p.xRotO;
 
-   float factor=switch(pick){case 3->.85f;case 5->1+.06f*t;case 7->t==1?1.02f:t==2?1.04f:1.05f;case 9->t==1?1.03f:t==2?1.07f:1.12f;default->1f;};
-   g.enableScissor(x+14,y+40,x+118,y+159);
-   var armor=p.getInventory().armor;
-   var copy=new java.util.ArrayList<>(armor);
-   try{
-    if(hide)java.util.Collections.fill(armor,net.minecraft.world.item.ItemStack.EMPTY);
-    RaceVisualLayer.previewRace=pick;RaceVisualLayer.previewTier=t;
-    p.yBodyRot=p.yHeadRot=p.yHeadRotO=180;p.setYRot(180);p.setXRot(0);
-    var q=new org.joml.Quaternionf().rotationZ((float)Math.PI).rotateY((float)Math.toRadians(rotation));
-    net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g,cx,y+151,size*factor/p.getScale(),new org.joml.Vector3f(),q,null,p);
-   }finally{
-    if(hide)java.util.Collections.copy(armor,copy);
-    RaceVisualLayer.previewRace=RaceVisualLayer.previewTier=0;
-    p.yBodyRot=body;p.yHeadRot=head;p.yHeadRotO=old;p.setYRot(turn);p.setXRot(tilt);g.disableScissor();
-   }
+  float factor=switch(pick){case 3->.85f;case 5->1+.06f*t;case 7->t==1?1.02f:t==2?1.04f:1.05f;case 9->t==1?1.03f:t==2?1.07f:1.12f;default->1f;};
+  g.enableScissor(sx1,sy1,sx2,sy2);
+  var armor=p.getInventory().armor;
+  var copy=new java.util.ArrayList<>(armor);
+  try{
+   if(hide)java.util.Collections.fill(armor,net.minecraft.world.item.ItemStack.EMPTY);
+   RaceVisualLayer.previewRace=pick;RaceVisualLayer.previewTier=t;
+   p.yBodyRot=p.yBodyRotO=p.yHeadRot=p.yHeadRotO=180;p.setYRot(180);p.yRotO=180;p.setXRot(0);p.xRotO=0;
+   var q=new org.joml.Quaternionf().rotationZ((float)Math.PI).rotateY((float)Math.toRadians(rotation));
+   net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g,cx,y+151,size*factor/p.getScale(),new org.joml.Vector3f(),q,null,p);
+   g.flush();
+  }finally{
+   if(hide)java.util.Collections.copy(armor,copy);
+   RaceVisualLayer.previewRace=RaceVisualLayer.previewTier=0;
+   p.yBodyRot=body;p.yBodyRotO=bodyO;p.yHeadRot=head;p.yHeadRotO=old;p.setYRot(turn);p.yRotO=turnO;p.setXRot(tilt);p.xRotO=tiltO;g.disableScissor();
+  }
  }
  void portrait(GuiGraphics g){
   int cx=x+66,cy=y+103;

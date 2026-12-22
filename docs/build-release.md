@@ -17,7 +17,7 @@
 3. **Biên dịch Java & cập nhật `solrpg.jar` in-place** (dùng Python `zipfile` ghi đè các `.class` đã đổi để không bị lỗi khóa file của `jar.exe`).
 4. **Đóng gói ZIP phát hành:**
    `python -X utf8 Eclipse/release99.py`
-5. **Hot-sync sang CurseForge** (khi test trực tiếp): copy `solrpg.jar`, `config/`, `options.txt` từ `Eclipse/dist099/overrides/` sang `C:\Users\Hi\curseforge\minecraft\Instances\Throne Of Sol\`.
+5. **Đồng bộ sang CurseForge** khi Minecraft đã thoát hẳn. Chép riêng các tệp cần cập nhật từ `Eclipse/dist099/overrides/` sang `C:\Users\Hi\curseforge\minecraft\Instances\Throne Of Sol\`. Với `mods/solrpg.jar`, chép sang tệp tạm cùng thư mục, đối chiếu SHA-256 rồi thay thế nguyên tệp. Ghi đè khi Java còn mở JAR có thể gây `ZipException` và texture tím đen dù tệp trên đĩa đã đủ.
 
 ## 3. Conquest trong bản chính
 - `Eclipse/assemble.ps1` biên dịch cả `Conquest.java`, `ShrineTrials.java` và `PlanetSurface.java`. Lệnh `forge.py --crown` sinh cả tám phế tích V2 trong bản chính.
@@ -92,3 +92,6 @@ Coop hành tinh giữ project Artifacts 312353, file 8791899, loại Relics và 
 
 
 Thư mục Extras của phiên bản 1.1.5 chứa ba JAR NeoForge và resource pack Shrimp 0.4. Gói đầy đủ dùng manifest CurseForge cho ba mod và overrides/resourcepacks cho pack. Bản vá thủ công Planets-update.zip chứa các tệp thay đổi và hướng dẫn.
+
+### Kiểm tra tài nguyên SOL
+- Chạy `python -X utf8 Eclipse/magic/verify_magic.py --assets-only` để đối chiếu tài nguyên trong hai JAR với nguồn, kiểm tra xương cánh, model, âm thanh và icon. Bỏ tùy chọn này để kiểm tra thêm các chế độ thi triển. Khi thử trong game, kiểm tra log sau khi dùng chiêu và tìm `Failed to load texture: solrpg:`, `ZipException` hoặc `Failed to load solmodel`.

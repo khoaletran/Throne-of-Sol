@@ -61,6 +61,14 @@ public final class SolMagicClientState {
 
     public static boolean hasPower() { return powerId != null && !powerId.isEmpty(); }
     public static String powerId() { return powerId; }
+    public static void selectSlot(int slot) {
+        var power=currentPower();
+        if(power==null||slot<0||slot>=power.skills().size()||slot==activeSlot)return;
+        if(SolMagicClient.display(power,slot).unlockLevel()>mastery)return;
+        // The selection packet precedes any cast in this tick, even on a remote server.
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(slot));
+        activeSlot=slot;
+    }
     public static int activeSlot() { return activeSlot; }
     public static float mana() { return mana; }
     public static float manaMax() { return manaMax; }

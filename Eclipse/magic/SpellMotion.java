@@ -26,15 +26,19 @@ public final class SpellMotion {
     static final Map<Integer,Action> actions=new HashMap<>();
     private static final Map<Integer,Action> awakenings=new HashMap<>();
     private static final Map<Integer,Deque<Frame>> history=new HashMap<>();
+    private static final Map<Integer,Long> hitAudio=new HashMap<>();
     private static final Map<Integer,Long> hits=new HashMap<>();
     record Frame(Vec3 pos,float yaw,float walk,float speed) {}
     static final class Action {
-        final String key;
+        final String key, skill;
         final int slot, color, length, peak;
         int age;
         Action(SolMagicRegistry.PowerSpec spec,int slot,int length,int peak){
-            this.key=spec.slug(); this.slot=slot; this.color=spec.themeColor();
+            this.key=spec.slug(); this.skill=slot==0?"":spec.skills().get(slot-1).slug(); this.slot=slot; this.color=spec.themeColor();
             this.length=length; this.peak=peak;
+        }
+        boolean hasMeleeModel(){
+            return skill.equals("xe_moi")||skill.equals("vuot_nang")||skill.equals("chup_troi");
         }
         float envelope(float pt){
             float t=age+pt;
@@ -169,23 +173,34 @@ public final class SpellMotion {
             if(victim instanceof LivingEntity living && living.isBlocking())
                 burst(mc.level,p.add(living.getLookAngle().scale(.65)),0xfff5b5,"loi",8);
             if(victim==mc.player||m.caster()==mc.player.getId()) kick(spec.slug(),.29f);
-            MagicAudio.layer("impact",spec.slug(),p,.34f);
+            long now=mc.level.getGameTime();
+            if(!Objects.equals(hitAudio.put(m.caster(),now),now)){
+                if(spec.slug().equals("ho_linh") && ChargeFx.punching(m.caster()))
+                    MagicAudio.cue("spirit_fist_contact",p,1);
+                else MagicAudio.layer("impact",spec.slug(),p,.34f);
+            }
             return;
         }
         int slot=m.slot();
         if(m.power().equals("sol_ho_linh")&&slot==5)Rig.merge.put(m.caster(),mc.level.getGameTime()+240);
         if(slot<1||slot>spec.skills().size())return;
+        var source=mc.level.getEntity(m.caster());
+        String skill=spec.skills().get(slot-1).slug();
+        // Pulses and the delayed nuclear blast have their own authoritative events.
+        if(source!=null && !skill.equals("giu_chot") && !skill.equals("luoi_to") && !skill.equals("tam_bao"))
+            MagicAudio.play(m.power(),slot,source.getX(),source.getY(),source.getZ());
         actions.put(m.caster(),new Action(spec,slot,9+slot*3,2+slot));
         if(m.caster()==mc.player.getId())kick(spec.slug(),.1f+.05f*slot);
     }
     static void tick(Minecraft mc){
         if(mc.level!=world){
-            world=mc.level; SolLayers.history.clear(); Rig.merge.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();force=0;
+            world=mc.level; SolLayers.history.clear(); Rig.merge.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
             NaturalPowersRenderer.reset();AwakenClientFx.reset();FateRerollClientFx.reset();
             CutSpaceRenderer.reset();GravityRenderer.reset();
         }
         if(world==null||mc.player==null||mc.isPaused())return;
         force*=.74f; particles=0;
+        hitAudio.entrySet().removeIf(en->en.getValue()!=world.getGameTime());
         hits.entrySet().removeIf(en->world.getGameTime()-en.getValue()>20);
         history.keySet().removeIf(id->!(world.getEntity(id) instanceof AbstractClientPlayer p)||p.distanceToSqr(mc.player)>4096);
         for(var p:world.players())if(p.distanceToSqr(mc.player)<4096){
@@ -204,7 +219,9 @@ public final class SpellMotion {
             boolean wake=a.slot==0;
             Vec3 chest=e.position().add(0,e.getBbHeight()*.64,0);
             Vec3 hand=chest.add(e.getLookAngle().scale(.92));
-            if(a.age<a.peak) {
+            if(!wake && !a.hasMeleeModel() && a.age<=3 && e.distanceToSqr(mc.player)<32*32)
+                castTrace(a,chest,e.getLookAngle());
+            if(!a.hasMeleeModel() && a.age<a.peak) {
                 int count=budget(wake?5:2);
                 for(int i=0;i<count;i++){
                     double theta=a.age*.32+Math.PI*2*i/count;
@@ -212,14 +229,14 @@ public final class SpellMotion {
                         .scale((wake?2.9:.6)*(1.-a.age/(double)a.peak));
                     mote(world,(wake?chest:hand).add(off),a.color,.62f);
                 }
-                if(a.age==1 && (wake||a.slot>=4))MagicAudio.layer("rise",a.key,chest,wake?.65f:.28f);
+                if(a.age==1 && wake)MagicAudio.layer("rise",a.key,chest,wake?.65f:.28f);
             }
             if(a.age==a.peak){
-                burst(world,wake?chest:hand,a.color,a.key,wake?42:4+a.slot*2);
+                if(!a.hasMeleeModel() && (wake || !a.key.equals("cat_khong_gian")))burst(world,wake?chest:hand,a.color,a.key,wake?42:4+a.slot*2);
                 if(e==mc.player) kick(a.key,(wake?1.15f:.13f*a.slot)*switch(a.key){
                     case "moc","thuy","anh_sang"->.36f; case "thach","trong_luc","nemea"->1.3f;default->1;
                 });
-                MagicAudio.layer("release",a.key,chest,wake?.6f:.23f);
+                if(wake)MagicAudio.layer("release",a.key,chest,.6f);
             }
             if(wake && a.age==a.peak+14)MagicAudio.layer("tail",a.key,chest,.45f);
             if(wake && a.age>a.peak && a.age%3==0) {
@@ -228,6 +245,30 @@ public final class SpellMotion {
             }
             return false;
         });
+    }
+    // Short source accents only. The server-provided world geometry owns range and impact.
+    private static void castTrace(Action a,Vec3 chest,Vec3 aim){
+        Vec3 side=aim.cross(new Vec3(0,1,0)).normalize();
+        if(side.lengthSqr()<.01)side=new Vec3(1,0,0);
+        Vec3 up=side.cross(aim);
+        double f=a.age/3.;
+        int n=budget(5);
+        for(int i=0;i<n;i++){
+            double u=2.*i/(n-1)-1, theta=Math.PI*u;
+            Vec3 radial=side.scale(Math.cos(theta)).add(up.scale(Math.sin(theta)));
+            Vec3 pos=switch(a.skill){
+                case "hoa_bo","thiem_bo","truot_bang","phong_bo","nhay_buoc","vo_suon","luan_thanh","buoc_theo_luoi","lan_bong","dot_kich_khe","bo_xuong" ->
+                    chest.add(side.scale((i%2==0?1:-1)*.39)).add(0,-.4+.3*u,0).subtract(aim.scale(f*.6));
+                case "roi_trieu","ghep_canh","vet_rach","luoi_gio","vuot_nang","xe_moi","hoan_linh","kiem_do","phi_kiem","phan_tuyen","khe_gay" ->
+                    chest.add(aim.scale(1.25-.3*u*u)).add(side.scale(.77*u)).add(up.scale(.21*u+.22*f));
+                case "mang_nuoc","vo_go","bam_dat","hop_linh","vo_kim","cu_hoa","dai_hinh","lang_hoa","su_hoa","ung_hoa","goi_linh","song_kich","tam_anh","bach_anh" ->
+                    chest.add(.59*Math.sin(theta+f),f-.72,.59*Math.cos(theta+f));
+                case "manh_suong","hat_gai","tach_quang","mat_san","xa_to","thoat_ap","doi_luong","hoa_quyen","thach_quyen","han_phong" ->
+                    chest.add(aim.scale(.65+f)).add(side.scale(u*f*.84));
+                default -> chest.add(aim.scale(.72+.66*f)).add(radial.scale(.34-.24*f));
+            };
+            mote(world,pos,a.color,.42f);
+        }
     }
     static void mote(ClientLevel level,Vec3 pos,int color,float scale){
         if(particles++>budget(56))return;
@@ -393,6 +434,9 @@ public final class SpellMotion {
         var a=awakenings.get(p.getId());
         if(a==null)a=actions.get(p.getId());
         if(a==null)return;
+        // CutSpace owns its world-space accents. Avoid the generic screen-wide
+        // flash and edge gradients writing over the gauges at the cast peak.
+        if(a.slot!=0 && a.key.equals("cat_khong_gian"))return;
         int w=g.guiWidth(),h=g.guiHeight();
         float intensity=a.envelope(pt)*(a.slot==0?1:a.slot*.085f);
         int tint=((int)(intensity*88)<<24)|(a.color&0xffffff);

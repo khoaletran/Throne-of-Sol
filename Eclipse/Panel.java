@@ -75,7 +75,6 @@ public class Panel extends Screen {
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             EpicFightCompat.installClientScaleHook();
         }
-        NeoForge.EVENT_BUS.addListener(EclipseHud::key);
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
@@ -134,9 +133,16 @@ public class Panel extends Screen {
 
     static void hud(RenderGuiEvent.Post e) {
         var m = Minecraft.getInstance(); var p = m.player;
-        if (p == null || state == null || state[1] == 0 || m.options.hideGui || p.isSpectator() || m.screen != null) return;
+        if (p == null || m.options.hideGui || p.isSpectator()) return;
+        if (m.screen != null && !(m.screen instanceof sol.magic.SolSkillWheel.WheelScreen)) return;
+        boolean raceReady=state!=null && state[1]!=0;
+        if (!raceReady && !SolMagicClientState.hasPower()) return;
         var g = e.getGuiGraphics();
-        EclipseHud.render(g, m, state[4], compact);
+        g.pose().pushPose();
+        g.pose().translate(0,0,150);
+        EclipseHud.render(g, m, raceReady ? state[4] : SolMagicClientState.rpgLevel(), compact);
+        g.pose().popPose();
+        if(!raceReady || m.screen!=null)return;
         NpcScreen.track(g,state[0]);
         int r = state[1];
         String detail = names[r]+" C"+tierOf(state,r);
@@ -295,7 +301,7 @@ public class Panel extends Screen {
         ring(g,77,112,43,0xff57412c);ring(g,77,112,39,0xff31453b);
         for(int i=0;i<8;i++)gem(g,77+(int)Math.round(43*Math.cos(i*Math.PI/4)),112+(int)Math.round(43*Math.sin(i*Math.PI/4)),i%2==0?GOLD:JADE);
         cut(g,40,154,75,5,LINE);
-        Choice.model(g,11,4,r(),preview(),rotation,hideArmor,34f);
+        Choice.model(g,11,3,13,65,142,162,r(),preview(),rotation,hideArmor,30f);
         center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
         label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
         center(g,77,200,power==null?"Chưa có năng lực":font.plainSubstrByWidth(power.name(),120),GOLD);

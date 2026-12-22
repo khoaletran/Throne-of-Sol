@@ -39,7 +39,7 @@ public final class GravityRenderer {
     public static void addCast(SolMagicNet.GravityVfxPayload msg) {
         if(msg.skillIndex()==3){
             ACTIVE.removeIf(f->f.d.skillIndex()==3&&f.d.castId()==msg.castId());
-        }else MagicAudio.play("sol_trong_luc",msg.skillIndex(),msg.x(),msg.y(),msg.z());
+        }
         ACTIVE.add(new ActiveFx(msg));
     }
 
@@ -94,9 +94,16 @@ public final class GravityRenderer {
             float t = fx.age + partialTick;
             var d = fx.d;
             Vec3 c=new Vec3(d.x(),d.y(),d.z());
+            Vec3 groundC=c;
             var scene=new MagicScene(ps,buf,Math.clamp((d.durationTicks()-t)/8f,0,1),t,0);
             switch(d.skillIndex()){
-                case 1,2->scene.model(d.skillIndex()==1?"tam_ep_trong_luc_3d":"vong_trong_luc_fujitora",c,d.rHit()/5,t,0);
+                case 1,2->{
+                    String mid=d.skillIndex()==1?"tam_ep_trong_luc_3d":"vong_trong_luc_fujitora";
+                    double s=d.rHit()/5;
+                    var mesh=SolBlockModel.get(mid);
+                    double off=mesh!=null?-mesh.minY*s:0;
+                    scene.model(mid,groundC.add(0,off,0),s,t,0);
+                }
                 case 3->{
                     var e=mc.level.getEntity(d.castId());if(e==null)continue;
                     float time=e.tickCount+partialTick;
@@ -108,21 +115,22 @@ public final class GravityRenderer {
                 }
                 case 4->{
                     double lift=MagicScene.unit(t/9)*MagicScene.unit((40-t)/7);
-                    scene.ring(c,11,true);scene.ring(c.add(0,lift*5,0),8,true);
-                    if(t<40)rocks(scene,c,t,16,8,lift);
+                    new MagicScene(ps,buf,scene.alpha(),t,d.durationTicks()).model("gong_dao_trong",groundC,1.5,0,0);
+                    scene.ring(groundC,11,true);
+                    if(t<40)rocks(scene,groundC,t,16,8,lift);
                 }
                 case 5->{
                     int hit=impact(d);
-                    scene.ring(c,d.rHit(),true);
-                    if(t<=24)rocks(scene,c,t,20,6,Math.sin(t*Math.PI/24));
+                    scene.ring(groundC,d.rHit(),true);
+                    if(t<=24)rocks(scene,groundC,t,20,6,Math.sin(t*Math.PI/24));
                     else if(t<hit){
                         double f=(t-24)/(hit-24),height=18+.6*(d.rHit()-8);
                         var dir=new Vec3(20,-95,15);
-                        var at=c.subtract(dir.scale(1-f*f)).add(0,height*.42,0);
+                        var at=groundC.subtract(dir.scale(1-f*f)).add(0,height*.42,0);
                         scene.model("thien_thach_giang",at,height/SolBlockModel.heightOf("thien_thach_giang",14),MagicScene.yaw(dir),MagicScene.pitch(dir));
                     }else{
-                        scene.cracks(c.add(0,.08,0),d.rHit());
-                        for(int i=0;i<3;i++)if(t>hit+i*6)scene.ring(c.add(0,.14*i,0),d.rHit()*MagicScene.unit((t-hit-i*6)/24),false);
+                        scene.cracks(groundC.add(0,.08,0),d.rHit());
+                        for(int i=0;i<3;i++)if(t>hit+i*6)scene.ring(groundC.add(0,.14*i,0),d.rHit()*MagicScene.unit((t-hit-i*6)/24),false);
                     }
                 }
             }

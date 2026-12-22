@@ -169,13 +169,15 @@ final class EpicFightCompat {
                     OverlayTexture.NO_OVERLAY,
                     pose -> MathUtils.mulStack(pose, headMat),
                     pose -> MathUtils.mulStack(pose, bodyMat),
-                    solrpg.client.model.race.RaceAnimator.AnimState.from(
-                            player, partialTicks,
-                            player.walkAnimation.position(partialTicks),
-                            player.walkAnimation.speed(partialTicks),
-                            player.tickCount + partialTicks,
-                            patch != null && patch.isEpicFightMode()
-                    )
+                    RaceVisualLayer.previewRace != 0
+                            ? solrpg.client.model.race.RaceAnimator.AnimState.STATIC
+                            : solrpg.client.model.race.RaceAnimator.AnimState.from(
+                                    player, partialTicks,
+                                    player.walkAnimation.position(partialTicks),
+                                    player.walkAnimation.speed(partialTicks),
+                                    player.tickCount + partialTicks,
+                                    patch != null && patch.isEpicFightMode()
+                            )
             );
         }
     }

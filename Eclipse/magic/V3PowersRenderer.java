@@ -48,6 +48,8 @@ public final class V3PowersRenderer {
     private static SolMagicNet.V3HudStatePayload hud = new SolMagicNet.V3HudStatePayload("WOOD", "", 0, 0, 0f, 0f, false);
 
     public static void addCast(SolMagicNet.V3VfxPayload msg) {
+        if(msg.powerId().equals("sol_cu_the") && msg.skillIndex()==1)
+            CASTS.removeIf(c->c.msg.caster()==msg.caster() && c.msg.powerId().equals(msg.powerId()) && c.msg.skillIndex()==1);
         if(msg.extra().equals("stomp")||msg.extra().equals("roll")||msg.extra().equals("slam"))
             SolVfxEngine.spawnImpactDebris(new Vec3(msg.ox(),msg.oy(),msg.oz()),msg.extra().equals("stomp")?24:10,1);
         if(msg.extra().equals("burst")){
@@ -61,7 +63,8 @@ public final class V3PowersRenderer {
             SolVfxEngine.spawnElementBurst("sol_bang",new Vec3(msg.ox(),msg.oy(),msg.oz()),14);
             return;
         }
-        if(msg.phase()==0||msg.phase()==1)MagicAudio.play(msg.powerId(),msg.skillIndex()+1,msg.ox(),msg.oy(),msg.oz());
+        if(msg.powerId().equals("sol_hat_nhan") && msg.skillIndex()==4 && msg.phase()==2)
+            MagicAudio.play(msg.powerId(),5,msg.ox(),msg.oy(),msg.oz());
         if ("cancel".equals(msg.extra())) {
             CASTS.removeIf(c -> c.msg.caster() == msg.caster() && c.msg.powerId().equals(msg.powerId()) && c.msg.skillIndex() == msg.skillIndex());
             return;
@@ -117,7 +120,7 @@ public final class V3PowersRenderer {
                         new Vec3(Math.cos(a) * 0.14, 0.06, Math.sin(a) * 0.14), 0.25f, 0.06f, 28, 0.005, false);
                 }
             }
-            if (c.age >= Math.max(1, c.msg.durationTicks())+(m.powerId().equals("sol_kiem_linh")&&m.skillIndex()==4?14:0)) it.remove();
+            if (c.age >= Math.max(1, c.msg.durationTicks())+(m.extra().equals("charge")&&m.powerId().equals("sol_hat_nhan")&&m.skillIndex()==4?6:0)+(m.powerId().equals("sol_kiem_linh")&&m.skillIndex()==4?14:0)) it.remove();
         }
     }
 
@@ -167,6 +170,19 @@ public final class V3PowersRenderer {
             var end=new Vec3(m.tx(),m.ty(),m.tz());
             var dir=end.subtract(o);
             if(m.powerId().equals("sol_hat_nhan")){
+                if(m.skillIndex()==4 && m.extra().equals("charge")){
+                    var warning=new MagicScene(ps,buffers,.87f);
+                    // Outer damage extends to rVis, inner full damage to rHit.
+                    for(double radius:new double[]{m.rHit(),m.rVis()}){
+                        double r=radius*128/120;
+                        warning.decal("nuclear_charge_limit",o.add(0,.09,0),new Vec3(r,0,0),new Vec3(0,0,r));
+                    }
+                }
+                if(m.extra().equals("vent")){
+                    var owner=Minecraft.getInstance().level.getEntity(m.caster());
+                    float heading=owner==null?0:-owner.getYRot();
+                    for(int sign:new int[]{-1,1})scene.model("van_xa_ap",o.add(MagicScene.radial(Math.toRadians(heading+90)).scale(.54*sign)),.74,heading+sign*30,0);
+                }
                 if(m.skillIndex()==0)scene.model("dan_hach_3d",o.lerp(end,t),1,MagicScene.yaw(dir),MagicScene.pitch(dir));
                 if(m.skillIndex()==1){
                     boolean bursting=m.extra().equals("burst");
@@ -213,6 +229,8 @@ public final class V3PowersRenderer {
             if(m.powerId().equals("sol_kiem_linh")){
                 if(m.skillIndex()==4&&cast.age>=48)scene.cracks(o.add(0,.1,0),12);
                 if(m.extra().equals("iaijutsu_draw")){
+                    float heading=MagicScene.yaw(dir);
+                    scene.model("bao_kiem_tram_tam",o.add(MagicScene.radial(Math.toRadians(heading+90)).scale(.48)).add(0,-.71,0),.78,heading,-16);
                     scene.ring(o.subtract(0,0.3,0),2.2f*(1f-t*0.5f),false);
                     SolVfxEngine.drawRibbon(buffers,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_RED,java.util.List.of(o,end),0.14f*(1f-t*0.3f),0xff3b5c,Math.min(1f,(1f-t)*3f),0);
                     continue;
@@ -255,7 +273,7 @@ public final class V3PowersRenderer {
                 }
                 case "stomp"->{scene.model("cu_dam_dia_chan",o,1.45,0,0);scene.cracks(o,12*Math.min(1,t*2));}
                 case "steam"->scene.model("xa_hoi_dot_dai_hinh",o,1.55,0,0);
-                case "slam"->scene.model("song_chan_dong_3d",o,1,0,0);
+                case "catch","grip","throw","slam" -> renderHand(scene,m,o,pt);
                 default->scene.model("bui_chan_khong_lo",o,m.extra().equals("step")?.45:1,t*24,0);
             }
             solid(mat,new SpellMaterials(buffers,mat,Math.min(1,(1-t)*6)),m,t);
@@ -265,6 +283,34 @@ public final class V3PowersRenderer {
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+    }
+
+    private static void renderHand(MagicScene scene,SolMagicNet.V3VfxPayload m,Vec3 o,float pt){
+        var mc=Minecraft.getInstance();
+        var owner=mc.level.getEntity(m.caster());
+        float age=scene.age();
+        Vec3 dir=new Vec3(m.fx(),m.fy(),m.fz()).normalize();
+        if(m.extra().equals("slam")){
+            // Server already resolved the slam. Anchor the wrist behind the contact point.
+            float fall=MagicScene.unit(age/5);
+            Vec3 wrist=o.subtract(dir.scale(.94)).add(MagicScene.radial(Math.toRadians(MagicScene.yaw(dir)-90)).scale(.83)).add(0,1.12+1.4*(1-fall*fall),0);
+            scene.clip("ban_tay_cu_the",wrist,1.24f,MagicScene.yaw(dir)+39,20,0,
+                age<4?"grab":"impact",age<4?age:Math.min(5,age-4));
+            scene.model("song_chan_dong_3d",o,1,0,0);
+            return;
+        }
+        if(owner==null || !owner.isAlive() || owner.isInvisibleTo(mc.player))return;
+        boolean throwing=m.extra().equals("throw"),grip=m.extra().equals("grip");
+        if(!throwing)dir=owner.getViewVector(pt);
+        boolean local=owner==mc.getCameraEntity()&&mc.options.getCameraType().isFirstPerson();
+        float size=local?.44f:.61f;
+        float yaw=dir.horizontalDistance()<.01?-owner.getYRot():MagicScene.yaw(dir);
+        Vec3 right=MagicScene.radial(Math.toRadians(yaw-90));
+        Vec3 center=throwing?o:owner.getEyePosition(pt).add(dir.scale(1.2));
+        Vec3 wrist=center.subtract(dir.scale(size)).add(right.scale(local?.52:.32)).add(0,local?-.18:.17,0);
+        String clip=throwing?"release":grip?(age<4?"grab":"hold"):(age<4?"spawn":"loop");
+        scene.clip("ban_tay_cu_the",wrist,size,yaw+(local?38:27),MagicScene.pitch(dir)-10,-24,clip,
+            throwing?Math.min(age,3):age<4?age:age-4);
     }
 
     private static void solid(Matrix4f matrix,SpellMaterials b,SolMagicNet.V3VfxPayload m,float t){
@@ -359,6 +405,8 @@ public final class V3PowersRenderer {
             if (!lowFx) {
                 drawRing(mat, TEX_COBBLE, m.ox(), m.oy() + 0.12, m.oz(), r * 1.12f, 0.2f, 18, 0.55f, 0.5f, 0.44f, 0.55f * fade, 0f);
             }
+        } else if (m.skillIndex() == 1) {
+            return; // Hand animation replaces the generic stone ring.
         } else if (m.skillIndex() == 2) {
             drawBeamQuad(mat, TEX_COBBLE, m.ox(), m.oy() + 0.4, m.oz(), m.tx(), m.ty() + 0.4, m.tz(), 0.7f, 0.75f, 0.68f, 0.6f, 0.75f * fade * am);
         } else {

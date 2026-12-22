@@ -26,7 +26,6 @@ public final class CutSpaceServer {
     // Passive: Vết Rách Nông — casterUUID -> (targetUUID -> lastGameTime)
     private static final Map<UUID, Map<UUID, Long>> SHALLOW_CUT_USED = new HashMap<>();
 
-    private static final float SKILL1_DAMAGE = 8.0f;
     private static final float SKILL2_DAMAGE = 13.0f;
     private static final float SKILL3_DAMAGE = 18.0f;
     private static final float SKILL4_DAMAGE = 13.5f;
@@ -167,7 +166,7 @@ public final class CutSpaceServer {
     static boolean domainActive(ServerPlayer p){
         return ACTIVE_CASTS.stream().anyMatch(c->c.casterId.equals(p.getUUID())&&c.skillIndex==5&&!c.stopped);
     }
-    public static boolean activate(ServerPlayer p, SolMagicRegistry.SkillSpec spec, int slot) {
+    public static boolean activate(ServerPlayer p, SolMagicRegistry.SkillSpec spec, int slot, Vec3 anchor) {
         ServerLevel level = p.serverLevel();
         int skillIndex = slot + 1;
 
@@ -192,6 +191,16 @@ public final class CutSpaceServer {
         }
 
         if (SolPlayerMagic.cooldownLeft(p, slot) > 0) return false;
+        Vec3 end = null;
+        if (skillIndex == 1) {
+            if (anchor == null || p.getEyePosition().distanceToSqr(anchor) > 18.01*18.01) return false;
+            end = ChargeSystem.cutPoint(p, 1, anchor);
+            if (anchor.distanceToSqr(end) < .04 || !hasClearLine(level,p.getEyePosition(),anchor)
+                || !hasClearLine(level,p.getEyePosition(),end)) {
+                SolPlayerMagic.fail(p,"Kéo đường dài hơn và tránh vật cản");
+                return false;
+            }
+        }
         float upfront = spec.manaCost();
         if (!SolPlayerMagic.consumeMana(p, upfront)) {
             return false;
@@ -200,19 +209,13 @@ public final class CutSpaceServer {
 
         Vec3 forward = horizontalForward(p);
         Vec3 right = horizontalRight(forward);
-        if (skillIndex <= 3) {
-            Vec3 aim = p.getLookAngle().normalize();
-            forward = aim;
-            right = (Math.hypot(aim.x, aim.z) > 0.01) ? horizontalRight(aim) : horizontalRight(horizontalForward(p));
-        }
-        Vec3 chestOrigin = (skillIndex <= 3)
-            ? p.getEyePosition().add(0, -0.25, 0).add(forward.scale(1.1))
-            : new Vec3(p.getX(), p.getY() + p.getBbHeight() * 0.62, p.getZ()).add(forward.scale(1.1));
+        Vec3 chestOrigin = p.getEyePosition().add(0,-.25,0);
+        chestOrigin = chestOrigin.add(forward.scale(Math.max(0,clipHorizontal(level,chestOrigin,forward,1.1f)-.03)));
         int castId = NEXT_ID.getAndIncrement();
         long seed = level.getRandom().nextLong();
 
         switch (skillIndex) {
-            case 1 -> launchSkill1(p, level, castId, chestOrigin, forward, right, seed);
+            case 1 -> cutSegment(p, level, castId, anchor, end, seed);
             case 2 -> launchSkill2(p, level, castId, chestOrigin, forward, right, seed);
             case 3 -> launchSkill3(p, level, castId, chestOrigin, forward, right, seed);
             case 4 -> launchSkill4(p, level, castId, forward, right, seed);
@@ -222,24 +225,38 @@ public final class CutSpaceServer {
         return true;
     }
 
-    private static void launchSkill1(ServerPlayer p, ServerLevel level, int castId,
-                                     Vec3 origin, Vec3 forward, Vec3 right, long seed) {
-        float actualRange = clipHorizontal(level, origin, forward, 18.0f);
-        ActiveCast c = new ActiveCast(castId, p.getUUID(), level, 1, origin, forward, right,
-            actualRange, 4.0f, 4.4f, 0.35f, 12, seed);
-        ACTIVE_CASTS.add(c);
-        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0f, 1.55f);
-        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.7f, 1.75f);
-        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.25f, 1.85f);
-        broadcastVfx(level, origin, new SolMagicNet.CutVfxPayload(
-            castId, (byte) 1,
-            origin.x, origin.y, origin.z,
-            (float) forward.x, (float) forward.y, (float) forward.z,
-            (float) right.x, (float) right.y, (float) right.z,
-            actualRange, 4.0f, 4.4f, 0.35f, 12, seed, ""
-        ));
-        System.out.printf("[SOL CutSpace] S1 Vết Rạch cast=%d origin=(%.2f,%.2f,%.2f) fwd=(%.2f,%.2f,%.2f) range=%.2f%n",
-            castId, origin.x, origin.y, origin.z, forward.x, forward.y, forward.z, actualRange);
+    private static void cutSegment(ServerPlayer p, ServerLevel level, int castId, Vec3 a, Vec3 b, long seed) {
+        TempTerrainManager.incision(p,a,b);
+        var obstruction=level.clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+        if(obstruction.getType()==HitResult.Type.BLOCK)b=obstruction.getLocation();
+        Vec3 mid=a.lerp(b,.5), axis=b.subtract(a).normalize();
+        float length=(float)a.distanceTo(b);
+        MagicDamage damage=new MagicDamage();
+        level.playSound(null,mid.x,mid.y,mid.z,SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1f,1.55f);
+        broadcastVfx(level,mid,new SolMagicNet.CutVfxPayload(castId,(byte)1,
+            mid.x,mid.y,mid.z,0,0,0,(float)axis.x,(float)axis.y,(float)axis.z,
+            0,length,length,.35f,9,seed,""));
+        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.35),e->isValidTarget(p,e))){
+            AABB bounds=target.getBoundingBox().inflate(.35);
+            if(!bounds.contains(a)&&bounds.clip(a,b).isEmpty())continue;
+            Vec3 center=target.getBoundingBox().getCenter();
+            if(!hasClearLine(level,p.getEyePosition(),center))continue;
+            float dmg=1;
+            // Passive: Vết Rách Nông — Skill 1 only, full HP target, once per target per combat
+            if (target.getHealth() >= target.getMaxHealth() - 0.01f) {
+                long now = level.getGameTime();
+                Map<UUID, Long> used = SHALLOW_CUT_USED.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+                Long lastTime = used.get(target.getUUID());
+                if (lastTime == null || now - lastTime > 300L) {
+                    dmg *= 1.08f;
+                    used.put(target.getUUID(), now);
+                    System.out.printf("[SOL CutSpace] Passive Vết Rách Nông +8%% triggered on %s%n", target.getName().getString());
+                }
+            }
+
+            if(damage.pulse(p,target,1,dmg))
+                broadcastHitFx(level,SolMagicNet.CutHitFxPayload.KIND_COLD_SPARK,center,axis);
+        }
     }
 
     private static void launchSkill2(ServerPlayer p, ServerLevel level, int castId,
@@ -307,7 +324,7 @@ public final class CutSpaceServer {
         StringBuilder extra = new StringBuilder();
         for (int i = 0; i < count; i++) {
             double ang = (Math.PI * 2.0 * i / count) + (rng.nextDouble() - 0.5) * 0.45;
-            double rad = 2.0 + rng.nextDouble() * 8.5; // inside Ø22 (r=11)
+            double rad = i == 0 ? 0 : 2.0 + rng.nextDouble() * 8.5; // inside Ø22 (r=11)
             double px = center.x + Math.cos(ang) * rad;
             double pz = center.z + Math.sin(ang) * rad;
 
@@ -326,7 +343,7 @@ public final class CutSpaceServer {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()
             ));
             double startY = (up.getType() == HitResult.Type.BLOCK) ? up.getLocation().y - 0.15 : endY + 14.0;
-            if (startY < endY + 1.5) startY = Math.min(endY + 1.5, endY + 1.5);
+            startY = Math.max(endY, startY);
 
             int fireTick = 8 + i * 3;
             c.drops.add(new DropPoint(px, startY, endY, pz, fireTick, false));
@@ -342,7 +359,7 @@ public final class CutSpaceServer {
             (float) right.x, 0f, (float) right.z,
             11.0f, 22.0f, 22.0f, 14.0f, c.durationTicks, seed, extra.toString()
         ));
-        System.out.printf("[SOL CutSpace] S4 Lưới Rạn cast=%d center=(%.2f,%.2f,%.2f) drops=%d%n",
+        System.out.printf("[SOL CutSpace] S4 Thiên La Trảm cast=%d center=(%.2f,%.2f,%.2f) drops=%d%n",
             castId, center.x, center.y, center.z, count);
     }
 
@@ -384,8 +401,8 @@ public final class CutSpaceServer {
 
             c.age++;
             boolean keep = switch (c.skillIndex) {
-                case 1, 2, 3 -> tickHorizontalSlash(caster, c);
-                case 4 -> tickSkyDrop(caster, c);
+                case 2, 3 -> tickHorizontalSlash(caster, c);
+                case 4 -> tickWeb(caster, c);
                 case 5 -> tickDomain(caster, c);
                 default -> false;
             };
@@ -419,9 +436,8 @@ public final class CutSpaceServer {
         Vec3 up = c.right.cross(c.forward);
         up = up.lengthSqr() > 1e-6 ? up.normalize() : new Vec3(0, 1, 0);
 
-        float baseDmg = (c.skillIndex == 1) ? SKILL1_DAMAGE : (c.skillIndex == 2) ? SKILL2_DAMAGE : SKILL3_DAMAGE;
-        byte fxKind = (c.skillIndex == 1) ? SolMagicNet.CutHitFxPayload.KIND_COLD_SPARK
-            : (c.skillIndex == 2) ? SolMagicNet.CutHitFxPayload.KIND_RED_SPARK
+        float baseDmg = (c.skillIndex == 2) ? SKILL2_DAMAGE : SKILL3_DAMAGE;
+        byte fxKind = (c.skillIndex == 2) ? SolMagicNet.CutHitFxPayload.KIND_RED_SPARK
             : SolMagicNet.CutHitFxPayload.KIND_STONE_DUST;
 
         for (LivingEntity target : c.level.getEntitiesOfClass(LivingEntity.class, box, e -> isValidTarget(caster, e))) {
@@ -446,19 +462,7 @@ public final class CutSpaceServer {
             c.hitTargets.add(target.getUUID());
             float dmg = baseDmg;
 
-            // Passive: Vết Rách Nông — Skill 1 only, full HP target, once per target per combat
-            if (c.skillIndex == 1 && target.getHealth() >= target.getMaxHealth() - 0.01f) {
-                long now = c.level.getGameTime();
-                Map<UUID, Long> used = SHALLOW_CUT_USED.computeIfAbsent(caster.getUUID(), k -> new HashMap<>());
-                Long lastTime = used.get(target.getUUID());
-                if (lastTime == null || now - lastTime > 300L) {
-                    dmg *= 1.08f;
-                    used.put(target.getUUID(), now);
-                    System.out.printf("[SOL CutSpace] Passive Vết Rách Nông +8%% triggered on %s%n", target.getName().getString());
-                }
-            }
-
-            c.damage.pulse(caster,target,c.skillIndex,dmg/baseDmg);
+            c.damage.pulse(caster,target,c.skillIndex,1f);
             broadcastHitFx(c.level, fxKind, target.getBoundingBox().getCenter(), c.forward.scale(-1));
             System.out.printf("[SOL CutSpace] S%d HIT cast=%d target=%s dmg=%.2f travel=%.2f y=%.2f%n",
                 c.skillIndex, c.castId, target.getName().getString(), dmg, alongFwd, c.origin.y);
@@ -474,7 +478,7 @@ public final class CutSpaceServer {
         return c.age < c.durationTicks;
     }
 
-    private static boolean tickSkyDrop(ServerPlayer caster, ActiveCast c) {
+    private static boolean tickWeb(ServerPlayer caster, ActiveCast c) {
         boolean anyPending = false;
         for (int i = 0; i < c.drops.size(); i++) {
             DropPoint dp = c.drops.get(i);
@@ -489,7 +493,7 @@ public final class CutSpaceServer {
                 for (LivingEntity target : c.level.getEntitiesOfClass(LivingEntity.class, hitBox, e -> isValidTarget(caster, e))) {
                     int cnt = c.multiHitCount.getOrDefault(target.getUUID(), 0);
                     int last = c.multiHitLastTick.getOrDefault(target.getUUID(), -99);
-                    if (cnt >= 2 || c.age - last < 6) continue;
+                    if (cnt >= 2 || c.age - last < 6 || !hasClearLine(c.level, caster.getEyePosition(), target.getBoundingBox().getCenter())) continue;
                     c.multiHitCount.put(target.getUUID(), cnt + 1);
                     c.multiHitLastTick.put(target.getUUID(), c.age);
                     c.damage.pulse(caster,target,4,.5f);

@@ -42,6 +42,7 @@ final class Companions {
         return p.serverLevel().getEntitiesOfClass(SolCloneEntity.class,p.getBoundingBox().inflate(64),c->p.getUUID().equals(c.ownerUuid)&&c.isAlive());
     }
     static SolCloneEntity spirit(ServerPlayer p){return list(p).stream().filter(c->c instanceof SolSpiritEntity).findFirst().orElse(null);}
+    static SolCloneEntity giant(ServerPlayer p){return list(p).stream().filter(c->c.giantCooldown>0).findFirst().orElse(null);}
     static void clear(ServerPlayer p){for(var c:list(p))c.discard();}
     static boolean safe(ServerPlayer p,Vec3 point){
         var l=p.serverLevel();
@@ -81,10 +82,20 @@ final class Companions {
             return true;
         }
 
-        if(SolPlayerMagic.cooldownLeft(p,slot)>0)return false;
         boolean clone=SolPlayerMagic.getPowerId(p).equals("sol_phan_than");
+        if(clone&&slot==4){
+            var g=giant(p);
+            if(g!=null){
+                if(g.fuse>0)return false;
+                g.prime(6);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("§c[Phân Thân] Kích nổ Cự Ảnh!"),true);
+                return true;
+            }
+        }
+        if(SolPlayerMagic.cooldownLeft(p,slot)>0)return false;
         if(clone){
-            if(slot==0&&all.isEmpty()){SolPlayerMagic.fail(p,"Chưa có phân thân để kích nổ");return false;}
+            var smalls=all.stream().filter(c->c.giantCooldown==0&&!(c instanceof SolSpiritEntity)).toList();
+            if(slot==0&&smalls.isEmpty()){SolPlayerMagic.fail(p,"Chưa có phân thân nhỏ để kích nổ");return false;}
             if(slot==1){
                 int maxClones=Math.min(3,1+SolPlayerMagic.mastery(p)/20);
                 if(all.stream().filter(c->c.mode==ATTACK&&c.giantCooldown==0).count()>=maxClones){
@@ -92,7 +103,6 @@ final class Companions {
                     return false;
                 }
             }
-            if(slot==4&&all.stream().anyMatch(c->c.giantCooldown>0)){SolPlayerMagic.fail(p,"Cự Ảnh đang hoạt động");return false;}
         }
         var unit=all.stream().filter(c->clone!=(c instanceof SolSpiritEntity)).min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
         if(!clone&&slot!=0&&unit==null){SolPlayerMagic.fail(p,"Hãy gọi Hộ Linh trước");return false;}
@@ -118,16 +128,29 @@ final class Companions {
         if(!clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());
         if(clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());
         if(clone&&slot==0){
+            var smalls=all.stream().filter(c->c.giantCooldown==0&&!(c instanceof SolSpiritEntity)).toList();
             int delay=4;
-            for(var c:all){
+            for(var c:smalls){
                 int nearby=0;
-                for(var o:all)if(o!=c&&o.position().distanceToSqr(c.position())<49.0)nearby++;
+                for(var o:smalls)if(o!=c&&o.position().distanceToSqr(c.position())<49.0)nearby++;
                 c.chainMul=Math.min(1.9f,1.0f+0.3f*nearby);
-                c.prime(c.giantCooldown>0?12:delay);delay+=4;
+                c.prime(delay);delay+=4;
             }
             return true;
         }
         var start=p.position();var dir=CutSpaceServer.horizontalForward(p);
+        if(clone&&swap){
+            unit.teleportTo(start.x,start.y,start.z);
+            p.teleportTo(dest.x,dest.y,dest.z);
+            unit.prime(5);
+            for(var at:List.of(start,dest)){
+                p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,at.x,at.y+1,at.z,20,.5,.65,.5,.08);
+                for(var e:p.level().getEntitiesOfClass(Mob.class,new AABB(at,at).inflate(3),e->e instanceof net.minecraft.world.entity.monster.Enemy))
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,36,2));
+            }
+            SupernaturalPowersServer.companionFx(p,slot,start,dest);
+            return true;
+        }
         if(clone){
             int count=slot==3?3:1;
             while(all.size()+count>6){

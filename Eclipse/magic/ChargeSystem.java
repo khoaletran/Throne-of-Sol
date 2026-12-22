@@ -23,17 +23,18 @@ final class ChargeSystem {
         final ServerLevel level;
         final String power;
         final SolMagicRegistry.SkillSpec skill;
-        final boolean channel,drag,travel,giant;
+        final boolean channel,drag,travel,giant,bodyHold;
         final int max;
         int ticks;
         Vec3 target;
         Session(ServerPlayer p,SolMagicRegistry.SkillSpec s){
             giant=V3BodyNuclearSwordServer.giant(p);player=p;level=p.serverLevel();power=SolPlayerMagic.getPowerId(p);skill=s;
+            bodyHold=power.equals("sol_cu_the") && (s.slot()==2 || s.slot()==3);
             channel=s.castMode().equals("CHANNEL");
             drag=s.castMode().equals("DRAG");
             travel=s.slug().equals("phong_bo")||s.slug().equals("truot_bang");
             max=travel?100:channel?switch(s.slug()){case "hoi_tu"->80;case "man_quang"->50;case "luoi_to"->50;case "giu_chot"->44;default->60;}:Math.max(12,Math.round(s.chargeTicks()*V3BodyNuclearSwordServer.chargeWeightMul(player)));
-            target=drag?p.pick(20,1,false).getLocation():p.position();
+            target=s.slug().equals("vet_rach")?cutPoint(p,1,null):drag?p.pick(20,1,false).getLocation():p.position();
         }
         boolean valid(){
             return giant==V3BodyNuclearSwordServer.giant(player)&&player.isAlive()&&!player.isRemoved()&&!player.isSpectator()&&level==player.level()
@@ -43,6 +44,10 @@ final class ChargeSystem {
         int tier(){return ticks>=max?3:ticks>=Math.round(max*0.55f)?2:ticks>=Math.round(max*0.22f)?1:0;}
         void sync(){
             Vec3 v=skill.slug().equals("nhay_buoc")?Companions.destination(player,4+4*Math.max(1,tier())):channel||drag?target:player.position();
+            if(skill.slug().equals("hoi_tu")){
+                v=NaturalPowersServer.lightTarget(player);
+                if(v==null)v=new Vec3(player.getX(),level.getMinBuildHeight()-1,player.getZ());
+            }
             if(v==null)v=player.position();
             PacketDistributor.sendToPlayersNear(level,null,player.getX(),player.getY(),player.getZ(),96,
                 new SolMagicNet.MagicChargeStatePayload(player.getId(),power,skill.slot(),ticks,max,tier(),v.x,v.y,v.z));
@@ -78,12 +83,8 @@ final class ChargeSystem {
                     if(i%3==0)level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,v.x,v.y,v.z,1,.04,.04,.04,.02);
                 }
             }
-            if(web){
-                level.playSound(null,player.blockPosition(),SoundEvents.TRIDENT_THROW.value(),SoundSource.PLAYERS,.9f,1.7f);
-            }else{
-                level.playSound(null,player.blockPosition(),SoundEvents.GLASS_BREAK,SoundSource.PLAYERS,.65f,1.35f);
-                level.playSound(null,player.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1,.75f);
-            }
+            PacketDistributor.sendToPlayersNear(level,null,player.getX(),player.getY(),player.getZ(),96,
+                new SolMagicNet.Motion(player.getId(),power,skill.slot()+1,0));
             return true;
         }
         void pulse(boolean finish){
@@ -132,20 +133,22 @@ final class ChargeSystem {
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,8,0,false,false));
                 if(ticks%4!=1)return;
                 Vec3 eye=player.getEyePosition(),aim=player.getLookAngle().normalize();
-                Vec3 end=player.pick(26,0,false).getLocation();
-                if(end.distanceToSqr(eye)>676)end=eye.add(aim.scale(26));
-                LivingEntity hitTarget=level.getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(0.8),e->NaturalPowersServer.validTarget(player,e)&&player.hasLineOfSight(e))
-                    .stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+                Vec3 end=player.pick(26,1,false).getLocation();
+                LivingEntity hitTarget=null;
+                for(var mob:level.getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(.8),
+                        e->NaturalPowersServer.validTarget(player,e)&&player.hasLineOfSight(e))){
+                    var box=mob.getBoundingBox().inflate(.35);
+                    var hit=box.contains(eye)?eye:box.clip(eye,end).orElse(null);
+                    if(hit!=null){end=hit;hitTarget=mob;}
+                }
                 if(hitTarget!=null){
-                    end=hitTarget.getBoundingBox().getCenter();
                     float mul=SupernaturalPowersServer.consumeSilkMark(hitTarget,level.getGameTime());
                     if(MagicDamage.hit(player,hitTarget,4.5f*SolPlayerMagic.abilityPower(player)*mul))SolMagicNet.hit(player,hitTarget);
                     hitTarget.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20,0));
                 }
                 PacketDistributor.sendToPlayersNear(level,null,player.getX(),player.getY(),player.getZ(),96,
-                    new SolMagicNet.NaturalVfxPayload(player.getId(),player.tickCount,power,(byte)1,
-                        eye.x,eye.y-0.2,eye.z,end.x,end.y,end.z,(float)aim.x,(float)aim.z,0.8f,1.2f,10,level.random.nextLong()));
-                level.playSound(null,player.blockPosition(),SoundEvents.TRIDENT_THROW.value(),SoundSource.PLAYERS,0.55f,1.9f);
+                    new SolMagicNet.NaturalVfxPayload(player.getId(),player.tickCount,power,(byte)3,
+                        eye.x,eye.y,eye.z,end.x,end.y,end.z,(float)aim.x,(float)aim.z,0.8f,1.2f,10,level.random.nextLong()));
                 return;
             }
             if(skill.slug().equals("giu_chot")){
@@ -173,7 +176,6 @@ final class ChargeSystem {
                     new SolMagicNet.NaturalVfxPayload(player.getId(),player.tickCount,power,(byte)2,
                         eye.x,eye.y-0.2,eye.z,eye.add(aim.scale(5.5)).x,eye.add(aim.scale(5.5)).y,eye.add(aim.scale(5.5)).z,
                         (float)aim.x,(float)aim.z,3.0f,3.5f,8,level.random.nextLong()));
-                level.playSound(null,player.blockPosition(),SoundEvents.PLAYER_ATTACK_STRONG,SoundSource.PLAYERS,0.7f,1.25f+((ticks%3)*0.12f));
                 return;
             }
             boolean rain=skill.slug().equals("man_quang");
@@ -184,9 +186,13 @@ final class ChargeSystem {
             }
             boolean frost=skill.slug().equals("han_phong");
             Vec3 dir=player.getLookAngle(),eye=player.getEyePosition();
-            Vec3 aim=player.pick((frost?11:24)*SolPlayerMagic.reach(player),0,false).getLocation();
-            if(!frost) target=ticks<=1?aim:target.lerp(aim,.14);
-            else target=aim;
+            if(frost) target=player.pick(11*SolPlayerMagic.reach(player),1,false).getLocation();
+            else {
+                // Interpolating the height between ledges would suspend the field in air.
+                var surface=NaturalPowersServer.groundPoint(player,24*SolPlayerMagic.reach(player));
+                if(surface==null)return;
+                target=surface;
+            }
             if(!rain&&!frost&&ticks<44)return;
             if(!finish&&ticks%10!=(rain||frost?1:4))return;
             double radius=rain?5:2;
@@ -202,6 +208,27 @@ final class ChargeSystem {
                 if(damage.pulse(player,e,skill.slot()+1,frost?(finish?.22f:.13f):rain?.2f:.25f))SolMagicNet.hit(player,e);
             }
         }
+    }
+    // Both preview and release pick the nearest visible living body or solid face.
+    static Vec3 cutPoint(Entity caster,float pt,Vec3 anchor){
+        Vec3 eye=caster.getEyePosition(pt), dir=caster.getViewVector(pt);
+        var block=caster.pick(18,pt,false);
+        Vec3 point=block.getLocation();
+        boolean hit=block.getType()!=HitResult.Type.MISS;
+        for(var mob:caster.level().getEntitiesOfClass(LivingEntity.class,new AABB(eye,point).inflate(.1),
+                e->e!=caster&&e.isAlive()&&!e.isSpectator()&&e.isPickable())){
+            var contact=mob.getBoundingBox().clip(eye,point);
+            if(contact.isPresent()){
+                point=contact.get();
+                hit=true;
+            }
+        }
+        if(!hit && anchor!=null)point=eye.add(dir.scale(Math.min(18,eye.distanceTo(anchor))));
+        // Lift the line slightly off a wall to prevent z fighting.
+        if(hit)point=point.lerp(eye,Math.min(1,.035/Math.max(.035,eye.distanceTo(point))));
+        if(anchor!=null && point.distanceToSqr(anchor)>324)
+            point=anchor.add(point.subtract(anchor).normalize().scale(18));
+        return point;
     }
     static Vec3 limit(Vec3 a,Vec3 b){return a.distanceToSqr(b)>400?a.add(b.subtract(a).normalize().scale(20)):b;}
     static void install(){
@@ -228,7 +255,13 @@ final class ChargeSystem {
             if(s.unlockLevel()>SolPlayerMagic.mastery(p))SolPlayerMagic.fail(p,"Cần Thông Thạo "+s.unlockLevel());
             return;
         }
+        if(a.bodyHold && V3BodyNuclearSwordServer.bodyFollowUp(p,slot)){
+            SolPlayerMagic.activateSlot(p,slot);return;
+        }
         if(ps.id().equals("sol_cat_khong_gian")&&slot==4&&CutSpaceServer.domainActive(p)){
+            SolPlayerMagic.activateSlot(p,slot);return;
+        }
+        if(ps.id().equals("sol_phan_than")&&slot==4&&Companions.giant(p)!=null){
             SolPlayerMagic.activateSlot(p,slot);return;
         }
         if((!a.channel&&!a.drag&&!s.castMode().equals("CHARGE"))||slot==3&&BeastPowersServer.hasActiveForm(p)){SolPlayerMagic.activateSlot(p,slot);return;}
@@ -246,12 +279,13 @@ final class ChargeSystem {
         Session a=sessions.remove(p.getUUID());
         if(a==null)return;
         if(a.travel){p.stopFallFlying();p.setPose(net.minecraft.world.entity.Pose.STANDING);}
-        release&=a.valid()&&(!a.channel||a.ticks>0);
+        release&=a.valid()&&(!a.channel||a.ticks>0)&&(!a.bodyHold||a.ticks>=a.max);
         if(release){
             if(a.channel)a.pulse(true);
-            else if(a.drag&&(a.skill.slug().equals("khe_gay")||a.skill.slug().equals("dan_cheo")))release=a.cut();
+            else if(a.drag&&a.skill.slug().equals("vet_rach"))release=SolPlayerMagic.activateSlot(p,a.skill.slot(),a.target);
+            else if(a.drag&&a.skill.slug().equals("dan_cheo"))release=a.cut();
             else {
-                castingTier=a.tier();progress=Math.min(1,a.ticks/(float)a.max);
+                castingTier=a.bodyHold?1:a.tier();progress=Math.min(1,a.ticks/(float)a.max);
                 try{release=SolPlayerMagic.activateSlot(p,a.skill.slot());}
                 finally{progress=1;castingTier=-1;}
             }
@@ -277,7 +311,9 @@ final class ChargeSystem {
                 a.pulse(false);
             }
             if(a.ticks%2==0||a.ticks==1)a.sync();
-            if(!a.travel&&a.ticks>=(a.drag?120:a.channel?a.max:a.max+16))end(p,true);
+            if(a.bodyHold && a.ticks>=a.max)end(p,true);
+            else if(a.skill.slug().equals("vet_rach") && a.ticks>=120)cancel(p);
+            else if(!a.travel&&a.ticks>=(a.drag?120:a.channel?a.max:a.max+16))end(p,true);
         }
     }
 }

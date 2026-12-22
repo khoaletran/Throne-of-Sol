@@ -172,8 +172,14 @@ public final class V3BodyNuclearSwordServer {
     static boolean enlarged(ServerPlayer p){
         var b=BODY.get(p.getUUID());return b!=null&&b.active;
     }
+    static boolean bodyFollowUp(ServerPlayer p,int slot){
+        var b=BODY.get(p.getUUID());
+        if(b==null)return false;
+        return b.active && slot==(b.giantUlt?4:0)
+            || !b.active && slot==1 && b.caughtProjectile!=null && b.catchHoldTicks>0;
+    }
     static float chargeWeightMul(ServerPlayer p){
-        return giant(p)?1.65f:enlarged(p)?1.30f:1.0f;
+        return giant(p)?2.0f:enlarged(p)?1.5f:1.0f;
     }
     private static double sizeScale(BodyState bs) {
         return (bs != null && bs.active) ? bs.targetScale : 1.0;
@@ -291,6 +297,8 @@ public final class V3BodyNuclearSwordServer {
         BodyState bs = BODY.get(id);
         if (bs != null) {
             revertScale(p, bs);
+            if(bs.catchWindowTicks>0 || bs.catchHoldTicks>0)
+                emitVfx(p,"sol_cu_the",1,3,p.position(),p.position(),p.getLookAngle(),0,0,1,"cancel");
             bs.catchWindowTicks = 0;
             bs.catchHoldTicks = 0;
             bs.caughtProjectile = null;
@@ -403,8 +411,8 @@ public final class V3BodyNuclearSwordServer {
                         if (proj instanceof Projectile pr) pr.setOwner(p);
                         proj.hurtMarked = true;
                         p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9f, 0.7f);
-                        emitVfx(p, "sol_cu_the", 1, 2, eye, eye.add(dir.scale(4)), p.getLookAngle(), 1.8f, 2.0f, 14, "throw");
-                    }
+                        emitVfx(p, "sol_cu_the", 1, 2, eye, eye.add(dir.scale(4)), p.getLookAngle(), 1.8f, 2.0f, 7, "throw");
+                    }else emitVfx(p,"sol_cu_the",1,3,p.position(),p.position(),p.getLookAngle(),0,0,1,"cancel");
                     yield true;
                 }
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) {
@@ -498,22 +506,20 @@ public final class V3BodyNuclearSwordServer {
         boolean big=b.giantUlt;
         double rScale = rangeScale(b);
         float dScale = dmgScale(b);
-        if(b.active&&!big)b.durationTicks+=40;
         var dir=p.getLookAngle().normalize();
         double r=big?3.5:1.5*rScale;
         var a=p.position().add(0,big?3.5:b.active?1.9:1,0);
         double length=Math.min(44.0,(20.0+2.0*ChargeSystem.tier())*rScale);
-        var end=a.add(dir.scale(length));
+        var end=TempTerrainManager.breachWave(p,a,dir,length,Math.min(2.8,1.15*sizeScale(b)));
         float baseDmg=big?28f:24f;
         float dmg=baseDmg*dScale*ChargeSystem.factor()*SolPlayerMagic.abilityPower(p);
         for(var m:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,end).inflate(r),m->NaturalPowersServer.validTarget(p,m))){
             var box=m.getBoundingBox().inflate(r);
-            if(box.contains(a)||box.clip(a,end).isPresent()){
+            if((box.contains(a)||box.clip(a,end).isPresent()) && p.hasLineOfSight(m)){
                 MagicDamage.hit(p,m,dmg);m.push(dir.x,.4,dir.z);
             }
         }
-        if(big)for(int i=3;i<=(int)length;i+=2)TempTerrainManager.crater(p,p.position().add(dir.scale(i)),1.7,1,160,TempTerrainManager.CraterStyle.STONE);
-        for(int i=3;i<=(int)length;i+=2)TempTerrainManager.breachWall(p,a.add(dir.scale(i)),Math.min(2.8,1.5*rScale),160);
+
         emitVfx(p,"sol_cu_the",3,1,a,end,dir,(float)r,(float)r,22,"wave");
         p.level().playSound(null,p.blockPosition(),SoundEvents.WARDEN_SONIC_BOOM,SoundSource.PLAYERS,1,.85f);
     }
@@ -596,7 +602,7 @@ public final class V3BodyNuclearSwordServer {
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
-                Vec3 start = p.getEyePosition().add(0, -0.15, 0);
+                Vec3 start = p.getEyePosition();
                 Vec3 dir = p.getLookAngle().normalize();
                 Vec3 hitPos = raycastStop(p.serverLevel(), p, start, start.add(dir.scale(24.0)));
                 long now = p.serverLevel().getGameTime();
@@ -626,7 +632,9 @@ public final class V3BodyNuclearSwordServer {
                     yield true;
                 }
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
-                Vec3 pos = raycastGround(p.serverLevel(), p, 18.0).add(0, 1.2, 0);
+                Vec3 pos = NaturalPowersServer.groundPoint(p, 18.0);
+                if (pos == null) yield false;
+                pos = pos.add(0, 1.2, 0);
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 ns.reactorPos = pos; ns.reactorLevel = p.serverLevel(); ns.reactorTicks = 160; ns.reactorAP = ap;
@@ -650,7 +658,8 @@ public final class V3BodyNuclearSwordServer {
             }
             case 3 -> { // Cột Phân Hạch (R9, 28b tall)
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
-                Vec3 target = raycastGround(p.serverLevel(), p, 24.0);
+                Vec3 target = NaturalPowersServer.groundPoint(p, 24.0);
+                if (target == null) yield false;
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 ns.quangaPos = target; ns.quangaLevel = p.serverLevel();
@@ -888,6 +897,7 @@ public final class V3BodyNuclearSwordServer {
                 bs.caughtProjectile = proj;
                 bs.catchWindowTicks = 0;
                 bs.catchHoldTicks = 40; // 2s hold window
+                emitVfx(p,"sol_cu_the",1,1,center,center,p.getLookAngle(),0,0,bs.catchHoldTicks,"grip");
                 proj.setDeltaMovement(Vec3.ZERO);
                 proj.hurtMarked = true;
                 p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.9f, 0.7f);
@@ -900,6 +910,9 @@ public final class V3BodyNuclearSwordServer {
                 Vec3 holdPos = p.getEyePosition().add(p.getLookAngle().scale(1.2));
                 bs.caughtProjectile.setPos(holdPos.x, holdPos.y, holdPos.z);
                 bs.caughtProjectile.setDeltaMovement(Vec3.ZERO);
+            }else if(bs.caughtProjectile!=null){
+                emitVfx(p,"sol_cu_the",1,3,p.position(),p.position(),p.getLookAngle(),0,0,1,"cancel");
+                bs.caughtProjectile=null;
             }
             if (bs.catchHoldTicks == 0) {
                 if (bs.caughtProjectile != null) bs.caughtProjectile.discard();
@@ -918,8 +931,9 @@ public final class V3BodyNuclearSwordServer {
                 else bs.rollDir = bs.rollDir.scale(0.6).add(look.scale(0.4)).normalize();
             }
             double speed = bs.speed;
-            Vec3 next = p.position().add(bs.rollDir.scale(speed));
-            if (p.serverLevel().getBlockCollisions(p, p.getBoundingBox().move(bs.rollDir.scale(speed))).iterator().hasNext()) {
+            AABB path=p.getBoundingBox().expandTowards(bs.rollDir.scale(speed)).deflate(.0001);
+            TempTerrainManager.rush(p,path);
+            if (p.serverLevel().getBlockCollisions(p,path).iterator().hasNext()) {
                 bs.rollTicks = 0;
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 1, false, false));
                 p.level().playSound(null, p.blockPosition(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.9f, 0.7f);
@@ -1032,8 +1046,6 @@ public final class V3BodyNuclearSwordServer {
                 }
                 ns.heat = 0f;
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 0, false, false));
-                l.playSound(null, BlockPos.containing(c), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2.0f, 0.48f);
-                l.playSound(null, BlockPos.containing(c), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0f, 0.42f);
                 emitVfx(p, "sol_hat_nhan", 4, 2, c, c, new Vec3(0, 1, 0), 18.0f, 36.0f, 120, "wave");
             }
         }
@@ -1148,15 +1160,7 @@ public final class V3BodyNuclearSwordServer {
         return hit.getType() != HitResult.Type.MISS ? hit.getLocation() : to;
     }
 
-    private static Vec3 raycastGround(ServerLevel level, ServerPlayer p, double maxDist) {
-        Vec3 start = p.getEyePosition();
-        Vec3 end = start.add(p.getLookAngle().scale(maxDist));
-        BlockHitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
-        Vec3 fallback = start.add(p.getLookAngle().scale(Math.min(12.0, maxDist)));
-        BlockHitResult down = level.clip(new ClipContext(fallback, fallback.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        return down.getType() != HitResult.Type.MISS ? down.getLocation() : p.position();
-    }
+
 
     private static LivingEntity firstLivingOnRay(ServerLevel level, ServerPlayer caster, Vec3 from, Vec3 to, double pad) {
         LivingEntity best = null;

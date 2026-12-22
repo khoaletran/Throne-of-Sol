@@ -12,12 +12,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -101,19 +97,6 @@ public final class GravityServer {
         return true;
     }
 
-    private static Vec3 aimPoint(ServerPlayer p, double maxRange) {
-        Vec3 eye = p.getEyePosition();
-        Vec3 end = eye.add(p.getLookAngle().scale(maxRange));
-        BlockHitResult hit = p.serverLevel().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() == HitResult.Type.BLOCK) return hit.getLocation();
-        Vec3 horiz = CutSpaceServer.horizontalForward(p);
-        Vec3 fallback = p.position().add(horiz.scale(Math.min(12.0, maxRange)));
-        BlockHitResult down = p.serverLevel().clip(new ClipContext(
-            fallback.add(0, 6, 0), fallback.add(0, -14, 0),
-            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        return down.getType() == HitResult.Type.BLOCK ? down.getLocation() : fallback;
-    }
-
     private static void broadcast(ServerLevel level, Vec3 pos, int castId, int skillIndex, double startY, float rHit, float rVis, int dur) {
         PacketDistributor.sendToPlayersNear(level, null, pos.x, pos.y, pos.z, 96.0,
             new SolMagicNet.GravityVfxPayload(castId, (byte) skillIndex, pos.x, pos.y, pos.z, (float) startY, rHit, rVis, dur, level.getRandom().nextLong()));
@@ -122,6 +105,9 @@ public final class GravityServer {
     public static boolean activate(ServerPlayer p, SolMagicRegistry.SkillSpec spec, int slot) {
         if(slot==2&&platforms.containsKey(p.getUUID())){land(p);return true;}
         if (SolPlayerMagic.cooldownLeft(p, slot) > 0) return false;
+        int range = switch(slot){case 0 -> 16; case 1 -> 20; case 4 -> 28; default -> 0;};
+        Vec3 ground = slot == 2 ? null : NaturalPowersServer.groundPoint(p,range);
+        if (slot != 2 && ground == null) return false;
         if (!SolPlayerMagic.consumeMana(p, spec.manaCost())) return false;
         if (slot != 2) SolPlayerMagic.startCooldown(p, slot, spec.cooldownTicks());
 
@@ -131,7 +117,7 @@ public final class GravityServer {
 
         switch (skillIndex) {
             case 1 -> { // Áp Trọng — Ø6 slam at aim point (range 16)
-                Vec3 c = aimPoint(p, 16.0);
+                Vec3 c = ground;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.7f, 0.55f);
                 broadcast(level, c, castId, 1, c.y + 5.0, 3.0f, 3.8f, 22);
                 AABB box = new AABB(c.x - 3.0, c.y - 2.0, c.z - 3.0, c.x + 3.0, c.y + 4.0, c.z + 3.0);
@@ -145,7 +131,7 @@ public final class GravityServer {
                 System.out.printf("[SOL Gravity] S1 Áp Trọng cast=%d center=(%.1f,%.1f,%.1f)%n", castId, c.x, c.y, c.z);
             }
             case 2 -> { // Kéo Tâm — Ø14 pull singularity (range 20)
-                Vec3 c = aimPoint(p, 20.0).add(0, 1.0, 0);
+                Vec3 c = ground;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.85f, 0.52f);
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55f, 0.6f);
                 ACTIVE.add(new ActiveGrav(castId, p.getUUID(), level, 2, c, c.y, 3+2*ChargeSystem.tier(), 30));
@@ -167,14 +153,14 @@ public final class GravityServer {
                 System.out.printf("[SOL Gravity] S3 Bước Nhẹ cast=%d%n", castId);
             }
             case 4 -> { // Đảo Trọng — Ø22 radial lift + repel
-                Vec3 c = p.position();
+                Vec3 c = ground;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.65f, 1.3f);
                 ACTIVE.add(new ActiveGrav(castId, p.getUUID(), level, 4, c, c.y, 11.0, 56));
                 broadcast(level, c, castId, 4, c.y, 11.0f, 13.0f, 56);
                 System.out.printf("[SOL Gravity] S4 Đảo Trọng cast=%d center=(%.1f,%.1f,%.1f) r=11%n", castId, c.x, c.y, c.z);
             }
             case 5 -> { // Thiên Thạch Giáng — R8–18, fall from Y+95
-                Vec3 c = aimPoint(p, 28.0);
+                Vec3 c = ground;
                 double startY=c.y+95;
                 float radius=ChargeSystem.tier()==3?18:ChargeSystem.tier()==2?13:8;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.65f, 0.45f);
@@ -217,8 +203,9 @@ public final class GravityServer {
                 case 2 -> { // Pull toward center
                     AABB box = new AABB(g.center.x - g.radius, g.center.y - 5, g.center.z - g.radius,
                                         g.center.x + g.radius, g.center.y + 5, g.center.z + g.radius);
+                    Vec3 pullTarget = g.center.add(0, 0.8, 0);
                     for (LivingEntity le : g.level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(caster, e))) {
-                        Vec3 to = g.center.subtract(le.position());
+                        Vec3 to = pullTarget.subtract(le.position());
                         double d = to.length();
                         if (d > g.radius || d < 0.6) continue;
                         Vec3 pull = to.normalize().scale(0.16);

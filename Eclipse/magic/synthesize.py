@@ -7,7 +7,7 @@ out=assets/'sounds/magic'
 out.mkdir(parents=True,exist_ok=True)
 import sys
 incremental='--v3' in sys.argv
-events=json.loads((assets/'sounds.json').read_text()) if incremental else {}
+events=json.loads((assets/'sounds.json').read_text()) if (assets/'sounds.json').exists() else {}
 # base Hz, noise mix, harmonic ratio, decay
 voices=[
  (112,.72,2,6),(388,.64,3.7,10),(312,.22,1.5,5),(76,.32,1.03,4),(690,.04,2,3),
@@ -21,7 +21,12 @@ powers=json.loads((root/'data/solrpg/solmagic/registry.json').read_text(encoding
 for i,p in enumerate(powers):
     if incremental and i<19:continue
     freq,air,ratio,decay=voices[i]
+    rng=np.random.default_rng(i*10+len(p['skills'])-1)
     for j,s in enumerate(p['skills']):
+        if p['awakeningPool']:
+            # Active casts use score107.py. Keep the event when rebuilding layers.
+            events['magic.'+s['id']]={'sounds':['solrpg:magic/'+s['id']]}
+            continue
         rng=np.random.default_rng(i*10+j)
         dur=[.48,.72,.63,1.08,1.64][j]
         t=np.arange(int(24000*dur))/24000

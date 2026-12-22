@@ -11,46 +11,74 @@ final class ChargeFx {
     record State(SolMagicNet.MagicChargeStatePayload msg,long when){}
     static final Map<Integer,State> active=new HashMap<>();
     private static int held=-1;
-    static void reset(){active.clear();held=-1;MicroPixelFx.reset();}
+    private static final Map<Integer,net.minecraft.client.resources.sounds.SimpleSoundInstance> drags=new HashMap<>();
+    private static void stopDrag(int id){
+        var loop=drags.remove(id);
+        if(loop!=null)Minecraft.getInstance().getSoundManager().stop(loop);
+    }
+    static boolean punching(int id){
+        var state=active.get(id);
+        return state!=null&&state.msg.powerId().equals("sol_ho_linh")&&state.msg.slot()==1;
+    }
+    static void reset(){for(int id:List.copyOf(drags.keySet()))stopDrag(id);active.clear();held=-1;MicroPixelFx.reset();}
     static boolean live(int id){return active.containsKey(id);}
     static float progress(int id){var s=active.get(id);return s==null?0:Math.min(1,s.msg.ticks()/(float)s.msg.maxTicks());}
     static void update(SolMagicNet.MagicChargeStatePayload m){
         var mc=Minecraft.getInstance();
-        if(mc.level!=null&&m.maxTicks()>36&&m.ticks()==1){
-            var e=mc.level.getEntity(m.caster());
-            if(e!=null)MagicAudio.play(m.powerId(),m.slot()+1,e.getX(),e.getY(),e.getZ());
-        }
-        if(mc.level!=null&&m.maxTicks()==36&&m.ticks()%10==0){
-            var e=mc.level.getEntity(m.caster());
-            if(e!=null){
-                MagicAudio.cue("rise_"+m.powerId().substring(4),e.position(),.7f+.9f*m.ticks()/36f);
-                SolVfxEngine.spawnSwirlMotes(e.position(),SolMagicRegistry.power(m.powerId()).themeColor(),8,true);
+        if(mc.level==null)return;
+        var power=SolMagicRegistry.power(m.powerId());
+        if(power==null||m.slot()<0||m.slot()>=power.skills().size())return;
+        var skill=power.skills().get(m.slot());
+        if(m.ticks()==0){
+            stopDrag(m.caster());
+            if(skill.slug().equals("vet_rach")){
+                var loop=new net.minecraft.client.resources.sounds.SimpleSoundInstance(
+                    net.minecraft.resources.ResourceLocation.parse("solrpg:magic.rift_drag_hold"),
+                    net.minecraft.sounds.SoundSource.PLAYERS,.48f,1,mc.level.random,true,0,
+                    net.minecraft.client.resources.sounds.SoundInstance.Attenuation.LINEAR,
+                    m.x(),m.y(),m.z(),false);
+                mc.getSoundManager().play(loop);
+                drags.put(m.caster(),loop);
+            }else if(skill.castMode().equals("CHARGE")){
+                var caster=mc.level.getEntity(m.caster());
+                if(caster!=null)MagicAudio.layer("rise",power.slug(),caster.position(),.27f);
             }
         }
-        if(mc.level!=null)active.put(m.caster(),new State(m,mc.level.getGameTime()));
+        active.put(m.caster(),new State(m,mc.level.getGameTime()));
     }
     static void stop(SolMagicNet.MagicChargeCancelPayload m){
         var mc=Minecraft.getInstance();
+        stopDrag(m.caster());
         var state=active.remove(m.caster());
         if(state==null||mc.level==null)return;
-        if(state.msg.maxTicks()>36){
+        if(m.reason()==0 && state.msg.maxTicks()>36 && !state.msg.powerId().equals("sol_hat_nhan")){
             var v=state.msg;
             MagicAudio.layer("tail",SolMagicRegistry.power(v.powerId()).slug(),new Vec3(v.x(),v.y(),v.z()),.42f);
         }
+        if(state.msg.powerId().equals("sol_cat_khong_gian"))return;
         var e=mc.level.getEntity(m.caster());
         if(e==null)return;
         for(int i=0;i<SpellMotion.budget(12);i++)
             mc.level.addParticle(m.reason()==0?ParticleTypes.END_ROD:ParticleTypes.POOF,e.getX(),e.getY()+1.3,e.getZ(),Math.sin(i)*.14,.08,Math.cos(i)*.14);
     }
     static void input(Minecraft mc,KeyMapping key){
-        active.values().removeIf(s->Math.abs(mc.level.getGameTime()-s.when)>8);
+        active.values().removeIf(s->{
+            if(Math.abs(mc.level.getGameTime()-s.when)<=8)return false;
+            stopDrag(s.msg.caster());
+            return true;
+        });
         boolean press=false;
         while(key.consumeClick())press=true;
         int slot=SolMagicClientState.activeSlot();
-        if(mc.screen!=null||!mc.player.isAlive()||mc.player.isSpectator()||!SolMagicClientState.hasPower()||held>=0&&slot!=held){
+        if(held>=0 && slot!=held){
+            // Selection already cancels the old session on the server.
+            held=-1;
+        }
+        if(mc.screen!=null||!mc.player.isAlive()||mc.player.isSpectator()||!SolMagicClientState.hasPower()){
             if(held>=0)PacketDistributor.sendToServer(new SolMagicNet.MagicChargeCancelPayload(mc.player.getId(),(byte)1));
             held=-1;return;
         }
+        if(press && held>=0 && !active.containsKey(mc.player.getId()))held=-1;
         if(press&&held<0){
             held=slot;
             PacketDistributor.sendToServer(new SolMagicNet.MagicChargeStartPayload(slot));
@@ -65,11 +93,23 @@ final class ChargeFx {
         if(state==null)return;
         var m=state.msg;
         int x=g.guiWidth()/2,y=g.guiHeight()/2;
+        if(m.slot()==0 && m.powerId().equals("sol_cat_khong_gian")){
+            g.drawCenteredString(mc.font,"A → B   ·   Thả để chém",x,y+26,0xffe7efff);
+            return;
+        }
         for(int i=0;i<=36;i++){
             double a=Math.PI*(.15+.7*i/36.);
             int u=x+(int)(Math.cos(a)*22),v=y+(int)(Math.sin(a)*22);
             int n=i==8||i==20||i==36?3:1;
             g.fill(u,v,u+n,v+n,i<=36*progress(m.caster())?0xffffda73:0x99645a57);
+        }
+        if(m.powerId().equals("sol_cu_the")){
+            g.drawCenteredString(mc.font,"Giữ · "+Math.round(100*progress(m.caster()))+"%",x,y+28,0xffffdf97);
+            return;
+        }
+        if(m.powerId().equals("sol_anh_sang")&&m.slot()==4){
+            g.drawCenteredString(mc.font,m.y()<mc.level.getMinBuildHeight()?"Không có điểm rơi":"Hội Tụ · "+Math.round(100*progress(m.caster()))+"%",x,y+28,0xffffae48);
+            return;
         }
         g.drawCenteredString(mc.font,m.maxTicks()>36?"Duy trì":switch(m.tier()){case 1->"I";case 2->"II";case 3->"III";default->"·";},x,y+28,0xffffdf97);
     }
@@ -232,14 +272,14 @@ final class ChargeFx {
         for(var entry:SpellMotion.actions.entrySet()){
             var action=entry.getValue();
             var caster=mc.level.getEntity(entry.getKey());
-            if(caster==null||action.age>10||caster.distanceToSqr(cam)>2304)continue;
+            if(action.key.equals("cat_khong_gian")||action.hasMeleeModel()||caster==null||action.age>10||caster.distanceToSqr(cam)>2304)continue;
             var o=caster.getPosition(pt);var dir=caster.getViewVector(pt);var side=dir.cross(new Vec3(0,1,0)).normalize();
             var c=o.add(0,1.35,0).add(dir.scale(1.05));
             double r=.7*Math.sin((action.age+pt)*Math.PI/11);
             SolLayers.stream(buf,pose.last().pose(),action.key,o.add(0,1.13,0),dir,side,(action.age+pt)/11,action.slot);
             switch(action.key){
                 case "fenrir","nemea","roc","phan_than","ho_linh"->signature(blocks,action.key,material(action.key),o,c,dir,side,r,action.age,action.color);
-                case "kiem_linh","cat_khong_gian"->MicroPixelFx.cloud(blocks,c.add(dir.scale(action.age*.38)),action.age,.58,"iron_block",action.color);
+                case "kiem_linh"->MicroPixelFx.cloud(blocks,c.add(dir.scale(action.age*.38)),action.age,.58,"iron_block",action.color);
             }
         }
         for(var state:active.values()){
@@ -254,23 +294,25 @@ final class ChargeFx {
             Vec3 palm=origin.add(0,e.getEyeHeight()-.19,0).add(dir.scale(.96)).add(side.scale(.49));
             Vec3 c=m.slot()==4?origin.add(0,3.12,0):palm;
             Vec3 mark=new Vec3(m.x(),m.y(),m.z());
+            if(sk.slug().equals("luoi_to")){
+                var scene=new MagicScene(pose,buf,.95f);
+                scene.clip("ong_phong_to",palm.subtract(dir.scale(.24)),.48f,MagicScene.yaw(dir),
+                    MagicScene.pitch(dir),0,t<2?"spawn":"loop",(float)Math.max(0,t-(t<2?0:2)));
+                continue;
+            }
+            if(p.slug().equals("cat_khong_gian")){
+                if(m.slot()==0)CutSpaceRenderer.guide(buf,pose,cam,mark,ChargeSystem.cutPoint(e,pt,mark));
+                continue;
+            }
             int n=SpellMotion.budget(16);
             if(sk.castMode().equals("CHARGE")||sk.castMode().equals("CHANNEL")){
                 if(MagicScene.charge(pose,buf,sk.slug(),origin,palm,mark,dir,(float)f,(float)t))continue;
             }
             if(sk.castMode().equals("DRAG")){
-                Vec3 end=ChargeSystem.limit(mark,e.pick(14,pt,false).getLocation());
+                Vec3 end=ChargeSystem.limit(mark,e.pick(20,pt,false).getLocation());
                 blocks.timber("white_concrete",mark,end,.021,.021,0,0xffffff,1);
                 blocks.timber("black_concrete",mark.add(0,.04,0),end.add(0,.04,0),.016,.016,0,0xffffff,1);
                 MicroPixelFx.cloud(blocks,end,t,.19,tile,p.themeColor());continue;
-            }
-            if(sk.slug().equals("phong_bo")||sk.slug().equals("truot_bang")){
-                MicroPixelFx.cloud(blocks,origin,t,.63,tile,0xcbeaff);
-                for(int j:new int[]{-1,1}){
-                    Vec3 foot=origin.add(side.scale(.26*j));
-                    blocks.timber(tile,foot,foot.subtract(dir.scale(1.45)).add(0,.18,0),.069,.037,0,0xbdeaff,.68f);
-                }
-                continue;
             }
             signature(blocks,p.slug(),tile,origin,c,dir,side,scale*.2,t,p.themeColor());
         }

@@ -139,7 +139,7 @@ public final class SolPlayerMagic {
         d.manaMax = 150.0f + d.rpgLevel * 3.0f + d.mindPoints * 8.0f + bonus;
         float baseRegen = 9.0f + d.mindPoints * 0.5f;
         d.manaRegenPerSec = (bonus >= 55) ? baseRegen * 1.5f : baseRegen;
-        d.abilityPower = (1.0f+d.magicPoints*.04f)*(1+.009f*Math.clamp(d.mastery.getInt(d.powerId)/10,0,50));
+        d.abilityPower = (1.0f+d.magicPoints*.04f)*(1+.01f*masteryAboveUnlock(d,d.activeSlot));
         if (d.mana > d.manaMax) d.mana = d.manaMax;
     }
 
@@ -356,6 +356,13 @@ public final class SolPlayerMagic {
     public static float getMana(ServerPlayer p) { return get(p).mana; }
 
     static int mastery(ServerPlayer p){var d=get(p);return Math.clamp(d.mastery.getInt(d.powerId)/10,0,50);}
+    private static int masteryAboveUnlock(Data d,int slot){
+        int m=Math.clamp(d.mastery.getInt(d.powerId)/10,0,50);
+        SolMagicRegistry.PowerSpec ps=SolMagicRegistry.power(d.powerId);
+        int unlock=(ps!=null&&slot>=0&&slot<ps.skills().size())?ps.skills().get(slot).unlockLevel():0;
+        return Math.max(0,m-unlock);
+    }
+    static int masteryAboveUnlock(ServerPlayer p,int slot){return masteryAboveUnlock(get(p),slot);}
     public static void setMastery(ServerPlayer p, int level) {
         Data d = get(p);
         if (d.powerId == null || d.powerId.isEmpty()) return;
@@ -365,8 +372,10 @@ public final class SolPlayerMagic {
         save(p, d);
         sync(p);
     }
-    static double reach(ServerPlayer p){return 1+.01*mastery(p);}
-    static int duration(ServerPlayer p,int base){return (int)(base*(1+.008*mastery(p)));}
+    static double reach(ServerPlayer p){return reach(p,selected(p));}
+    static double reach(ServerPlayer p,int slot){return 1+.01*masteryAboveUnlock(p,slot);}
+    static int duration(ServerPlayer p,int base){return duration(p,selected(p),base);}
+    static int duration(ServerPlayer p,int slot,int base){return (int)(base*(1+.008*masteryAboveUnlock(p,slot)));}
     static void credit(ServerPlayer p,net.minecraft.world.entity.LivingEntity e){
         if(!(e instanceof net.minecraft.world.entity.monster.Enemy)||!hasPower(p))return;
         var d=get(p);int current=d.mastery.getInt(d.powerId);
@@ -375,9 +384,11 @@ public final class SolPlayerMagic {
         if(mastery(p)!=current/10)sync(p);
     }
     public static float abilityPower(ServerPlayer p) {
+        return abilityPower(p, selected(p));
+    }
+    public static float abilityPower(ServerPlayer p, int slot) {
         Data d = get(p);
-        recomputeDerived(p, d);
-        return d.abilityPower;
+        return (1.0f + d.magicPoints * 0.04f) * (1.0f + 0.01f * masteryAboveUnlock(d, slot));
     }
 
     public static boolean trySpendMana(ServerPlayer p, float cost) {
@@ -455,7 +466,12 @@ public final class SolPlayerMagic {
     public static void startCooldown(ServerPlayer p, int slot, int ticks) {
         if (slot < 0 || slot >= 5) return;
         Data d = get(p);
-        d.cooldowns[slot] = Math.max(0, ticks);
+        if (ticks <= 0) {
+            d.cooldowns[slot] = 0;
+        } else {
+            float cdMul = Math.max(0.70f, 1.0f - 0.008f * masteryAboveUnlock(d, slot));
+            d.cooldowns[slot] = Math.max(1, Math.round(ticks * cdMul));
+        }
         d.dirty = true;
         sync(p);
     }
@@ -490,6 +506,10 @@ public final class SolPlayerMagic {
     }
 
     public static boolean activateSlot(ServerPlayer p, int slot) {
+        return activateSlot(p,slot,null);
+    }
+
+    static boolean activateSlot(ServerPlayer p,int slot,net.minecraft.world.phys.Vec3 anchor) {
         if (!p.isAlive() || p.isSpectator()) return false;
         Data d = get(p);
         if (d.powerId == null || d.powerId.isEmpty()) {
@@ -506,7 +526,8 @@ public final class SolPlayerMagic {
             return false;
         }
 
-        boolean success=dispatch(p,ps,skill,slot);
+        boolean success="sol_cat_khong_gian".equals(ps.id())
+            ? CutSpaceServer.activate(p,skill,slot,anchor) : dispatch(p,ps,skill,slot);
         if(success)TempTerrainManager.cast(p,skill.slug(),switch(skill.slug()){
             case "tru_bazan","re_neo","luoi_to"->p.pick(13,0,false).getLocation();
             default->p.position();
@@ -520,9 +541,6 @@ public final class SolPlayerMagic {
     }
 
     private static boolean dispatch(ServerPlayer p,SolMagicRegistry.PowerSpec ps,SolMagicRegistry.SkillSpec skill,int slot){
-        if ("sol_cat_khong_gian".equals(ps.id())) {
-            return CutSpaceServer.activate(p, skill, slot);
-        }
         if ("sol_trong_luc".equals(ps.id())) {
             return GravityServer.activate(p, skill, slot);
         }

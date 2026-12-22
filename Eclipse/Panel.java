@@ -1,5 +1,6 @@
 package sol;
 import sol.magic.SpellMotion;
+import sol.magic.FxOptions;
 import sol.magic.SolMagicClientState;
 import sol.magic.SolMagicNet;
 import sol.magic.SolMagicRegistry;
@@ -156,7 +157,7 @@ public class Panel extends Screen {
 
     void press(int k) { NpcScreen.send(200 + ((state[12] + 1) * 100 + k)); }
     static final String[] tabs={"Chỉ số","Chủng tộc","Kỹ năng","Nội tại","Tổ đội","Cài đặt"};
-    boolean shaderOpen;
+    boolean shaderOpen,fxOpen;
     Photon photon;
     static final String[] labels={"Sinh lực","Sức mạnh","Sức bền","Trí lực","Ma lực"};
     static final int[] colors={0xff79cf83,0xffff9967,0xffb1c4d0,0xff69aaff,0xff66dada,0xffdc9aff};
@@ -184,6 +185,27 @@ public class Panel extends Screen {
         b.active=enabled;addRenderableWidget(b);
     }
     void btn(int x,int y,int w,String str,boolean on,Runnable a){button(x,y,w,17,str,false,on,a);}
+    void presets(int y){
+        for(int i=0;i<3;i++){
+            int idx=i;
+            button(163+i*100,y,94,19,FxOptions.presetName(i),SpellMotion.quality()==i,true,()->{
+                FxOptions.preset(idx);rebuildWidgets();
+            });
+        }
+    }
+    void fxButtons(){
+        presets(60);
+        for(var option:FxOptions.Layer.values()){
+            int i=option.ordinal();
+            button(163+(i%2)*150,103+(i/2)*26,144,21,option.label(),!option.inherited(),true,()->{
+                option.cycle();rebuildWidgets();
+            });
+        }
+        button(313,181,144,21,SpellMotion.zoomEnabled()?"Đổi FOV • Bật":"Đổi FOV • Tắt",
+            SpellMotion.zoomEnabled(),true,()->{SpellMotion.change("fov");rebuildWidgets();});
+        btn(163,264,144,"Theo mức chung",true,()->{FxOptions.clearOverrides();rebuildWidgets();});
+        btn(313,264,144,"< Quay lại",true,()->{fxOpen=false;rebuildWidgets();});
+    }
     protected void init(){
         zoom=Math.min((width-4f)/W,(height-4f)/H);
         left=(int)((width-W*zoom)/2);top=(int)((height-H*zoom)/2);
@@ -192,7 +214,7 @@ public class Panel extends Screen {
         for(int i=0;i<tabs.length;i++){
             int j=i;
             button(158+51*i,11,50,18,tabs[i],i==tab,true,()->{
-                tab=j;shaderOpen=false;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
+                tab=j;shaderOpen=fxOpen=false;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
             });
         }
         btn(49,165,60,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
@@ -239,17 +261,12 @@ public class Panel extends Screen {
                 }
             }
         }else if(tab==5){
-            if(shaderOpen)shaderButtons();
+            if(fxOpen)fxButtons();
+            else if(shaderOpen)shaderButtons();
             else{
                 btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
-                String[] names={"Nhẹ","Tiêu chuẩn","Điện ảnh"};
-                String[] keys={"low","standard","cinematic"};
-                for(int i=0;i<3;i++){
-                    int idx=i;
-                    button(163+i*100,192,94,19,names[i],SpellMotion.quality()==i,true,()->{
-                        SpellMotion.change(keys[idx]);rebuildWidgets();
-                    });
-                }
+                presets(192);
+                btn(347,164,110,"Chỉnh từng lớp  >",true,()->{fxOpen=true;rebuildWidgets();});
                 button(368,222,89,18,SpellMotion.reduced()?"Tạm tắt":SpellMotion.shaking()?"Bật":"Tắt",
                     SpellMotion.shaking()&&!SpellMotion.reduced(),!SpellMotion.reduced(),()->{SpellMotion.change("shake");rebuildWidgets();});
                 button(368,247,89,18,SpellMotion.reduced()?"Bật":"Tắt",SpellMotion.reduced(),true,()->{SpellMotion.change("flash");rebuildWidgets();});
@@ -491,7 +508,7 @@ public class Panel extends Screen {
             line(g,110,"XEM TRƯỚC NHÂN VẬT");
             label(g,163,134,"Hiển thị giáp",PALE);
             label(g,163,148,"Chỉ áp dụng trong menu này",MUTED);
-            line(g,172,"HIỆU ỨNG KỸ NĂNG");
+            label(g,163,169,"HIỆU ỨNG KỸ NĂNG",GOLD);
             label(g,163,227,"Rung camera",PALE);
             label(g,163,252,"Giảm chớp sáng",PALE);
             label(g,163,274,SpellMotion.reduced()?"Đã tạm tắt rung và thay đổi góc nhìn.":"Áp dụng ngay và lưu trên máy này.",MUTED);
@@ -594,7 +611,13 @@ public class Panel extends Screen {
         profile(g);
         if(tab==0)trainPage(g,ux(mx),uy(my));
         for(var w:children())if(w instanceof Button b)b.render(g,ux(mx),uy(my),t);
-        switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);case 5->settingsPage(g);}
+        if(tab==5&&fxOpen){
+            line(g,41,"HIỆU ỨNG KỸ NĂNG");
+            label(g,163,88,"NGUỒN VÀ LỚP TRANG TRÍ",GOLD);
+            label(g,163,214,"Chung dùng mức đã chọn ở trên.",PALE);
+            label(g,163,229,"Tắt lớp phụ vẫn giữ dấu nguy hiểm.",MUTED);
+            label(g,163,244,"Lưu ngay trên máy này.",JADE);
+        }else switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);case 5->settingsPage(g);}
         g.pose().popPose();
         if(tab==0&&ux(mx)>=160&&ux(mx)<461&&uy(my)>=204&&uy(my)<256){
             int i=(uy(my)-204)/13+(ux(mx)>=313?4:0);

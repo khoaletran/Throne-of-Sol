@@ -88,7 +88,7 @@ public final class SolVfxEngine {
     }
 
     public static void spawnSprite(String fileName, Vec3 pos, Vec3 vel, float size, float endSize, int life, double gravity, boolean additive) {
-        if (SPRITES.size() >= 640) return;
+        if (FxOptions.Layer.SPARK.value==0 || SPRITES.size() >= 640) return;
         if ((SolMagicClient.reducedFlash || SpellMotion.quality() == 0) && RNG.nextBoolean()) return;
         CustomSprite s = new CustomSprite();
         s.tex = SPRITE_CACHE.computeIfAbsent(fileName, k -> ResourceLocation.parse("solrpg:textures/solmagic/particles/" + k + ".png"));
@@ -138,7 +138,7 @@ public final class SolVfxEngine {
     }
 
     public static void spawnImpactFlash(Vec3 pos, float radius, int rgb) {
-        if (SolMagicClient.reducedFlash || SpellMotion.quality() == 0) return;
+        if (FxOptions.Layer.GLOW.value==0 || SolMagicClient.reducedFlash || SpellMotion.quality() == 0) return;
         spawnSprite("light_star", pos.add(0, 0.35, 0), Vec3.ZERO, radius * 0.45f, radius * 1.45f, 5, 0.0, true);
         for (int i = 0; i < 4; i++) {
             double ang = i * (Math.PI * 0.5) + RNG.nextDouble() * 0.45;
@@ -148,6 +148,7 @@ public final class SolVfxEngine {
     }
 
     public static void spawnDashTrail(String powerId, Vec3 from, Vec3 to) {
+        if(FxOptions.Layer.SPARK.value==0)return;
         Vec3 delta = to.subtract(from);
         if (delta.lengthSqr() < 0.25) return;
         String streak = switch (powerId) {
@@ -166,6 +167,7 @@ public final class SolVfxEngine {
     }
 
     public static void spawnSchoolParticles(String powerId, Vec3 pos, double spread, int count, boolean burst) {
+        if(FxOptions.Layer.SPARK.value==0)return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         if (mc.player.position().distanceToSqr(pos) > 72 * 72) return;
@@ -194,7 +196,7 @@ public final class SolVfxEngine {
             case "sol_kiem_linh" -> new String[]{"steel_spark", "incision_chip", "faint_spark"};
             default -> new String[]{"aura_mote"};
         };
-        int n = (SolMagicClient.reducedFlash || SpellMotion.quality() == 0) ? Math.max(2, count / 2) : count;
+        int n = (SolMagicClient.reducedFlash || FxOptions.detail(FxOptions.Layer.SPARK,SpellMotion.quality())<=1) ? Math.max(1,count/2) : count;
         for (int i = 0; i < n; i++) {
             String tex = set[i % set.length];
             boolean add = tex.equals("flame_lick_4f") || tex.equals("ember_spark") || tex.equals("electric_arc_4f")
@@ -240,6 +242,7 @@ public final class SolVfxEngine {
 
     /** Spawn arcing 3D earth/stone chunks (`manh_vo_dat` model) on explosions, meteor hits & Cự Kiếm plunges. */
     public static void spawnImpactDebris(Vec3 center, int count, float power) {
+        if(FxOptions.Layer.SPARK.value==0)return;
         int n = (SolMagicClient.reducedFlash || SpellMotion.quality()==0) ? Math.max(4, count / 2) : count;
         for (int i = 0; i < n && DEBRIS.size() < 96; i++) {
             double ang = RNG.nextDouble() * Math.PI * 2.0;
@@ -274,6 +277,7 @@ public final class SolVfxEngine {
 
     /** Spawn swirling inward motes (used by Awakening & charge windups — zero 2D cartoon stickers). */
     public static void spawnSwirlMotes(Vec3 center, int rgb, int count, boolean inward) {
+        if(FxOptions.Layer.SPARK.value==0)return;
         int n = (SolMagicClient.reducedFlash || SpellMotion.quality()==0) ? Math.max(6, count / 2) : count;
         for (int i = 0; i < n && MOTES.size() < 480; i++) {
             SteeredMote m = new SteeredMote();
@@ -297,6 +301,7 @@ public final class SolVfxEngine {
 
     /** Multi-layer vanilla particle combos (SP Movesets-style) — e.g. white CLOUD/POOF foam on water waves. */
     public static void spawnElementBurst(String powerId, Vec3 pos, int scaleCount) {
+        if(FxOptions.Layer.SPARK.value==0)return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         spawnSchoolParticles(powerId, pos, 1.4, Math.max(6, scaleCount / 2), true);
@@ -367,8 +372,8 @@ public final class SolVfxEngine {
             side = side.normalize().scale(halfWidth);
             float t0 = i / (float) (pts.size() - 1);
             float t1 = (i + 1) / (float) (pts.size() - 1);
-            float a0 = alpha * (float) Math.sin(t0 * Math.PI);
-            float a1 = alpha * (float) Math.sin(t1 * Math.PI);
+            float a0 = pts.size()==2?alpha:alpha * (float) Math.sin(t0 * Math.PI);
+            float a1 = pts.size()==2?alpha:alpha * (float) Math.sin(t1 * Math.PI);
             int c0 = ((int) (a0 * 255) << 24) | (r << 16) | (g << 8) | b;
             int c1 = ((int) (a1 * 255) << 24) | (r << 16) | (g << 8) | b;
             vc.addVertex(mat, (float) (a.x - side.x), (float) (a.y - side.y), (float) (a.z - side.z)).setColor(c0).setUv(t0 + uvScroll, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);

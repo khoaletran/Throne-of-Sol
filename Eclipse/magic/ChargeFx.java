@@ -306,7 +306,7 @@ final class ChargeFx {
             }
             int n=SpellMotion.budget(16);
             if(sk.castMode().equals("CHARGE")||sk.castMode().equals("CHANNEL")){
-                if(MagicScene.charge(pose,buf,sk.slug(),origin,palm,mark,dir,(float)f,(float)t))continue;
+                if(MagicScene.charge(pose,buf,sk.slug(),origin,palm,mark,dir,(float)f,(float)t,m.caster()))continue;
             }
             if(sk.castMode().equals("DRAG")){
                 Vec3 end=ChargeSystem.limit(mark,e.pick(20,pt,false).getLocation());

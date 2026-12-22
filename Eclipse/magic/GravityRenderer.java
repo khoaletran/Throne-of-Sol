@@ -96,6 +96,7 @@ public final class GravityRenderer {
             Vec3 c=new Vec3(d.x(),d.y(),d.z());
             Vec3 groundC=c;
             var scene=new MagicScene(ps,buf,Math.clamp((d.durationTicks()-t)/8f,0,1),t,0);
+            if(d.skillIndex()!=3)SkillLayers.gravity(scene,d,c,d.skillIndex()==5?impact(d):0);
             switch(d.skillIndex()){
                 case 1,2->{
                     String mid=d.skillIndex()==1?"tam_ep_trong_luc_3d":"vong_trong_luc_fujitora";
@@ -111,6 +112,7 @@ public final class GravityRenderer {
                     scene.model("be_da_trong_luc",base,1.65f,time*.35f,0);
                     scene.ring(base.add(0,-.35,0),2.2,true);
                     scene.ring(base.add(0,-.55,0),1.5,true);
+                    SkillLayers.gravity(scene,d,base,0);
                     rocks(scene,base,time,6,1.85,0);
                 }
                 case 4->{

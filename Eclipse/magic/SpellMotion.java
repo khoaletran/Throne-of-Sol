@@ -48,7 +48,7 @@ public final class SpellMotion {
     private static int quality=1,particles;
     private static final Map<String,Long> lastAudio=new HashMap<>();
     static void contact(Vec3 from,Vec3 to,String key,int color,int strength){
-        if(world==null||world.getGameTime()==0)return;
+        if(FxOptions.Layer.SPARK.value==0||world==null||world.getGameTime()==0)return;
         var player=Minecraft.getInstance().player;
         if(player==null||to.distanceToSqr(player.position())>48*48)return;
         var hit=world.clip(new net.minecraft.world.level.ClipContext(from,to.add(0,-.16,0),
@@ -99,6 +99,7 @@ public final class SpellMotion {
         Properties opts=new Properties();
         try(var in=java.nio.file.Files.newInputStream(FX_FILE)){
             opts.load(in);
+            FxOptions.read(opts);
             quality=Math.clamp(Integer.parseInt(opts.getProperty("quality","1")),0,2);
             shake=Boolean.parseBoolean(opts.getProperty("shake","true"));
             zoom=Boolean.parseBoolean(opts.getProperty("fov","true"));
@@ -112,7 +113,13 @@ public final class SpellMotion {
             case "flash" -> "Giảm chớp sáng "+((SolMagicClient.reducedFlash=!SolMagicClient.reducedFlash)?"bật":"tắt");
             default -> {quality=List.of("low","standard","cinematic").indexOf(opt);yield "SOL FX · "+opt;}
         };
+        saveOptions();
+        return result;
+    }
+    public static boolean zoomEnabled(){return zoom;}
+    static void saveOptions(){
         Properties props=new Properties();
+        FxOptions.write(props);
         props.setProperty("quality",String.valueOf(quality));
         props.setProperty("shake",String.valueOf(shake));
         props.setProperty("fov",String.valueOf(zoom));
@@ -120,7 +127,6 @@ public final class SpellMotion {
         try(var out=java.nio.file.Files.newOutputStream(FX_FILE)){
             props.store(out,"SOL Magic");
         }catch(java.io.IOException ex){System.err.println("[SOL FX] "+ex);}
-        return result;
     }
     static void install(){
         loadOptions();
@@ -271,10 +277,11 @@ public final class SpellMotion {
         }
     }
     static void mote(ClientLevel level,Vec3 pos,int color,float scale){
-        if(particles++>budget(56))return;
+        if(FxOptions.Layer.SPARK.value==0||particles++>budget(56))return;
         level.addParticle(new DustParticleOptions(new Vector3f(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f),scale),pos.x,pos.y,pos.z,0,0,0);
     }
     static void burst(ClientLevel level,Vec3 c,int color,String key,int count){
+        if(FxOptions.Layer.SPARK.value==0)return;
         var random=level.random;
         ParticleOptions type=switch(key){
             case "hoa"->ParticleTypes.SMALL_FLAME;case "loi"->ParticleTypes.ELECTRIC_SPARK;
@@ -382,13 +389,15 @@ public final class SpellMotion {
     }
     static void projections(PoseStack ps, MultiBufferSource buf,SolMagicNet.NaturalVfxPayload d,Vec3 o,Vec3 end,Vec3 side,float t,float u){
         if(world==null||!(world.getEntity(d.caster()) instanceof AbstractClientPlayer p))return;
+        int level=FxOptions.detail(FxOptions.Layer.ECHO,FxOptions.source(d.caster()));
+        if(level<2||reduced()||t>12||d.durationTicks()>100)return;
         int slot=d.skillIndex();
         float fade=Math.min(1,(1-u)*4);
         int col=((int)(fade*175)<<24)|0xb9dfff;
         switch(d.powerId()){
             case "sol_phan_than","sol_bong_toi" -> { return; }
             case "sol_ho_linh" -> {return;}
-            case "sol_khe_gio","sol_loi","sol_dich_chuyen","sol_gio","sol_anh_sang" -> {
+            case "sol_khe_gio","sol_loi","sol_dich_chuyen" -> {
                 if(slot!=3&&!(slot==1&&d.powerId().equals("sol_dich_chuyen")))return;
                 var frames=history.get(d.caster());
                 if(frames==null)return;
@@ -396,8 +405,9 @@ public final class SpellMotion {
                 boolean rewind=d.powerId().equals("sol_khe_gio");
                 for(var f:frames){
                     if(++i%3!=0)continue;
-                    if(i>budget(15))break;
+                    if(i>(level==2?6:12))break;
                     Vec3 point=rewind?f.pos:o.add(0,-1.15,0).lerp(end.add(0,-.7,0),1-i/24.);
+                    if(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(point)<3)continue;
                     echo(ps,buf,p,point,f.yaw,f.walk,f.speed,1,((int)(fade*(160-i*5))<<24)|(rewind?0xffde8b:0x83deff),false);
                 }
             }

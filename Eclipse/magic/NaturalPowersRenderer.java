@@ -135,7 +135,7 @@ public final class NaturalPowersRenderer {
                     SolVfxEngine.spawnDashTrail(d.powerId(),orig,hit);
                 }
             }
-            if(age<=d.durationTicks()&&age%2==0){
+            if(age<=d.durationTicks()&&age%2==0&&fx.placement!=SolMagicRegistry.Placement.CAGE){
                 double u=Math.min(1.0,age/(double)Math.max(1,d.durationTicks()));
                 Vec3 samplePos=switch(fx.placement){
                     case GROUND, SPACE, CAGE, ANCHOR -> hit;
@@ -202,7 +202,12 @@ public final class NaturalPowersRenderer {
                     o=tgt=caster.getPosition(partialTick).add(0,fx.shape.equals("bam_dat")?.05:1,0);
                 }
             }
-            new MagicScene(ps,buf,Math.min(1,(1-u)*5),t,fx.life).natural(fx.shape,d,o,tgt,fwd,t,u,fx.yaw);
+            var scene=new MagicScene(ps,buf,Math.min(1,(1-u)*5),t,fx.life);
+            scene.natural(fx.shape,d,o,tgt,fwd,t,u,fx.yaw);
+            if(fx.shape.equals("quay_ve")||fx.shape.equals("thiem_bo")||fx.shape.equals("nhay_buoc")||fx.shape.equals("dot_kich_khe"))
+                SpellMotion.projections(ps,buf,d,o,tgt,fwd,t,u);
+            var detail=SkillLayers.open(scene,d.caster(),fx.color,tgt);
+            if(detail!=null)detail.natural(fx.shape,d,o,tgt,new Vec3(-fwd.z,0,fwd.x));
         }
         buf.endBatch();
         ps.popPose();

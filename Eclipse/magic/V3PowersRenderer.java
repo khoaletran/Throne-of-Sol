@@ -169,6 +169,7 @@ public final class V3PowersRenderer {
             var o=new Vec3(m.ox(),m.oy(),m.oz());
             var end=new Vec3(m.tx(),m.ty(),m.tz());
             var dir=end.subtract(o);
+            SkillLayers.special(scene,m,o,end,pt);
             if(m.powerId().equals("sol_hat_nhan")){
                 if(m.skillIndex()==4 && m.extra().equals("charge")){
                     var warning=new MagicScene(ps,buffers,.87f);

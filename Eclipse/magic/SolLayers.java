@@ -197,7 +197,7 @@ final class SolLayers {
     }
     static void tick(String key,Vec3 start,Vec3 end,Vec3 dir,int age,int duration){
         var mc=Minecraft.getInstance();var l=mc.level;
-        if(l==null||mc.player==null||mc.player.distanceToSqr(start)>96*96)return;
+        if(FxOptions.Layer.SPARK.value==0||l==null||mc.player==null||mc.player.distanceToSqr(start)>96*96)return;
         double u=age/(double)duration;
         if(key.equals("song_rut")){
             Vec3 side=new Vec3(-dir.z,0,dir.x);
@@ -272,7 +272,7 @@ final class SolLayers {
                 l.addParticle(i%2==0?ParticleTypes.PORTAL:ParticleTypes.END_ROD,p.x,p.y,p.z,0,.04,0);
             }
         }
-        if(key.equals("xa_to")||key.equals("keo_chi")||key.equals("luoi_to")||key.equals("thien_la")){
+        if(key.equals("xa_to")||key.equals("keo_chi")||key.equals("luoi_to")){
             for(int i=0;i<SpellMotion.budget(3);i++){
                 Vec3 p=start.lerp(end,l.random.nextDouble());
                 l.addParticle(i%2==0?ParticleTypes.CRIT:ParticleTypes.CLOUD,p.x,p.y+.2,p.z,0,.03,0);

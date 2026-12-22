@@ -94,14 +94,14 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 List.of(c,c.add(v.scale(.56)).add(radial(i).scale(.6)),c.add(v)),.13f,0xffdfbf,alpha,0);
         }
     }
-    void convergence(Vec3 mark,float time,float charge,float released){
+    void convergence(Vec3 mark,float time,float charge,float released,int quality){
         Vec3 sky=mark.add(0,NaturalPowersServer.LIGHT_HEIGHT,0);
         float drop=unit(released/NaturalPowersServer.LIGHT_DROP);
         float fade=unit((NaturalPowersServer.LIGHT_LIFE-released)/8);
         float elapsed=released-NaturalPowersServer.LIGHT_DROP;
         double pulse=elapsed<0?0:(elapsed%6)/6;
         var layer=new MagicScene(ps,buf,fade,time,0);
-        for(int i=0;i<3;i++){
+        for(int i=0;i<(quality==0?1:3);i++){
             double size=(1.6+i*1.1)*(1.65-.65*charge);
             layer.onSurface("vong_hao_quang_hoi_tu",sky.add(0,i*1.35,0),size*.74f,time*(i%2==0?2:-2));
         }
@@ -120,7 +120,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         var path=new java.util.ArrayList<Vec3>(33);
         fx.disk(sky,6,0,4,0xffcf47,.8*fade);
         fx.disk(tip,3.2,0,4,0xfff9cb,.9*visible);
-        int count=SpellMotion.quality()==0?6:12;
+        int count=quality==0?4:quality==1?8:12;
         for(int i=0;i<count;i++){
             double a=i*2*Math.PI/count;
             Vec3 edge=radial(a+time*.024);
@@ -152,12 +152,21 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         }
     }
 
-    static boolean charge(PoseStack ps,MultiBufferSource buf,String key,Vec3 o,Vec3 hand,Vec3 mark,Vec3 dir,float f,float t){
+    // The unscaled sphere still determines the impact and the view for other players.
+    static double sunRadius(int caster,Vec3 at,double r){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.player.getId()!=caster||!mc.options.getCameraType().isFirstPerson())return r;
+        return Math.min(r,mc.gameRenderer.getMainCamera().getPosition().distanceTo(at)*.37);
+    }
+    static boolean charge(PoseStack ps,MultiBufferSource buf,String key,Vec3 o,Vec3 hand,Vec3 mark,Vec3 dir,float f,float t,int caster){
         var scene=new MagicScene(ps,buf,.94f,t,0);
         double scale=ChargeSystem.scale(f);
         if(key.equals("nhat_viem")){
             Vec3 sun=o.add(0,14+4*f,0);
-            scene.orb("viem_de",sun,8+12*f,t*1.4f);
+            double radius=sunRadius(caster,sun,4+6*f);
+            scene.orb("viem_de",sun,2*radius,t*1.4f);
+            var corona=SkillLayers.open(scene,caster,0xff891f,sun);
+            if(corona!=null)corona.sun(sun,radius);
             for(int i=0;i<3;i++){
                 double a=t*.13+i*2.094;
                 var edge=radial(a);
@@ -205,7 +214,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             return true;
         }
         if(key.equals("hoi_tu")){
-            if(mark.y()>=Minecraft.getInstance().level.getMinBuildHeight())scene.convergence(mark,t,f,-1);
+            if(mark.y()>=Minecraft.getInstance().level.getMinBuildHeight())scene.convergence(mark,t,f,-1,FxOptions.source(caster));
             return true;
         }
         if(key.equals("han_phong")){
@@ -231,8 +240,10 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                     var mc=Minecraft.getInstance();
                     double distance=mc.gameRenderer.getMainCamera().getPosition().distanceTo(pos);
                     // Limit apparent size only for the caster looking down the flight path.
-                    if(!sun && mc.options.getCameraType().isFirstPerson() && mc.player.getId()==d.caster())
+                    if(sun)h=2*sunRadius(d.caster(),pos,h*.5);
+                    else if(mc.options.getCameraType().isFirstPerson() && mc.player.getId()==d.caster())
                         h=Math.min(h,Math.max(.35,distance*.48));
+                    if(h<.01)return;
                     var ball=new MagicScene(ps,buf,alpha*unit((distance/h-.52)*4),t,0);
                     if(k.equals("hoa_dan"))new MagicScene(ps,buf,ball.alpha,t,impact).model("hat_lua_phi_tien",pos,.83,yaw,pitch(v));
                     else ball.model(sun?"viem_de":"hoa_cau",pos,h/SolBlockModel.heightOf(sun?"viem_de":"hoa_cau",1),yaw,sun?0:pitch(v));
@@ -274,7 +285,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 double r=Math.max(15.0,d.rHit());
                 ring(end,r*rise,false);
                 model("may_giong_thien_loi",end.add(0,18,0),3.2,t*.25f,0);
-                for(int i=0;i<4;i++){
+                for(int i=0;i<(FxOptions.source(d.caster())==0?0:4);i++){
                     Vec3 off=radial(i*Math.PI/2+.4).scale(r*0.65);
                     model("may_giong_thien_loi",end.add(off).add(0,19+(i%2)*2.5,0),2.4,-t*.18f+i*40,0);
                 }
@@ -343,7 +354,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 }
             }
             case "doat_anh"->grounded("ban_tay_bong_keo",end,3*rise,yaw);
-            case "hoi_tu"->convergence(end,t+32,1,t);
+            case "hoi_tu"->convergence(end,t+32,1,t,FxOptions.source(d.caster()));
             case "tia_som","xuyen_quang","tach_quang"->{
                 boolean prism=k.equals("tach_quang");
                 Vec3 axis=v.normalize(), lateral=axis.cross(UP).normalize();
@@ -404,7 +415,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             case "dem_trang","dia_thanh","rung_thuc"->{
                 boolean ice=k.equals("dem_trang"),wood=k.equals("rung_thuc");
                 if(wood)grounded("hoa_rung_thuc",end.add(f.scale(2.5)),4.2*rise,t);
-                int count=ice?12:wood?9:10;
+                int count=FxOptions.source(d.caster())==0?5:ice?12:wood?9:10;
                 double maxR=ice?Math.max(15.0,d.rHit()):wood?Math.max(14.0,d.rHit()):Math.max(13.0,d.rHit());
                 double minFrac=wood?0.50:0.48;
                 ring(end,maxR*rise,false);
@@ -563,7 +574,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             }
             case "dan_cheo"->{
                 if(t>=12)ring(end,d.rHit()*unit((t-12)/12),false);
-                int count=SpellMotion.quality()==0?2:3;
+                int count=FxOptions.source(d.caster())==0?2:3;
                 for(int i=0;i<count;i++){
                     double ang=i*Math.PI*2/count;
                     double rad=3.5+(i%2)*1.6;
@@ -582,30 +593,33 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             case "thien_la"->{
                 double r=SupernaturalPowersServer.silkRadius(d.rHit(),t);
                 double crownY=end.y+SupernaturalPowersServer.silkHeight(r,t);
-                // 36 dense vertical glowing silk strands arching to the crown (every 10 deg)
-                for(int i=0;i<36;i++){
-                    double ang=Math.toRadians(i*10.0);
+                // Camera-facing strips keep the entire contact surface visible, including from inside.
+                var silk=new SolLayers(buf,ps.last().pose());
+                int level=FxOptions.source(d.caster()),strands=level==0?24:36;
+                List<Vec3> pts=new java.util.ArrayList<>(37);
+                for(int i=0;i<strands;i++){
+                    double ang=i*Math.PI*2/strands;
                     double cos=Math.cos(ang), sin=Math.sin(ang);
                     double footY=end.y;
-                    List<Vec3> pts=new java.util.ArrayList<>(9);
+                    pts.clear();
                     for(int s=0;s<=8;s++){
                         double arcF=s/8.0;
                         double rr=r*Math.cos(arcF*Math.PI*0.5);
                         double yy=footY+(crownY-footY)*Math.sin(arcF*Math.PI*0.5);
                         pts.add(new Vec3(end.x+sin*rr,yy,end.z+cos*rr));
                     }
-                    SolVfxEngine.drawRibbon(buf,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_WHITE,pts,0.065f,(i%2==0)?0xEEF4FF:0xFFD6E0,alpha*0.88f,0);
+                    silk.strip(pts,.092,i%2==0?0xdefaff:0xffaacf,alpha*.91,false);
                 }
                 // 4 horizontal tension silk rings tightening the dome
                 for(double hFrac:new double[]{0.18,0.42,0.66,0.88}){
                     double rr=r*Math.cos(hFrac*Math.PI*0.5);
                     double yy=end.y+(crownY-end.y)*Math.sin(hFrac*Math.PI*0.5);
-                    List<Vec3> ringPts=new java.util.ArrayList<>(37);
+                    pts.clear();
                     for(int i=0;i<=36;i++){
                         double ang=Math.toRadians(i*10.0);
-                        ringPts.add(new Vec3(end.x+Math.sin(ang)*rr,yy,end.z+Math.cos(ang)*rr));
+                        pts.add(new Vec3(end.x+Math.sin(ang)*rr,yy,end.z+Math.cos(ang)*rr));
                     }
-                    SolVfxEngine.drawRibbon(buf,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_WHITE,ringPts,0.075f,0xEEF4FF,alpha*0.9f,0);
+                    silk.strip(pts,.105,0xe5efff,alpha*.95,false);
                 }
             }
             case "truy_dau"->model("dau_nanh_truy_dau",end,Math.max(1.0,d.rVis()*0.45),yaw,0);

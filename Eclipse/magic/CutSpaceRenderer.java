@@ -175,6 +175,7 @@ public final class CutSpaceRenderer {
             float t = fx.age + partialTick;
             float stopMul = fx.stopping ? Math.max(0f, 1f - (fx.stopFade + partialTick) / 14f) : 1f;
             if (stopMul <= 0.01f) continue;
+            SkillLayers.cut(new MagicScene(ps,buffers,stopMul*flashScale,t,fx.data.durationTicks()),fx.data);
             switch (fx.data.skillIndex()) {
                 case 1 -> renderSkill1(buffers, ps, camRot, mat, fx.data, t, stopMul * flashScale);
                 case 2 -> renderSkill2(buffers, ps, camRot, mat, fx.data, t, stopMul * flashScale);
@@ -390,6 +391,10 @@ public final class CutSpaceRenderer {
             Vec3 foot=new Vec3(dp.x,dp.endY+.06,dp.z);
             Vec3 pivot=foot.add(0,Math.min(1.25,(dp.startY-dp.endY)*.5),0);
             float dt=t-dp.fireTick;
+            if(dt>=0&&dt<5){
+                var accents=SkillLayers.open(new MagicScene(ps,buf,alpha,t,0),-1,0xff7c8e,foot);
+                if(accents!=null)accents.cutDrop(foot,dt);
+            }
             if(dt<0)drawRibbon(buf,TEX_GROUND_MARK,mat,foot,new Vec3(1.6,0,0),new Vec3(0,0,1.6),
                 alpha*.8f,1,.18f,.23f);
             // Each warning node connects across the web at two different heights.

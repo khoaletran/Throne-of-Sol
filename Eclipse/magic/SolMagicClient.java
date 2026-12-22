@@ -65,6 +65,7 @@ public final class SolMagicClient {
             if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
                 float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
                 MicroPixelFx.frame();
+                SkillLayers.beginFrame();
                 SolLayers.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
                 ChargeFx.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
                 SpellMotion.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);

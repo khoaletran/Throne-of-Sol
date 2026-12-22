@@ -97,5 +97,13 @@ Inventory Essentials 21.1.16 dùng chuột giữa để sắp xếp túi. Đeo �
 
 - Ở góc nhìn thứ nhất của người tung chiêu, giới hạn kích thước hiển thị của quả cầu lửa theo khoảng cách tới camera để thấy tâm ngắm. Tầm bay, kích thước ở góc nhìn khác và bán kính sát thương giữ nguyên.
 - Với hiệu ứng đã có điểm đặt trên nền từ máy chủ, dùng `MagicScene.onSurface` để bù độ cao đáy model. Dò lại từ trên xuống có thể kéo xoáy nước hoặc hố đen lên mái nhà. Hồi Lưu và Triều Đảo phát hạt tại điểm đặt, Roi Triều giữ dải nước từ người tung chiêu.
-- Phân loại vị trí hiệu ứng bằng SolMagicRegistry.Placement, tách khỏi cách bấm phím. Đạn, tia, chiêu trên cao, vùng cố định trong không gian, mặt đất, điểm neo, hiệu ứng bám người, lồng và lướt dùng vị trí riêng. Hội Tụ hiện ba vòng hào quang thu dần trên trời, các tia dẫn tới vòng báo dưới đất và cột sáng giáng xuống với sáu nhịp phát sáng. Giảm độ đục của lõi khi camera nằm trong cột. Nhật Viêm giữ kích thước khi tụ trên đầu và phóng đi.
+- Phân loại vị trí hiệu ứng bằng SolMagicRegistry.Placement, tách khỏi cách bấm phím. Đạn, tia, chiêu trên cao, vùng cố định trong không gian, mặt đất, điểm neo, hiệu ứng bám người, lồng và lướt dùng vị trí riêng. Hội Tụ hiện ba vòng hào quang thu dần trên trời, các tia dẫn tới vòng báo dưới đất và cột sáng giáng xuống với sáu nhịp phát sáng. Giảm độ đục của lõi khi camera nằm trong cột. Nhật Viêm tụ trên đầu và phóng đi. Chỉ giới hạn kích thước biểu kiến với người tung ở góc nhìn thứ nhất, kể cả vành lửa.
 - Cánh dùng chuyển động xương riêng cho mỗi người chơi. Tích lũy góc vỗ theo thời gian giữa các khung hình, làm mượt tốc độ, biên độ, độ mở và độ nghiêng khi chuyển trạng thái. Vẽ lại cùng thời điểm không làm cánh vỗ thêm.
+
+
+### Chất lượng kỹ năng trong bảng K
+
+- Chỉ K → Cài đặt có các nút Nhẹ, Trung bình, Cao. Ba nút dùng chung giá trị 0, 1, 2 với lệnh `/solfx low`, `/solfx standard` và `/solfx cinematic`. Mặc định là Trung bình. Giữ lựa chọn cũ khi nâng cấp.
+- Chọn Chỉnh từng lớp trong K → Cài đặt để chuyển qua các mức riêng cho bản thân, đồng minh và người khác. Vệt, Hạt, Quầng sáng và Dư ảnh là giới hạn cho lớp trang trí. Chung kế thừa mức nguồn. Theo mức chung xóa các lựa chọn riêng.
+- Lưu ngay tại `config/sol-magic-fx.properties` trên máy người chơi. Dấu nguy hiểm và model chính vẫn hiện khi tắt các lớp phụ. Những gói Cắt Không Gian và Trọng Lực không mang mã người tung dùng mức chung. Phân loại đồng minh theo quan hệ cùng phe trong Minecraft.
+- SkillLayers vẽ thêm dải, chấm sáng và hạt trên tọa độ có sẵn. Giới hạn theo khoảng cách và số điểm mỗi khung hình. Hỏa dùng lửa, tia lửa và sóng nhiệt. Tơ 4 giữ hai model ở Nhẹ và ba ở hai mức còn lại. Thiên La dùng sợi hướng mặt về camera trên cùng vòm va chạm ở mọi mức.

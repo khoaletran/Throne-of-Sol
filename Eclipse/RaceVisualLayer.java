@@ -79,11 +79,11 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
     static int[] getRaceTier(AbstractClientPlayer player) {
         if (player == null || player.isInvisible()) return null;
-        if (player != Minecraft.getInstance().player) return Panel.forms.get(player.getUUID());
+        if (player != Minecraft.getInstance().player) return RaceForms.visible(Panel.forms.get(player.getUUID()));
         if (previewRace >= 1 && previewRace <= 9) {
             return new int[]{previewRace, Math.clamp(previewTier, 1, 3)};
         }
-        if (Panel.state == null) return null;
+        if (Panel.state == null || Panel.state.length < 2) return null;
         int race = Panel.state[1];
         if (race < 1 || race > 9) return null;
         int tier = Math.clamp(Panel.tierOf(Panel.state, race), 1, 3);

@@ -701,9 +701,10 @@ public final class V3MagnetMatLawDebtServer {
                 String debtSrc = SolPlayerMagic.getDebtSourceUuid(p);
                 float total = SolPlayerMagic.getDebtTotal(p);
                 boolean refunded = false;
-                for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(4.0))) {
+                for (LivingEntity e : MagicDamage.targets(p.serverLevel(), p.getBoundingBox().inflate(4.0))) {
                     if (e.equals(p) || !e.isAlive()) continue;
-                    e.hurt(p.damageSources().playerAttack(p), 7.5f * ap);
+                    if(!e.hurt(p.damageSources().playerAttack(p), 7.5f * ap))continue;
+                    SolPlayerMagic.credit(p,e);
                     SolMagicNet.hit(p, e);
                     if (!refunded && total > 0.01f && !debtSrc.isEmpty() && debtSrc.equals(e.getUUID().toString())) {
                         float refund = Math.min(total * 0.25f, 6.0f);
@@ -855,7 +856,7 @@ public final class V3MagnetMatLawDebtServer {
             if (z.armTicks > 0) { z.armTicks--; continue; }
             z.perTargetIcd.replaceAll((k, v) -> Math.max(0, v - 1));
             if (z.rule == SealRule.CROSS && z.level != null) {
-                for (LivingEntity e : z.level.getEntitiesOfClass(LivingEntity.class, new AABB(z.center, z.center).inflate(z.radius + 1.5, 2.5, z.radius + 1.5))) {
+                for (LivingEntity e : MagicDamage.targets(z.level, new AABB(z.center, z.center).inflate(z.radius + 1.5, 2.5, z.radius + 1.5))) {
                     if (e.equals(p) || !e.isAlive()) continue;
                     UUID eid = e.getUUID();
                     Vec3 prev = z.lastPos.put(eid, e.position());
@@ -867,7 +868,7 @@ public final class V3MagnetMatLawDebtServer {
                     if (s0 * s1 < 0 && along <= z.radius) {
                         z.triggeredOnce = true;
                         z.perTargetIcd.put(eid, 30);
-                        e.hurt(p.damageSources().magic(), 5.0f * ap);
+                        MagicDamage.hit(p,e,5.0f * ap);
                         emitVfx(p, "sol_luat_an", 0, 2, e.position(), e.position(), z.lineDir, 1.4f, 1.8f, 10, "proc_cross");
                     }
                 }
@@ -879,7 +880,7 @@ public final class V3MagnetMatLawDebtServer {
                 return;
             }
             ls.arenaIcd.replaceAll((k, v) -> Math.max(0, v - 1));
-            for (LivingEntity e : ls.arenaLevel.getEntitiesOfClass(LivingEntity.class, new AABB(ls.arenaCenter, ls.arenaCenter).inflate(19.0, 3.0, 19.0))) {
+            for (LivingEntity e : MagicDamage.targets(ls.arenaLevel, new AABB(ls.arenaCenter, ls.arenaCenter).inflate(19.0, 3.0, 19.0))) {
                 if (e.equals(p) || !e.isAlive()) continue;
                 UUID eid = e.getUUID();
                 Vec3 prev = ls.arenaLastPos.put(eid, e.position());
@@ -890,7 +891,7 @@ public final class V3MagnetMatLawDebtServer {
                     int gate = gateIndex(e.position().subtract(ls.arenaCenter));
                     if (gate == 0) { // Gate A = CROSS penalty (Gate C = 2 is ALWAYS SAFE!)
                         ls.arenaIcd.put(eid, 35);
-                        e.hurt(p.damageSources().magic(), 6.5f * ap);
+                        MagicDamage.hit(p,e,6.5f * ap);
                         emitVfx(p, "sol_luat_an", 4, 2, e.position(), e.position(), new Vec3(0, 1, 0), 2.5f, 3.0f, 12, "gate_a");
                     }
                 }
@@ -960,9 +961,9 @@ public final class V3MagnetMatLawDebtServer {
 
     // ─── Helpers ───
     private static void damageRadius(ServerLevel level, ServerPlayer caster, Vec3 center, double radius, float dmg, double knock) {
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius))) {
-            if (e.equals(caster) || !e.isAlive() || e.position().distanceToSqr(center) > radius * radius) continue;
-            e.hurt(caster.damageSources().magic(), dmg);
+        for (LivingEntity e : MagicDamage.targets(level, new AABB(center, center).inflate(radius))) {
+            if (e.equals(caster) || !e.isAlive() || MagicDamage.nearest(e,center).distanceToSqr(center)>radius*radius) continue;
+            if(!MagicDamage.hit(caster,e,dmg))continue;
             if (knock > 0.01) {
                 Vec3 d = e.position().subtract(center);
                 Vec3 n = d.lengthSqr() > 1e-4 ? new Vec3(d.x, 0, d.z).normalize() : new Vec3(0, 0, 1);
@@ -974,11 +975,11 @@ public final class V3MagnetMatLawDebtServer {
     }
 
     private static void damageFan(ServerLevel level, ServerPlayer caster, Vec3 origin, Vec3 fwd, double range, double minDot, float dmg, double knock) {
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(origin, origin).inflate(range))) {
-            if (e.equals(caster) || !e.isAlive() || e.position().distanceToSqr(origin) > range * range) continue;
-            Vec3 d = e.position().subtract(caster.position());
-            if (new Vec3(d.x, 0, d.z).normalize().dot(fwd) >= minDot) {
-                e.hurt(caster.damageSources().magic(), dmg);
+        for (LivingEntity e : MagicDamage.targets(level, new AABB(origin, origin).inflate(range))) {
+            if (!NaturalPowersServer.validTarget(caster,e))continue;
+            Vec3 d = MagicDamage.cone(e,origin,fwd.normalize(),range,minDot);
+            if (d!=null && caster.hasLineOfSight(e)) {
+                if(!MagicDamage.hit(caster,e,dmg))continue;
                 e.push(fwd.x * knock, 0.2, fwd.z * knock);
                 e.hurtMarked = true;
                 SolMagicNet.hit(caster, e);
@@ -991,13 +992,10 @@ public final class V3MagnetMatLawDebtServer {
         double len = dir.length();
         if (len < 0.01) return;
         dir = dir.normalize();
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width))) {
+        for (LivingEntity e : MagicDamage.targets(level, new AABB(from, to).inflate(width))) {
             if (e.equals(caster) || !e.isAlive()) continue;
-            Vec3 rel = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(from);
-            double proj = rel.dot(dir);
-            if (proj < 0 || proj > len) continue;
-            if (rel.subtract(dir.scale(proj)).length() <= width) {
-                e.hurt(caster.damageSources().magic(), dmg);
+            if (MagicDamage.contact(e,from,to,width)!=null) {
+                if(!MagicDamage.hit(caster,e,dmg))continue;
                 e.push(dir.x * knock, 0.15, dir.z * knock);
                 e.hurtMarked = true;
                 SolMagicNet.hit(caster, e);

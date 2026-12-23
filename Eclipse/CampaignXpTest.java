@@ -2,7 +2,7 @@ package sol;
 
 public class CampaignXpTest {
     public static void main(String[] args){
-        assert "Bubbleveil + 32 tên".equals(RewardTitle.label("/function sol:starter_bow"));
+        assert "Cung + 64 mũi tên".equals(RewardTitle.label("/function sol:starter_bow"));
         assert "+75 XP RPG".equals(RewardTitle.label("/solreward 5100000000000011 75"));
         assert RewardTitle.label("/function sol:other")==null;
         int[] goal={6,11,16,22,28,34,40,47,50};

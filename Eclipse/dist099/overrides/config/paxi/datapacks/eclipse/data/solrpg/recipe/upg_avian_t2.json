@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"solrpg:bloodline_essence"},"A":{"item":"minecraft:phantom_membrane"},"B":{"item":"minecraft:glowstone"},"C":{"item":"solrpg:corona_catalyst"}},"result":{"id":"solrpg:upg_avian_t2","count":1}}
+{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"minecraft:gold_ingot"},"A":{"item":"minecraft:phantom_membrane"},"B":{"item":"minecraft:glowstone"},"C":{"item":"minecraft:diamond"}},"result":{"id":"solrpg:upg_avian_t2","count":1}}

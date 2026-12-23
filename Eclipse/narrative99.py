@@ -86,21 +86,12 @@ pb_entry('gioi_thieu', 'cuu_toc', 'Cửu Tộc & Tiến Hóa 3 Cấp', 'solrpg:c
         'title': 'Cửu Tộc Bát Chung (6–9)',
         'text': '$(li)$(bold)6. Triều Tộc$(): Bơi nhanh, Thở nước, C3 Hồi Triều (sợ lửa).$(li)$(bold)7. Tinh Linh$(): Cỡ tới 1.05x, +Mana, +Cung/Phép, C3 Mạch Rừng Cổ (mỏng máu, yếu cận chiến).$(li)$(bold)8. Ác Quỷ$(): Hút máu, Kháng lửa, Đêm mạnh hơn, C3 Khát Máu Nhật Thực (kỵ nắng).$(li)$(bold)9. Long Tộc$(): Cỡ tới 1.12x, Long Nộ, Miễn lửa, C3 Huyết Mạch Cổ Long (nhanh đói, sợ băng).'
     },
-    {
-        'type': 'patchouli:text',
-        'title': 'Điều kiện & Cách tìm nguyên liệu',
-        'text': '$(bold)Cấp 2$(): Vượt Hồi I (Sao Hỏa) VÀ Cấp 15.$(li)$(bold)Cấp 3$(): Vượt Hồi II (Sao Thiên Vương) VÀ Cấp 28.$(br2)Phải tự chế $(bold)Vật Phẩm Nâng Cấp riêng$() của tộc (bấm U/R trên vật phẩm trong JEI để xem công thức).$(br2)$(bold)Xúc tác & Tinh chất:$()$(li)$(bold)Tinh Chất Huyết Thống$(): Thư của Miên, Cổ Vật, Ký Ức, Tháp Đèn.$(li)$(bold)Kết Tinh Quang Miện$(): Boss cuối Hồi I (Sao Hỏa) hoặc chế bằng Kim Cương + Vàng + Echo Shard.$(li)$(bold)Lõi Bình Minh Cổ Đại$(): Boss cuối Hồi II (Sao Thiên Vương) hoặc chế bằng Nether Star + Netherite Scrap + Echo Shard.'
-    },
-    {
-        'type': 'patchouli:text',
-        'title': 'Nơi tìm nguyên liệu 9 Tộc (1–5)',
-        'text': '$(li)$(bold)Người$(): C2 Ngọc Ender + Vàng; C3 Totem (Evoker/Dinh Thự) + Echo Shard (Thành Cổ Deep Dark).$(li)$(bold)Điểu$(): C2 Màng Phantom (săn đêm) + Đá Phát Sáng (Nether); C3 Nanh Naga (núi đá) + Gậy Gió Breeze (Trial Chambers).$(li)$(bold)Lùn$(): C2 Que Quỷ Lửa (Pháo Đài Nether) + Sắt; C3 Cổ Kim (Lăng mộ sa mạc) + Netherite + Echo Shard.$(li)$(bold)Băng$(): C2 Tinh Thể Biển + Băng Xanh; C3 Tinh Thể Băng (Frostmaw/Sao Thiên Vương) + Echo Shard.$(li)$(bold)Thạch$(): C2 Kem Magma + Khốc Hắc Diện; C3 Trái Tim Hắc Diện (Obsidilith/Sao Thổ) + Netherite Scrap.'
-    },
-    {
-        'type': 'patchouli:text',
-        'title': 'Nơi tìm nguyên liệu 9 Tộc (6–9)',
-        'text': '$(li)$(bold)Triều$(): C2 Vỏ Ốc Anh Vũ (Drowned) + Mảnh Đền Biển; C3 Trái Tim Biển (Kho báu/Đền Biển) + Echo Shard.$(li)$(bold)Tinh Linh$(): C2 Nước Mắt Ghast (Nether) + Thạch Anh; C3 Hoa Hư Không (Void Blossom/Trái Đất) + Echo Shard.$(li)$(bold)Ác Quỷ$(): C2 Que Quỷ Lửa + Khối Bướu Nether (Pháo Đài Nether); C3 Đầu Wither Skeleton + Netherite Scrap.$(li)$(bold)Long Tộc$(): C2 Kem Magma + Kim Cương; C3 Hơi Thở Rồng (Rồng End) + Netherite Scrap + Que Quỷ Lửa.'
-    }
+    {'type': 'patchouli:text', 'title': 'Thánh Vật đầu tiên', 'text': 'Chọn tộc tại Tu Viện để mở cả 5 công thức. Trên bàn chế tạo, đặt nguyên liệu tộc ở giữa, 3 hạt sắt ở trên, trái, phải và một que ở dưới.$(br2)Người dùng lúa mì, Điểu dùng lông gà, Lùn dùng phôi đồng, Băng dùng bóng tuyết, Thạch dùng đá cuội, Triều dùng tảo bẹ, Tinh Linh dùng chồi sồi, Ác Quỷ dùng than và Long dùng đá lửa.'},
+    {'type': 'patchouli:text', 'title': 'Chế trước, tiến hóa sau', 'text': 'Ghép Thánh Vật cấp trước với vật phẩm nâng cùng tộc của cấp mới. Có thể chế đến C3 ngay khi đủ nguyên liệu.$(br2)Mang món đã ghép trong túi. Vào K → Chủng tộc để tiến hóa từng cấp khi ngoài giao tranh.$(li)C2 cần vượt Sao Hỏa và đạt RPG 15.$(li)C3 cần vượt Sao Thiên Vương và đạt RPG 28.$(br2)Bạn giữ lại Thánh Vật. Món cũ vẫn ghép được.'},
+    {'type': 'patchouli:text', 'title': 'Vật phẩm nâng tộc', 'text': '$(bold)C2$() đặt 4 phôi vàng ở góc và 1 kim cương ở giữa. Đặt nguyên liệu đầu tiên của tộc ở trên và dưới, nguyên liệu thứ hai ở hai bên.$(br2)$(bold)C3$() đặt 4 kim cương ở góc và 1 sao Nether ở giữa. Các trang sau ghi theo thứ tự trên, hai bên rồi dưới. Xem sơ đồ trong sách công thức hoặc JEI.'},
+    {'type': 'patchouli:text', 'title': 'Người, Điểu và Lùn', 'text': '$(bold)Người$()$(li)C2 Ngọc Ender, khối vàng.$(li)C3 Vật tổ bất tử, khối kim cương, mảnh tiếng vọng.$(br2)$(bold)Điểu$()$(li)C2 Màng Phantom, đá phát sáng.$(li)C3 Màng Phantom, mảnh tiếng vọng, gậy gió.$(br2)$(bold)Lùn$()$(li)C2 Que quỷ lửa, khối sắt.$(li)C3 Mảnh vỡ cổ đại, mảnh tiếng vọng, phôi Netherite.'},
+    {'type': 'patchouli:text', 'title': 'Băng, Thạch và Triều', 'text': '$(bold)Băng$()$(li)C2 Tinh thể Prismarine, băng xanh.$(li)C3 Băng nén, mảnh tiếng vọng, băng xanh.$(br2)$(bold)Thạch$()$(li)C2 Kem magma, hắc diện thạch khóc.$(li)C3 Hắc diện thạch khóc, vụn Netherite, hắc diện thạch.$(br2)$(bold)Triều$()$(li)C2 Vỏ ốc anh vũ, mảnh Prismarine.$(li)C3 Trái tim biển cả, mảnh tiếng vọng, đèn biển.'},
+    {'type': 'patchouli:text', 'title': 'Tinh Linh, Ác Quỷ và Long', 'text': '$(bold)Tinh Linh$()$(li)C2 Nước mắt Ghast, khối thạch anh tím.$(li)C3 Hoa đuốc, mảnh tiếng vọng, khối thạch anh tím.$(br2)$(bold)Ác Quỷ$()$(li)C2 Que quỷ lửa, khối bướu Nether.$(li)C3 Sọ bộ xương Wither, vụn Netherite, nước mắt Ghast.$(br2)$(bold)Long$()$(li)C2 Kem magma, kim cương.$(li)C3 Hơi thở rồng, vụn Netherite, que quỷ lửa.'}
 ], adv_name=None, sortnum=1)
 
 pb_entry('gioi_thieu', 'hai_ten_tren_chuong', 'Hai Cái Tên Trên Chuông', 'minecraft:name_tag', [

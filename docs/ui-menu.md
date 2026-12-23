@@ -13,6 +13,9 @@
 - Ẩn widget vanilla ở TitleScreen bằng đúng ID của 1.21.1: `minecraft_logo_widget`, `minecraft_splash_widget`, `minecraft_branding_widget`, `title_screen_copyright`, `minecraft_realms_notification_icons_widget`.
 - Ảnh nền chuẩn **4K (`3840×2160`)**: `bg_sol_abbey.png` (Title), `bg_loading_eclipse.png` (Loading / chuyển thế giới).
 
+- Logo và năm nút chính dùng neo `mid-centered` để chừa hai bên cho nhân vật và các nút Essential. Màn tải ẩn widget `chunks` của FancyMenu, giữ `percentage` trên nhật thực. Cả màn tải và màn chuyển cõi dùng lời dẫn ngắn.
+- Khi cập nhật thủ công, chép cả ba layout Title, Level Loading và Receiving Level vào `config/fancymenu/customization` cùng với bản mới của `mods/solrpg.jar`.
+
 ## 3. Góc nhìn, Phím tắt & Shader
 - **Góc nhìn:** Bình thường ở góc nhìn thứ nhất (kết hợp *Punchy!*); khi chuyển sang chế độ chiến đấu Epic Fight (`[R]`) dùng góc nhìn thứ ba.
 - **Phím tắt:** Đã gỡ bỏ *Just Zoom* (không thêm lại). Các hướng dẫn phím cơ bản hiển thị tại `sol:start` (`quests99.py`), gợi ý theo chặng tại `NpcScreen.java`, và thông báo Thức Tỉnh toàn server kèm hướng dẫn `[C]`/`[K]`/Mana trong `Sol.java`.
@@ -107,3 +110,17 @@ Inventory Essentials 21.1.16 dùng chuột giữa để sắp xếp túi. Đeo �
 - Chọn Chỉnh từng lớp trong K → Cài đặt để chuyển qua các mức riêng cho bản thân, đồng minh và người khác. Vệt, Hạt, Quầng sáng và Dư ảnh là giới hạn cho lớp trang trí. Chung kế thừa mức nguồn. Theo mức chung xóa các lựa chọn riêng.
 - Lưu ngay tại `config/sol-magic-fx.properties` trên máy người chơi. Dấu nguy hiểm và model chính vẫn hiện khi tắt các lớp phụ. Những gói Cắt Không Gian và Trọng Lực không mang mã người tung dùng mức chung. Phân loại đồng minh theo quan hệ cùng phe trong Minecraft.
 - SkillLayers vẽ thêm dải, chấm sáng và hạt trên tọa độ có sẵn. Giới hạn theo khoảng cách và số điểm mỗi khung hình. Hỏa dùng lửa, tia lửa và sóng nhiệt. Tơ 4 giữ hai model ở Nhẹ và ba ở hai mức còn lại. Thiên La dùng sợi hướng mặt về camera trên cùng vòm va chạm ở mọi mức.
+
+### Mastery và CD trong K
+
+- K → Kỹ năng hiển thị cấp, thanh 10 ô và XP hiện có trên số XP cần cho cấp kế tiếp. Chọn chiêu để thấy thưởng trúng địch, hạ địch và XP sử dụng nếu có. Rê chuột lên thanh Mastery để xem thưởng theo hạng boss. Dịch chuyển thành công hiện +1 XP. Mức 50 hiển thị đầy. EXP nhân vật ở cột trái.
+- CD là thời lượng đầy đủ đã tính giảm theo Mastery. HUD chiến đấu vẫn đếm ngược. Chiêu 3 Hộ Linh dùng C đặt trận, C lần hai gọi linh về và Shift + C dịch chuyển tới linh.
+- Gió chỉ có vệt khí hai bên khi di chuyển. Hợp Linh dùng một lớp giáp bám theo hướng thân người. Mức hiệu ứng chỉ chỉnh trong K → Cài đặt.
+- Gói trạng thái phép và gói bắt đầu thi triển dùng phiên bản 5 để đồng bộ XP lẻ và phím Shift lúc bấm C. Cài cùng bản mod cho máy chủ và máy khách.
+
+### Tương thích Iris và Photon
+
+Khi Iris đang dùng shader, hiệu ứng thế giới vẽ ở AFTER_ENTITIES với bộ đệm riêng, bỏ lượt bóng đổ và lớp phủ mặt nạ phát sáng nền đen. Cánh dùng ánh sáng môi trường. Khi tắt shader, mod dùng lại AFTER_PARTICLES và lớp phát sáng riêng. Thử với Iris 1.8.12 và Photon 1.4.
+
+### Thánh Vật trong K
+Tab Chủng tộc hiển thị hai thành phần ghép và món tạo ra. Chế được ngay khi chọn tộc. Nút Tiến hóa chỉ khả dụng khi đủ cả tiến trình, cấp RPG, Thánh Vật phù hợp và ở ngoài giao tranh. Đã bỏ nút nhận lại và thao tác 42 trên máy chủ.

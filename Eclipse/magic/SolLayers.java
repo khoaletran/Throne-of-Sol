@@ -175,7 +175,7 @@ final class SolLayers {
     }
     static void render(PoseStack ps,Vec3 cam,float pt){
         if(history.isEmpty())return;
-        var mc=Minecraft.getInstance();var buf=mc.renderBuffers().bufferSource();
+        var mc=Minecraft.getInstance();var buf=SolBlockModel.spellBuffers();
         long now=mc.level.getGameTime();
         history.removeIf(e->now<e.start||now-e.start>28);
         ps.pushPose();ps.translate(-cam.x,-cam.y,-cam.z);

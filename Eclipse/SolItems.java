@@ -400,39 +400,9 @@ public final class SolItems {
             this.targetTier = targetTier;
         }
         @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-            ItemStack stack = player.getItemInHand(hand);
-            if (player instanceof ServerPlayer sp && Sol.ready(sp)) {
-                int r = Sol.score(sp, "race").get();
-                if (r != race) {
-                    sp.displayClientMessage(Component.literal("§cThánh vật nâng cấp này chỉ dành cho tộc §e" + Sol.names[race] + "§c."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
-                if (Sol.score(sp, "combat").get() > 0) {
-                    sp.displayClientMessage(Component.literal("§cĐang giao tranh — không thể tiến hóa."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
-                String liKey = Sol.keys[Sol.lineageIdx(r)];
-                int curTier = Math.clamp(Sol.score(sp, liKey).get(), 1, 3);
-                if (curTier >= targetTier) {
-                    sp.displayClientMessage(Component.literal("§7Huyết thống của bạn đã đạt hoặc vượt Cấp " + targetTier + "."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
-                if (curTier != targetTier - 1) {
-                    sp.displayClientMessage(Component.literal("§cCần tiến hóa lên Cấp " + (targetTier - 1) + " trước."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
-                int td = Sol.score(sp, "td").get();
-                int rank = Sol.score(sp, "rank").get();
-                boolean stageOk = targetTier == 2 ? (td >= 30 || rank >= 12) : (td >= 60 || rank >= 25);
-                if (!stageOk) {
-                    sp.displayClientMessage(Component.literal(targetTier == 2 ? "§cCần qua Hồi I (Sao Hỏa) hoặc đạt Cấp 12." : "§cCần qua Hồi II (Sao Thiên Vương) hoặc đạt Cấp 25."), true);
-                    return InteractionResultHolder.fail(stack);
-                }
-                Sol.performEvolution(sp, r, targetTier, true);
-                if (!sp.isCreative()) stack.shrink(1);
-            }
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.literal("§7Ghép với "+Sol.RELIC_NAMES[race][targetTier-2]+" để chế "+Sol.RELIC_NAMES[race][targetTier-1]+"."));
+            tooltip.add(Component.literal("§7Mở K → Chủng tộc để tiến hóa."));
         }
     }
 

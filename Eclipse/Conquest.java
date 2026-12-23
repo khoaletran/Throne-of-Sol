@@ -35,14 +35,16 @@ public final class Conquest {
         }
     }
     static {
-        group(352,"iceandfire:pixie_village=8 terralith:underground=11");
-        group(528,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
-        group(864,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
-        group(1248,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
-        group(2144,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
-        group(3520,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
+        group(240,"iceandfire:pixie_village=8 terralith:underground=11");
+        group(400,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
+        group(560,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
+        group(880,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
+        group(1568,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
+        group(2688,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
     }
     public static boolean keep(String key,long seed,int x,int z){
+        if(key.startsWith("sol:expedition/")||key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:"))
+            return Campaign116.allowed(x*16+8,z*16+8);
         int[] spec=density.get(key);
         if(spec==null)return true;
         double rate=spec[0]*16.0/spec[1];
@@ -232,6 +234,10 @@ public final class Conquest {
             }
             if(core){
                 status(l,t,2);
+                if(!p.isCreative()&&!p.isSpectator())
+                    Sol.reward(p,"vault_"+i+"_"+t.x+"_"+t.z,(rank==6?300:rank==5?180:100)*(i==7?1+.08*Campaign116.data(l).stage():1));
+                if(i==7&&!p.isCreative()&&!p.isSpectator()&&Campaign116.data(l).stage()>=2)
+                    p.addItem(new ItemStack(Campaign116.data(l).stage()>=6?Items.DIAMOND:Items.EMERALD,1+Campaign116.data(l).stage()/3));
                 hint(p,Math.min(6,rank+1),true);
                 Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
             }

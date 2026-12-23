@@ -11,9 +11,9 @@
 ## 2. Quy tắc quà tặng & tiến trình (0.9.9)
 - **Khi mới vào world:** Không cấp sẵn đồ hay balo trong túi.
 - **Sau khi nhận Khế ước (`sol:starter_kit`):** Chỉ cấp `16 cooked_beef` + `1 warp_stone` (đá dịch chuyển, hồi chiêu **15 giây**). Vũ khí lấy qua nhiệm vụ chọn vũ khí.
-- **Vũ khí tân thủ** chọn 1 trong 7 tại nhiệm vụ đầu. Lựa chọn cung gọi `sol:starter_bow` để trao 1 Bubbleveil (`simplybows:bubble_bow/bubble_bow`) không nâng cấp và 32 mũi tên cho người nhận. Sáu lựa chọn cũ không nhận tên. Dữ liệu dùng chung nằm trong `Eclipse/starter_bow.py`.
+- **Vũ khí tân thủ** chọn 1 trong 7 tại nhiệm vụ đầu. Lựa chọn cung gọi `sol:starter_bow` để trao 1 cung thường (`minecraft:bow`) và 64 mũi tên cho người nhận. Sáu lựa chọn cũ không nhận tên. Dữ liệu dùng chung nằm trong `Eclipse/starter_bow.py`.
 - **Chính sách Balo:** Chỉ thưởng duy nhất **1 Balo Vàng (`gold_backpack`)** tại Chương 1 (`ch01` `q_a3`, sau khi hạ Kẻ Giữ Chìa và đặt chân tới hành tinh đầu tiên). **Cấm** thêm phần thưởng balo ở các chương khác hoặc ngay từ đầu.
-- **Thưởng XP bản thử** dùng advancement q1–q81 và enter_sun cho tuyến chính. Ấn cuối dùng `solreward seal8 1103`. FTB phụ dùng `/solreward <ID thưởng> <XP>` theo người nhận, giữ ID cũ. Mỗi khóa chỉ phát một lần trong PlayerPersisted. Lệnh quản trị `/solxp` không nhân thưởng Người.
+- **Thưởng XP SOL 1.1.5** dùng advancement q1–q81 và enter_sun cho tuyến chính. Ấn cuối dùng `solreward seal8 1103`. FTB phụ dùng `/solreward <ID thưởng> <XP>` theo người nhận, giữ ID cũ. Mỗi khóa chỉ phát một lần trong PlayerPersisted. Hộ Vệ và Chủ Điện dùng chung khóa với advancement tương ứng để tránh nhận hai lần. Lệnh quản trị `/solxp` không nhân thưởng Người.
 
 ## 3. Lưu ý kỹ thuật quan trọng
 - `Eclipse/canon99.py` có xử lý `vow.mcfunction`: tuyệt đối **không ghi đè làm mất lời gọi `sol:starter_kit`** (đã có fallback trong `second.mcfunction` và kiểm tra trong `release99.py`).
@@ -62,3 +62,18 @@ Vật phẩm solrpg được trao qua lệnh give sẽ chờ trong PlayerPersist
 Giữ Artifacts 13.2.5. Không thêm Mending hoặc Unbreaking vào thưởng dành riêng cho đồ chiến đấu. Dụng cụ vẫn có thể dùng hai enchant này. Máy chủ có thể cấp bù một lần khi chuyển khỏi Relics bằng serverconfig/sol-artifacts.properties trong từng save. Mỗi dòng là UUID=danh_sách_id_cách_nhau_bằng_dấu_phẩy, bỏ tiền tố artifacts. Cờ PlayerPersisted.solArtifacts13 chống nhận lại, đồ dư chờ trong hộp nhận. Không đóng gói UUID cá nhân.
 
 VeinMiner ưu tiên nhóm sẵn có. Nếu tra cứu không trả nhóm, dùng mã block cho quặng ngoài Minecraft thuộc tag c:ores hoặc có tên theo dạng *_ore, ore_* hoặc ores/*. Giữ điều kiện công cụ, độ bền, cúi và giới hạn 16 khối.
+
+### Thánh Vật Tộc
+Các nhiệm vụ pledge, evolve_t2 và evolve_t3 hướng dẫn tự chế từ khi chốt tộc. Người chơi bấm K để nâng sau khi đủ mốc. Không thưởng Thánh Vật trực tiếp. 27 công thức Thánh Vật nằm trong JAR. Vật phẩm nâng C2 và C3 dùng nguyên liệu vanilla, được đồng bộ giữa JAR và Paxi. Mục Cửu Tộc trong Patchouli ghi sơ đồ và nguyên liệu của từng tộc.
+
+## 1.1.6
+
+33 mục khám phá tự chọn trong FTB Quests gồm 9 ở Trái Đất và 3 mỗi hành tinh còn lại. Advancement kiểm tra vị trí trong công trình và đúng chiều không gian.
+
+## 1.1.8
+
+Phẩm chất SOL có sáu mức Thường, Tinh xảo, Hiếm, Sử thi, Huyền thoại, Thần thoại. Finds.grade ưu tiên mã vật phẩm trong sol/gear118.txt, sau đó xét loại trang bị, chất liệu, độ hiếm mặc định và độ bền tối đa. Phẩm chất theo loại vật phẩm, không tăng chỉ số hoặc sửa dữ liệu riêng của mod. Nhãn màu trong tooltip áp dụng cả đồ cũ, đồ chế tạo và đồ rơi. Các dòng fixed chỉ để xếp hạng, không đưa vào vòng quay rương.
+
+## 1.1.9
+
+Phẩm chất và danh mục 128 món giữ nguyên. Chỉ thay phân phối ở rương khám phá. Không thêm trang bị vào quà tân thủ hoặc thay đổi phần thưởng FTB Quests. Xem world-conquest.md cho bảng cơ hội.

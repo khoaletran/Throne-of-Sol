@@ -124,7 +124,7 @@ def build():
   update_xp(z,changes)
   from starter_bow import update_archive
   update_archive(z,changes)
-  for prefix,jar,files in [('sol','solrpg',['Sol','Gear','Climate','SolarLink','Firmament','PlanetSky','LocalWeather','PersonalClient','PersonalQuests','StoryGive','StoryMail','Panel','RaceForms','RaceVisualLayer','EclipseHud','HubMana','RewardTitle','Balance','WeaponBalance','Loadout','Threat','MobBalance','WorldRules','TrainingGround','Conquest','Routes','Ritual','Trial5','Courts','Builds','ArenaPlan','Mechanisms','landscape/Scenery','landscape/Relief','landscape/Sites']),('solhab','sol-habitats',['habitats/'+p.stem for p in (root/'habitats').glob('*.java')])]:
+  for prefix,jar,files in [('sol','solrpg',['Sol','SolItems','RelicRecipes','RelicCrafting','Gear','Climate','SolarLink','Firmament','PlanetSky','LocalWeather','PersonalClient','PersonalQuests','StoryGive','StoryMail','Panel','RaceForms','RaceVisualLayer','EclipseHud','HubMana','RewardTitle','Balance','WeaponBalance','Loadout','Threat','MobBalance','WorldRules','TrainingGround','Conquest','Routes','Ritual','Trial5','Courts','Builds','ArenaPlan','Mechanisms','landscape/Scenery','landscape/Relief','landscape/Sites']),('solhab','sol-habitats',['habitats/'+p.stem for p in (root/'habitats').glob('*.java')])]:
    key=f'overrides/mods/{jar}.jar'
    source=work/(jar+'.jar');source.write_bytes(z.read(key))
    cp=machine_cp()
@@ -138,6 +138,8 @@ def build():
     with ZipFile(root/'resources/sol/frontier.zip') as extra:
      updates.update({name:extra.read(name) for name in extra.namelist()})
     updates['data/sol/structure/kael.nbt']=(root/'resources/sol/kael.nbt').read_bytes()
+    for recipe in (root/'resources/data/solrpg/recipe').glob('*.json'):
+        updates['data/solrpg/recipe/'+recipe.name]=recipe.read_bytes()
     updates['solhub.mixins.json']=(root/'solhub.mixins.json').read_bytes()
     for i in range(9):updates[f'data/sol/structure/court-{i}.nbt']=(root/f'__pycache__/drive6/court-{i}.nbt').read_bytes()
     items=(root/'resources/sol/darkfantasy.tsv').read_text('utf8').splitlines()[1:]

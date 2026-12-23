@@ -231,7 +231,7 @@ public class NpcScreen extends Screen {
     }
 
     static String kaelLine(int td) {
-        if (td < 40) return "Ta là Kael. Đừng tin vào phép màu — tin vào bước chân và lưỡi kiếm. Nhấn [R] để sang thế Chiến đấu, giữ [Chuột Phải] để Đỡ (Guard/Parry), nhấn [Left Alt] + [WASD] để Dash (Roll). Khi Chủ Điện xuống nửa sinh lực, chúng sẽ gọi viện binh từ hai cánh!";
+        if (td < 40) return "Ta là Kael. Đừng tin vào phép màu — tin vào bước chân và lưỡi kiếm. Cầm kiếm hoặc khiên, nhìn thầy và giữ [Chuột Phải] đỡ 3 đòn. Thầy sẽ đứng yên để con lướt 3 lần bằng [Alt trái] + [WASD]. Khi Chủ Điện xuống nửa sinh lực, chúng sẽ gọi viện binh từ hai cánh!";
         if (td < 70) return "Vết chém trên khiên ngươi từ đám Kẻ Giữ Ấn... Chết tiệt. Đòn bổ chéo này là kiếm pháp cấm vệ của Tu Viện năm xưa — đội quân đã mất tích từ ngày Mặt Trời yếu đi. Họ bị rèn lại thành khóa sắt giữ cửa cho chủ cũ.";
         if (td < 81) return "Kẻ đứng sau tấm màn kia từng mạnh hơn tất cả chúng ta cộng lại. Nhưng hãy nhớ điểm yếu của một kẻ đang hấp hối: hắn sẽ gọi tư tế chữa trị để níu mạng. Chặt đứt đám chữa trị trước, rồi rời xa tâm sáng khi hắn tụ lửa.";
         return "Hắn chết như một vị vua không chịu bước xuống khỏi ngai. Còn ngươi sống sót để mang bình minh về mà không cần ai ban phát. Kiếm của ta ở Tu Viện này cuối cùng cũng được tra vào vỏ rồi.";

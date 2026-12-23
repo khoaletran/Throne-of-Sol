@@ -53,6 +53,7 @@ public final class FateSealServer {
 
     private static String validate(ServerPlayer p, boolean checkItem, InteractionHand hand) {
         if (!p.isAlive() || p.isSpectator()) return "Không thể dùng lúc này.";
+        if (!NearDeathAwakening.allowsAwakening(p, false)) return "Hãy hoàn thành huấn luyện với Kael trước khi dùng Ấn.";
         if (SolPlayerMagic.hasPower(p) && !SolPlayerMagic.isCurrentPowerComplete(p)) {
             SolMagicRegistry.PowerSpec cur = SolMagicRegistry.power(SolPlayerMagic.getPowerId(p));
             String pname = cur != null ? cur.name() : SolPlayerMagic.getPowerId(p);

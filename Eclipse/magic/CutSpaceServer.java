@@ -29,12 +29,10 @@ public final class CutSpaceServer {
     private static final float SKILL2_DAMAGE = 13.0f;
     private static final float SKILL3_DAMAGE = 18.0f;
     private static final float SKILL4_DAMAGE = 13.5f;
-    private static final float SKILL5_PULSE_DAMAGE = 46f/18;
 
     private static final int SKILL5_MAX_TICKS = 180;
-    private static final int SKILL5_PULSE_INTERVAL = 10;
-    private static final float SKILL5_RADIUS = 28.0f; // Ø56 gameplay
-    private static final float SKILL5_VISUAL_RADIUS = 34.0f; // Ø68 outer fx
+    private static final float SKILL5_RADIUS = 20.0f; // Ø40 gameplay
+    private static final float SKILL5_VISUAL_RADIUS = 24.0f; // Ø48 outer fx
 
     private record DropPoint(double x, double startY, double endY, double z, int fireTick, boolean fired) {
         DropPoint withFired() { return new DropPoint(x, startY, endY, z, fireTick, true); }
@@ -98,7 +96,7 @@ public final class CutSpaceServer {
         return new Vec3(-forward.z, 0.0, forward.x);
     }
 
-    private static float clipHorizontal(ServerLevel level, Vec3 start, Vec3 dir, float maxDist) {
+    private static float clipRange(ServerLevel level, Vec3 start, Vec3 dir, float maxDist) {
         Vec3 end = start.add(dir.scale(maxDist));
         BlockHitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
         if (hit.getType() == HitResult.Type.BLOCK) {
@@ -207,17 +205,17 @@ public final class CutSpaceServer {
         }
         SolPlayerMagic.startCooldown(p, slot, spec.cooldownTicks());
 
-        Vec3 forward = horizontalForward(p);
-        Vec3 right = horizontalRight(forward);
-        Vec3 chestOrigin = p.getEyePosition().add(0,-.25,0);
-        chestOrigin = chestOrigin.add(forward.scale(Math.max(0,clipHorizontal(level,chestOrigin,forward,1.1f)-.03)));
+        Vec3 horizontal=horizontalForward(p);
+        Vec3 forward=skillIndex<=3?p.getLookAngle().normalize():horizontal;
+        Vec3 right=horizontalRight(horizontal);
+        Vec3 eyeOrigin=p.getEyePosition();
         int castId = NEXT_ID.getAndIncrement();
         long seed = level.getRandom().nextLong();
 
         switch (skillIndex) {
             case 1 -> cutSegment(p, level, castId, anchor, end, seed);
-            case 2 -> launchSkill2(p, level, castId, chestOrigin, forward, right, seed);
-            case 3 -> launchSkill3(p, level, castId, chestOrigin, forward, right, seed);
+            case 2 -> launchSkill2(p, level, castId, eyeOrigin, forward, right, seed);
+            case 3 -> launchSkill3(p, level, castId, eyeOrigin, forward, right, seed);
             case 4 -> launchSkill4(p, level, castId, forward, right, seed);
             case 5 -> launchSkill5(p, level, castId, forward, right, seed);
             default -> { return false; }
@@ -236,10 +234,9 @@ public final class CutSpaceServer {
         broadcastVfx(level,mid,new SolMagicNet.CutVfxPayload(castId,(byte)1,
             mid.x,mid.y,mid.z,0,0,0,(float)axis.x,(float)axis.y,(float)axis.z,
             0,length,length,.35f,9,seed,""));
-        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.35),e->isValidTarget(p,e))){
-            AABB bounds=target.getBoundingBox().inflate(.35);
-            if(!bounds.contains(a)&&bounds.clip(a,b).isEmpty())continue;
-            Vec3 center=target.getBoundingBox().getCenter();
+        for(LivingEntity target:MagicDamage.targets(level,new AABB(a,b).inflate(.35),e->isValidTarget(p,e))){
+            Vec3 center=MagicDamage.contact(target,a,b,.35);
+            if(center==null)continue;
             if(!hasClearLine(level,p.getEyePosition(),center))continue;
             float dmg=1;
             // Passive: Vết Rách Nông — Skill 1 only, full HP target, once per target per combat
@@ -261,7 +258,7 @@ public final class CutSpaceServer {
 
     private static void launchSkill2(ServerPlayer p, ServerLevel level, int castId,
                                      Vec3 origin, Vec3 forward, Vec3 right, long seed) {
-        float actualRange = clipHorizontal(level, origin, forward, 18.0f);
+        float actualRange = clipRange(level, origin, forward, 18.0f);
         ActiveCast c = new ActiveCast(castId, p.getUUID(), level, 2, origin, forward, right,
             actualRange, 8.0f, 8.4f, 2.0f, 13, seed);
         ACTIVE_CASTS.add(c);
@@ -281,7 +278,7 @@ public final class CutSpaceServer {
 
     private static void launchSkill3(ServerPlayer p, ServerLevel level, int castId,
                                      Vec3 origin, Vec3 forward, Vec3 right, long seed) {
-        float actualRange = clipHorizontal(level, origin, forward, 28.0f);
+        float actualRange = clipRange(level, origin, forward, 28.0f);
         // Gameplay width 25.0 (within spec 24-26), visual width 42.0 (separate!)
         ActiveCast c = new ActiveCast(castId, p.getUUID(), level, 3, origin, forward, right,
             actualRange, 25.0f, 42.0f, 0.85f, 18, seed);
@@ -392,7 +389,7 @@ public final class CutSpaceServer {
                 continue;
             }
             ServerPlayer caster = server.getPlayerList().getPlayer(c.casterId);
-            if (caster == null || !caster.isAlive() || caster.serverLevel() != c.level) {
+            if (caster == null || !caster.isAlive() || caster.serverLevel() != c.level || !"sol_cat_khong_gian".equals(SolPlayerMagic.getPowerId(caster))) {
                 c.stopped = true;
                 broadcastStop(c.level, c.origin, c.castId);
                 it.remove();
@@ -423,49 +420,50 @@ public final class CutSpaceServer {
         Vec3 currCenter = c.origin.add(c.forward.scale(travel));
         double halfW = c.gameplayWidth * 0.5;
 
-        // Broadphase AABB around the thin horizontal slice
-        Vec3 pLeft = currCenter.subtract(c.right.scale(halfW));
-        Vec3 pRight = currCenter.add(c.right.scale(halfW));
-        double minX = Math.min(pLeft.x, pRight.x) - 1.0;
-        double maxX = Math.max(pLeft.x, pRight.x) + 1.0;
-        double minZ = Math.min(pLeft.z, pRight.z) - 1.0;
-        double maxZ = Math.max(pLeft.z, pRight.z) + 1.0;
-        double minY = Math.min(c.origin.y, currCenter.y) - c.heightHalf - 1.5;
-        double maxY = Math.max(c.origin.y, currCenter.y) + c.heightHalf + 1.5;
-        AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-        Vec3 up = c.right.cross(c.forward);
-        up = up.lengthSqr() > 1e-6 ? up.normalize() : new Vec3(0, 1, 0);
-
+        Vec3 up=c.right.cross(c.forward).normalize();
+        // Sweep both ends of the blade over this tick, including pitched and vertical casts.
+        Vec3 previous=c.origin.add(c.forward.scale(Math.max(0,travel-c.range/(double)c.durationTicks)));
+        double hh=c.heightHalf+.35;
+        AABB box=new AABB(previous,currCenter).inflate(
+            Math.abs(c.right.x)*halfW+Math.abs(up.x)*hh+1,
+            Math.abs(up.y)*hh+1,
+            Math.abs(c.right.z)*halfW+Math.abs(up.z)*hh+1);
         float baseDmg = (c.skillIndex == 2) ? SKILL2_DAMAGE : SKILL3_DAMAGE;
         byte fxKind = (c.skillIndex == 2) ? SolMagicNet.CutHitFxPayload.KIND_RED_SPARK
             : SolMagicNet.CutHitFxPayload.KIND_STONE_DUST;
 
-        for (LivingEntity target : c.level.getEntitiesOfClass(LivingEntity.class, box, e -> isValidTarget(caster, e))) {
+        for (LivingEntity target : MagicDamage.targets(c.level, box, e -> isValidTarget(caster, e))) {
             if (c.hitTargets.contains(target.getUUID())) continue;
 
             // Project target center onto (forward, right, up) relative to origin
-            Vec3 rel = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(c.origin);
+            for(AABB bounds:MagicDamage.boxes(target)){
+            Vec3 rel = bounds.getCenter().subtract(c.origin);
             double alongFwd = rel.dot(c.forward);
             double alongRight = rel.dot(c.right);
-            if (alongFwd < -0.5 || alongFwd > travel + 0.9) continue;
-            if (Math.abs(alongRight) > halfW + target.getBbWidth() * 0.5) continue;
+
+            double depth=(Math.abs(c.forward.x)*bounds.getXsize()+Math.abs(c.forward.y)*bounds.getYsize()+Math.abs(c.forward.z)*bounds.getZsize())*.5;
+            if(alongFwd < -depth || alongFwd>travel+depth)continue;
+            if (Math.abs(alongRight) > halfW + (Math.abs(c.right.x)*bounds.getXsize()+Math.abs(c.right.y)*bounds.getYsize()+Math.abs(c.right.z)*bounds.getZsize())*.5) continue;
 
             // Check 3D perpendicular distance from the slash plane
             double alongUp = rel.dot(up);
-            if (Math.abs(alongUp) > c.heightHalf + target.getBbHeight() * 0.5 + 0.35) continue;
+            double extent=(Math.abs(up.x)*bounds.getXsize()+Math.abs(up.y)*bounds.getYsize()+Math.abs(up.z)*bounds.getZsize())*.5;
+            if(Math.abs(alongUp)>hh+extent)continue;
 
             // LOS occlusion check from caster slice plane center
-            Vec3 rayFrom = c.origin.add(c.forward.scale(Math.max(0.0, alongFwd)));
-            if (!hasClearLine(c.level, rayFrom, target.getBoundingBox().getCenter())) continue;
+            Vec3 rayFrom = c.origin.add(c.forward.scale(Math.clamp(alongFwd,0,Math.max(0,travel-.01))));
+            if (!hasClearLine(c.level, rayFrom, bounds.getCenter())) continue;
 
             // Single hit guaranteed per target per cast (even at X intersection of Skill 2!)
             c.hitTargets.add(target.getUUID());
             float dmg = baseDmg;
 
             c.damage.pulse(caster,target,c.skillIndex,1f);
-            broadcastHitFx(c.level, fxKind, target.getBoundingBox().getCenter(), c.forward.scale(-1));
+            broadcastHitFx(c.level, fxKind, bounds.getCenter(), c.forward.scale(-1));
             System.out.printf("[SOL CutSpace] S%d HIT cast=%d target=%s dmg=%.2f travel=%.2f y=%.2f%n",
                 c.skillIndex, c.castId, target.getName().getString(), dmg, alongFwd, c.origin.y);
+            break;
+            }
         }
 
         if (!c.wallFxSent && c.age >= c.durationTicks) {
@@ -490,13 +488,13 @@ public final class CutSpaceServer {
                 Vec3 impactPos = new Vec3(dp.x, dp.endY + 0.25, dp.z);
                 broadcastHitFx(c.level, SolMagicNet.CutHitFxPayload.KIND_STONE_DUST, impactPos, new Vec3(0, 1, 0));
 
-                for (LivingEntity target : c.level.getEntitiesOfClass(LivingEntity.class, hitBox, e -> isValidTarget(caster, e))) {
+                for (LivingEntity target : MagicDamage.targets(c.level, hitBox, e -> isValidTarget(caster, e))) {
                     int cnt = c.multiHitCount.getOrDefault(target.getUUID(), 0);
                     int last = c.multiHitLastTick.getOrDefault(target.getUUID(), -99);
-                    if (cnt >= 2 || c.age - last < 6 || !hasClearLine(c.level, caster.getEyePosition(), target.getBoundingBox().getCenter())) continue;
+                    if (c.age - last < 4 || !hasClearLine(c.level, caster.getEyePosition(), target.getBoundingBox().getCenter())) continue;
                     c.multiHitCount.put(target.getUUID(), cnt + 1);
                     c.multiHitLastTick.put(target.getUUID(), c.age);
-                    c.damage.pulse(caster,target,4,.5f);
+                    c.damage.shard(caster,target,4,6.5f*SolPlayerMagic.abilityPower(caster,3));
                     broadcastHitFx(c.level, SolMagicNet.CutHitFxPayload.KIND_RED_SPARK, target.getBoundingBox().getCenter(), new Vec3(0, 1, 0));
                     System.out.printf("[SOL CutSpace] S4 HIT cast=%d drop=%d target=%s dmg=%.2f (count=%d)%n",
                         c.castId, i, target.getName().getString(), SKILL4_DAMAGE, cnt + 1);
@@ -508,31 +506,40 @@ public final class CutSpaceServer {
         return anyPending || c.age < c.durationTicks;
     }
 
-    private static boolean tickDomain(ServerPlayer caster, ActiveCast c) {
-        if (c.age >= c.durationTicks) return false;
-        double dx = caster.getX() - c.origin.x, dz = caster.getZ() - c.origin.z;
-        if (Math.hypot(dx, dz) > SKILL5_RADIUS) {
-            caster.displayClientMessage(Component.literal("§c[Đoạn Giới] Rời khỏi vòng — đã ngắt!"), true);
-            return false;
-        }
+    // Same 18 staggered strokes on the server and at every graphics preset.
+    record Stroke(Vec3 start,Vec3 end) {}
+    static final int LANES=18;
+    static float strokeWidth(int lane){return lane%3==2?.092f:lane%3==0?.23f:.29f;}
+    static Stroke stroke(Vec3 center,long seed,int lane,int cycle){
+        var rng=new java.util.Random(seed+lane*0x9E3779B97F4A7C15L+cycle*0x632BE59BD9B4E019L);
+        double a=rng.nextDouble()*Math.PI*2;
+        Vec3 along=new Vec3(Math.cos(a),0,Math.sin(a));
+        double offset=(lane%6-2.5)*5.6+(rng.nextDouble()-.5)*4;
+        double half=Math.sqrt(SKILL5_RADIUS*SKILL5_RADIUS-offset*offset);
+        Vec3 mid=center.add(-along.z*offset,.85+rng.nextDouble()*.85,along.x*offset);
+        Vec3 span=along.scale(half).add(0,(rng.nextDouble()-.5)*2.6,0);
+        return new Stroke(mid.subtract(span),mid.add(span));
+    }
 
-        if (c.age<60)return true;
-        if (c.age % SKILL5_PULSE_INTERVAL == 0) {
-            c.level.playSound(null, c.origin.x, c.origin.y + 2, c.origin.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.85f, 0.85f + (c.age % 3) * 0.35f);
-            c.level.playSound(null, c.origin.x, c.origin.y + 2, c.origin.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.7f, 1.45f);
-            AABB box = new AABB(
-                c.origin.x - SKILL5_RADIUS, c.origin.y - 6.0, c.origin.z - SKILL5_RADIUS,
-                c.origin.x + SKILL5_RADIUS, c.origin.y + 12.0, c.origin.z + SKILL5_RADIUS
-            );
-            Vec3 eyeOrigin = c.origin.add(0, 1.8, 0);
-            for (LivingEntity target : c.level.getEntitiesOfClass(LivingEntity.class, box, e -> isValidTarget(caster, e))) {
-                double tdx = target.getX() - c.origin.x, tdz = target.getZ() - c.origin.z;
-                if (Math.hypot(tdx, tdz) > SKILL5_RADIUS) continue; // Strictly inside Ø56
-                if (!hasClearLine(c.level, eyeOrigin, target.getBoundingBox().getCenter())) continue;
-                if(c.damage.pulse(caster,target,5,1f/18))SolMagicNet.hit(caster,target);
-                broadcastHitFx(c.level, SolMagicNet.CutHitFxPayload.KIND_RED_SPARK, target.getBoundingBox().getCenter(), new Vec3(0, 1, 0));
-                System.out.printf("[SOL CutSpace] S5 PULSE cast=%d age=%d target=%s dmg=%.2f dist=%.2f%n",
-                    c.castId, c.age, target.getName().getString(), SKILL5_PULSE_DAMAGE, Math.hypot(tdx, tdz));
+    private static boolean tickDomain(ServerPlayer caster,ActiveCast c){
+        if(c.age>=c.durationTicks||caster.position().subtract(c.origin).horizontalDistance()>SKILL5_RADIUS)return false;
+        if(c.age<6)return true;
+        if(c.age%10==6)c.level.playSound(null,c.origin.x,c.origin.y+2,c.origin.z,SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,.7f,1.2f);
+        for(int i=0;i<LANES;i++){
+            int elapsed=c.age-6-i%10;
+            if(elapsed<0||elapsed%10!=0)continue;
+            var line=stroke(c.origin,c.seed,i,elapsed/10);
+            var zone=new AABB(line.start(),line.end()).inflate(.7);
+            for(var target:MagicDamage.targets(c.level,zone,e->isValidTarget(caster,e))){
+                if(MagicDamage.horizontalSq(target,c.origin)>SKILL5_RADIUS*SKILL5_RADIUS)continue;
+                var contact=MagicDamage.contact(target,line.start(),line.end(),strokeWidth(i));
+                if(contact==null)continue;
+                Vec3 at=contact;
+                if(!hasClearLine(c.level,c.origin.add(0,1.8,0),at))continue;
+                if(c.damage.pulse(caster,target,5,1f/LANES)){
+                    SolMagicNet.hit(caster,target);
+                    broadcastHitFx(c.level,SolMagicNet.CutHitFxPayload.KIND_RED_SPARK,at,line.end().subtract(line.start()).normalize());
+                }
             }
         }
         return true;

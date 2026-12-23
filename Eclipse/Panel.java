@@ -40,7 +40,7 @@ public class Panel extends Screen {
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"+15% XP", "+2 HP, +1 Công, +8 Mana, +25% XP", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP, Ý Chí Quang Miện (<30% HP)"},
+        {"+15% XP vanilla, +5% XP RPG", "+2 HP, +1 Công, +8 Mana, +25% XP vanilla, +8% XP RPG", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP vanilla, +10% XP RPG, Ý Chí Quang Miện (<30% HP)"},
         {"-4 HP, +8% Tốc, Rơi chậm (Chịu hất +15%)", "-3 HP, +14% Tốc, +1 Công, +10% Tốc đánh, Nhảy cao", "-2 HP, +18% Tốc, +2 Công, +18% Tốc đánh, +20% Công trên không, Thuận Phong (Né)"},
         {"Scale 0.85, +2 Giáp, Đào nhanh Y<56 (Tầm -0.6, Chậm 5%)", "Scale 0.85, +4 Giáp, +1.5 Công, +25% Kháng hất", "Scale 0.85, +6 Giáp, +2.5 Công, +40% Kháng hất, +15% Xuyên giáp, Bền Bỉ (Đỡ/Parry)"},
         {"+2 Giáp, Kháng lạnh (Sợ lửa +35%)", "+4 Giáp, +10 Mana, Đánh làm chậm I (Sợ lửa +25%)", "+5 Giáp, +2 Toughness, +18 Mana, Đánh làm chậm II, Giáp Hàn Sương (Sợ lửa +20%)"},
@@ -75,6 +75,7 @@ public class Panel extends Screen {
         RaceVisualLayer.register(bus);
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             EpicFightCompat.installClientScaleHook();
+            NeoForge.EVENT_BUS.addListener(Panel::practiceGuard);
         }
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
@@ -87,7 +88,8 @@ public class Panel extends Screen {
         if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
         if(data.startsWith("@form|")){
-            var f=data.split("[|]"); forms.put(UUID.fromString(f[1]),new int[]{Integer.parseInt(f[2]),Integer.parseInt(f[3])});return;
+            RaceForms.receive(forms,data);
+            return;
         }
         if(data.startsWith("@team|")){team=data.split("[|]");if(Minecraft.getInstance().screen instanceof Panel h&&h.tab==4)h.rebuildWidgets();return;}
         int[] next = Arrays.stream(data.substring(1, data.length() - 1).split(", ")).mapToInt(Integer::parseInt).toArray();
@@ -112,6 +114,24 @@ public class Panel extends Screen {
             }
             return;
         }
+    }
+
+    private static boolean bridgedGuard;
+    private static void practiceGuard(ClientTickEvent.Pre event){
+        var m=Minecraft.getInstance();
+        var key=yesman.epicfight.api.client.input.action.EpicFightInputAction.GUARD.keyMapping();
+        boolean held=m.player!=null && m.level!=null && m.screen==null && m.isWindowActive()
+                && (m.options.keyUse.isDown() || org.lwjgl.glfw.GLFW.glfwGetMouseButton(m.getWindow().getWindow(),1)==1);
+        if(held && (!key.isDown() || bridgedGuard)){
+            String name="Phân Thân Thầy Kael • "+m.player.getScoreboardName();
+            if(!m.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,m.player.getBoundingBox().inflate(8),
+                    z->z.hasCustomName() && z.getCustomName().getString().endsWith(name)).isEmpty()){
+                key.setDown(true);
+                bridgedGuard=true;
+                return;
+            }
+        }
+        if(bridgedGuard){key.setDown(false);bridgedGuard=false;}
     }
 
     static void client(ClientTickEvent.Post e) {
@@ -234,7 +254,6 @@ public class Panel extends Screen {
                 int j=i;
                 button(168+100*(i-1),77,84,18,"C"+i+(i==tier()?" • Hiện tại":i<tier()?" • Đã qua":" • Xem thử"),preview()==i,true,()->{inspectTier=j;rebuildWidgets();});
             }
-            btn(161,266,125,"Nhận lại Thánh Vật",state[20]==0,()->press(42));
             if(tier()<3){
                 evolution=cost();
                 button(319,266,141,17,"Tiến hóa lên C"+(tier()+1),evolution.ready(),evolution.ready(),()->{inspectTier=0;press(41);});
@@ -249,7 +268,7 @@ public class Panel extends Screen {
                 button(161,85+29*i,46,26,"   "+(i+1),skill==i,true,()->{skill=j;scroll=0;rebuildWidgets();});
             }
             var a=sol.magic.SolMagicClient.display(power,skill);
-            boolean unlocked=a.unlockLevel()==0||SolMagicClientState.rpgLevel()>=a.unlockLevel();
+            boolean unlocked=SolMagicClientState.mastery>=a.unlockLevel();
             btn(327,266,133,"Chọn kỹ năng",unlocked,()->PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(skill)));
         }else if(tab==3){
             for(int i=0;i<2;i++){
@@ -361,28 +380,22 @@ public class Panel extends Screen {
         String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
         label(g,161,259,help,confirm?GOLD:MUTED);
     }
-    record Cost(int essence,boolean upgrade,boolean catalyst,boolean stage,boolean safe,int need){
-        int payment(){return upgrade?1:0;}
-        boolean ready(){return safe&&stage&&payment()!=0;}
+    record Cost(boolean previous,boolean upgrade,boolean relic,boolean stage,boolean safe){
+        boolean ready(){return safe&&stage&&relic;}
     }
     Cost evolution;
-    net.minecraft.world.item.Item catalyst(){
-        return tier()==1?SolItems.CORONA_CATALYST.get():SolItems.PRIMORDIAL_DAWN_CORE.get();
-    }
     Cost cost(){
         var inv=minecraft.player.getInventory();
         int cur=tier();
-        return new Cost(state[21]+inv.countItem(SolItems.BLOODLINE_ESSENCE.get()),
-            inv.countItem(SolItems.upgradeItem(r(),cur+1))>0,inv.countItem(catalyst())>0,
-            state[4]>=(cur==1?15:28)&&state[0]>=30*cur,state[20]==0,4*cur);
+        return new Cost(inv.countItem(SolItems.relicItem(r(),cur))>0,
+            inv.countItem(SolItems.upgradeItem(r(),cur+1))>0,RelicRecipes.hasProof(inv,r(),cur+1),
+            RelicRecipes.stage(cur+1,state[0],state[4]),state[20]==0);
     }
-    void paymentRow(GuiGraphics g,int i,net.minecraft.world.item.Item item,String text,boolean enough){
+    void paymentRow(GuiGraphics g,int i,net.minecraft.world.item.Item item,boolean enough,boolean done){
         int y=184+19*(i-1);
-        boolean selected=evolution.payment()==i;
-        if(selected)g.fillGradient(161,y,461,y+18,0xff163834,0xff182825);
         g.renderItem(item.getDefaultInstance(),164,y+1);
-        label(g,186,y+5,font.plainSubstrByWidth(text,213),enough?PALE:MUTED);
-        right(g,456,y+5,selected?"Sẽ dùng":enough?"Đủ":"Thiếu",enough?JADE:0xffcf8873);
+        label(g,186,y+5,font.plainSubstrByWidth(item.getDescription().getString(),210),enough?PALE:MUTED);
+        right(g,456,y+5,done?"Đã ghép":enough?"Đủ":"Thiếu",done||enough?JADE:0xffcf8873);
     }
     void racePage(GuiGraphics g){
         int t=preview(),cur=tier();
@@ -408,12 +421,14 @@ public class Panel extends Screen {
         }
         var e=evolution;
         line(g,154,"MỞ C"+(cur+1)+"   •   "+tierTitles[r()][cur]);
-        label(g,162,169,"Vượt Hồi "+(cur==1?"I":"II")+" VÀ Cấp "+state[4]+"/"+(cur==1?15:28),e.stage()?JADE:PALE);
-        right(g,459,169,e.stage()?"Đã mở":"Chưa mở",e.stage()?JADE:MUTED);
-        var up=SolItems.upgradeItem(r(),cur+1);
-        paymentRow(g,1,up,"Chế tạo "+up.getDescription().getString()+" (xem JEI)",e.upgrade());
-        paymentRow(g,2,catalyst(),"Tinh chất hiện có: "+e.essence()+" • Xúc tác: "+(e.catalyst()?"Có":"Chưa"),e.stage());
-        center(g,310,247,!e.safe()?"Tạm khóa khi giao tranh":!e.stage()?"Cần vượt Hồi "+(cur==1?"I":"II")+" VÀ đạt Cấp "+(cur==1?15:28):e.payment()==0?"Cần tự chế vật phẩm nâng cấp riêng trong JEI":"Sẵn sàng tiến hóa — tiêu hao vật phẩm nâng cấp",e.ready()?JADE:GOLD);
+        label(g,162,169,"Vượt "+(cur==1?"Sao Hỏa":"Sao Thiên Vương")+" • RPG "+state[4]+"/"+(cur==1?15:28),e.stage()?JADE:PALE);
+        right(g,459,169,e.stage()?"Đủ mốc":"Chưa đủ mốc",e.stage()?JADE:MUTED);
+        paymentRow(g,1,SolItems.relicItem(r(),cur),e.previous(),e.relic());
+        paymentRow(g,2,SolItems.upgradeItem(r(),cur+1),e.upgrade(),e.relic());
+        g.renderItem(SolItems.relicItem(r(),cur+1).getDefaultInstance(),164,223);
+        label(g,186,227,"Ghép thành "+Sol.RELIC_NAMES[r()][cur],e.relic()?JADE:GOLD);
+        center(g,310,247,!e.safe()?"Tạm khóa khi giao tranh":!e.stage()?"Được chế trước • Chưa đủ điều kiện tiến hóa":e.relic()?"Tiến hóa giữ lại Thánh Vật":"Ghép hai món trên bàn chế tạo • Xem JEI",e.ready()?JADE:GOLD);
+        label(g,163,270,"Tự chế C1–C3 • Xem JEI",MUTED);
     }
     // Iris is optional. Only queue changed options for the bundled Photon version.
     static final class Photon {
@@ -532,12 +547,25 @@ public class Panel extends Screen {
     void skills(GuiGraphics g){
         var power=SolMagicClientState.currentPower();
         if(power==null){center(g,310,140,"Chưa trang bị năng lực SOL (/solmagic give)",MUTED);return;}
-        line(g,39,power.name()+" • Cấp "+SolMagicClientState.rpgLevel()+" • Mastery "+SolMagicClientState.mastery+"/50");
+        String headTitle=power.name()+(power.title()!=null&&!power.title().isEmpty()?" · "+power.title():"")+" • Cấp "+SolMagicClientState.rpgLevel();
+        line(g,39,font.plainSubstrByWidth(headTitle,282));
+        int mastery=SolMagicClientState.mastery, need=sol.magic.Mastery.cost(mastery), xp=SolMagicClientState.masteryXp;
+        int progress=mastery>=50?10:xp*10/need;
+        label(g,163,233,"Mastery  "+mastery+"/50",GOLD);
+        label(g,369,233,mastery>=50?"Tối đa":xp+" / "+need+" XP",JADE);
+        for(int i=0;i<10;i++){
+            int x=163+i*30;
+            g.fill(x,247,x+27,255,LINE);
+            g.fill(x+1,248,x+26,254,i<progress?JADE:0xff302a23);
+            if(i<progress)g.fill(x+1,248,x+26,250,0xffa8f3db);
+        }
+        if(mastery<50&&skill>=0&&skill<power.skills().size())
+            label(g,163,258,sol.magic.Mastery.training(power.skills().get(skill).slug()),MUTED);
         var pass=power.passive();
         g.drawWordWrap(font,Component.literal("Nội tại: "+pass.name()+" — "+pass.description()),162,54,298,PALE);
         for(int i=0;i<Math.min(5,power.skills().size());i++){
             var a=sol.magic.SolMagicClient.display(power,i);
-            boolean locked=a.unlockLevel()>0&&SolMagicClientState.rpgLevel()<a.unlockLevel();
+            boolean locked=SolMagicClientState.mastery<a.unlockLevel();
             if(locked)EclipseHud.glyph(g,169,94+29*i,MUTED,28,34,34,127,119,119,127);
             else g.blit(net.minecraft.resources.ResourceLocation.parse(a.icon()),165,90+29*i,0f,0f,16,16,16,16);
             if(i==SolMagicClientState.activeSlot())gem(g,208,98+i*29,GOLD);
@@ -545,14 +573,15 @@ public class Panel extends Screen {
         if(skill<0||skill>=power.skills().size())return;
         var a=sol.magic.SolMagicClient.display(power,skill);
         String tag=a.status()==SolMagicRegistry.ImplStatus.COMPLETE?"":" [Dữ liệu]";
-        label(g,220,86,font.plainSubstrByWidth(a.name()+tag,238),GOLD);
+        label(g,220,94,font.plainSubstrByWidth(a.name()+tag,238),GOLD);
         var lines=font.split(Component.literal(a.mechanics()),238);
         int skip=Math.min(Math.max(0,lines.size()-7),scroll);
-        for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,101+(i-skip)*10,PALE);
+        for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,107+(i-skip)*10,PALE);
         if(lines.size()>7)label(g,445,171,"↕",GOLD);
         label(g,220,181,"Tiêu hao   "+a.manaCost()+(a.slug().equals("goi_linh")?" Mana/s":" Mana"),JADE);
-        label(g,220,197,"Hồi còn   "+num(SolMagicClientState.cooldownLeft(skill)/20d)+"s    •    Cấp "+a.unlockLevel(),MUTED);
-        label(g,220,214,switch(a.castMode()){
+        int cooldown=sol.magic.SolPlayerMagic.cooldownTicks(a.cooldownTicks(),mastery-power.skills().get(skill).unlockLevel());
+        label(g,220,197,"CD   "+num(cooldown/20d)+"s    •    Mastery "+a.unlockLevel(),MUTED);
+        label(g,220,214,a.slug().equals("che_chu")?"C đặt/thu linh  •  Shift + C tới linh":switch(a.castMode()){
             case "CHARGE" -> "Giữ C tụ lực  •  Thả để tung chiêu";
             case "CHANNEL" -> "Giữ C duy trì  •  Thả để dừng";
             case "DRAG" -> "Giữ C, kéo tâm ngắm rồi thả";
@@ -619,6 +648,25 @@ public class Panel extends Screen {
             label(g,163,244,"Lưu ngay trên máy này.",JADE);
         }else switch(tab){case 1->racePage(g);case 2->skills(g);case 3->passive(g);case 4->party(g);case 5->settingsPage(g);}
         g.pose().popPose();
+        if(ux(mx)>=10&&ux(mx)<149&&uy(my)>=265&&uy(my)<287)
+            g.renderComponentTooltip(font,java.util.List.of(
+                Component.literal("§6EXP nhân vật • Cấp tối đa 50"),
+                Component.literal("Hạ quái, boss, thú trưởng thành (+2 XP),"),
+                Component.literal("dọn lõi dungeon SOL và làm nhiệm vụ."),
+                Component.literal("Mỗi cấp nhận 3 điểm chỉ số."),
+                Component.literal("Mastery chỉ tăng khi dùng kỹ năng.")),mx,my);
+        if(tab==2&&SolMagicClientState.currentPower()!=null&&ux(mx)>=163&&ux(mx)<461&&uy(my)>=231&&uy(my)<269){
+            g.renderComponentTooltip(font,java.util.List.of(
+                Component.literal("§6Mastery • Sát thương kỹ năng"),
+                Component.literal("Thú trưởng thành chưa có chủ"),
+                Component.literal("Trúng +1 XP • Kết liễu +2 XP"),
+                Component.literal("Trúng quái +1 XP • Trúng boss +3 XP"),
+                Component.literal("Mỗi mục tiêu tính một lần mỗi giây."),
+                Component.literal("§eKết liễu thay cho điểm đánh trúng"),
+                Component.literal("Quái +5 XP • Mini boss +40 XP"),
+                Component.literal("Hộ Vệ +80 XP • Chủ Điện +150 XP"),
+                Component.literal("Dịch chuyển thành công +1 XP")),mx,my);
+        }
         if(tab==0&&ux(mx)>=160&&ux(mx)<461&&uy(my)>=204&&uy(my)<256){
             int i=(uy(my)-204)/13+(ux(mx)>=313?4:0);
             var p=minecraft.player;

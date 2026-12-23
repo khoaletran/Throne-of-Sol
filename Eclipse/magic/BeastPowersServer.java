@@ -98,7 +98,7 @@ public final class BeastPowersServer {
                 e.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,0));
             }else if(power.equals("sol_nemea")&&f.hits%3==0){
                 clip=7;fx=2;
-                hitCone(p,p.serverLevel(),from,dir,6,65,8,null);
+                MagicDamage.passive(()->hitCone(p,p.serverLevel(),from,dir,6,65,8,null));
                 p.level().playSound(null,p.blockPosition(),SoundEvents.RAVAGER_ROAR,SoundSource.PLAYERS,1,.8f);
             }
             PacketDistributor.sendToPlayersNear(p.serverLevel(),null,from.x,from.y,from.z,96,new SolMagicNet.Motion(p.getId(),power,clip,0));
@@ -153,11 +153,9 @@ public final class BeastPowersServer {
         double cosMin = Math.cos(Math.toRadians(halfAngleDeg));
         Vec3 dir = fwd.lengthSqr() > 1e-6 ? fwd.normalize() : new Vec3(0, 0, 1);
         AABB box = new AABB(o.x - range, o.y - range, o.z - range, o.x + range, o.y + range, o.z + range);
-        for (LivingEntity le : lvl.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(p, e))) {
-            Vec3 to = le.getBoundingBox().getCenter().subtract(o);
-            double d = to.length();
-            if (d > range || d < 0.05) continue;
-            if (to.dot(dir) / d < cosMin) continue;
+        for (LivingEntity le : MagicDamage.targets(lvl, box, e -> validTarget(p, e))) {
+            Vec3 to=MagicDamage.cone(le,o,dir,range,cosMin);
+            if(to==null)continue;
             float scale=ChargeSystem.factor()*SolPlayerMagic.abilityPower(p);
             if("sol_fenrir".equals(SolPlayerMagic.getPowerId(p))){
                 if(eff!=null&&eff.getEffect()==MobEffects.GLOWING){
@@ -196,7 +194,7 @@ public final class BeastPowersServer {
         }
         if (!SolPlayerMagic.consumeMana(p, spec.manaCost())) return false;
         if(idx==4)forms.put(p.getUUID(),new Form());
-        else SolPlayerMagic.startCooldown(p,slot,idx==2&&isTransformed(p,"sol_fenrir")?Math.round(spec.cooldownTicks()*.6f):spec.cooldownTicks());
+        else SolPlayerMagic.startCooldown(p,slot,idx==2&&isTransformed(p,"sol_fenrir")?Math.round(spec.cooldownTicks()*.7f):spec.cooldownTicks());
 
         boolean beast = isTransformed(p, powerId);
         int id = NEXT_ID.getAndIncrement();
@@ -321,7 +319,7 @@ public final class BeastPowersServer {
                 ActiveDash d = dit.next();
                 ServerPlayer p = server.getPlayerList().getPlayer(d.casterId);
                 if (p == null || !p.isAlive() || p.serverLevel() != d.level) { dit.remove(); continue; }
-                for (LivingEntity le : d.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.6), e -> validTarget(p, e))) {
+                for (LivingEntity le : MagicDamage.targets(d.level, p.getBoundingBox().inflate(1.6), e -> validTarget(p, e))) {
                     if (d.hit.add(le.getUUID())) {
                         if (MagicDamage.hit(p, le, d.dmg)) SolMagicNet.hit(p, le);
                         if (d.eff != null) le.addEffect(new MobEffectInstance(d.eff));
@@ -334,7 +332,7 @@ public final class BeastPowersServer {
             Form f=forms.get(p.getUUID());
             if(f==null)continue;
             String key=FORM_POWER.get(p.getUUID());
-            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))||!SolPlayerMagic.drainSustained(p,key.equals("sol_roc")?.4f:key.equals("sol_fenrir")?.275f:.3f)){revert(p);continue;}
+            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))||!SolPlayerMagic.drainSustained(p,key.equals("sol_roc")?.375f:key.equals("sol_fenrir")?.30f:.30f)){revert(p);continue;}
             var dir=CutSpaceServer.horizontalForward(p);
             if(key.equals("sol_fenrir"))bonus(p,Attributes.MOVEMENT_SPEED,p.isSprinting()?.65:0,true);
             if(key.equals("sol_nemea")&&p.isSprinting()){
@@ -353,8 +351,8 @@ public final class BeastPowersServer {
                 if(--f.dive==0||p.onGround()){
                     f.dive=0;
                     if(!p.onGround())continue;
-                    float dmg=f.diveDamage*(1+(float)Math.clamp((f.startY-p.getY())*.04,0,.8f));
-                    for(var m:p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(4),m->validTarget(p,m)&&m.distanceToSqr(p)<=16))
+                    float dmg=f.diveDamage*(1+(float)Math.clamp((f.startY-p.getY())*.04,0,.65f));
+                    for(var m:MagicDamage.targets(p.level(),p.getBoundingBox().inflate(4),m->validTarget(p,m)&&m.distanceToSqr(p)<=16))
                         MagicDamage.hit(p,m,dmg);
                     TempTerrainManager.crater(p,p.position(),3.5,1,120,TempTerrainManager.CraterStyle.STONE);
                     broadcast(p,p.serverLevel(),key,NEXT_ID.getAndIncrement(),3,p.position().add(0,3,0),p.position(),dir,5,9,20);

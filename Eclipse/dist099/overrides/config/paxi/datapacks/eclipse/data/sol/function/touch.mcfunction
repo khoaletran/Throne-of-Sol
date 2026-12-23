@@ -175,22 +175,4 @@ execute if entity @s[tag=help6_2] on target at @s run function sol:touch/help6_2
 execute if entity @s[tag=lock6_2_0] on target at @s run function sol:touch/lock6_2_0
 execute if entity @s[tag=lock6_2_1] on target at @s run function sol:touch/lock6_2_1
 execute if entity @s[tag=down6_2] on target at @s run function sol:touch/down6_2
-
-
-execute if entity @s[tag=seal_a0] on target at @s run function sol:touch/seal_a0
-execute if entity @s[tag=seal_b0] on target at @s run function sol:touch/seal_b0
-execute if entity @s[tag=seal_a1] on target at @s run function sol:touch/seal_a1
-execute if entity @s[tag=seal_b1] on target at @s run function sol:touch/seal_b1
-execute if entity @s[tag=seal_a2] on target at @s run function sol:touch/seal_a2
-execute if entity @s[tag=seal_b2] on target at @s run function sol:touch/seal_b2
-execute if entity @s[tag=seal_a3] on target at @s run function sol:touch/seal_a3
-execute if entity @s[tag=seal_b3] on target at @s run function sol:touch/seal_b3
-execute if entity @s[tag=seal_a4] on target at @s run function sol:touch/seal_a4
-execute if entity @s[tag=seal_b4] on target at @s run function sol:touch/seal_b4
-execute if entity @s[tag=seal_a5] on target at @s run function sol:touch/seal_a5
-execute if entity @s[tag=seal_b5] on target at @s run function sol:touch/seal_b5
-execute if entity @s[tag=seal_a6] on target at @s run function sol:touch/seal_a6
-execute if entity @s[tag=seal_b6] on target at @s run function sol:touch/seal_b6
-execute if entity @s[tag=seal_a7] on target at @s run function sol:touch/seal_a7
-execute if entity @s[tag=seal_b7] on target at @s run function sol:touch/seal_b7
 data remove entity @s interaction

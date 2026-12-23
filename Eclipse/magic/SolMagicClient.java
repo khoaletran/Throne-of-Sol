@@ -62,8 +62,9 @@ public final class SolMagicClient {
             SolVfxEngine.clientTick();
         });
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent ev) -> {
-            if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            if (ev.getStage() == (SolBlockModel.shaders()?RenderLevelStageEvent.Stage.AFTER_ENTITIES:RenderLevelStageEvent.Stage.AFTER_PARTICLES)) {
                 float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
+                if(SolBlockModel.shadowPass())return;
                 MicroPixelFx.frame();
                 SkillLayers.beginFrame();
                 SolLayers.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);

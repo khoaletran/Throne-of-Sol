@@ -81,7 +81,7 @@ final class ChargeFx {
         if(press && held>=0 && !active.containsKey(mc.player.getId()))held=-1;
         if(press&&held<0){
             held=slot;
-            PacketDistributor.sendToServer(new SolMagicNet.MagicChargeStartPayload(slot));
+            PacketDistributor.sendToServer(new SolMagicNet.MagicChargeStartPayload(slot,net.minecraft.client.gui.screens.Screen.hasShiftDown()||mc.options.keyShift.isDown()));
         }
         if(held>=0&&!key.isDown()){
             PacketDistributor.sendToServer(new SolMagicNet.MagicChargeReleasePayload(held));held=-1;
@@ -265,7 +265,7 @@ final class ChargeFx {
     static void render(PoseStack pose,Vec3 cam,float pt){
         if(active.isEmpty()&&SpellMotion.actions.isEmpty()&&MicroPixelFx.clear())return;
         var mc=Minecraft.getInstance();
-        var buf=mc.renderBuffers().bufferSource();
+        var buf=SolBlockModel.spellBuffers();
         pose.pushPose();pose.translate(-cam.x,-cam.y,-cam.z);
         var blocks=new SpellMaterials(buf,pose.last().pose(),1);
         MicroPixelFx.silhouettes(blocks,pt);
@@ -301,7 +301,7 @@ final class ChargeFx {
                 continue;
             }
             if(p.slug().equals("cat_khong_gian")){
-                if(m.slot()==0)CutSpaceRenderer.guide(buf,pose,cam,mark,ChargeSystem.cutPoint(e,pt,mark));
+                if(m.slot()==0)CutSpaceRenderer.guide(buf,pose,cam,mark,ChargeSystem.cutPoint(e,e==mc.player?1:pt,mark));
                 continue;
             }
             int n=SpellMotion.budget(16);

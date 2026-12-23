@@ -12,7 +12,7 @@
     {
       "id": "sol_hoa",
       "slug": "hoa",
-      "name": "Hỏa",
+      "name": "Xích Viêm",
       "themeColor": 15227434,
       "awakeningPool": true,
       "passive": {
@@ -32,8 +32,8 @@
           "visualRange": "",
           "effect": "Bắn nhanh đốm lửa bay cong nhẹ, nổ tia lửa & tàn hồng micro-pixel R2 + cháy ngắn 1.5s.",
           "mechanics": "Bắn nhanh đốm lửa bay cong nhẹ, nổ tia lửa & tàn hồng micro-pixel R2 + cháy ngắn 1.5s.",
-          "manaCost": 15,
-          "cooldownTicks": 40,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/hoa_surface.png",
           "textureSecondary": "textures/solmagic/shared/hoa_vfx.png",
@@ -42,7 +42,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (đốm lửa dẹt kéo đuôi).",
           "soundHint": "Xẹt lửa → Bụp cháy → Xì khói.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_hoa_quyen",
@@ -54,8 +54,8 @@
           "visualRange": "",
           "effect": "Đấm thẳng tạo sóng lửa hình nón 3D đẩy lùi 5m + cháy 2s.",
           "mechanics": "Đấm thẳng tạo sóng lửa hình nón 3D đẩy lùi 5m + cháy 2s.",
-          "manaCost": 28,
-          "cooldownTicks": 100,
+          "manaCost": 30,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/hoa_surface.png",
           "textureSecondary": "textures/solmagic/shared/hoa_vfx.png",
@@ -76,8 +76,8 @@
           "visualRange": "",
           "effect": "Lướt nhanh 7m về trước, để lại dải tường lửa mảnh 3D cao 1.2b dưới chân trong 3s đốt kẻ đuổi theo.",
           "mechanics": "Lướt nhanh 7m về trước, để lại dải tường lửa mảnh 3D cao 1.2b dưới chân trong 3s đốt kẻ đuổi theo.",
-          "manaCost": 34,
-          "cooldownTicks": 75,
+          "manaCost": 38,
+          "cooldownTicks": 140,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/hoa_surface.png",
           "textureSecondary": "textures/solmagic/shared/hoa_vfx.png",
@@ -86,7 +86,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Phực cháy → Rít gió → Lửa liếm nền.",
-          "baseDamage": 16
+          "baseDamage": 15
         },
         {
           "id": "sol_hoa_cau",
@@ -94,21 +94,21 @@
           "slot": 3,
           "name": "Hỏa Cầu",
           "unlockLevel": 17,
-          "impactRange": "Tầm ném 24; nổ Ø 10",
+          "impactRange": "Tầm 24 khối, bán kính nổ 6",
           "visualRange": "",
-          "effect": "Bay vòng cung nảy đất 1 nhịp rồi nổ lớn (Mốc I R3.5 → Mốc II R5 → Mốc III R6.8). Không phá block, không dùng magma.",
-          "mechanics": "Bay vòng cung nảy đất 1 nhịp rồi nổ lớn (Mốc I R3.5 → Mốc II R5 → Mốc III R6.8). Không phá block, không dùng magma.",
+          "effect": "Bắn cầu lửa theo tâm ngắm. Khi chạm đích, cầu nổ trong bán kính 6 khối và tạo hố tạm thời.",
+          "mechanics": "Bắn cầu lửa theo tâm ngắm. Khi chạm đích, cầu nổ trong bán kính 6 khối và tạo hố tạm thời.",
           "manaCost": 58,
-          "cooldownTicks": 260,
+          "cooldownTicks": 280,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/hoa_surface.png",
           "textureSecondary": "textures/solmagic/shared/hoa_vfx.png",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_hoa_cau.png",
           "castMode": "TAP",
-          "chargeHint": "Giữ 0.4–1.8s: đại hỏa cầu lửa thuần (fire_0/fire_1 + lõi cam-trắng, 0.8 → 3.2b) nổi trên lòng bàn tay, có vòng nhiệt xoay quanh.",
+          "chargeHint": "Bấm C để bắn.",
           "soundHint": "Ù nhiệt sâu dần → Nổ ầm → Rơi tàn hồng.",
-          "baseDamage": 32
+          "baseDamage": 30
         },
         {
           "id": "sol_nhat_viem",
@@ -116,7 +116,7 @@
           "slot": 4,
           "name": "Nhật Viêm",
           "unlockLevel": 24,
-          "impactRange": "Tầm 24 khối",
+          "impactRange": "Tầm 24, lõi R18 + 7 cột lửa",
           "visualRange": "Ø 52",
           "effect": "Tụ mặt trời phía trên đầu. Khi thả, mặt trời lao xuống điểm ngắm, phát nổ và gây bốn nhịp thiêu đốt.",
           "mechanics": "Tụ mặt trời phía trên đầu. Khi thả, mặt trời lao xuống điểm ngắm, phát nổ và gây bốn nhịp thiêu đốt.",
@@ -130,15 +130,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ tối đa 2 giây để mặt trời lớn dần.",
           "soundHint": "Chuông nhiệt trầm → Đại bùng → Rừng tro rơi.",
-          "baseDamage": 96,
+          "baseDamage": 90,
           "chargeTicks": 40
         }
-      ]
+      ],
+      "title": "Ngọn Lửa Bất Diệt"
     },
     {
       "id": "sol_loi",
       "slug": "loi",
-      "name": "Lôi",
+      "name": "Lôi Đình",
       "themeColor": 6080767,
       "awakeningPool": true,
       "passive": {
@@ -158,8 +159,8 @@
           "visualRange": "",
           "effect": "Phóng tia sét gãy khúc zig-zag 3D nhiều nhánh (bỏ đường thẳng đơn điệu), giật khựng ngắn 0.2s.",
           "mechanics": "Phóng tia sét gãy khúc zig-zag 3D nhiều nhánh (bỏ đường thẳng đơn điệu), giật khựng ngắn 0.2s.",
-          "manaCost": 15,
-          "cooldownTicks": 36,
+          "manaCost": 19,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/loi_surface.png",
           "textureSecondary": "textures/solmagic/shared/loi_vfx.png",
@@ -168,7 +169,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Tách điện → Bụp sét ngắn → Rè tĩnh điện.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_loi_giang",
@@ -181,7 +182,7 @@
           "effect": "Đánh dấu nhanh rồi giáng 1 cột sét đa nhánh từ trời xuống điểm ngắm (kích hoạt dẫn điện nếu địch ướt).",
           "mechanics": "Đánh dấu nhanh rồi giáng 1 cột sét đa nhánh từ trời xuống điểm ngắm (kích hoạt dẫn điện nếu địch ướt).",
           "manaCost": 30,
-          "cooldownTicks": 110,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/loi_surface.png",
           "textureSecondary": "textures/solmagic/shared/loi_vfx.png",
@@ -202,8 +203,8 @@
           "visualRange": "",
           "effect": "Lướt chớp 8m để lại vệt tia điện zig-zag 3D tồn tại 0.6s gây sát thương kẻ cắt ngang.",
           "mechanics": "Lướt chớp 8m để lại vệt tia điện zig-zag 3D tồn tại 0.6s gây sát thương kẻ cắt ngang.",
-          "manaCost": 34,
-          "cooldownTicks": 70,
+          "manaCost": 36,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/loi_surface.png",
           "textureSecondary": "textures/solmagic/shared/loi_vfx.png",
@@ -212,7 +213,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Vút chớp → Tách → Rè tan.",
-          "baseDamage": 15
+          "baseDamage": 14
         },
         {
           "id": "sol_lien_loi",
@@ -225,7 +226,7 @@
           "effect": "Sét nhảy chuỗi qua mục tiêu (Mốc I: 3 mục tiêu / Mốc II: 5 / Mốc III: 7 mục tiêu trong 10m), mỗi nhịp vẽ nhánh sét nối thật giữa 2 mob.",
           "mechanics": "Sét nhảy chuỗi qua mục tiêu (Mốc I: 3 mục tiêu / Mốc II: 5 / Mốc III: 7 mục tiêu trong 10m), mỗi nhịp vẽ nhánh sét nối thật giữa 2 mob.",
           "manaCost": 56,
-          "cooldownTicks": 260,
+          "cooldownTicks": 280,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/loi_surface.png",
           "textureSecondary": "textures/solmagic/shared/loi_vfx.png",
@@ -247,8 +248,8 @@
           "visualRange": "Ø 64",
           "effect": "Sấm đánh liên tục 5s: trút mưa 14–22 tia sét zig-zag đa nhánh đánh dồn dập xuống vùng quanh tâm; mục tiêu đứng trong nước hoặc trời mưa bị dẫn điện nhảy sét gấp đôi tầm.",
           "mechanics": "Sấm đánh liên tục 5s: trút mưa 14–22 tia sét zig-zag đa nhánh đánh dồn dập xuống vùng quanh tâm; mục tiêu đứng trong nước hoặc trời mưa bị dẫn điện nhảy sét gấp đôi tầm.",
-          "manaCost": 105,
-          "cooldownTicks": 800,
+          "manaCost": 110,
+          "cooldownTicks": 840,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/loi_surface.png",
           "textureSecondary": "textures/solmagic/shared/loi_vfx.png",
@@ -257,15 +258,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Sân khấu Bầu Trời 2.6s (lấy người dùng làm tâm, không trải sàn giả): kéo kín bầu trời mây giông tối rộng lớn (R16) trên đầu người dùng, chớp nhá liên hồi bên trong đáy mây.",
           "soundHint": "Gầm mây xa → Loạt sấm rền liên hồi → Mưa tĩnh điện.",
-          "baseDamage": 54,
+          "baseDamage": 62,
           "chargeTicks": 22
         }
-      ]
+      ],
+      "title": "Thiên Uy Giáng Thế"
     },
     {
       "id": "sol_thuy",
       "slug": "thuy",
-      "name": "Thủy",
+      "name": "Thương Hải",
       "themeColor": 3114198,
       "awakeningPool": true,
       "passive": {
@@ -285,8 +287,8 @@
           "visualRange": "",
           "effect": "Quất dải roi nước cong uốn lượn 3D (không còn mũi tên thẳng), vẩy bọt snow và đẩy lệch mục tiêu.",
           "mechanics": "Quất dải roi nước cong uốn lượn 3D (không còn mũi tên thẳng), vẩy bọt snow và đẩy lệch mục tiêu.",
-          "manaCost": 15,
-          "cooldownTicks": 40,
+          "manaCost": 18,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thuy_surface.png",
           "textureSecondary": "textures/solmagic/shared/thuy_vfx.png",
@@ -295,7 +297,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Xối nước → Quất bộp → Giọt rơi.",
-          "baseDamage": 5
+          "baseDamage": 5.0
         },
         {
           "id": "sol_hoi_luu",
@@ -308,7 +310,7 @@
           "effect": "Đặt xoáy nước 3D phẳng nhiều vòng tại điểm ngắm kéo gom quái nhẹ về tâm (R4 → R6 theo Mastery).",
           "mechanics": "Đặt xoáy nước 3D phẳng nhiều vòng tại điểm ngắm kéo gom quái nhẹ về tâm (R4 → R6 theo Mastery).",
           "manaCost": 28,
-          "cooldownTicks": 110,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thuy_surface.png",
           "textureSecondary": "textures/solmagic/shared/thuy_vfx.png",
@@ -317,7 +319,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Ục nước xoay → Hút xoáy → Sóng lặng.",
-          "baseDamage": 10
+          "baseDamage": 11
         },
         {
           "id": "sol_mang_nuoc",
@@ -352,7 +354,7 @@
           "effect": "Phụt cột xoáy nước 3D cao 6–10b hất tung quái lên trời kèm vòng bọt sóng bung rộng.",
           "mechanics": "Phụt cột xoáy nước 3D cao 6–10b hất tung quái lên trời kèm vòng bọt sóng bung rộng.",
           "manaCost": 54,
-          "cooldownTicks": 250,
+          "cooldownTicks": 270,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thuy_surface.png",
           "textureSecondary": "textures/solmagic/shared/thuy_vfx.png",
@@ -361,7 +363,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ 0.4–1.6s: vết nứt mặt đất sủi bọt nước nén phồng nhẹ tại điểm ngắm.",
           "soundHint": "Ù lòng đất → Ào phun trào → Rơi mưa.",
-          "baseDamage": 24,
+          "baseDamage": 25,
           "chargeTicks": 22
         },
         {
@@ -374,8 +376,8 @@
           "visualRange": "56 × 38",
           "effect": "Gọi 2 sóng thần khổng lồ tiến từ xa (26 block mỗi bên) ập vào tâm đứng thi triển cố định.",
           "mechanics": "2 sóng thần đổ ập từ hai phía về phía bản thân/tâm, va chạm dữ dội nghiền nát, hất tung toàn bộ địch ở giữa & dập tắt lửa thật (bản thân miễn bị cuốn).",
-          "manaCost": 100,
-          "cooldownTicks": 760,
+          "manaCost": 105,
+          "cooldownTicks": 800,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thuy_surface.png",
           "textureSecondary": "textures/solmagic/shared/thuy_vfx.png",
@@ -384,15 +386,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.4s: mặt nước sủi bọt hai bên trái/phải dâng cao thành 2 bức tường sóng thần khổng lồ (phong cách Râu Trắng).",
           "soundHint": "Biển gầm đôi → Đổ ập va chạm → Bọt trắng tung.",
-          "baseDamage": 56,
+          "baseDamage": 62,
           "chargeTicks": 24
         }
-      ]
+      ],
+      "title": "Tiếng Gọi Vực Sâu"
     },
     {
       "id": "sol_bong_toi",
       "slug": "bong_toi",
-      "name": "Bóng Tối",
+      "name": "U Minh",
       "themeColor": 6961820,
       "awakeningPool": true,
       "passive": {
@@ -412,8 +415,8 @@
           "visualRange": "",
           "effect": "Tạo vũng bóng tối nhỏ tại điểm ngắm làm mob lún nhẹ & chậm + rút sát thương ngắn.",
           "mechanics": "Tạo vũng bóng tối nhỏ tại điểm ngắm làm mob lún nhẹ & chậm + rút sát thương ngắn.",
-          "manaCost": 15,
-          "cooldownTicks": 40,
+          "manaCost": 18,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bong_toi_surface.png",
           "textureSecondary": "textures/solmagic/shared/bong_toi_vfx.png",
@@ -422,7 +425,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút khí → Lún ẩm → Khẽ rít.",
-          "baseDamage": 5
+          "baseDamage": 5.0
         },
         {
           "id": "sol_bong_moi",
@@ -434,8 +437,8 @@
           "visualRange": "",
           "effect": "Mở hố đen nhỏ dưới chân mob kéo gom quái vào giữa trong 2s rồi sập gây sát thương.",
           "mechanics": "Mở hố bóng tối R5 tại tâm ngắm hút gom quái vào giữa 1.5s rồi sập gây 16 DMG.",
-          "manaCost": 26,
-          "cooldownTicks": 110,
+          "manaCost": 28,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bong_toi_surface.png",
           "textureSecondary": "textures/solmagic/shared/bong_toi_vfx.png",
@@ -444,7 +447,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Lục bục tối → Hút sập → Tan.",
-          "baseDamage": 11
+          "baseDamage": 12
         },
         {
           "id": "sol_lan_bong",
@@ -457,7 +460,7 @@
           "effect": "Chìm nửa thân xuống bóng tối trên sàn: tăng tốc chạy, giảm 40% sát thương nhận & trượt qua quái nhỏ.",
           "mechanics": "Chìm nửa thân xuống bóng tối trên sàn: tăng tốc chạy, giảm 40% sát thương nhận & trượt qua quái nhỏ.",
           "manaCost": 34,
-          "cooldownTicks": 85,
+          "cooldownTicks": 110,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bong_toi_surface.png",
           "textureSecondary": "textures/solmagic/shared/bong_toi_vfx.png",
@@ -478,8 +481,8 @@
           "visualRange": "",
           "effect": "Bóng dưới chân kéo sập mạnh kẻ địch trong vùng lún sâu xuống đất (ghim cứng 2s + gây sát thương xuyên nhẹ).",
           "mechanics": "Triệu hồi bàn tay bóng kéo sập kẻ địch trong R5 xuống đất, ghim cứng 2s (Slowness V) & gây 28 DMG.",
-          "manaCost": 52,
-          "cooldownTicks": 260,
+          "manaCost": 54,
+          "cooldownTicks": 270,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bong_toi_surface.png",
           "textureSecondary": "textures/solmagic/shared/bong_toi_vfx.png",
@@ -488,7 +491,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rì rầm trầm → Kéo sập → Co rút.",
-          "baseDamage": 24
+          "baseDamage": 25
         },
         {
           "id": "sol_nhat_thuc",
@@ -496,12 +499,12 @@
           "slot": 4,
           "name": "Nhật Thực",
           "unlockLevel": 29,
-          "impactRange": "Ø 48, lấy vùng che để đánh sườn",
+          "impactRange": "Đầm lầy R16, 8s",
           "visualRange": "Ø 64",
           "effect": "Vùng Lún Bóng 8s: mọi sinh vật địch bên trong bị lún dần xuống đất & nhận sát thương liên tục mỗi 0.5s (boss chỉ lún chậm mạnh, không khóa phase).",
           "mechanics": "Đầm lầy bóng tối 8s: kéo lún thật (tụt Y + Slowness III, boss Slowness I) + mù + rút máu đều tổng 56 DMG.",
           "manaCost": 105,
-          "cooldownTicks": 760,
+          "cooldownTicks": 840,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bong_toi_surface.png",
           "textureSecondary": "textures/solmagic/shared/bong_toi_vfx.png",
@@ -510,15 +513,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.5s (lấy người dùng làm tâm cố định): thảm sculk / đầm lầy đen lan rộng R15 quanh chân caster.",
           "soundHint": "Chuông tối → Đầm lầy rền → Lặng dần.",
-          "baseDamage": 52,
+          "baseDamage": 56,
           "chargeTicks": 20
         }
-      ]
+      ],
+      "title": "Kẻ Nuốt Mặt Trời"
     },
     {
       "id": "sol_anh_sang",
       "slug": "anh_sang",
-      "name": "Ánh Sáng",
+      "name": "Thánh Quang",
       "themeColor": 16770698,
       "awakeningPool": true,
       "passive": {
@@ -538,8 +542,8 @@
           "visualRange": "",
           "effect": "Bắn tia quang bén có vòng sáng nhỏ nở tại điểm chạm.",
           "mechanics": "Bắn tia quang bén có vòng sáng nhỏ nở tại điểm chạm.",
-          "manaCost": 15,
-          "cooldownTicks": 36,
+          "manaCost": 19,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/anh_sang_surface.png",
           "textureSecondary": "textures/solmagic/shared/anh_sang_vfx.png",
@@ -548,7 +552,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Chime ngắn → Vút → Lấp lánh.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_tach_quang",
@@ -560,8 +564,8 @@
           "visualRange": "",
           "effect": "Lăng kính tại điểm ngắm phân tia sang 2, 3 hoặc 4 địch gần nhất theo mức tụ. Gương đang hoạt động trong 16 khối thêm một tia. Mỗi địch chỉ trúng một lần.",
           "mechanics": "Lăng kính tại điểm ngắm phân tia sang 2, 3 hoặc 4 địch gần nhất theo mức tụ. Gương đang hoạt động trong 16 khối thêm một tia. Mỗi địch chỉ trúng một lần.",
-          "manaCost": 28,
-          "cooldownTicks": 100,
+          "manaCost": 30,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/anh_sang_surface.png",
           "textureSecondary": "textures/solmagic/shared/anh_sang_vfx.png",
@@ -584,7 +588,7 @@
           "effect": "Phóng thương quang bén xuyên thẳng hàng quái, dọc thân có 4–6 vòng nhẫn nở tuần tự.",
           "mechanics": "Phóng thương quang bén xuyên thẳng hàng quái, dọc thân có 4–6 vòng nhẫn nở tuần tự.",
           "manaCost": 40,
-          "cooldownTicks": 160,
+          "cooldownTicks": 170,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/anh_sang_surface.png",
           "textureSecondary": "textures/solmagic/shared/anh_sang_vfx.png",
@@ -602,21 +606,21 @@
           "slot": 3,
           "name": "Màn Quang",
           "unlockLevel": 17,
-          "impactRange": "Màn trước mặt rộng 5, cao 3",
+          "impactRange": "Tầm 48 khối, bán kính 5 khối",
           "visualRange": "",
-          "effect": "Mưa Ngọc Quang / Quang Kiếm: nhảy vút lên không trung, hai tay rải mưa hàng chục tia/lưỡi sáng bén diện rộng xuống mặt đất quanh tâm ngắm.",
-          "mechanics": "Mưa Ngọc Quang / Quang Kiếm: nhảy vút lên không trung, hai tay rải mưa hàng chục tia/lưỡi sáng bén diện rộng xuống mặt đất quanh tâm ngắm.",
+          "effect": "Giữ C để bay lên và gọi 10 quang kiếm trong 2,5 giây. Mỗi kiếm khóa điểm ngắm lúc phóng và gây 1/10 sát thương trong bán kính 5 khối. Thả C để dựng gương tại vùng vừa ngắm.",
+          "mechanics": "Giữ C để bay lên và gọi 10 quang kiếm trong 2,5 giây. Mỗi kiếm khóa điểm ngắm lúc phóng và gây 1/10 sát thương trong bán kính 5 khối. Thả C để dựng gương tại vùng vừa ngắm.",
           "manaCost": 60,
-          "cooldownTicks": 280,
+          "cooldownTicks": 300,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/anh_sang_surface.png",
           "textureSecondary": "textures/solmagic/shared/anh_sang_vfx.png",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_man_quang.png",
           "castMode": "CHANNEL",
-          "chargeHint": "Giữ C (tối đa 2.5s, học Kizaru / Patry).",
+          "chargeHint": "Giữ C và rê tâm ngắm để dẫn mưa kiếm.",
           "soundHint": "Vút sáng → Mưa quang liên thanh → Vọng.",
-          "baseDamage": 26
+          "baseDamage": 28
         },
         {
           "id": "sol_hoi_tu",
@@ -624,12 +628,12 @@
           "slot": 4,
           "name": "Hội Tụ",
           "unlockLevel": 25,
-          "impactRange": "Tầm ngắm 48 khối, bán kính 4,5 khối",
+          "impactRange": "Tầm 44 khối, bán kính 5 khối",
           "visualRange": "Cột sáng cao 24 khối",
           "effect": "Ba vòng hào quang hội tụ trên trời rồi giáng cột sáng xuống vùng ngắm. Thanh tẩy độc, yếu và chậm cho đồng minh trong cột.",
           "mechanics": "Thả chiêu để khóa vùng. Cột sáng giáng thẳng xuống, gây 6 nhịp sát thương và làm mục tiêu phát sáng.",
           "manaCost": 115,
-          "cooldownTicks": 840,
+          "cooldownTicks": 880,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/anh_sang_surface.png",
           "textureSecondary": "textures/solmagic/shared/anh_sang_vfx.png",
@@ -638,15 +642,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ C để thu ba vòng hào quang trên trời, thả để giáng cột sáng.",
           "soundHint": "Ngân cao → Gầm quang → Hồi âm.",
-          "baseDamage": 68,
+          "baseDamage": 72,
           "chargeTicks": 32
         }
-      ]
+      ],
+      "title": "Di Sản Của Sol"
     },
     {
       "id": "sol_bang",
       "slug": "bang",
-      "name": "Băng",
+      "name": "Băng Phách",
       "themeColor": 9232383,
       "awakeningPool": true,
       "passive": {
@@ -666,8 +671,8 @@
           "visualRange": "",
           "effect": "Phóng quạt 3 mảnh băng blue_ice 3D sắc cạnh xoay bay nhanh.",
           "mechanics": "Phóng quạt 3 mảnh băng blue_ice 3D sắc cạnh xoay bay nhanh.",
-          "manaCost": 15,
-          "cooldownTicks": 40,
+          "manaCost": 18,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bang_surface.png",
           "textureSecondary": "textures/solmagic/shared/bang_vfx.png",
@@ -676,7 +681,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Kết tinh → Vút → Lanh canh.",
-          "baseDamage": 5
+          "baseDamage": 5.0
         },
         {
           "id": "sol_han_phong",
@@ -688,8 +693,8 @@
           "visualRange": "",
           "effect": "Tích lạnh dần trên mục tiêu (làm chậm tăng dần đến 60%), kết thúc nổ mảnh băng nhẹ.",
           "mechanics": "Tích lạnh dần trên mục tiêu (làm chậm tăng dần đến 60%), kết thúc nổ mảnh băng nhẹ.",
-          "manaCost": 28,
-          "cooldownTicks": 110,
+          "manaCost": 30,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bang_surface.png",
           "textureSecondary": "textures/solmagic/shared/bang_vfx.png",
@@ -704,23 +709,24 @@
           "id": "sol_truot_bang",
           "slug": "truot_bang",
           "slot": 2,
-          "name": "Trượt Băng",
+          "name": "Băng Bộ",
           "unlockLevel": 10,
-          "impactRange": "Trượt 10; làn làm chậm rộng 3",
+          "impactRange": "Bán kính 2,5 khối",
           "visualRange": "",
-          "effect": "Có hiệu ứng chân lạnh (tinh thể sương micro-pixel & vệt packed_ice hiện dưới gót chân); lướt nhanh gấp đôi, đi qua quái làm chậm nhẹ.",
-          "mechanics": "Có hiệu ứng chân lạnh (tinh thể sương micro-pixel & vệt packed_ice hiện dưới gót chân); lướt nhanh gấp đôi, đi qua quái làm chậm nhẹ.",
-          "manaCost": 18,
-          "cooldownTicks": 70,
+          "effect": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển.",
+          "mechanics": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển.",
+          "manaCost": 0,
+          "cooldownTicks": 0,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bang_surface.png",
           "textureSecondary": "textures/solmagic/shared/bang_vfx.png",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_truot_bang.png",
-          "castMode": "CHANNEL",
-          "chargeHint": "Giữ C để lướt băng liên tục cho tới khi thả phím hoặc hết Mana.",
-          "soundHint": "Kéo băng → Lướt mượt liên tục → Dừng vụn.",
-          "baseDamage": 0
+          "castMode": "TOGGLE",
+          "chargeHint": "Nhấn một lần để bật, nhấn lại để tắt.",
+          "soundHint": "Tinh thể băng dưới chân",
+          "baseDamage": 0,
+          "description": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển."
         },
         {
           "id": "sol_bang_toai",
@@ -728,19 +734,19 @@
           "slot": 3,
           "name": "Băng Toái",
           "unlockLevel": 18,
-          "impactRange": "Tầm kích 20; cụm vỡ Ø 6 quanh địch có lạnh",
+          "impactRange": "Tầm 20 khối, bán kính 5 khối",
           "visualRange": "",
-          "effect": "Đóng băng cứng 1 kẻ địch trong khối băng thật 1.4s → khối băng vỡ tung gây sát thương lớn + bắn mảnh băng lan nhẹ xung quanh (boss bị bọc chậm mạnh rồi nổ vỡ).",
-          "mechanics": "Đóng băng cứng 1 kẻ địch trong khối băng thật 1.4s → khối băng vỡ tung gây sát thương lớn + bắn mảnh băng lan nhẹ xung quanh (boss bị bọc chậm mạnh rồi nổ vỡ).",
+          "effect": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm.",
+          "mechanics": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm.",
           "manaCost": 54,
-          "cooldownTicks": 260,
+          "cooldownTicks": 280,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/bang_surface.png",
           "textureSecondary": "textures/solmagic/shared/bang_vfx.png",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_bang_toai.png",
           "castMode": "TAP",
-          "chargeHint": "Ra ngay (khóa 1 mục tiêu đang ngắm).",
+          "chargeHint": "Bấm C để đóng băng cả vùng.",
           "soundHint": "Kết tinh keng → Nứt rạn → Vỡ ầm.",
           "baseDamage": 28
         },
@@ -750,7 +756,7 @@
           "slot": 4,
           "name": "Đêm Trắng",
           "unlockLevel": 27,
-          "impactRange": "Ø 42, chỉ các mảng báo nứt mới phát tác",
+          "impactRange": "Đóng băng R16, 9s",
           "visualRange": "Ø 56",
           "effect": "Tác động môi trường thật (8–10s): đóng băng mặt đất tròn R15 quanh người, mọc các cột gai băng 3D nhiều block, đóng băng mọi sinh vật trong vùng (bọc khối ice tạm + giữ chân/làm chậm mạnh; boss không bị khóa phase), và caster được tăng tốc trượt băng trên sân nhà. Tự tan hoàn nguyên sau 8–10s.",
           "mechanics": "Tác động môi trường thật (8–10s): đóng băng mặt đất tròn R15 quanh người, mọc các cột gai băng 3D nhiều block, đóng băng mọi sinh vật trong vùng (bọc khối ice tạm + giữ chân/làm chậm mạnh; boss không bị khóa phase), và caster được tăng tốc trượt băng trên sân nhà. Tự tan hoàn nguyên sau 8–10s.",
@@ -764,15 +770,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.4s (lấy nhân vật làm tâm): sàn băng packed_ice/blue_ice/snow lan tròn R15 trong 0.9s → 6 mũi giáo băng lục giác trồi lơ lửng thành vương miện → 0.2s tĩnh lặng rồi đóng băng đồng loạt.",
           "soundHint": "Gió rít cao → Lặng → Rầm đóng băng đồng loạt.",
-          "baseDamage": 38,
+          "baseDamage": 50,
           "chargeTicks": 24
         }
-      ]
+      ],
+      "title": "Mùa Đông Vĩnh Cửu"
     },
     {
       "id": "sol_gio",
       "slug": "gio",
-      "name": "Gió",
+      "name": "Cuồng Phong",
       "themeColor": 11071704,
       "awakeningPool": true,
       "passive": {
@@ -792,8 +799,8 @@
           "visualRange": "",
           "effect": "Chém lưỡi liềm gió cong 3D sắc bay xoay nhanh về trước.",
           "mechanics": "Chém lưỡi liềm gió cong 3D sắc bay xoay nhanh về trước.",
-          "manaCost": 14,
-          "cooldownTicks": 34,
+          "manaCost": 18,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/gio_vfx.png",
@@ -802,7 +809,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Xé gió → Vút → Tan.",
-          "baseDamage": 5
+          "baseDamage": 5.0
         },
         {
           "id": "sol_doi_luong",
@@ -814,8 +821,8 @@
           "visualRange": "",
           "effect": "Quạt sóng khí 3D bán cầu bẻ hướng projectile đơn giản + đẩy bật quái áp sát.",
           "mechanics": "Quạt sóng khí 3D bán cầu bẻ hướng projectile đơn giản + đẩy bật quái áp sát.",
-          "manaCost": 26,
-          "cooldownTicks": 110,
+          "manaCost": 28,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/gio_vfx.png",
@@ -824,7 +831,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút vào → Bung khí → Hết.",
-          "baseDamage": 10
+          "baseDamage": 11
         },
         {
           "id": "sol_phong_bo",
@@ -859,7 +866,7 @@
           "effect": "Dựng lốc xoáy 3D nhiều vòng xoắn tại điểm ngắm hút & nâng quái lên không rồi thả rơi.",
           "mechanics": "Dựng lốc xoáy 3D nhiều vòng xoắn tại điểm ngắm hút & nâng quái lên không rồi thả rơi.",
           "manaCost": 52,
-          "cooldownTicks": 250,
+          "cooldownTicks": 260,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/gio_vfx.png",
@@ -868,7 +875,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rít gió → Lốc gào → Lắng.",
-          "baseDamage": 20
+          "baseDamage": 24
         },
         {
           "id": "sol_bao_cheo",
@@ -876,12 +883,12 @@
           "slot": 4,
           "name": "Bão Chéo",
           "unlockLevel": 23,
-          "impactRange": "2 dải chéo rộng 7, dài 44",
+          "impactRange": "Bán kính cơ bản 15 khối",
           "visualRange": "54 × 40",
-          "effect": "Tạo 1 vòng bão gió khổng lồ R14 cố định tại tâm trong 6s — mọi mob bên trong bị cuốn xoay vòng như trong bão & nhận sát thương liên tục.",
-          "mechanics": "Tạo 1 vòng bão gió khổng lồ R14 cố định tại tâm trong 6s — mọi mob bên trong bị cuốn xoay vòng như trong bão & nhận sát thương liên tục.",
-          "manaCost": 95,
-          "cooldownTicks": 720,
+          "effect": "Sáu nhịp cách nhau một giây. Hút, xoay, nâng, siết rồi hất văng. Năm nhịp đầu mỗi nhịp 14%, nhịp cuối 30%. Boss chỉ nhận sát thương.",
+          "mechanics": "Sáu nhịp cách nhau một giây. Hút, xoay, nâng, siết rồi hất văng. Năm nhịp đầu mỗi nhịp 14%, nhịp cuối 30%. Boss chỉ nhận sát thương.",
+          "manaCost": 100,
+          "cooldownTicks": 760,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/gio_vfx.png",
@@ -890,15 +897,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.0s: khóa tâm tại vị trí caster lúc tung (KHÔNG đi theo người chơi).",
           "soundHint": "Hút bão → Bão gào xoáy tròn → Tan bụi.",
-          "baseDamage": 36,
+          "baseDamage": 50,
           "chargeTicks": 20
         }
-      ]
+      ],
+      "title": "Hơi Thở Bão Tố"
     },
     {
       "id": "sol_moc",
       "slug": "moc",
-      "name": "Mộc",
+      "name": "Thần Mộc",
       "themeColor": 5154894,
       "awakeningPool": true,
       "passive": {
@@ -918,8 +926,8 @@
           "visualRange": "",
           "effect": "Bắn 3 hạt gai bay nhẹ, chạm đất mọc bụi gai nhỏ làm chậm ngắn.",
           "mechanics": "Bắn 3 hạt gai bay nhẹ, chạm đất mọc bụi gai nhỏ làm chậm ngắn.",
-          "manaCost": 14,
-          "cooldownTicks": 40,
+          "manaCost": 18,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/moc_surface.png",
           "textureSecondary": "textures/solmagic/shared/moc_vfx.png",
@@ -928,7 +936,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Lách tách → Bụp → Rào rạt.",
-          "baseDamage": 5
+          "baseDamage": 5.0
         },
         {
           "id": "sol_re_neo",
@@ -940,8 +948,8 @@
           "visualRange": "",
           "effect": "Rễ cây oak_log uốn lượn trồi từ đất trói chân mob quanh điểm ngắm (tầm tăng theo Mastery).",
           "mechanics": "Rễ cây oak_log uốn lượn trồi từ đất trói chân mob quanh điểm ngắm (tầm tăng theo Mastery).",
-          "manaCost": 26,
-          "cooldownTicks": 115,
+          "manaCost": 28,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/moc_surface.png",
           "textureSecondary": "textures/solmagic/shared/moc_vfx.png",
@@ -950,7 +958,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rắc rễ → Quấn chặt → Thì thào lá.",
-          "baseDamage": 10
+          "baseDamage": 11
         },
         {
           "id": "sol_vo_go",
@@ -978,14 +986,14 @@
           "id": "sol_ghep_canh",
           "slug": "ghep_canh",
           "slot": 3,
-          "name": "Ghép Cành",
+          "name": "Gai Đoạt Mệnh",
           "unlockLevel": 18,
-          "impactRange": "Dời mầm tối đa 12; cụm nở Ø 8",
+          "impactRange": "Tầm 12 khối, bán kính 5",
           "visualRange": "",
-          "effect": "Quất vòng cung ngang 180° hất gom quái về một phía.",
-          "mechanics": "Quất vòng cung ngang 180° hất gom quái về một phía.",
-          "manaCost": 50,
-          "cooldownTicks": 240,
+          "effect": "Rễ gai kéo địch hai nhịp. Gai đâm 20%, khép vào tâm 50% và bật lên 30%. Đòn khép hồi 18% máu gây mất, tối đa 4 HP. Boss miễn kéo.",
+          "mechanics": "Rễ gai kéo địch hai nhịp. Gai đâm 20%, khép vào tâm 50% và bật lên 30%. Đòn khép hồi 18% máu gây mất, tối đa 4 HP. Boss miễn kéo.",
+          "manaCost": 52,
+          "cooldownTicks": 260,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/moc_surface.png",
           "textureSecondary": "textures/solmagic/shared/moc_vfx.png",
@@ -994,7 +1002,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ 0.4–1.5s: nhành gai dài vươn lớn dần trên cẳng tay phải.",
           "soundHint": "Cót két → Quất vụt → Va lá.",
-          "baseDamage": 20,
+          "baseDamage": 24,
           "chargeTicks": 20
         },
         {
@@ -1003,12 +1011,12 @@
           "slot": 4,
           "name": "Rừng Thức",
           "unlockLevel": 26,
-          "impactRange": "6 cụm rễ, mỗi cụm Ø 6",
+          "impactRange": "Thảm rừng R15, 8s",
           "visualRange": "Ø 52",
           "effect": "Vùng 2 tác dụng (Vừa Đánh Địch Vừa Hồi Máu, 8s): kẻ địch bước vào thảm cỏ bị rễ cây oak_log & gai trồi lên trói chân + gây sát thương theo nhịp; đồng thời caster và đồng đội đứng trên thảm cỏ được hồi HP liên tục theo từng nhịp lá sáng + xóa độc nhẹ. Tự hoàn nguyên sàn sau 8s.",
           "mechanics": "Vùng 2 tác dụng 8s: trói chân & rút máu địch (tổng 30 DMG) đồng thời hồi +2.5 HP mỗi 0.8s & giải Độc/Suy Yếu cho chủ và đồng đội.",
-          "manaCost": 95,
-          "cooldownTicks": 720,
+          "manaCost": 100,
+          "cooldownTicks": 760,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/moc_surface.png",
           "textureSecondary": "textures/solmagic/shared/moc_vfx.png",
@@ -1017,15 +1025,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.4s: thảm cỏ & rêu xanh (grass_block + moss_block + hoa flowering_azalea) trải rộng dần từ chân caster ra vòng tròn R15 trong 0.9s → trụ cây non & tán oak_leaves vươn cao dần (1.5s).",
           "soundHint": "Rầm đất → Hoa lá bung nở → Gió rừng êm dịu.",
-          "baseDamage": 30,
+          "baseDamage": 42,
           "chargeTicks": 20
         }
-      ]
+      ],
+      "title": "Cội Nguồn Sinh Mệnh"
     },
     {
       "id": "sol_thach",
       "slug": "thach",
-      "name": "Thạch",
+      "name": "Địa Mạch",
       "themeColor": 10258026,
       "awakeningPool": true,
       "passive": {
@@ -1045,8 +1054,8 @@
           "visualRange": "",
           "effect": "Đấm găng đá bắn tung mảnh cobblestone hình nón ngắn.",
           "mechanics": "Đấm găng đá bắn tung mảnh cobblestone hình nón ngắn.",
-          "manaCost": 16,
-          "cooldownTicks": 40,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thach_surface.png",
           "textureSecondary": "textures/solmagic/shared/thach_vfx.png",
@@ -1055,7 +1064,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Đá cạ → Nện → Vụn rơi.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_tru_bazan",
@@ -1067,8 +1076,8 @@
           "visualRange": "",
           "effect": "Đẩy trụ đá deepslate xiên hất tung mob đứng gần điểm ngắm.",
           "mechanics": "Đẩy trụ đá deepslate xiên hất tung mob đứng gần điểm ngắm.",
-          "manaCost": 28,
-          "cooldownTicks": 110,
+          "manaCost": 30,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thach_surface.png",
           "textureSecondary": "textures/solmagic/shared/thach_vfx.png",
@@ -1077,18 +1086,18 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rung nền → Rầm trồi → Đá lăn.",
-          "baseDamage": 12
+          "baseDamage": 13
         },
         {
           "id": "sol_bam_dat",
           "slug": "bam_dat",
           "slot": 2,
-          "name": "Bám Đất",
+          "name": "Giáp Địa Chấn",
           "unlockLevel": 9,
-          "impactRange": "Bám tại chỗ; bụi gót Ø 4, không hit",
+          "impactRange": "Bán kính 4–6 khối",
           "visualRange": "",
-          "effect": "Trụ chân kháng đẩy lùi 70% + giảm sát thương ngắn kèm vòng đá quanh gót.",
-          "mechanics": "Trụ chân kháng đẩy lùi 70% + giảm sát thương ngắn kèm vòng đá quanh gót.",
+          "effect": "Giáp tích tối đa 20 sát thương nhận vào. Bấm lại hoặc đợi hết giáp để phát ba vòng địa chấn. Tích càng nhiều, sóng càng mạnh và lan càng xa. Vòng cuối hất tung quái thường.",
+          "mechanics": "Giáp tích tối đa 20 sát thương nhận vào. Bấm lại hoặc đợi hết giáp để phát ba vòng địa chấn. Tích càng nhiều, sóng càng mạnh và lan càng xa. Vòng cuối hất tung quái thường.",
           "manaCost": 34,
           "cooldownTicks": 280,
           "status": "COMPLETE",
@@ -1099,7 +1108,7 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (10s).",
           "soundHint": "Dậm chắc → Keng trầm → Tan.",
-          "baseDamage": 0
+          "baseDamage": 18
         },
         {
           "id": "sol_doi_chan",
@@ -1112,7 +1121,7 @@
           "effect": "Dậm mạnh xuống sàn tạo 3 vòng sóng nứt đồng tâm lan rộng (R5 → R9.5).",
           "mechanics": "Dậm mạnh xuống sàn tạo 3 vòng sóng nứt đồng tâm lan rộng (R5 → R9.5).",
           "manaCost": 56,
-          "cooldownTicks": 260,
+          "cooldownTicks": 280,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/thach_surface.png",
           "textureSecondary": "textures/solmagic/shared/thach_vfx.png",
@@ -1121,7 +1130,7 @@
           "castMode": "TAP",
           "chargeHint": "Giữ nguyên chiêu 4 cũ.",
           "soundHint": "Rơi nặng → Oành → Đất rung.",
-          "baseDamage": 26
+          "baseDamage": 27
         },
         {
           "id": "sol_dia_thanh",
@@ -1143,15 +1152,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.4s (lấy người dùng làm tâm cố định).",
           "soundHint": "Rền đá → Nâng cột → Động đất liên hoàn.",
-          "baseDamage": 58,
+          "baseDamage": 64,
           "chargeTicks": 24
         }
-      ]
+      ],
+      "title": "Trái Tim Đại Địa"
     },
     {
       "id": "sol_cat_khong_gian",
       "slug": "cat_khong_gian",
-      "name": "Cắt Không Gian",
+      "name": "Trảm Giới",
       "themeColor": 15263984,
       "awakeningPool": true,
       "passive": {
@@ -1171,8 +1181,8 @@
           "visualRange": "Chỉ bạc nối A và B",
           "effect": "Chém dọc A → B và rạch đất đá trong 8 giây.",
           "mechanics": "Mỗi mục tiêu trúng một lần. Đất đá trên đoạn cắt tự khép sau 8 giây.",
-          "manaCost": 18,
-          "cooldownTicks": 44,
+          "manaCost": 20,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/cut_v8/white_lip_black_core.png",
           "textureSecondary": "textures/solmagic/cut_v8/white_speed_fade.png",
@@ -1183,7 +1193,7 @@
           "castMode": "DRAG",
           "chargeHint": "Giữ để đặt A, kéo tâm ngắm đến B rồi thả.",
           "soundHint": "Kẽ nứt → Xoẹt bén → Khô.",
-          "baseDamage": 7
+          "baseDamage": 6.0
         },
         {
           "id": "sol_phan_tuyen",
@@ -1193,9 +1203,9 @@
           "unlockLevel": 7,
           "impactRange": "Tầm 18; mặt X thử 8 rộng × 4 cao",
           "visualRange": "Hai lưỡi đỏ và bạc giao thành chữ X",
-          "effect": "Phóng chữ X theo hướng ngang, giao điểm chỉ gây sát thương một lần.",
-          "mechanics": "Phóng chữ X theo hướng ngang, giao điểm chỉ gây sát thương một lần.",
-          "manaCost": 34,
+          "effect": "Phóng chữ X theo tâm ngắm, giao điểm chỉ gây sát thương một lần.",
+          "mechanics": "Phóng chữ X theo tâm ngắm, giao điểm chỉ gây sát thương một lần.",
+          "manaCost": 30,
           "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/cut_v8/red_lip_black_core.png",
@@ -1208,7 +1218,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để tụ lực rồi thả để phóng chữ X.",
           "soundHint": "Rít căng → Xé toạc → Tĩnh.",
-          "baseDamage": 14,
+          "baseDamage": 13,
           "chargeTicks": 22
         },
         {
@@ -1219,10 +1229,10 @@
           "unlockLevel": 14,
           "impactRange": "Tầm 28; mặt tác động thử rộng 24–26",
           "visualRange": "Mặt cắt trắng bạc rộng 42 khối",
-          "effect": "Tụ sáng ở tay rồi quét ngang về trước, kéo theo sóng khí và mảnh vỡ.",
-          "mechanics": "Tụ sáng ở tay rồi quét ngang về trước, kéo theo sóng khí và mảnh vỡ.",
+          "effect": "Tụ sáng ở tay rồi phóng mặt cắt theo tâm ngắm, kéo theo sóng khí và mảnh vỡ.",
+          "mechanics": "Tụ sáng ở tay rồi phóng mặt cắt theo tâm ngắm, kéo theo sóng khí và mảnh vỡ.",
           "manaCost": 40,
-          "cooldownTicks": 130,
+          "cooldownTicks": 170,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/cut_v8/world_white_core.png",
           "textureSecondary": "textures/solmagic/cut_v8/white_speed_fade.png",
@@ -1247,7 +1257,7 @@
           "visualRange": "Lưới bạc đan chéo và siết lại",
           "effect": "Các nhát chém đa hướng lần lượt đánh vào những điểm đã báo trong vùng. Mỗi mục tiêu trúng tối đa hai lần.",
           "mechanics": "Các nhát chém đa hướng lần lượt đánh vào những điểm đã báo trong vùng. Mỗi mục tiêu trúng tối đa hai lần.",
-          "manaCost": 66,
+          "manaCost": 60,
           "cooldownTicks": 300,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/cut_v8/ground_drop_mark.png",
@@ -1261,7 +1271,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Ngắm vùng muốn khóa, giữ rồi thả để giăng lưới.",
           "soundHint": "Khóa vùng → Loạt xoẹt-xoẹt rơi dứt khoát → Rơi mảnh lạnh.",
-          "baseDamage": 34,
+          "baseDamage": 30,
           "chargeTicks": 28
         },
         {
@@ -1270,12 +1280,12 @@
           "slot": 4,
           "name": "Đoạn Giới",
           "unlockLevel": 30,
-          "impactRange": "Ø 56 cố định quanh nơi bật",
+          "impactRange": "Bán kính 20 khối",
           "visualRange": "Bốn vết đỏ mở màn, lưới cắt đỏ bạc nhiều tầng",
-          "effect": "Mở vùng cắt cố định bán kính 28 khối, tối đa 9 giây. Rời vùng sẽ ngắt chiêu.",
-          "mechanics": "Mở vùng cắt cố định bán kính 28 khối, tối đa 9 giây. Rời vùng sẽ ngắt chiêu.",
+          "effect": "Mỗi vết chém chạm mục tiêu gây 1/18 sát thương, tối đa 18 lần trên mỗi mục tiêu. Rời vùng sẽ kết thúc chiêu.",
+          "mechanics": "Mỗi vết chém chạm mục tiêu gây 1/18 sát thương, tối đa 18 lần trên mỗi mục tiêu. Rời vùng sẽ kết thúc chiêu.",
           "manaCost": 120,
-          "cooldownTicks": 920,
+          "cooldownTicks": 960,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/cut_v8/domain_boundary.png",
           "textureSecondary": "textures/solmagic/cut_v8/domain_cloud_noise.png",
@@ -1290,15 +1300,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để tụ lực, thả để mở vùng. Bấm lần nữa để thu hồi.",
           "soundHint": "Tim trầm nén → Lặng → Xé không gian.",
-          "baseDamage": 64,
+          "baseDamage": 70,
           "chargeTicks": 30
         }
-      ]
+      ],
+      "title": "Kẻ Xé Rách Thực Tại"
     },
     {
       "id": "sol_trong_luc",
       "slug": "trong_luc",
-      "name": "Trọng Lực",
+      "name": "Trọng Vực",
       "themeColor": 8018646,
       "awakeningPool": true,
       "passive": {
@@ -1318,8 +1329,8 @@
           "visualRange": "",
           "effect": "Hạ nhanh tấm mặt phẳng ép ngang đè mục tiêu xuống đất (choáng ngắn khi Mastery cao).",
           "mechanics": "Hạ nhanh tấm mặt phẳng ép ngang đè mục tiêu xuống đất (choáng ngắn khi Mastery cao).",
-          "manaCost": 18,
-          "cooldownTicks": 44,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/trong_luc_surface.png",
           "textureSecondary": "textures/solmagic/shared/trong_luc_vfx.png",
@@ -1328,7 +1339,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Ù nặng → Nện trầm → Rạn.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_keo_tam",
@@ -1340,8 +1351,8 @@
           "visualRange": "",
           "effect": "Mở vành đĩa phẳng xoáy ngang tại điểm ngắm giật gom mob về tâm (R5 → R9 theo Mastery).",
           "mechanics": "Mở vành đĩa phẳng xoáy ngang tại điểm ngắm giật gom mob về tâm (R5 → R9 theo Mastery).",
-          "manaCost": 32,
-          "cooldownTicks": 120,
+          "manaCost": 30,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/trong_luc_surface.png",
           "textureSecondary": "textures/solmagic/shared/trong_luc_vfx.png",
@@ -1350,7 +1361,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút sâu → Bụp gom → Thả.",
-          "baseDamage": 11
+          "baseDamage": 12
         },
         {
           "id": "sol_buoc_nhe",
@@ -1384,7 +1395,7 @@
           "visualRange": "",
           "effect": "Hất vọt mob trong vùng lên 5–8b rồi đảo chiều đập sập xuống sàn.",
           "mechanics": "Hất vọt mob trong vùng lên 5–8b rồi đảo chiều đập sập xuống sàn.",
-          "manaCost": 58,
+          "manaCost": 56,
           "cooldownTicks": 280,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/trong_luc_surface.png",
@@ -1394,7 +1405,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Nâng rền → Đảo chiều → Rầm.",
-          "baseDamage": 24
+          "baseDamage": 26
         },
         {
           "id": "sol_thien_thach_giang",
@@ -1402,29 +1413,30 @@
           "slot": 4,
           "name": "Thiên Thạch Giáng",
           "unlockLevel": 28,
-          "impactRange": "Ø 52, một va đập",
+          "impactRange": "Bán kính 10 / 14 / 18 khối",
           "visualRange": "Ø 72",
-          "effect": "Thả C ra mới có 1 quả thiên thạch (crying_obsidian + viền lửa fire_0) ở SIÊU XA trên trời lao xé gió xuống điểm ngắm, nổ vòng sóng chấn động 3 tầng + hố đá nứt tạm (không phá block vĩnh viễn).",
-          "mechanics": "Thả C ra mới có 1 quả thiên thạch (crying_obsidian + viền lửa fire_0) ở SIÊU XA trên trời lao xé gió xuống điểm ngắm, nổ vòng sóng chấn động 3 tầng + hố đá nứt tạm (không phá block vĩnh viễn).",
+          "effect": "Thả C để gọi thiên thạch từ trên trời xuống điểm ngắm. Tụ lực tăng bán kính nổ từ 10 lên 16 rồi 22 khối. Hố đá tự phục hồi.",
+          "mechanics": "Thả C để gọi thiên thạch từ trên trời xuống điểm ngắm. Tụ lực tăng bán kính nổ từ 10 lên 16 rồi 22 khối. Hố đá tự phục hồi.",
           "manaCost": 135,
-          "cooldownTicks": 1160,
+          "cooldownTicks": 1120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/trong_luc_surface.png",
           "textureSecondary": "textures/solmagic/shared/trong_luc_vfx.png",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_thien_thach_giang.png",
           "castMode": "CHARGE",
-          "chargeHint": "Giữ C tụ lực càng lâu → TỐC ĐỘ bay xuống càng cao → SÁT THƯƠNG & VÙNG ẢNH HƯỞNG càng LỚN (R8 → R18).",
+          "chargeHint": "Giữ C để tăng tốc độ rơi và bán kính nổ.",
           "soundHint": "Rít trời siêu xa → Đại địa chấn → Tro rơi.",
-          "baseDamage": 108,
+          "baseDamage": 98,
           "chargeTicks": 44
         }
-      ]
+      ],
+      "title": "Sức Nặng Của Vì Sao"
     },
     {
       "id": "sol_khe_gio",
       "slug": "khe_gio",
-      "name": "Khe Giờ",
+      "name": "Nghịch Thời",
       "themeColor": 14731386,
       "awakeningPool": true,
       "passive": {
@@ -1444,8 +1456,8 @@
           "visualRange": "",
           "effect": "Đặt vùng thời gian tại tâm ngắm. Kẻ địch trong vùng bị chậm và chịu sát thương khi dấu vỡ sau 1,5 giây.",
           "mechanics": "Đặt vùng thời gian tại tâm ngắm. Kẻ địch trong vùng bị chậm và chịu sát thương khi dấu vỡ sau 1,5 giây.",
-          "manaCost": 18,
-          "cooldownTicks": 50,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/khe_gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/khe_gio_vfx.png",
@@ -1454,7 +1466,7 @@
           "castMode": "TAP",
           "chargeHint": "Nhấn để đặt vùng cố định.",
           "soundHint": "Tích → Tắc → Ngân.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_tre_nhip",
@@ -1466,8 +1478,8 @@
           "visualRange": "",
           "effect": "Đặt vùng Đoạt Tuổi ngay tại tâm ngắm. Địch càng mất máu càng chịu nhiều sát thương. Mỗi mục tiêu trúng giảm 1,5 giây hồi các chiêu khác.",
           "mechanics": "Đặt vùng Đoạt Tuổi ngay tại tâm ngắm. Địch càng mất máu càng chịu nhiều sát thương. Mỗi mục tiêu trúng giảm 1,5 giây hồi các chiêu khác.",
-          "manaCost": 34,
-          "cooldownTicks": 140,
+          "manaCost": 30,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/khe_gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/khe_gio_vfx.png",
@@ -1511,8 +1523,8 @@
           "visualRange": "",
           "effect": "Tăng tốc bản thân + đóng băng đạn bay xung quanh trong 5s (địch áp sát bị làm chậm mạnh, không khóa phase boss).",
           "mechanics": "Dựng cầu ngưng đọng R9 trong 4.5s tại tâm ngắm: đóng băng quái & treo đạn bay giữa không trung. Mọi sát thương tích lại nổ dồn x1.35 khi vỡ cầu!",
-          "manaCost": 62,
-          "cooldownTicks": 360,
+          "manaCost": 56,
+          "cooldownTicks": 300,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/khe_gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/khe_gio_vfx.png",
@@ -1521,7 +1533,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút tiếng → Lặng 1 nhịp → Bung lại.",
-          "baseDamage": 22
+          "baseDamage": 26
         },
         {
           "id": "sol_nhip_kep",
@@ -1529,12 +1541,12 @@
           "slot": 4,
           "name": "Đại Đồng Hồ Nghịch Chuyển",
           "unlockLevel": 30,
-          "impactRange": "2 cụm Ø 14 kích hoạt lệch nhịp",
+          "impactRange": "Vùng R18, lặp 75% sát thương",
           "visualRange": "Ø 58",
           "effect": "Làm chậm cực mạnh địch & đạn, hồi nhẹ HP/CD cho bản thân & đồng đội, kết thúc lặp lại toàn bộ sát thương đã gây trong 5s.",
           "mechanics": "Treo Đại Đồng Hồ Thiên Thể Ø42b trên trời 8s: làm chậm địch cực mạnh, đảo ngược đạn bay về phía địch, tăng tốc & x2 tốc hồi CD cho đồng đội, kết thúc vọng lại 100% sát thương!",
-          "manaCost": 130,
-          "cooldownTicks": 1100,
+          "manaCost": 125,
+          "cooldownTicks": 1040,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/khe_gio_surface.png",
           "textureSecondary": "textures/solmagic/shared/khe_gio_vfx.png",
@@ -1543,15 +1555,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.4s: đại vòng số La Mã xanh ngọc bung rộng trên bầu trời quanh người dùng.",
           "soundHint": "Chuông lớn → Tích tắc dồn → Hồi vang.",
-          "baseDamage": 68,
+          "baseDamage": 62,
           "chargeTicks": 44
         }
-      ]
+      ],
+      "title": "Kẻ Nghịch Dòng Thời Gian"
     },
     {
       "id": "sol_dich_chuyen",
       "slug": "dich_chuyen",
-      "name": "Dịch Chuyển",
+      "name": "Hư Hành",
       "themeColor": 5234920,
       "awakeningPool": true,
       "passive": {
@@ -1571,8 +1584,8 @@
           "visualRange": "",
           "effect": "Dịch chuyển tức thời theo hướng ngắm (6m → 18m theo Mastery) + +25% sát thương đòn kế tiếp trong 2s, không chui tường/lỗ trống.",
           "mechanics": "Dịch chuyển tức thời theo hướng ngắm (6m → 18m theo Mastery) + +25% sát thương đòn kế tiếp trong 2s, không chui tường/lỗ trống.",
-          "manaCost": 12,
-          "cooldownTicks": 32,
+          "manaCost": 16,
+          "cooldownTicks": 44,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/dich_chuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/dich_chuyen_vfx.png",
@@ -1584,11 +1597,33 @@
           "baseDamage": 0
         },
         {
+          "id": "sol_dot_kich_khe",
+          "slug": "dot_kich_khe",
+          "slot": 1,
+          "name": "Đột Kích Khe",
+          "unlockLevel": 5,
+          "impactRange": "Tới mục tiêu đã đánh dấu trong 16; chém quạt 5 × 4",
+          "visualRange": "",
+          "effect": "Biến ra sau lưng mục tiêu (≤18m), chém xuyên giáp + gài dấu nổ không gian trễ 0.8s.",
+          "mechanics": "Biến ra sau lưng mục tiêu (≤18m) chém 20 DMG + gài dấu nổ không gian trễ 0.8s thêm 12 DMG.",
+          "manaCost": 36,
+          "cooldownTicks": 150,
+          "status": "COMPLETE",
+          "texturePrimary": "textures/solmagic/shared/dich_chuyen_surface.png",
+          "textureSecondary": "textures/solmagic/shared/dich_chuyen_vfx.png",
+          "textureExtras": [],
+          "icon": "solrpg:textures/solmagic/icons/sol_dot_kich_khe.png",
+          "castMode": "TAP",
+          "chargeHint": "Ra ngay.",
+          "soundHint": "Xé khe → Xoẹt → Bụp trễ.",
+          "baseDamage": 16
+        },
+        {
           "id": "sol_dau_neo",
           "slug": "dau_neo",
-          "slot": 1,
+          "slot": 2,
           "name": "Dấu Neo",
-          "unlockLevel": 5,
+          "unlockLevel": 12,
           "impactRange": "Một neo tại chân, tồn tại 12 giây",
           "visualRange": "",
           "effect": "Nhấn lần đầu để đặt neo trên nền vững. Nhấn lại để trở về. Nếu vị trí bị chắn, có thể thử lại trước khi neo hết hạn.",
@@ -1606,28 +1641,6 @@
           "baseDamage": 0
         },
         {
-          "id": "sol_dot_kich_khe",
-          "slug": "dot_kich_khe",
-          "slot": 2,
-          "name": "Đột Kích Khe",
-          "unlockLevel": 12,
-          "impactRange": "Tới mục tiêu đã đánh dấu trong 16; chém quạt 5 × 4",
-          "visualRange": "",
-          "effect": "Biến ra sau lưng mục tiêu (≤18m), chém xuyên giáp + gài dấu nổ không gian trễ 0.8s.",
-          "mechanics": "Biến ra sau lưng mục tiêu (≤18m) chém 20 DMG + gài dấu nổ không gian trễ 0.8s thêm 12 DMG.",
-          "manaCost": 36,
-          "cooldownTicks": 120,
-          "status": "COMPLETE",
-          "texturePrimary": "textures/solmagic/shared/dich_chuyen_surface.png",
-          "textureSecondary": "textures/solmagic/shared/dich_chuyen_vfx.png",
-          "textureExtras": [],
-          "icon": "solrpg:textures/solmagic/icons/sol_dot_kich_khe.png",
-          "castMode": "TAP",
-          "chargeHint": "Ra ngay.",
-          "soundHint": "Xé khe → Xoẹt → Bụp trễ.",
-          "baseDamage": 17
-        },
-        {
           "id": "sol_anh_tra",
           "slug": "anh_tra",
           "slot": 3,
@@ -1637,8 +1650,8 @@
           "visualRange": "",
           "effect": "Dịch chuyển mục tiêu & mob trong R3 vút thẳng lên trời cao (14–22b) rồi ép rơi tăng tốc đập sàn nổ sóng va chạm lớn (boss nặng hất thấp hơn).",
           "mechanics": "Khóa mục tiêu ≤18m, lướt cắt chéo 2 nhịp xuyên nhẹ (tổng 32 DMG) + mù 1.5s.",
-          "manaCost": 48,
-          "cooldownTicks": 220,
+          "manaCost": 52,
+          "cooldownTicks": 260,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/dich_chuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/dich_chuyen_vfx.png",
@@ -1647,7 +1660,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (làm lại mạnh hơn).",
           "soundHint": "Bụp lên → Rít ép rơi → Rầm đất.",
-          "baseDamage": 28
+          "baseDamage": 26
         },
         {
           "id": "sol_tam_diem_lien_tram",
@@ -1659,8 +1672,8 @@
           "visualRange": "Tam giác cạnh tối đa 44",
           "effect": "Chớp liên hoàn 5 nhát cắt không gian cực tốc, kết thúc bằng 1 cú chém hạ đồng loạt sát thương cao rồi đáp an toàn.",
           "mechanics": "Hạng Nhịp Nhanh (không cần gồng): chớp 5 nhát liên hoàn quanh tâm ngắm (R6), tổng 44 DMG + miễn sát thương thoáng qua 0.8s.",
-          "manaCost": 70,
-          "cooldownTicks": 480,
+          "manaCost": 95,
+          "cooldownTicks": 680,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/dich_chuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/dich_chuyen_vfx.png",
@@ -1669,15 +1682,16 @@
           "castMode": "TAP",
           "chargeHint": "Giữ 0.5–1.5s: khóa tối đa 5 mục tiêu trong R16.",
           "soundHint": "Tích pha → Xoẹt ×5 → Đại trảm.",
-          "baseDamage": 44,
+          "baseDamage": 54,
           "chargeTicks": 12
         }
-      ]
+      ],
+      "title": "Kẻ Bước Qua Hư Không"
     },
     {
       "id": "sol_phan_than",
       "slug": "phan_than",
-      "name": "Phân Thân",
+      "name": "Vạn Ảnh",
       "themeColor": 11584734,
       "awakeningPool": true,
       "passive": {
@@ -1697,8 +1711,8 @@
           "visualRange": "",
           "effect": "Triệu hồi phân thân (tối đa 1 bản ban đầu, tăng theo Mastery lên tối đa 3). Tự phát nổ khi bị hạ.",
           "mechanics": "Kích nổ dây chuyền toàn bộ phân thân (kể cả Phân Thân Khổng Lồ). Cộng hưởng +30% DMG/bán kính cho mỗi phân thân nổ gần nhau.",
-          "manaCost": 12,
-          "cooldownTicks": 36,
+          "manaCost": 18,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/phan_than_surface.png",
           "textureSecondary": "textures/solmagic/shared/phan_than_vfx.png",
@@ -1742,7 +1756,7 @@
           "effect": "Đổi vị trí thật với phân thân gần nhất; phân thân ở vị trí cũ tự phát nổ nhẹ.",
           "mechanics": "Đổi vị trí thật với phân thân gần nhất; phân thân ở vị trí cũ tự phát nổ nhẹ.",
           "manaCost": 34,
-          "cooldownTicks": 110,
+          "cooldownTicks": 140,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/phan_than_surface.png",
           "textureSecondary": "textures/solmagic/shared/phan_than_vfx.png",
@@ -1781,12 +1795,12 @@
           "slot": 4,
           "name": "Phân Thân Khổng Lồ",
           "unlockLevel": 25,
-          "impactRange": "3 tuyến thật rộng 5, dài 34",
+          "impactRange": "Phân thân khổng lồ nổ R14",
           "visualRange": "Ø 62",
           "effect": "Tạo 1 Phân Thân Khổng Lồ (~3.5–4b cao, máu cực trâu, thu hút aggro quái diện rộng, nổ siêu to R12 khi bị hạ hoặc kích nổ bằng Ô 1). CD chỉ bắt đầu đếm sau khi nó nổ/biến mất.",
-          "mechanics": "Tạo 1 Phân Thân Khổng Lồ (skin người chơi, cao đúng 6 ô, 180 HP, hút aggro R28). Khi bị hạ hoặc bấm Ô 1 sẽ nổ siêu to R24 (100 DMG) + hố cháy tạm R11.",
+          "mechanics": "Tạo 1 Phân Thân Khổng Lồ (skin người chơi, cao đúng 6 ô, 180 HP, hút aggro R28). Khi bị hạ hoặc bấm Ô 1 sẽ nổ trong bán kính 28 khối (100 DMG) + hố cháy tạm R13.",
           "manaCost": 125,
-          "cooldownTicks": 960,
+          "cooldownTicks": 1000,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/phan_than_surface.png",
           "textureSecondary": "textures/solmagic/shared/phan_than_vfx.png",
@@ -1795,15 +1809,16 @@
           "castMode": "CHARGE",
           "chargeHint": "KHÔNG hồi chiêu khi phân thân còn sống.",
           "soundHint": "Gầm trầm → Khổng lồ hiện thân → Đại nổ.",
-          "baseDamage": 100,
+          "baseDamage": 88,
           "chargeTicks": 30
         }
-      ]
+      ],
+      "title": "Binh Đoàn Không Tên"
     },
     {
       "id": "sol_to_tuyen",
       "slug": "to_tuyen",
-      "name": "Tơ Tuyến",
+      "name": "Thiên Võng",
       "themeColor": 15790325,
       "awakeningPool": true,
       "passive": {
@@ -1823,8 +1838,8 @@
           "visualRange": "",
           "effect": "Bắn chùm đạn tơ sắc xuyên thẳng tốc độ cao (làm chậm ngắn).",
           "mechanics": "Quất 5 lưỡi tơ sắc hình quạt 3D tầm 14m, gắn ấn Vướng Tơ 4s (+15% sát thương từ chiêu Tơ kế tiếp).",
-          "manaCost": 16,
-          "cooldownTicks": 44,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/to_tuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/to_tuyen_vfx.png",
@@ -1833,7 +1848,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (đạn tơ từ đầu ngón tay).",
           "soundHint": "Búng ngón → Xoẹt → Cắm.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_keo_chi",
@@ -1846,7 +1861,7 @@
           "effect": "Bắn tơ bám trời/tường để đu bay trên không hoặc giật kéo kẻ địch về trước mặt.",
           "mechanics": "Nhắm trời/tường để đu bay 2 nhịp trên mây. Nhắm quái để cắm chỉ Parasite (ép quái thường đánh nhau 3.5s); bấm lần 2 giật kéo về trước mặt gây 12 DMG.",
           "manaCost": 28,
-          "cooldownTicks": 110,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/to_tuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/to_tuyen_vfx.png",
@@ -1855,7 +1870,7 @@
           "castMode": "CHANGE",
           "chargeHint": "Pha 1 bắn móc / Pha 2 đu hoặc giật.",
           "soundHint": "Căng dây → Đu vút → Phập.",
-          "baseDamage": 10
+          "baseDamage": 11
         },
         {
           "id": "sol_luoi_to",
@@ -1867,8 +1882,8 @@
           "visualRange": "",
           "effect": "Quất 5 sợi tơ dài sắc quét ngang hình quạt cắt xuyên quái (giữ chân nhẹ).",
           "mechanics": "Giữ C xả liên thanh tia tơ Tamaito siêu tốc dọc tâm ngắm 3D (26m) trong 2.5s; đi chậm khi bắn.",
-          "manaCost": 36,
-          "cooldownTicks": 110,
+          "manaCost": 38,
+          "cooldownTicks": 150,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/to_tuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/to_tuyen_vfx.png",
@@ -1887,10 +1902,10 @@
           "unlockLevel": 19,
           "impactRange": "Tầm 26 khối, nổ trong 7 khối",
           "visualRange": "",
-          "effect": "Các mũi giáo tơ hội tụ tại điểm ngắm, gây sát thương theo nhịp và thiêu đốt trong 3 giây.",
+          "effect": "Phóng 3 mũi Thần Giáo hội tụ vào vùng ngắm, tính sát thương theo từng mũi trúng và thiêu đốt 3s.",
           "mechanics": "Các mũi giáo tơ hội tụ tại điểm ngắm, gây sát thương theo nhịp và thiêu đốt trong 3 giây.",
-          "manaCost": 68,
-          "cooldownTicks": 320,
+          "manaCost": 64,
+          "cooldownTicks": 300,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/to_tuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/to_tuyen_vfx.png",
@@ -1899,7 +1914,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để tụ sức rồi thả.",
           "soundHint": "Căng đàn → Xoẹt dây → Rung.",
-          "baseDamage": 34,
+          "baseDamage": 33,
           "chargeTicks": 36
         },
         {
@@ -1908,12 +1923,12 @@
           "slot": 4,
           "name": "Thiên La",
           "unlockLevel": 28,
-          "impactRange": "Lồng bán kính 18 khối thu về 4 khối",
+          "impactRange": "Lồng R16 thu về R4 trong 10s",
           "visualRange": "Ø 64",
           "effect": "Lồng tơ khép dần trong 12 giây. Chỉ kẻ địch chạm thành hoặc mái lồng mới bị thương, bị chậm và đẩy vào trong.",
           "mechanics": "Lồng tơ khép dần trong 12 giây. Chỉ kẻ địch chạm thành hoặc mái lồng mới bị thương, bị chậm và đẩy vào trong.",
-          "manaCost": 115,
-          "cooldownTicks": 880,
+          "manaCost": 110,
+          "cooldownTicks": 840,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/to_tuyen_surface.png",
           "textureSecondary": "textures/solmagic/shared/to_tuyen_vfx.png",
@@ -1922,15 +1937,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để tụ sức rồi thả.",
           "soundHint": "Rung lồng → Xoẹt hàng loạt → Lắng.",
-          "baseDamage": 42,
+          "baseDamage": 52,
           "chargeTicks": 24
         }
-      ]
+      ],
+      "title": "Kẻ Dệt Định Mệnh"
     },
     {
       "id": "sol_ho_linh",
       "slug": "ho_linh",
-      "name": "Hộ Linh",
+      "name": "Ngự Linh",
       "themeColor": 8317120,
       "awakeningPool": true,
       "passive": {
@@ -1972,8 +1988,8 @@
           "visualRange": "",
           "effect": "Ra lệnh Hộ Linh giữ 1 khu vực (vòng sáng rõ), tự đánh bật quái lại gần.",
           "mechanics": "Giữ C đẩy Hộ Linh tung mưa nắm đấm linh quang liên hoàn (R6) dọc tâm ngắm 3D trong 2.2s.",
-          "manaCost": 48,
-          "cooldownTicks": 160,
+          "manaCost": 44,
+          "cooldownTicks": 170,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/ho_linh_surface.png",
           "textureSecondary": "textures/solmagic/shared/ho_linh_vfx.png",
@@ -1982,7 +1998,7 @@
           "castMode": "CHANNEL",
           "chargeHint": "Đổi chế độ: theo vai ↔ giữ chốt.",
           "soundHint": "Đóng ấn → Đẩy bật → Ngân.",
-          "baseDamage": 18
+          "baseDamage": 16
         },
         {
           "id": "sol_che_chu",
@@ -1990,10 +2006,10 @@
           "slot": 2,
           "name": "Linh Trận & Hoán Vị",
           "unlockLevel": 10,
-          "impactRange": "Tầm hộ linh về chủ 18; đỡ một đòn cho chủ",
+          "impactRange": "Đặt trong 16 khối, dịch chuyển trong 48 khối",
           "visualRange": "",
-          "effect": "Hộ Linh dựng khiên sáng trước ngực giảm 45% sát thương nhận & phản nhẹ đòn đầu.",
-          "mechanics": "Nhấn 1 cắm Hộ Linh dựng Linh Trận R7 (10s, giảm 40% DMG + đẩy lùi địch). Nhấn 2 đổi vị trí tức thời kèm sóng đẩy lùi tại cả 2 điểm.",
+          "effect": "C đặt Hộ Linh giữ trận 10 giây, giảm 40% sát thương nhận trong bán kính 7 khối. Bấm C lần nữa gọi linh về bên bạn. Shift + C đưa bạn tới Hộ Linh. Cả hai dùng được khi đang hồi.",
+          "mechanics": "C đặt Hộ Linh giữ trận 10 giây, giảm 40% sát thương nhận trong bán kính 7 khối. Bấm C lần nữa gọi linh về bên bạn. Shift + C đưa bạn tới Hộ Linh. Cả hai dùng được khi đang hồi.",
           "manaCost": 34,
           "cooldownTicks": 140,
           "status": "COMPLETE",
@@ -2002,7 +2018,7 @@
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_che_chu.png",
           "castMode": "CHANGE",
-          "chargeHint": "Ra ngay (tăng lên 8s).",
+          "chargeHint": "C đặt hoặc thu linh, Shift + C tới linh.",
           "soundHint": "Lướt tới → Keng chắn → Hồi.",
           "baseDamage": 0
         },
@@ -2026,7 +2042,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Ra ngay.",
           "soundHint": "Lệch sáng → Đổi → Vọng.",
-          "baseDamage": 32,
+          "baseDamage": 30,
           "chargeTicks": 20
         },
         {
@@ -2037,10 +2053,10 @@
           "unlockLevel": 27,
           "impactRange": "Ø 24 bảo hộ di động theo chủ; không phải vùng sát thương",
           "visualRange": "Ø 54",
-          "effect": "Bật/tắt hợp thể với Hộ Linh (duy trì đến khi tắt hoặc hết Mana: 7.0/s).",
+          "effect": "Bật/tắt hợp thể với Hộ Linh (duy trì đến khi tắt hoặc hết Mana: 9.0/s).",
           "mechanics": "TOGGLE · Đốt 9.0 Mana/s · Gắn Thần Giáp + 2 tay linh năng: +35% DMG, -40% sát thương nhận, miễn đẩy lùi & mọi đòn tay phóng sóng linh quang 10m!",
-          "manaCost": 90,
-          "cooldownTicks": 840,
+          "manaCost": 70,
+          "cooldownTicks": 680,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/ho_linh_surface.png",
           "textureSecondary": "textures/solmagic/shared/ho_linh_vfx.png",
@@ -2051,7 +2067,8 @@
           "soundHint": "Hút quang → Ngân vang → Bền bỉ.",
           "baseDamage": 0
         }
-      ]
+      ],
+      "title": "Thần Vệ Bất Diệt"
     },
     {
       "id": "sol_fenrir",
@@ -2076,8 +2093,8 @@
           "visualRange": "",
           "effect": "Đánh dấu con mồi 8s (+tốc chạy khi lao về phía mục tiêu, dấu nanh lạnh trên đầu).",
           "mechanics": "Đánh dấu con mồi 8s (+tốc chạy khi lao về phía mục tiêu, dấu nanh lạnh trên đầu).",
-          "manaCost": 15,
-          "cooldownTicks": 55,
+          "manaCost": 18,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/fenrir_surface.png",
           "textureSecondary": "textures/solmagic/shared/fenrir_vfx.png",
@@ -2086,7 +2103,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Gầm thấp → Khóa mùi → Rít.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_vo_suon",
@@ -2098,8 +2115,8 @@
           "visualRange": "",
           "effect": "Bật vồ xa (8m, xa hơn khi hóa sói) cào 3 vệt vuốt băng cong 3D sắc.",
           "mechanics": "Bật vồ xa (8m, xa hơn khi hóa sói) cào 3 vệt vuốt băng cong 3D sắc.",
-          "manaCost": 26,
-          "cooldownTicks": 60,
+          "manaCost": 28,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/fenrir_surface.png",
           "textureSecondary": "textures/solmagic/shared/fenrir_vfx.png",
@@ -2120,8 +2137,8 @@
           "visualRange": "",
           "effect": "Cắn xé cận chiến; sát thương +35% lên mục tiêu đang bị Truy Dấu.",
           "mechanics": "Cắn xé cận chiến; sát thương +35% lên mục tiêu đang bị Truy Dấu.",
-          "manaCost": 36,
-          "cooldownTicks": 140,
+          "manaCost": 42,
+          "cooldownTicks": 180,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/fenrir_surface.png",
           "textureSecondary": "textures/solmagic/shared/fenrir_vfx.png",
@@ -2130,7 +2147,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Nghiến → Xé → Vụn băng.",
-          "baseDamage": 18
+          "baseDamage": 22
         },
         {
           "id": "sol_lang_hoa",
@@ -2142,8 +2159,8 @@
           "visualRange": "Hóa thú",
           "effect": "Tăng 65% tốc độ nước rút, nhảy cao và tự bước bậc. Vồ Sườn hồi nhanh 40%. Vuốt băng làm chậm. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
           "mechanics": "Tăng 65% tốc độ nước rút, nhảy cao và tự bước bậc. Vồ Sườn hồi nhanh 40%. Vuốt băng làm chậm. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
-          "manaCost": 45,
-          "cooldownTicks": 360,
+          "manaCost": 55,
+          "cooldownTicks": 480,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/fenrir_surface.png",
           "textureSecondary": "textures/solmagic/shared/fenrir_vfx.png",
@@ -2155,7 +2172,8 @@
           "description": "Tăng 65% tốc độ nước rút, nhảy cao và tự bước bậc. Vồ Sườn hồi nhanh 40%. Vuốt băng làm chậm. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
           "baseDamage": 0
         }
-      ]
+      ],
+      "title": "Ma Lang Thôn Nhật"
     },
     {
       "id": "sol_nemea",
@@ -2180,8 +2198,8 @@
           "visualRange": "",
           "effect": "Vả vuốt nặng quét quạt có vệt vàng-đỏ sắc đẩy lùi mạnh.",
           "mechanics": "Vả vuốt nặng quét quạt có vệt vàng-đỏ sắc đẩy lùi mạnh.",
-          "manaCost": 16,
-          "cooldownTicks": 44,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/nemea_surface.png",
           "textureSecondary": "textures/solmagic/shared/nemea_vfx.png",
@@ -2190,7 +2208,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Vút nặng → Nện → Tia lửa.",
-          "baseDamage": 7
+          "baseDamage": 6.0
         },
         {
           "id": "sol_uy_gam",
@@ -2203,7 +2221,7 @@
           "effect": "Gầm tỏa 3 vòng sóng áp lực làm chậm & đẩy bật quái xung quanh.",
           "mechanics": "Gầm tỏa 3 vòng sóng áp lực làm chậm & đẩy bật quái xung quanh.",
           "manaCost": 30,
-          "cooldownTicks": 120,
+          "cooldownTicks": 140,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/nemea_surface.png",
           "textureSecondary": "textures/solmagic/shared/nemea_vfx.png",
@@ -2212,7 +2230,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hít sâu → Gầm vang → Rung.",
-          "baseDamage": 12
+          "baseDamage": 13
         },
         {
           "id": "sol_ap_dao",
@@ -2225,7 +2243,7 @@
           "effect": "Nhảy dập đất nổ vòng sóng nhiệt vàng-đỏ hất tung địch quanh tâm.",
           "mechanics": "Nhảy dập đất nổ vòng sóng nhiệt vàng-đỏ hất tung địch quanh tâm.",
           "manaCost": 42,
-          "cooldownTicks": 90,
+          "cooldownTicks": 160,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/nemea_surface.png",
           "textureSecondary": "textures/solmagic/shared/nemea_vfx.png",
@@ -2234,7 +2252,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Vút lên → Oành đất → Vụn nóng.",
-          "baseDamage": 18
+          "baseDamage": 20
         },
         {
           "id": "sol_su_hoa",
@@ -2246,8 +2264,8 @@
           "visualRange": "Hóa thú",
           "effect": "Giảm 40% sát thương, miễn đẩy lùi, chạy húc mục tiêu nhỏ. Đòn thứ ba phát sóng Nộ Sư. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
           "mechanics": "Giảm 40% sát thương, miễn đẩy lùi, chạy húc mục tiêu nhỏ. Đòn thứ ba phát sóng Nộ Sư. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
-          "manaCost": 50,
-          "cooldownTicks": 400,
+          "manaCost": 55,
+          "cooldownTicks": 480,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/nemea_surface.png",
           "textureSecondary": "textures/solmagic/shared/nemea_vfx.png",
@@ -2259,7 +2277,8 @@
           "description": "Giảm 40% sát thương, miễn đẩy lùi, chạy húc mục tiêu nhỏ. Đòn thứ ba phát sóng Nộ Sư. Duy trì 6 mana/giây. Hồi 20 giây sau khi tắt.",
           "baseDamage": 0
         }
-      ]
+      ],
+      "title": "Kim Sư Bất Hoại"
     },
     {
       "id": "sol_roc",
@@ -2284,8 +2303,8 @@
           "visualRange": "",
           "effect": "Khóa tầm ngắm ngắn, bắn quạt 3 lông vũ sắc xoay bay.",
           "mechanics": "Khóa tầm ngắm ngắn, bắn quạt 3 lông vũ sắc xoay bay.",
-          "manaCost": 15,
-          "cooldownTicks": 40,
+          "manaCost": 18,
+          "cooldownTicks": 56,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/roc_surface.png",
           "textureSecondary": "textures/solmagic/shared/roc_vfx.png",
@@ -2294,7 +2313,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Kêu ưng → Phóng → Cắm.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_don_gio",
@@ -2306,8 +2325,8 @@
           "visualRange": "",
           "effect": "Đập cánh bật lên không trung kèm vòng khí đẩy lùi kẻ dưới chân.",
           "mechanics": "Đập cánh bật lên không trung kèm vòng khí đẩy lùi kẻ dưới chân.",
-          "manaCost": 26,
-          "cooldownTicks": 80,
+          "manaCost": 28,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/roc_surface.png",
           "textureSecondary": "textures/solmagic/shared/roc_vfx.png",
@@ -2316,7 +2335,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Vỗ cánh → Vút lên → Lắng.",
-          "baseDamage": 11
+          "baseDamage": 12
         },
         {
           "id": "sol_bo_xuong",
@@ -2328,8 +2347,8 @@
           "visualRange": "",
           "effect": "Lao chéo xuống điểm ngắm nổ vòng khí cắt rộng 3D.",
           "mechanics": "Lao chéo xuống điểm ngắm nổ vòng khí cắt rộng 3D.",
-          "manaCost": 40,
-          "cooldownTicks": 120,
+          "manaCost": 42,
+          "cooldownTicks": 170,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/roc_surface.png",
           "textureSecondary": "textures/solmagic/shared/roc_vfx.png",
@@ -2338,7 +2357,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rít cao → Đập bổ → Bung gió.",
-          "baseDamage": 18
+          "baseDamage": 22
         },
         {
           "id": "sol_ung_hoa",
@@ -2350,8 +2369,8 @@
           "visualRange": "Hóa thú",
           "effect": "Giữ Space để bay lên, Shift để lượn nhanh. Miễn sát thương rơi. Bổ Xuống tăng tối đa 80% sát thương. Duy trì 8 mana/giây. Hồi 20 giây sau khi tắt.",
           "mechanics": "Giữ Space để bay lên, Shift để lượn nhanh. Miễn sát thương rơi. Bổ Xuống tăng tối đa 80% sát thương. Duy trì 8 mana/giây. Hồi 20 giây sau khi tắt.",
-          "manaCost": 50,
-          "cooldownTicks": 400,
+          "manaCost": 60,
+          "cooldownTicks": 520,
           "status": "COMPLETE",
           "texturePrimary": "textures/solmagic/shared/roc_surface.png",
           "textureSecondary": "textures/solmagic/shared/roc_vfx.png",
@@ -2363,12 +2382,13 @@
           "description": "Giữ Space để bay lên, Shift để lượn nhanh. Miễn sát thương rơi. Bổ Xuống tăng tối đa 80% sát thương. Duy trì 8 mana/giây. Hồi 20 giây sau khi tắt.",
           "baseDamage": 0
         }
-      ]
+      ],
+      "title": "Thiên Bằng Ngự Bão"
     },
     {
       "id": "sol_cu_the",
       "slug": "cu_the",
-      "name": "Cự Thể",
+      "name": "Cự Thần",
       "themeColor": 10391164,
       "awakeningPool": true,
       "passive": {
@@ -2406,24 +2426,24 @@
           "id": "sol_chup_troi",
           "slug": "chup_troi",
           "slot": 1,
-          "name": "Chụp & Đập",
+          "name": "Cự Quyền",
           "unlockLevel": 6,
-          "impactRange": "Chụp & Đập",
+          "impactRange": "4 khối",
           "visualRange": "Chụp & Đập",
-          "effect": "Chụp đạn rồi bấm lại để ném trả. Khi Cự Hóa, chụp quái và đập xuống.",
-          "mechanics": "Chụp đạn rồi bấm lại để ném trả. Khi Cự Hóa, chụp quái và đập xuống.",
-          "manaCost": 22,
-          "cooldownTicks": 120,
+          "effect": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
+          "mechanics": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
+          "manaCost": 26,
+          "cooldownTicks": 130,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_chup_troi.png",
           "castMode": "TAP",
-          "chargeHint": "Giữ đủ 0.6 giây ở dạng thường để tự tung. Chụp đạn rồi bấm lại để ném trả. Khi Cự Hóa, chụp quái và đập xuống.",
+          "chargeHint": "Nhấn để đấm. Nhấn lại khi bắt được đạn để ném trả.",
           "soundHint": "Chụp & Đập",
-          "description": "Bắt đạn rồi nhấn lại để trả. Cự Hóa chụp quái và đập xuống trong bán kính 2,5 khối.",
-          "baseDamage": 13,
+          "description": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
+          "baseDamage": 12,
           "chargeTicks": 12
         },
         {
@@ -2437,7 +2457,7 @@
           "effect": "Tông xuyên đất đá theo kích thước cơ thể. Địa hình tự khép sau 8 giây.",
           "mechanics": "Tông xuyên đất đá theo kích thước cơ thể. Địa hình tự khép sau 8 giây.",
           "manaCost": 36,
-          "cooldownTicks": 90,
+          "cooldownTicks": 150,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2471,7 +2491,7 @@
           "chargeHint": "Giữ đủ 1.6 giây ở dạng thường để tự tung. Phóng sóng xuyên đất đá. Thân hình càng lớn, đường mở càng rộng. Địa hình tự khép sau 8 giây.",
           "soundHint": "Bá Quốc",
           "description": "Tụ lực phóng sóng dài 22–28 khối. Cự Hóa tăng 35% bề rộng và kéo dài thêm 2 giây.",
-          "baseDamage": 32,
+          "baseDamage": 30,
           "chargeTicks": 32
         },
         {
@@ -2484,8 +2504,8 @@
           "visualRange": "Đại Hình",
           "effect": "Đại Hình tốn 9 Mana mỗi giây và đổi chiêu 2–4. Bấm lại để thu nhỏ.",
           "mechanics": "Đại Hình tốn 9 Mana mỗi giây và đổi chiêu 2–4. Bấm lại để thu nhỏ.",
-          "manaCost": 95,
-          "cooldownTicks": 800,
+          "manaCost": 75,
+          "cooldownTicks": 680,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2498,7 +2518,8 @@
           "baseDamage": 0,
           "chargeTicks": 36
         }
-      ]
+      ],
+      "title": "Hậu Duệ Titan"
     },
     {
       "id": "sol_hat_nhan",
@@ -2523,8 +2544,8 @@
           "visualRange": "Lõi ngà + 3 hạt tro",
           "effect": "Bắn thẳng tầm 18m; chạm mục tiêu/tường bật quầng R2 sắc gọn.",
           "mechanics": "Bắn tia bức xạ hitscan 3D xuyên thẳng 24m, gắn ấn Nhiễm Xạ (+20% DMG nổ 5s). Bắn trúng Lò Phản Ứng kích nổ dây chuyền R10!",
-          "manaCost": 16,
-          "cooldownTicks": 44,
+          "manaCost": 19,
+          "cooldownTicks": 60,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2533,7 +2554,7 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (đốm năng lượng gọn có vành lam đứt xoay).",
           "soundHint": "Xẹt nén → Bụp hạch → Tro tan.",
-          "baseDamage": 6
+          "baseDamage": 5.5
         },
         {
           "id": "sol_vo_kim",
@@ -2545,7 +2566,7 @@
           "visualRange": "Mảng kính tối rạn",
           "effect": "Bọc mảng kính tối tinted_glass 3D quanh thân hấp thụ đòn tới giới hạn.",
           "mechanics": "Thả lõi phản ứng 3D (8s) tỏa vòng phóng xạ R6 và hút đạn bay. Bấm lại hoặc bắn Tia Gamma vào lõi để kích nổ dây chuyền R10!",
-          "manaCost": 38,
+          "manaCost": 36,
           "cooldownTicks": 180,
           "status": "COMPLETE",
           "texturePrimary": "",
@@ -2555,7 +2576,7 @@
           "castMode": "CHANGE",
           "chargeHint": "Bật/tắt (tăng lên 8s).",
           "soundHint": "Đóng kính → Keng nứt → Vụn rơi.",
-          "baseDamage": 12
+          "baseDamage": 13
         },
         {
           "id": "sol_thoat_ap",
@@ -2567,7 +2588,7 @@
           "visualRange": "Hai dải khí & bụi quạt",
           "effect": "Xả quạt áp lực 2 dải khí trước ngực + lùi an toàn ≤3m (không xuyên tường, không i-frame).",
           "mechanics": "Bọc kính Vỏ Kìm 4s hấp thụ sát thương. Khi bấm lại hoặc hết 4s sẽ bung sóng Xả Áp 360° (dựa trên lượng hấp thụ + Nhiệt Lõi) & đưa nhiệt về 0%.",
-          "manaCost": 32,
+          "manaCost": 34,
           "cooldownTicks": 220,
           "status": "COMPLETE",
           "texturePrimary": "",
@@ -2589,8 +2610,8 @@
           "visualRange": "Viền lam + 2 nhịp lõi",
           "effect": "Bung 2 nhịp tách biệt cách 0.4s; tro ngoài mép không gây sát thương.",
           "mechanics": "Tụ lực 1.4s giáng Cột Phân Hạch R9 cao 28 khối tại tâm ngắm, tạo hố cháy tạm + vùng phóng xạ rút máu liên tục.",
-          "manaCost": 64,
-          "cooldownTicks": 320,
+          "manaCost": 62,
+          "cooldownTicks": 300,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2599,7 +2620,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ 0.4–1.5s: hai vòng tròn mảnh đồng tâm nằm phẳng trên mặt đất thu hẹp và sáng dần tại điểm ngắm (R4 → R7).",
           "soundHint": "Ngân lạnh → Bung ×2 → Lặng.",
-          "baseDamage": 36,
+          "baseDamage": 32,
           "chargeTicks": 28
         },
         {
@@ -2608,10 +2629,10 @@
           "slot": 4,
           "name": "Tâm Bạo · Đại Nổ",
           "unlockLevel": 29,
-          "impactRange": "Chân caster R20",
+          "impactRange": "Lõi R14, sóng áp suất R28",
           "visualRange": "Co hạt → lặng → sóng 360°",
-          "effect": "Đúng 1 sóng bán cầu 360° R20 sắc lạnh (lõi trắng ngà + vành lam rõ mép + tro basalt ngoài biên). Không tự trúng, không phá map, không có nhịp damage thứ 2.",
-          "mechanics": "Gồng 2.6s (chậm 70%, bị đánh nặng ngắt) rồi kích hoạt Nấm Hạt Nhân 51b: lõi R18 hủy diệt (125 DMG + hố sâu 5b) + sóng áp suất R36 (48 DMG) hất văng xa.",
+          "effect": "Tạo một vụ nổ quanh người. Lõi gây sát thương mạnh trong 22 khối, sóng áp suất lan tới 44 khối và hất văng kẻ địch. Hố sâu tối đa 5 khối tự phục hồi.",
+          "mechanics": "Tạo một vụ nổ quanh người. Lõi gây sát thương mạnh trong 22 khối, sóng áp suất lan tới 44 khối và hất văng kẻ địch. Hố sâu tối đa 5 khối tự phục hồi.",
           "manaCost": 140,
           "cooldownTicks": 1200,
           "status": "COMPLETE",
@@ -2622,15 +2643,16 @@
           "castMode": "CHARGE",
           "chargeHint": "Nhịp hoành tráng 2.6s (khóa tâm tại chân caster): vòng viền báo R20 mảnh rõ + vòm nén hút hạt về ngực → 0.25s lặng tuyệt đối.",
           "soundHint": "Co hạt dâng → Lặng → Đại bùng.",
-          "baseDamage": 125,
+          "baseDamage": 100,
           "chargeTicks": 52
         }
-      ]
+      ],
+      "title": "Mặt Trời Nhân Tạo"
     },
     {
       "id": "sol_kiem_linh",
       "slug": "kiem_linh",
-      "name": "Kiếm Linh",
+      "name": "Kiếm Hồn",
       "themeColor": 9414856,
       "awakeningPool": true,
       "passive": {
@@ -2672,8 +2694,8 @@
           "visualRange": "Vệt bạc mảnh",
           "effect": "Vung kiếm phóng 3 lưỡi kiếm khí sắc bén liên tiếp xuyên mục tiêu theo hướng ngắm (giữ nguyên kiếm trên tay, không mất đồ).",
           "mechanics": "Vung kiếm phóng 3 lưỡi kiếm khí sắc bén liên tiếp xuyên mục tiêu theo hướng ngắm (giữ nguyên kiếm trên tay, không mất đồ).",
-          "manaCost": 26,
-          "cooldownTicks": 95,
+          "manaCost": 28,
+          "cooldownTicks": 120,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2694,8 +2716,8 @@
           "visualRange": "Vệt bước thấp",
           "effect": "Lướt nhanh 8m xuyên qua hàng kẻ địch, để lại vệt bạc-lam sắc cắt toàn bộ mục tiêu trên đường đi (kiểm điểm đáp an toàn).",
           "mechanics": "Lướt nhanh 8m xuyên qua hàng kẻ địch, để lại vệt bạc-lam sắc cắt toàn bộ mục tiêu trên đường đi (kiểm điểm đáp an toàn).",
-          "manaCost": 34,
-          "cooldownTicks": 70,
+          "manaCost": 36,
+          "cooldownTicks": 150,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2716,8 +2738,8 @@
           "visualRange": "1 vệt huyết trảm khổng lồ 9m",
           "effect": "Tụ kiếm 0.5s (cư hợp trảm) rồi chém xuyên thẳng 16m bỏ qua giáp, gây sát thương chuẩn + 8% HP đã mất (kèm làm chậm & suy yếu; trúng hồi +10 Mana).",
           "mechanics": "Windup 10t → Đường chém 16m xuyên mục tiêu · 24×AP + 8% HP đã mất (tối đa +18 / boss +24) · Trúng hồi +10 MP.",
-          "manaCost": 48,
-          "cooldownTicks": 200,
+          "manaCost": 50,
+          "cooldownTicks": 240,
           "status": "COMPLETE",
           "texturePrimary": "",
           "textureSecondary": "",
@@ -2726,7 +2748,7 @@
           "castMode": "TAP",
           "chargeHint": "Tụ kiếm 0.5s → Trảm xuyên thẳng 16m gây sát thương chuẩn + 8% HP đã mất.",
           "soundHint": "Nín khí → Xoẹt khô sắc → Ngân lạnh.",
-          "baseDamage": 24
+          "baseDamage": 26
         },
         {
           "id": "sol_kiem_tran",
@@ -2734,7 +2756,7 @@
           "slot": 4,
           "name": "Cự Kiếm Giáng Lâm",
           "unlockLevel": 30,
-          "impactRange": "Đường kính ~34 block",
+          "impactRange": "Bán kính 14 khối",
           "visualRange": "3–4 làn kiếm ảnh",
           "effect": "Cắm thẳng 1 thanh kiếm khổng lồ xuống đất, gây sát thương vùng cực lớn đúng 1 lần kèm sóng chấn động thép-lam (không phá block vĩnh viễn).",
           "mechanics": "Thả thẳng Cự Kiếm khổng lồ tại tâm ngắm: rơi 2.0s rồi cắm sâu nổ 1 lần cực lớn R16 (72 DMG + hố chấn động tạm).",
@@ -2748,10 +2770,11 @@
           "castMode": "TAP",
           "chargeHint": "Nhịp hoành tráng 2.4s: bóng & vòng báo R16 dưới đất + 1 thanh kiếm khổng lồ sắc bén hiện dần trên đỉnh trời.",
           "soundHint": "Rít trời nặng → Rầm cắm đất → Vọng thép.",
-          "baseDamage": 90,
+          "baseDamage": 82,
           "chargeTicks": 12
         }
-      ]
+      ],
+      "title": "Di Chí Kiếm Vương"
     },
     {
       "id": "sol_tu_cuc",

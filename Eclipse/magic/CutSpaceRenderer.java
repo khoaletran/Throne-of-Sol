@@ -163,7 +163,7 @@ public final class CutSpaceRenderer {
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE_FX.isEmpty() && PARTICLES.isEmpty() && contacts.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = SolBlockModel.spellBuffers();
         Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
         float flashScale = SolMagicClient.reducedFlash ? 0.60f : 1.0f;
 
@@ -289,7 +289,7 @@ public final class CutSpaceRenderer {
         // White-hot 4-point intersection star flare!
         drawStarGlint(buf, ps, camRot, center.subtract(fwd.scale(0.15)), 2.2f, alpha * Math.max(0, 1-t/5), 1f, 0.85f, 0.85f);
         // Subtle dark ground scar directly underneath
-        drawRibbon(buf, TEX_DARK_WAKE, mat, new Vec3(center.x, d.oy() - 1.05, center.z), right.scale(3.6), fwd.scale(0.55), alpha * 0.45f, 0.8f, 0.1f, 0.1f);
+        drawRibbon(buf, TEX_DARK_WAKE, mat, center.subtract(up.scale(1.05)), right.scale(3.6), fwd.scale(0.55), alpha * 0.45f, 0.8f, 0.1f, 0.1f);
     }
 
     private static void renderSkill3(MultiBufferSource buf, PoseStack ps, Quaternionf camRot, Matrix4f mat,
@@ -313,7 +313,7 @@ public final class CutSpaceRenderer {
         float light=alphaMul*envelope;
         float burst=Math.max(0,1-t/5);
         double thickness=(.105+.16*burst)*envelope;
-        Vec3 vertical=new Vec3(0,1,0);
+        Vec3 vertical=up;
         if(light>.01f){
             VertexConsumer vc=buf.getBuffer(RenderType.entityTranslucentEmissive(TEX_WORLD_WHITE));
             int segments=SolMagicClient.reducedFlash?32:64;
@@ -322,7 +322,7 @@ public final class CutSpaceRenderer {
             for(int i=0;i<=segments;i++){
                 double x=2.0*i/segments-1, taper=1-x*x;
                 double wave=Math.sin(i*4.7+d.seed()%97+t*.18)*.025;
-                Vec3 edge=center.add(right.scale(x*span)).add(0,wave*taper,0)
+                Vec3 edge=center.add(right.scale(x*span)).add(up.scale(wave*taper))
                     .subtract(fwd.scale(Math.min(progress*d.range(),1.6)*x*x));
                 double width=thickness*taper*(1+.18*Math.sin(i*7.5));
                 if(prev!=null){
@@ -475,45 +475,28 @@ public final class CutSpaceRenderer {
             drawRibbon(buf, TEX_RED_CORE, mat, pMid, dir.scale(hitR * 0.46), side.scale(0.28 + 0.14 * peak), vAlpha, vR, vG, vB);
         }
 
-        // 3. Continuous overlapping long (8-18 block) 3D volumetric criss-crossing slashes + star flares (no cage, no sky dome!)
-        if (t < 4f) return;
-        float ramp = Math.min(1f, (t - 4f) / 24f);
-        int baseCuts = SolMagicClient.reducedFlash ? 12 : 18;
-        int maxCuts = SolMagicClient.reducedFlash ? 20 : 42;
-        int cuts = baseCuts + Math.round((maxCuts - baseCuts) * ramp);
-        Random rng = new Random();
-        for (int i = 0; i < cuts; i++) {
-            // Independent, continuous strokes. Changing quality preserves the first lanes.
-            float clock = t - 4 + (i * 3.71f) % 10;
-            long cycle = (long)(clock / 10);
-            float life = (clock % 10) / 10;
-            float reach = Math.min(1, life * 5);
-            float fade = Math.min(1, (1-life) * 2);
-            float cutAlpha = alphaMul * reach * fade * Math.min(1, (t-4)/3);
-            rng.setSeed(d.seed() + i * 0x9E3779B97F4A7C15L + cycle * 0x632BE59BD9B4E019L);
-            double ang = rng.nextDouble() * Math.PI * 2.0;
-            double rad = 4 + (i%3)*6 + rng.nextDouble()*4;
-            double cy = center.y + .85 + rng.nextDouble() * (i%3==0 ? 2.4 : 6.2);
-            Vec3 pos = new Vec3(center.x + Math.cos(ang) * rad, cy, center.z + Math.sin(ang) * rad);
-            double yaw = ang + Math.PI*.5 + (rng.nextDouble()-.5)*.65;
-            double pitch = (rng.nextDouble() - 0.5) * Math.PI * 0.78;
-            Vec3 dir = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
-            Vec3 side = dir.cross(new Vec3(0, 1, 0));
-            if (side.lengthSqr() < 0.01) side = new Vec3(1, 0, 0);
-            side = side.normalize();
-            Vec3 cross = dir.cross(side).normalize();
-
-            boolean fine = i % 3 == 2;
-            float halfLen = fine ? 12 + rng.nextFloat()*7 : 4 + rng.nextFloat()*5;
+        for(int i=0;i<CutSpaceServer.LANES;i++){
+            float clock=t-4-i%10;
+            if(clock<0)continue;
+            int cycle=(int)(clock/10);
+            float life=(clock%10)/10;
+            float reach=Math.min(1,life*5),fade=Math.min(1,(1-life)*2);
+            float cutAlpha=alphaMul*reach*fade*(SolMagicClient.reducedFlash?.5f:1f);
+            var line=CutSpaceServer.stroke(center,d.seed(),i,cycle);
+            Vec3 pos=line.start().lerp(line.end(),.5);
+            Vec3 dir=line.end().subtract(line.start()).normalize();
+            Vec3 side=dir.cross(new Vec3(0,1,0)).normalize(),cross=dir.cross(side).normalize();
+            float halfLen=(float)line.start().distanceTo(line.end())*.5f;
+            boolean fine=i%3==2;
             boolean silver = i % 3 == 0 || fine;
             ResourceLocation tex = fine && silver ? TEX_WORLD_WHITE : silver ? TEX_WHITE_CORE : TEX_RED_CORE;
-            float thick = (fine ? .092f : silver ? .23f : .29f) * fade;
+            float thick = CutSpaceServer.strokeWidth(i) * fade;
             Vec3 mid = pos.add(dir.scale(halfLen * (reach-1)));
             drawVolumetricSlash(buf, tex, mat, mid, dir.scale(halfLen * reach),
                 side.scale(thick), cross.scale(thick), cutAlpha, 1f, silver ? .96f : .2f, silver ? .96f : .2f);
             if (!fine && life < .6f) {
                 Vec3 head = mid.add(dir.scale(halfLen * reach * .42));
-                drawStarGlint(buf, ps, camRot, head, 1.65f + rng.nextFloat(), cutAlpha * (1-life/.6f),
+                drawStarGlint(buf, ps, camRot, head, 1.65f + (i%4)*.2f, cutAlpha * (1-life/.6f),
                     1f, silver ? .95f : .45f, silver ? .95f : .45f);
             }
         }

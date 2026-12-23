@@ -27,7 +27,7 @@ final class Companions {
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Pre ev)->{
             if(ev.getEntity() instanceof ServerPlayer p&&"sol_ho_linh".equals(SolPlayerMagic.getPowerId(p))&&ev.getNewDamage()>0&&!ev.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)){
                 var spirit=spirit(p);
-                if(spirit!=null&&spirit.guard>0){
+                if(spirit!=null&&spirit.guard>0&&p.distanceToSqr(spirit.anchor)<=49){
                     if(spirit.impact==0){
                         if(ev.getSource().getEntity() instanceof Mob enemy)enemy.knockback(.6,p.getX()-enemy.getX(),p.getZ()-enemy.getZ());
                         SolPlayerMagic.restoreMana(p,10.0f);
@@ -43,7 +43,7 @@ final class Companions {
     }
     static SolCloneEntity spirit(ServerPlayer p){return list(p).stream().filter(c->c instanceof SolSpiritEntity).findFirst().orElse(null);}
     static SolCloneEntity giant(ServerPlayer p){return list(p).stream().filter(c->c.giantCooldown>0).findFirst().orElse(null);}
-    static void clear(ServerPlayer p){for(var c:list(p))c.discard();}
+    static void clear(ServerPlayer p){for(var c:list(p)){endWard(p,c);c.discard();}}
     static boolean safe(ServerPlayer p,Vec3 point){
         var l=p.serverLevel();
         var box=p.getBoundingBox().move(point.subtract(p.position())).deflate(.001);
@@ -53,7 +53,7 @@ final class Companions {
     static Vec3 destination(ServerPlayer p,double range){
         var eye=p.getEyePosition();var l=p.serverLevel();
         Vec3 dir=p.getLookAngle();
-        double max=eye.distanceTo(p.pick(range,0,false).getLocation());
+        double max=eye.distanceTo(p.pick(range,1,false).getLocation());
         for(double d=max;d>=1;d-=.4){
             Vec3 v=eye.add(dir.scale(d)).add(0,.45,0);
             var hit=l.clip(new ClipContext(v,v.add(0,-4.5,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
@@ -73,6 +73,41 @@ final class Companions {
         return c;
     }
     static void decoy(ServerPlayer p){clear(p);spawn(p,DECOY,0,p.position(),100);}
+    static void endWard(ServerPlayer p,SolCloneEntity unit){
+        if(!unit.stationed)return;
+        SupernaturalPowersServer.wardFx(p,unit.anchor,0);
+        unit.anchor=null;unit.anchorTicks=unit.guard=unit.impact=0;unit.stationed=false;
+    }
+    static boolean castWard(ServerPlayer p,SolMagicRegistry.SkillSpec s,SolCloneEntity unit,boolean shift){
+        if(unit==null){SolPlayerMagic.fail(p,"Hãy gọi Hộ Linh trước");return false;}
+        if(shift){
+            if(!unit.stationed){SolPlayerMagic.fail(p,"Bấm C để đặt Linh Trận trước");return false;}
+            Vec3 dest=unit.anchor;
+            if(p.distanceToSqr(dest)>48*48||!safe(p,dest)){
+                SolPlayerMagic.fail(p,"Điểm neo quá xa hoặc đã bị chặn");return false;
+            }
+            endWard(p,unit);
+            p.teleportTo(dest.x,dest.y,dest.z);
+            p.setDeltaMovement(Vec3.ZERO);p.hurtMarked=true;p.fallDistance=0;
+            unit.setPos(SolCloneEntity.followPoint(dest,p.getYRot()));
+            return true;
+        }
+        if(unit.stationed){
+            endWard(p,unit);
+            unit.setDeltaMovement(Vec3.ZERO);
+            unit.setPos(SolCloneEntity.followPoint(p.position(),p.getYRot()));
+            return true;
+        }
+        if(SolPlayerMagic.cooldownLeft(p,s.slot())>0)return false;
+        Vec3 dest=destination(p,16);
+        if(dest==null){SolPlayerMagic.fail(p,"Hãy ngắm vào mặt đất trống");return false;}
+        if(!SolPlayerMagic.consumeMana(p,s.manaCost()))return false;
+        unit.stationed=true;unit.anchor=dest;unit.guard=unit.anchorTicks=200;unit.impact=unit.flurryTicks=0;
+        unit.getNavigation().stop();unit.setDeltaMovement(Vec3.ZERO);unit.setPos(dest);
+        SupernaturalPowersServer.wardFx(p,dest,200);
+        SolPlayerMagic.startCooldown(p,s.slot(),s.cooldownTicks());
+        return true;
+    }
     static boolean cast(ServerPlayer p,SolMagicRegistry.SkillSpec s){
         var all=list(p);int slot=s.slot();String k=s.slug();
         if(k.equals("goi_linh")&&spirit(p)!=null){spirit(p).vanish(false);return true;}
@@ -82,6 +117,7 @@ final class Companions {
             return true;
         }
 
+        if(k.equals("goi_linh")&&SupernaturalPowersServer.isMerged(p))return false;
         boolean clone=SolPlayerMagic.getPowerId(p).equals("sol_phan_than");
         if(clone&&slot==4){
             var g=giant(p);
@@ -106,13 +142,12 @@ final class Companions {
         }
         var unit=all.stream().filter(c->clone!=(c instanceof SolSpiritEntity)).min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
         if(!clone&&slot!=0&&unit==null){SolPlayerMagic.fail(p,"Hãy gọi Hộ Linh trước");return false;}
-        boolean swap=k.equals("gia_the")||(k.equals("che_chu")&&unit!=null&&unit.stationed);
+        boolean swap=k.equals("gia_the");
         Vec3 dest=null;
         if(swap){
-            boolean stationedSpirit=!clone&&unit!=null&&(unit.stationed||unit.anchorTicks>0);
-            double maxSwapDist=stationedSpirit?48.0:24.0;
+            double maxSwapDist=24.0;
             if(unit==null||unit.distanceTo(p)>maxSwapDist){SolPlayerMagic.fail(p,"Chưa có đồng hành ở gần");return false;}
-            var v=(stationedSpirit&&unit.anchor!=null&&unit.position().distanceToSqr(unit.anchor)>4.0)?unit.anchor:unit.position().add(0,.5,0);
+            var v=unit.position().add(0,.5,0);
             // A hovering companion can straddle a ledge or a temporary crater rim.
             for(int i=0;i<9;i++){
                 double angle=(i-1)*Math.PI/4;
@@ -145,7 +180,7 @@ final class Companions {
             unit.prime(5);
             for(var at:List.of(start,dest)){
                 p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,at.x,at.y+1,at.z,20,.5,.65,.5,.08);
-                for(var e:p.level().getEntitiesOfClass(Mob.class,new AABB(at,at).inflate(3),e->e instanceof net.minecraft.world.entity.monster.Enemy))
+                for(var e:p.level().getEntitiesOfClass(Mob.class,new AABB(at,at).inflate(3),e->MagicDamage.aggressive(e)))
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,36,2));
             }
             SupernaturalPowersServer.companionFx(p,slot,start,dest);
@@ -181,35 +216,14 @@ final class Companions {
             p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED,40,2,true,false));
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,40,0,true,false));
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(p.serverLevel(),null,p.getX(),p.getY(),p.getZ(),96.0,
-                new SolMagicNet.NaturalVfxPayload(p.getId(),p.tickCount,SolPlayerMagic.getPowerId(p),(byte)5,start.x,start.y,start.z,start.x,start.y,start.z,0,1,2,3,6000,p.serverLevel().getRandom().nextLong()));
-            return true;
-        }
-        if(slot==2){ // S3 Linh Trận & Hoán Vị (CHANGE)
-            if(unit!=null&&unit.stationed){
-                unit.teleportTo(start.x,start.y,start.z);
-                unit.anchor=start.add(0,.6,0);unit.anchorTicks=Math.max(unit.anchorTicks,1);
-                p.teleportTo(dest.x,dest.y,dest.z);
-                for(var at:List.of(start,dest)){
-                    p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,at.x,at.y+1,at.z,20,.5,.65,.5,.08);
-                    for(var e:p.level().getEntitiesOfClass(Mob.class,new AABB(at,at).inflate(4),e->e instanceof net.minecraft.world.entity.monster.Enemy))
-                        e.knockback(.95,at.x-e.getX(),at.z-e.getZ());
-                }
-            }else{
-                unit.ttlTicks=Integer.MAX_VALUE;
-                unit.anchor=p.pick(16,0,false).getLocation().subtract(p.getLookAngle().scale(.45)).add(0,.45,0);
-                unit.stationed=true;unit.anchorTicks=200;unit.guard=200;unit.travel=0;
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(p.serverLevel(),null,unit.anchor.x,unit.anchor.y,unit.anchor.z,96.0,
-                    new SolMagicNet.NaturalVfxPayload(p.getId(),p.tickCount,SolPlayerMagic.getPowerId(p),(byte)3,unit.anchor.x,unit.anchor.y,unit.anchor.z,unit.anchor.x,unit.anchor.y,unit.anchor.z,0,1,7,7.5f,200,p.serverLevel().getRandom().nextLong()));
-            }
+                new SolMagicNet.NaturalVfxPayload(p.getId(),p.tickCount,SolPlayerMagic.getPowerId(p),(byte)5,start.x,start.y,start.z,start.x,start.y,start.z,0,1,2,3,85,p.serverLevel().getRandom().nextLong()));
             return true;
         }
         if(slot==3){ // S4 Linh Phá Trảm (16m execute slash)
             Vec3 eye=p.getEyePosition(),aim=p.getLookAngle().normalize();
             Vec3 end=eye.add(aim.scale(16.0));
-            for(var e:p.serverLevel().getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(2.5),ev->NaturalPowersServer.validTarget(p,ev))){
-                Vec3 rel=e.getBoundingBox().getCenter().subtract(eye);
-                double af=rel.dot(aim);
-                if(af<-0.5||af>16.0||rel.subtract(aim.scale(af)).length()>2.5+e.getBbWidth()*0.5)continue;
+            for(var e:MagicDamage.targets(p.serverLevel(),new AABB(eye,end).inflate(2.5),ev->NaturalPowersServer.validTarget(p,ev))){
+                if(MagicDamage.contact(e,eye,end,2.5)==null)continue;
                 float execMul=e.getHealth()<e.getMaxHealth()*0.5f?1.35f:1.0f;
                 if(MagicDamage.hit(p,e,34f*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor()*execMul))SolMagicNet.hit(p,e);
             }
@@ -220,7 +234,7 @@ final class Companions {
             return true;
         }
         if(unit==null)unit=spawn(p,SolCloneEntity.Mode.SPIRIT,0,start.add(0,1.5,0),Integer.MAX_VALUE);
-        if(unit!=null){unit.ttlTicks=Integer.MAX_VALUE;unit.anchorTicks=0;}
+        if(unit!=null)unit.ttlTicks=Integer.MAX_VALUE;
         SupernaturalPowersServer.companionFx(p,slot,start,unit!=null?unit.position():p.position());
         return true;
     }

@@ -47,10 +47,11 @@ public final class NaturalPowersRenderer {
             this.school=ps.slug();
             placement=ps.skills().get(d.skillIndex()-1).placement();
             this.shape = ps.skills().get(d.skillIndex()-1).slug();
-            if(shape.equals("hoi_tu"))life=d.durationTicks();
+            if(shape.equals("hoi_tu")||shape.equals("man_quang"))life=d.durationTicks();
             if(shape.equals("giu_chot")||shape.equals("luoi_to"))life=4;
             if(shape.equals("hat_gai"))life=d.durationTicks()+18;
             if(placement==SolMagicRegistry.Placement.ANCHOR||placement==SolMagicRegistry.Placement.BEAM||shape.equals("dau_gio")||shape.equals("tre_nhip")||shape.equals("keo_chi")||shape.equals("dan_cheo")||shape.equals("tam_diem_lien_tram"))life=d.durationTicks();
+            if(shape.equals("bam_dat")||shape.equals("ghep_canh"))life=d.durationTicks();
             if(shape.equals("dem_trang"))life=180;
             if(shape.equals("thien_la"))life=240;
             if(shape.equals("nhip_kep")||shape.equals("rung_thuc")||shape.equals("nhat_thuc"))life=160;
@@ -78,7 +79,7 @@ public final class NaturalPowersRenderer {
             ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.shape.equals(skill));
             MagicAudio.play(msg.powerId(),msg.skillIndex(),msg.ox(),msg.oy(),msg.oz());
         }
-        if(skill.equals("che_chu")||skill.equals("dau_neo")||skill.equals("quay_ve")||skill.equals("keo_chi"))ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.shape.equals(skill));
+        if(skill.equals("hop_linh")||skill.equals("che_chu")||skill.equals("dau_neo")||skill.equals("quay_ve")||skill.equals("keo_chi"))ACTIVE.removeIf(x->x.d.caster()==msg.caster()&&x.shape.equals(skill));
         ACTIVE.add(new ActiveFx(msg));
     }
 
@@ -88,11 +89,20 @@ public final class NaturalPowersRenderer {
         ACTIVE.removeIf(fx -> {
             var d=fx.d;
             int age=++fx.age;
+            if(fx.shape.equals("hop_linh")||fx.shape.equals("bam_dat"))return age>d.durationTicks();
             if(fx.shape.equals("keo_chi") && d.durationTicks()==80){
                 var level=Minecraft.getInstance().level;
                 if(level==null || level.getEntity(d.castId())==null || level.getEntity(d.caster())==null)return true;
             }
             if(fx.placement==SolMagicRegistry.Placement.ANCHOR && d.durationTicks()>16)return age>fx.life;
+            if(fx.shape.equals("man_quang")&&d.durationTicks()==NaturalPowersServer.SWORD_LIFE){
+                if(age==NaturalPowersServer.SWORD_FLIGHT){
+                    Vec3 at=new Vec3(d.tx(),d.ty()+.16,d.tz());
+                    SolVfxEngine.spawnSchoolParticles(d.powerId(),at,1.5,8,true);
+                    if(!SolMagicClient.reducedFlash)SolVfxEngine.spawnImpactFlash(at,1.2f,0xffd65b);
+                }
+                return age>fx.life;
+            }
             if(fx.shape.equals("hoi_tu")){
                 Vec3 center=new Vec3(d.tx(),d.ty(),d.tz());
                 int pulse=age-NaturalPowersServer.LIGHT_DROP;
@@ -107,6 +117,8 @@ public final class NaturalPowersRenderer {
                 if(age==2)SolVfxEngine.spawnSchoolParticles(d.powerId(),new Vec3(d.tx(),d.ty(),d.tz()),.45,3,false);
                 return age>fx.life;
             }
+            // A cage shares the field's snow and shatter particles.
+            if(fx.shape.equals("bang_toai")&&d.rHit()<2)return age>28;
             if(age<=d.durationTicks()||fx.shape.equals("song_rut")&&age<=90)SolLayers.tick(fx.shape,new Vec3(d.ox(),d.oy(),d.oz()),new Vec3(d.tx(),d.ty(),d.tz()),new Vec3(d.fx(),0,d.fz()),age,d.durationTicks());
             int impact=switch(fx.shape){
                 case "song_rut" -> 72;
@@ -118,7 +130,6 @@ public final class NaturalPowersRenderer {
                 case "hat_gai","muc_dem","manh_suong","thach_quyen","xa_to","doi_chan","tru_bazan","ap_dao","bo_xuong" -> d.durationTicks()*2/3;
                 default -> -1;
             };
-            if(fx.shape.equals("bang_toai")&&d.ox()==d.tx()&&d.oz()==d.tz())return age>28;
             if(age==impact){
                 var from=new Vec3(d.ox(),d.oy(),d.oz());
                 var to=new Vec3(d.tx(),d.ty(),d.tz());
@@ -170,7 +181,7 @@ public final class NaturalPowersRenderer {
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
 
 
         ps.pushPose();
@@ -190,6 +201,17 @@ public final class NaturalPowersRenderer {
             if(u>=1 || Math.min(o.distanceToSqr(cam),tgt.distanceToSqr(cam))>128*128) continue;
             if(mc.level.getEntity(d.caster()) instanceof net.minecraft.client.player.AbstractClientPlayer caster){
                 if(caster.isInvisibleTo(mc.player))continue;
+                if(fx.shape.equals("hop_linh")){
+                    if(!caster.isAlive()||caster==mc.player&&mc.options.getCameraType().isFirstPerson())continue;
+                    var feet=caster.getPosition(partialTick);
+                    ps.pushPose();
+                    ps.translate(feet.x,feet.y+.08-(caster.isCrouching()?.2:0),feet.z);
+                    ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(partialTick,caster.yBodyRotO,caster.yBodyRot)));
+                    ps.translate(0,0,.56+caster.getAttackAnim(partialTick)*.25);
+                    SolBlockModel.renderClip("than_giap_hop_linh",ps,buf,.48f,0,0,0,.96f,net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,true,"loop",caster.tickCount+partialTick);
+                    ps.popPose();
+                    continue;
+                }
                 if(fx.shape.equals("lan_bong"))tgt=caster.getPosition(partialTick);
                 if(fx.shape.equals("don_gio"))o=caster.getPosition(partialTick);
                 if(fx.shape.equals("keo_chi")&&d.durationTicks()==80){
@@ -198,10 +220,11 @@ public final class NaturalPowersRenderer {
                     o=caster.getEyePosition(partialTick).add(0,-.23,0);
                     tgt=target.getPosition(partialTick).add(0,target.getBbHeight()*.5,0);
                 }
-                if(fx.placement==SolMagicRegistry.Placement.BODY){
+                if(fx.placement==SolMagicRegistry.Placement.BODY&&!(fx.shape.equals("bam_dat")&&d.durationTicks()==14)){
                     o=tgt=caster.getPosition(partialTick).add(0,fx.shape.equals("bam_dat")?.05:1,0);
                 }
             }
+            if(fx.shape.equals("hop_linh"))continue;
             var scene=new MagicScene(ps,buf,Math.min(1,(1-u)*5),t,fx.life);
             scene.natural(fx.shape,d,o,tgt,fwd,t,u,fx.yaw);
             if(fx.shape.equals("quay_ve")||fx.shape.equals("thiem_bo")||fx.shape.equals("nhay_buoc")||fx.shape.equals("dot_kich_khe"))

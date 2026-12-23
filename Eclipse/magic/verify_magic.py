@@ -72,7 +72,12 @@ with ZipFile(builds[0]) as jar:
     assert len(additions)==22 and sum(len(x['ticks']) for x in additions.values())==68
     assert set(x['skill'] for x in additions.values()) <= {s['id'] for p in powers if p['awakeningPool'] for s in p['skills']}
     for name, renderer in [(name,info['renderer']) for name,info in additions.items()]+[('ham_nanh_fenrir','MagicScene'), ('vuot_su_tu_nemea','MagicScene'), ('ban_tay_cu_the','V3PowersRenderer')]:
-        assert name in animated and name.encode() in jar.read('sol/magic/'+renderer+'.class'),name
+        assert name in animated,name
+        referenced=name.encode() in jar.read('sol/magic/'+renderer+'.class')
+        if name=='dem_gio_phong_bo':
+            assert not referenced, 'Phong Bo must not render the flying board'
+        else:
+            assert referenced,name
         model=json.loads(jar.read(prefix+'solmodels/'+name+'.json'))
         if name in additions:
             assert {k:v['ticks'] for k,v in model['clips'].items()}==additions[name]['ticks'],name
@@ -166,9 +171,14 @@ with ZipFile(builds[0]) as jar:
     time_skills=next(p['skills'] for p in powers if p['slug']=='khe_gio')
     assert [s['castMode'] for s in time_skills[:2]]==['TAP','TAP']
     if not args.assets_only:
-        assert Counter(s['castMode'] for p in powers for s in p['skills'])==dict(TAP=56,CHARGE=38,CHANNEL=6,TOGGLE=15,CHANGE=9,DRAG=3)
+        assert Counter(s['castMode'] for p in powers for s in p['skills'])==dict(TAP=59,CHARGE=35,CHANNEL=5,TOGGLE=16,CHANGE=9,DRAG=3)
         body=next(p['skills'] for p in powers if p['slug']=='cu_the')
-        assert all(s['castMode']=='CHARGE' and s['chargeTicks']>0 for s in body)
+        assert [s['castMode'] for s in body]==['TAP','TAP','CHARGE','CHARGE','TAP']
+        assert all(s['chargeTicks']>0 for s in body)
+        blink=next(p['skills'] for p in powers if p['slug']=='dich_chuyen')
+        assert [(s['slot'],s['slug'],s['unlockLevel']) for s in blink[1:3]]==[(1,'dot_kich_khe',5),(2,'dau_neo',12)]
+        assert all(s['slot']==i for p in powers for i,s in enumerate(p['skills']))
+        assert next(p['skills'][2]['baseDamage'] for p in powers if p['slug']=='thach')>0
     cuts=next(p['skills'] for p in powers if p['slug']=='cat_khong_gian')
     assert [s['castMode'] for s in cuts]==['DRAG','CHARGE','CHARGE','CHARGE','CHARGE']
     assert cuts[3]['name']=='Thiên La Trảm'

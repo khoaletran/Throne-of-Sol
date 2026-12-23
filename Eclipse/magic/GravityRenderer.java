@@ -83,7 +83,7 @@ public final class GravityRenderer {
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
         Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
 
         ps.pushPose();
@@ -139,7 +139,7 @@ public final class GravityRenderer {
         }
         buf.endBatch();ps.popPose();
     }
-    static int impact(SolMagicNet.GravityVfxPayload d){return d.rHit()==18?68:d.rHit()==13?74:82;}
+    static int impact(SolMagicNet.GravityVfxPayload d){return d.rHit()==22?68:d.rHit()==16?74:82;}
     static void rocks(MagicScene scene,Vec3 center,float t,int count,double radius,double lift){
         for(int i=0;i<count;i++){
             var ray=MagicScene.radial(i*2*Math.PI/count+t*.011);

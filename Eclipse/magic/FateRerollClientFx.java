@@ -105,7 +105,7 @@ public final class FateRerollClientFx {
     public static void renderWorld(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
         var camRot = mc.gameRenderer.getMainCamera().rotation();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
@@ -184,6 +184,8 @@ public final class FateRerollClientFx {
             g.drawCenteredString(mc.font,"ẤN CHUYỂN MỆNH",x,y-40,gold);
             g.blit(settled?SolSkillWheel.sigil(shown):TEX_SEAL,x-16,y-21,32,32,0,0,16,16,16,16);
             g.drawCenteredString(mc.font,shown.name(),x,y+21,settled?gold:0xffffefd8);
+            if(settled&&shown.title()!=null&&!shown.title().isEmpty())
+                g.drawCenteredString(mc.font,"« "+shown.title()+" »",x,y+33,0xffd9c8ff);
         }
     }
 

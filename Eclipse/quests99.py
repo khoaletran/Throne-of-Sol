@@ -354,7 +354,7 @@ write_chapter(
             'pledge', 'Khế Ước Cửu Tộc',
             [
                 'Mở giao diện Khế Ước để chọn 1 trong 9 chủng tộc: Người, Điểu Tộc, Người Lùn, Tộc Băng, Thạch Tộc, Triều Tộc, Tinh Linh, Ác Quỷ hoặc Long Tộc.',
-                'Mỗi tộc có 3 cấp tiến hóa (Cơ bản → Trung cấp → Cao cấp), ngoại hình 3D V3.2 riêng, Thánh Vật Tộc và đặc tính bị động.'
+                'Chọn tộc ở Tu Viện để mở cả 3 công thức Thánh Vật và 2 công thức vật phẩm nâng tộc. Bạn có thể chế trước bằng nguyên liệu vanilla. C1 cần 3 hạt sắt, 1 que và nguyên liệu riêng của tộc. Nội tại tự áp dụng theo cấp tộc.'
             ],
             'solrpg:vow_rebind_scroll', 2.5, 0.0,
             [('experience_bottle', 3)],
@@ -363,8 +363,8 @@ write_chapter(
         mk_quest(
             'evolve_t2', 'Tiến Hóa Huyết Thống • Cấp 2',
             [
-                'Mở Bảng Nhân Vật (phím K → tab Cửu Tộc) để tiến hóa lên Cấp 2 (Trung cấp).',
-                'Điều kiện bắt buộc: vượt Hồi I (Sao Hỏa) VÀ đạt Cấp 15, đồng thời tự chế Vật Phẩm Nâng Cấp C2 riêng của tộc.',
+                'Ghép Thánh Vật C1 với vật phẩm nâng tộc C2 trên bàn chế tạo. Mang Thánh Vật C2 trong túi rồi mở K → Chủng tộc để tiến hóa. Giữ món này cho C3.',
+                'Bạn có thể chế C2 ngay. Để tiến hóa, hãy vượt Sao Hỏa và đạt cấp RPG 15.',
                 'Mở sách Hồ Sơ Tro Tàn (mục Cửu Tộc) hoặc tra JEI để xem công thức và nơi săn tìm nguyên liệu.'
             ],
             'solrpg:corona_catalyst', 2.5, 2.0,
@@ -374,8 +374,8 @@ write_chapter(
         mk_quest(
             'evolve_t3', 'Thức Tỉnh Huyết Thống • Cấp 3',
             [
-                'Tiến hóa lên Cấp 3 (Cao cấp) trong tab Cửu Tộc.',
-                'Điều kiện bắt buộc: vượt Hồi II (Sao Thiên Vương) VÀ đạt Cấp 28, đồng thời tự chế Vật Phẩm Nâng Cấp C3 riêng của tộc.',
+                'Ghép Thánh Vật C2 với vật phẩm nâng tộc C3. Mang Thánh Vật C3 trong túi rồi chọn Tiến hóa trong K → Chủng tộc.',
+                'Bạn có thể chế C3 ngay. Để tiến hóa từ C2, hãy vượt Sao Thiên Vương và đạt cấp RPG 28.',
                 'Mở sách Hồ Sơ Tro Tàn (mục Cửu Tộc) hoặc tra JEI để xem công thức và nơi săn Boss/tàn tích.'
             ],
             'solrpg:primordial_dawn_core', 2.5, 4.0,
@@ -794,7 +794,7 @@ write_recipe('corona_catalyst', ['DGD', 'GEG', 'DGD'], {
 }, 'solrpg:corona_catalyst')
 
 write_recipe('primordial_dawn_core', ['SNS', 'DED', 'ECE'], {
-    'S': 'netherite_scrap', 'N': 'nether_star', 'D': 'diamond', 'E': 'echo_shard', 'C': 'solrpg:corona_catalyst'
+    'S': 'netherite_scrap', 'N': 'nether_star', 'D': 'diamond', 'E': 'echo_shard', 'C': 'diamond'
 }, 'solrpg:primordial_dawn_core')
 
 RACE_RECIPES = [
@@ -803,22 +803,22 @@ RACE_RECIPES = [
      ('totem_of_undying', 'diamond_block', 'echo_shard')),
     ('avian',
      ('phantom_membrane', 'glowstone'),
-     ('mowziesmobs:naga_fang', 'echo_shard', 'breeze_rod')),
+     ('phantom_membrane', 'echo_shard', 'breeze_rod')),
     ('dwarf',
      ('blaze_rod', 'iron_block'),
-     ('cataclysm:ancient_metal_ingot', 'echo_shard', 'netherite_ingot')),
+     ('ancient_debris', 'echo_shard', 'netherite_ingot')),
     ('frost',
      ('prismarine_crystals', 'blue_ice'),
-     ('mowziesmobs:ice_crystal', 'echo_shard', 'blue_ice')),
+     ('packed_ice', 'echo_shard', 'blue_ice')),
     ('stone',
      ('magma_cream', 'crying_obsidian'),
-     ('bosses_of_mass_destruction:obsidian_heart', 'netherite_scrap', 'obsidian')),
+     ('crying_obsidian', 'netherite_scrap', 'obsidian')),
     ('tide',
      ('nautilus_shell', 'prismarine_shard'),
      ('heart_of_the_sea', 'echo_shard', 'sea_lantern')),
     ('elf',
      ('ghast_tear', 'amethyst_block'),
-     ('bosses_of_mass_destruction:void_lily', 'echo_shard', 'amethyst_block')),
+     ('torchflower', 'echo_shard', 'amethyst_block')),
     ('demon',
      ('blaze_rod', 'nether_wart_block'),
      ('wither_skeleton_skull', 'netherite_scrap', 'ghast_tear')),
@@ -829,15 +829,15 @@ RACE_RECIPES = [
 
 for slug, (t2_a, t2_b), (t3_top, t3_side, t3_bot) in RACE_RECIPES:
     write_recipe(f'upg_{slug}_t2', ['EAE', 'BCB', 'EAE'], {
-        'E': 'solrpg:bloodline_essence',
+        'E': 'gold_ingot',
         'A': t2_a,
         'B': t2_b,
-        'C': 'solrpg:corona_catalyst',
+        'C': 'diamond',
     }, f'solrpg:upg_{slug}_t2')
     write_recipe(f'upg_{slug}_t3', ['ETE', 'SCS', 'EBE'], {
-        'E': 'solrpg:bloodline_essence',
+        'E': 'diamond',
         'T': t3_top,
         'S': t3_side,
         'B': t3_bot,
-        'C': 'solrpg:primordial_dawn_core',
+        'C': 'nether_star',
     }, f'solrpg:upg_{slug}_t3')

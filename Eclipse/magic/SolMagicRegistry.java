@@ -51,7 +51,7 @@ public final class SolMagicRegistry {
                      "keo_tam","ap_trong","dao_trong","re_neo","ghep_canh","quang_xa" -> Placement.GROUND;
                 case "quay_ve","dau_neo" -> Placement.ANCHOR;
                 case "bam_dat","mang_nuoc","vo_go","hop_linh" -> Placement.BODY;
-                case "thien_la" -> Placement.CAGE;
+                case "thien_la","bang_toai" -> Placement.CAGE;
                 case "hoa_bo","nhay_buoc","thiem_bo","lan_bong","phong_bo","truot_bang","don_gio" -> Placement.MOVEMENT;
                 default -> Placement.CUSTOM;
             };
@@ -71,6 +71,7 @@ public final class SolMagicRegistry {
         String id,
         String slug,
         String name,
+        String title,
         int themeColor,
         boolean awakeningPool,
         PassiveSpec passive,
@@ -136,10 +137,12 @@ public final class SolMagicRegistry {
                     SKILL_BY_ID.put(s.id(), s);
                 }
                 boolean awakeningPool = !po.has("awakeningPool") || po.get("awakeningPool").getAsBoolean();
+                String title = po.has("title") ? po.get("title").getAsString() : "";
                 PowerSpec p = new PowerSpec(
                     po.get("id").getAsString(),
                     po.get("slug").getAsString(),
                     po.get("name").getAsString(),
+                    title,
                     po.get("themeColor").getAsInt(),
                     awakeningPool,
                     passive,

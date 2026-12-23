@@ -77,10 +77,10 @@ element {
   auto_sizing_base_screen_height = 0
   sticky_anchor = false
   anchor_point = top-centered
-  x = -120
-  y = 14
-  width = 240
-  height = 56
+  x = -91
+  y = 5
+  width = 182
+  height = 43
   stretch_x = false
   stretch_y = false
   stay_on_screen = true
@@ -97,10 +97,10 @@ element {
 
 element {
   interactable = false
-  source = **HÀNH LANG NHẬT THỰC ĐANG MỞ...**
+  source = **ĐANG CHUYỂN CÕI**
   source_mode = direct
   shadow = true
-  scale = 1.05
+  scale = 1.0
   base_color = #E8C97FFF
   text_border = 2
   line_spacing = 2
@@ -141,10 +141,10 @@ element {
   auto_sizing_base_screen_height = 0
   sticky_anchor = false
   anchor_point = bottom-centered
-  x = 0
-  y = -68
-  width = 360
-  height = 18
+  x = -54
+  y = -55
+  width = 130
+  height = 16
   stretch_x = false
   stretch_y = false
   stay_on_screen = true
@@ -161,7 +161,7 @@ element {
 
 element {
   interactable = false
-  source = Mỗi hành tinh giữ một mảnh tro tàn của Thái Dương. Hãy đọc kỹ bia đá, lắng nghe Hồi Âm và giữ vững nhịp bước khi đặt chân xuống tinh cầu mới.
+  source = Mỗi hành tinh giữ một mảnh tro của Thái Dương.
   source_mode = direct
   shadow = true
   scale = 0.9
@@ -205,10 +205,10 @@ element {
   auto_sizing_base_screen_height = 0
   sticky_anchor = false
   anchor_point = bottom-centered
-  x = 0
-  y = -48
-  width = 360
-  height = 30
+  x = -109
+  y = -35
+  width = 240
+  height = 18
   stretch_x = false
   stretch_y = false
   stay_on_screen = true

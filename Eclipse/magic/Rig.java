@@ -59,16 +59,4 @@ public final class Rig {
         draw(root,ps,buf.getBuffer(near?RenderType.entityTranslucent(tex):RenderType.entityCutoutNoCull(tex)),clip,time,ward,light,near?0x53ffffff:-1);
         ps.popPose();
     }
-    static final Map<Integer,Long> merge=new HashMap<>();
-    static void armor(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post event){
-        var e=event.getEntity();
-        if(merge.getOrDefault(e.getId(),0L)<=e.level().getGameTime()||!e.isAlive()||
-            e==Minecraft.getInstance().player&&!"sol_ho_linh".equals(SolMagicClientState.powerId())){
-            merge.remove(e.getId());return;
-        }
-        var ps=event.getPoseStack();
-        ps.pushPose();ps.mulPose(Axis.YP.rotationDegrees(-e.yBodyRot));
-        render("armor",ps,event.getMultiBufferSource(),"",0,false,.066f,LightTexture.FULL_BRIGHT);
-        ps.popPose();
-    }
 }

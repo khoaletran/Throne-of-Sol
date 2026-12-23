@@ -188,7 +188,6 @@ public final class SpellMotion {
             return;
         }
         int slot=m.slot();
-        if(m.power().equals("sol_ho_linh")&&slot==5)Rig.merge.put(m.caster(),mc.level.getGameTime()+240);
         if(slot<1||slot>spec.skills().size())return;
         var source=mc.level.getEntity(m.caster());
         String skill=spec.skills().get(slot-1).slug();
@@ -200,7 +199,7 @@ public final class SpellMotion {
     }
     static void tick(Minecraft mc){
         if(mc.level!=world){
-            world=mc.level; SolLayers.history.clear(); Rig.merge.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
+            world=mc.level; SolLayers.history.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
             NaturalPowersRenderer.reset();AwakenClientFx.reset();FateRerollClientFx.reset();
             CutSpaceRenderer.reset();GravityRenderer.reset();
         }
@@ -398,7 +397,7 @@ public final class SpellMotion {
             case "sol_phan_than","sol_bong_toi" -> { return; }
             case "sol_ho_linh" -> {return;}
             case "sol_khe_gio","sol_loi","sol_dich_chuyen" -> {
-                if(slot!=3&&!(slot==1&&d.powerId().equals("sol_dich_chuyen")))return;
+                if(d.powerId().equals("sol_dich_chuyen")?slot!=1&&slot!=2:slot!=3)return;
                 var frames=history.get(d.caster());
                 if(frames==null)return;
                 int i=0;
@@ -415,7 +414,7 @@ public final class SpellMotion {
     }
     static void render(PoseStack ps,Vec3 camera,float pt){
         if(world==null||awakenings.isEmpty())return;
-        var buffers=Minecraft.getInstance().renderBuffers().bufferSource();
+        var buffers=SolBlockModel.spellBuffers();
         ps.pushPose();ps.translate(-camera.x,-camera.y,-camera.z);
         for(var en:awakenings.entrySet()){
             if(!(world.getEntity(en.getKey()) instanceof AbstractClientPlayer p)||p.isInvisible())continue;

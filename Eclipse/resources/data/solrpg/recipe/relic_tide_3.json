@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:relic_tide_2"
+    },
+    {
+      "item": "solrpg:upg_tide_t3"
+    }
+  ],
+  "result": {
+    "id": "solrpg:relic_tide_3",
+    "count": 1,
+    "components": {
+      "minecraft:enchantment_glint_override": true
+    }
+  }
+}

@@ -483,7 +483,7 @@ public final class SolVfxEngine {
     public static void render(PoseStack ps, Vec3 cam, float pt) {
         if (DEBRIS.isEmpty() && MOTES.isEmpty() && SPRITES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
         org.joml.Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
 
         ps.pushPose();

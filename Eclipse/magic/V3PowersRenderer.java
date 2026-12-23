@@ -161,7 +161,7 @@ public final class V3PowersRenderer {
             }
         }
 
-        var buffers=net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        var buffers=SolBlockModel.spellBuffers();
         for(var cast:CASTS){
             var m=cast.msg;
             float t=Math.clamp((cast.age+pt)/Math.max(1,m.durationTicks()),0,1);
@@ -204,8 +204,8 @@ public final class V3PowersRenderer {
                     }
                 }
                 if(m.skillIndex()==4&&m.phase()==0){
-                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,18.0f,0x9ED8FF,t,0.90f);
-                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,36.0f,0x60C0F0,t*0.5f,0.35f);
+                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,m.rHit(),0x9ED8FF,t,0.90f);
+                    SolVfxEngine.drawTelegraphRing(buffers,mat,o,m.rVis(),0x60C0F0,t*0.5f,0.35f);
                 }
                 if(m.skillIndex()==4&&m.phase()==2){
                     float ex=MagicScene.unit(t*120/24);
@@ -220,9 +220,9 @@ public final class V3PowersRenderer {
                     ps.popPose();
                     if(t<0.35f){
                         scene.ring(o,m.rHit()*ex,false);
-                        scene.ring(o.add(0,.2,0),36.0f*MagicScene.unit(t*120/48),false);
+                        scene.ring(o.add(0,.2,0),m.rVis()*MagicScene.unit(t*120/48),false);
                         scene.model("song_chan_dong_3d",o,m.rHit()*ex/5.0,0,0);
-                        scene.ring(o.add(0,t*24.0,0),18.0f*ex,false);
+                        scene.ring(o.add(0,t*24.0,0),m.rHit()*ex,false);
                     }
                     scene.cracks(o.add(0,.08,0),m.rHit()*0.9);
                 }
@@ -322,7 +322,7 @@ public final class V3PowersRenderer {
             case "sol_cu_the" -> { }
             case "sol_hat_nhan" -> {
                 var mc = Minecraft.getInstance();
-                var bufs = mc.renderBuffers().bufferSource();
+                var bufs = SolBlockModel.spellBuffers();
                 PoseStack pose = new PoseStack();
                 pose.last().pose().set(matrix);
                 if (slot == 2) {
@@ -358,7 +358,7 @@ public final class V3PowersRenderer {
                     pose.translate(o.x, o.y + yOffset, o.z);
                     float age=t*110;
                     boolean impact=age>=48&&age<62;
-                    SolBlockModel.renderClip("cu_kiem_giang_lam",pose,Minecraft.getInstance().renderBuffers().bufferSource(),sc,
+                    SolBlockModel.renderClip("cu_kiem_giang_lam",pose,SolBlockModel.spellBuffers(),sc,
                         28,0,0,Math.min(1,(1-t)*6),15728880,false,impact?"impact":"loop",impact?age-48:age);
                 } else if (slot > 0) {
                     Vec3 at = o.lerp(end, t);
@@ -368,7 +368,7 @@ public final class V3PowersRenderer {
                     float sc = 1.6f / Math.max(0.1f, SolBlockModel.heightOf("kiem_linh_cam_tay", 1.6f));
                     float dirYaw = (float) Math.toDegrees(Math.atan2(dir.x, dir.z));
                     float dirPitch = (float) Math.toDegrees(Math.atan2(-dir.y, Math.hypot(dir.x, dir.z)));
-                    SolBlockModel.render("kiem_linh_cam_tay", pose, Minecraft.getInstance().renderBuffers().bufferSource(), sc, dirYaw, dirPitch + 90f, 0f, 0.95f, 15728880, false);
+                    SolBlockModel.render("kiem_linh_cam_tay", pose, SolBlockModel.spellBuffers(), sc, dirYaw, dirPitch + 90f, 0f, 0.95f, 15728880, false);
                 }
             }
             case "sol_luat_an" -> {

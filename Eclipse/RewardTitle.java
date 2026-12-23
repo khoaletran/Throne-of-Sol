@@ -9,7 +9,7 @@ public final class RewardTitle {
         if(command==null)return null;
         String text=command.strip();
         if(text.equals("/function sol:starter_bow")||text.equals("function sol:starter_bow"))
-            return "Bubbleveil + 32 tên";
+            return "Cung + 64 mũi tên";
         var match=XP.matcher(text);
         return match.matches()?"+"+match.group(1)+" XP RPG":null;
     }

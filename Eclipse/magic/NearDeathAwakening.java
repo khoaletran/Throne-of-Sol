@@ -27,6 +27,20 @@ public final class NearDeathAwakening {
         NeoForge.EVENT_BUS.addListener(NearDeathAwakening::onDamagePost);
     }
 
+    // Supplied by the campaign datapack, absent from the standalone mod.
+    private static final net.minecraft.resources.ResourceLocation KAEL_LESSON =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sol", "function/learn.mcfunction");
+
+    static boolean allowsAwakening(ServerPlayer p, boolean trainerHit) {
+        if (p.server.getResourceManager().getResource(KAEL_LESSON).isEmpty()) return true;
+        if (trainerHit) return false;
+        var board = p.getScoreboard();
+        var objective = board.getObjective("td");
+        if (objective == null) return false;
+        var score = board.getPlayerScoreInfo(p, objective);
+        return score != null && score.value() >= 2;
+    }
+
     private static void onDamagePre(LivingDamageEvent.Pre ev) {
         if (ev.getEntity() instanceof ServerPlayer p && !SolPlayerMagic.hasPower(p)) {
             PRE_HP.put(p.getUUID(), p.getHealth());
@@ -56,6 +70,7 @@ public final class NearDeathAwakening {
                 p.getScoreboardName(), ev.getSource().getMsgId(), hpBefore, hpAfter);
             return;
         }
+        if (!allowsAwakening(p, attacker.getTags().contains("sol_trainer"))) return;
         if (attacker == p || attacker instanceof Player) {
             System.out.printf("[SOL Awaken] REJECTED self/PvP player=%s attacker=%s%n",
                 p.getScoreboardName(), attacker.getName().getString());

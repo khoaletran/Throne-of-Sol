@@ -192,8 +192,14 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             GravityRenderer.rocks(scene,go,t,20,5,unit(t/24));return true;
         }
         if(key.equals("phong_bo")){
-            scene.clip("dem_gio_phong_bo",o.add(0,-.18,0),1,yaw(dir),0,0,t<4?"spawn":"loop",t<4?t:t-4);
-            scene.model("vong_gio_ban_cau_3d",o,1,yaw(dir),0);return true;
+            Vec3 cross=radial(Math.toRadians(yaw(dir)+90));
+            var wind=new SolLayers(buf,ps.last().pose());
+            for(int sign:new int[]{-1,1}){
+                Vec3 wing=o.add(0,.84,0).add(cross.scale(.62*sign));
+                wind.strip(List.of(wing,wing.subtract(dir.scale(.85)).add(cross.scale(sign*.18)),
+                    wing.subtract(dir.scale(1.82)).add(0,.15*Math.sin(t*.33),0)),.105,0xaaffef,.82,true);
+            }
+            return true;
         }
         if(key.equals("truot_bang")){
             var side=dir.cross(UP).normalize().scale(.14);
@@ -202,14 +208,9 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             scene.ring(o,1.5,false);return true;
         }
         if(key.equals("man_quang")){
-            for(int i=0;i<15;i++){
-                var start=o.add(radial(i*2.4).scale(5)).add(0,11,0);
-                var v=mark.add(radial(i*2.4).scale(1.5)).subtract(start);
-                float frame=t-i*1.5f;
-                if(frame<0)continue;
-                frame%=25;
-                scene.clip("kiem_mua_quang",start.add(v.scale(unit(frame/22))),1.2f,yaw(v),pitch(v),0,
-                    frame<3?"spawn":frame<22?"loop":"impact",frame<3?frame:frame<22?frame-3:frame-22);
+            if(mark.y>=Minecraft.getInstance().level.getMinBuildHeight()){
+                scene.ring(mark,NaturalPowersServer.RAIN_RADIUS,false);
+                scene.ring(mark,.55+.1*Math.sin(t*.4),false);
             }
             return true;
         }
@@ -312,22 +313,16 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 model("roi_nuoc_cong_3d",pos,1,yaw,pitch(v));
                 decal("water_wave_ribbon",o.lerp(end,.5),v.scale(.5),UP.scale(.48));
             }
-            case "mang_nuoc","vo_go","hop_linh"->{
+            case "mang_nuoc","vo_go"->{
                 var mc=Minecraft.getInstance();var e=mc.level.getEntity(d.caster());
                 if(e==mc.player&&mc.options.getCameraType().isFirstPerson())return;
                 float bodyYaw=e instanceof net.minecraft.world.entity.LivingEntity le?-le.yBodyRot:yaw;
-                if(k.equals("hop_linh")){
-                    ps.pushPose();
-                    ps.translate(o.x,o.y-0.95,o.z);
-                    SolBlockModel.renderClip("than_giap_hop_linh",ps,buf,1.0f,bodyYaw,0,0,0.92f,LightTexture.FULL_BRIGHT,true,"loop",t);
-                    ps.popPose();
-                    return;
-                }
                 Vec3 anchor=o.add(0,-0.95,0);
                 model(k.equals("vo_go")?"giap_vo_go_u":"mang_nuoc_bao_ve",anchor,1f,bodyYaw,0);
             }
             case "che_chu"->{
-                Vec3 base=new Vec3(end.x,groundY(end,end.x,end.z)+.07,end.z);
+                Vec3 base=end.add(0,.07,0);
+                ring(base,d.rHit(),false);
                 double r=1.1+.12*rise;
                 model("tru_lenh_linh_tran",base.subtract(radial(Math.toRadians(yaw)).scale(.98)),.85,yaw,0);
                 decal("ho_linh_anchor",base,new Vec3(r,0,0),new Vec3(0,0,r));
@@ -380,7 +375,38 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 }
                 SolVfxEngine.drawRibbon(buf,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_WHITE,List.of(start,end),.09f,0xfff9e1,alpha,0);
             }
-            case "man_quang"->model("lang_kinh_quang",end,1,yaw,0);
+            case "man_quang"->{
+                if(d.durationTicks()!=NaturalPowersServer.SWORD_LIFE){
+                    model("lang_kinh_quang",end,1,yaw,0);
+                    return;
+                }
+                float dt=t-NaturalPowersServer.SWORD_FLIGHT;
+                float phase=unit(t/NaturalPowersServer.SWORD_FLIGHT);
+                Vec3 axis=v.normalize(),tip=o.lerp(end,phase*phase);
+                if(dt<3)clip("kiem_mua_quang",tip.subtract(axis.scale(1.9)),1.9f,yaw(v),pitch(v),0,
+                    t<3?"spawn":dt<0?"loop":"impact",t<3?t:dt<0?t-3:dt);
+                if(dt<1){
+                    var glow=new SolLayers(buf,ps.last().pose());
+                    Vec3 hilt=tip.subtract(axis.scale(2.2));
+                    var trail=List.of(tip,hilt,hilt.subtract(axis.scale(1.5)),hilt.subtract(axis.scale(4.0)));
+                    glow.strip(trail,.58,0xffb317,.83*alpha,true);
+                    glow.strip(trail,.18,0xfff8cb,alpha,true);
+                    glow.disk(hilt,1.3,0,4,0xffcc40,.82*alpha);
+                    glow.disk(hilt,.56,0,4,0xfffcde,alpha);
+                    glow.disk(tip,.44,0,4,0xfff594,alpha);
+                }
+                if(dt>=0){
+                    double wave=unit(dt/7);
+                    ring(end,d.rHit()*wave,false);
+                    int rays=FxOptions.source(d.caster())==0?4:8;
+                    for(int i=0;i<rays;i++){
+                        Vec3 ray=radial(i*Math.PI*2/rays+d.seed()%7);
+                        Vec3 a=end.add(ray.scale(.15+wave*1.7)).add(0,.1,0);
+                        Vec3 b=a.add(ray.scale(1.7*(1-wave))).add(0,(i%2==0?2.4:1.1)*(1-wave),0);
+                        if(wave<1)SolVfxEngine.drawRibbon(buf,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_WHITE,List.of(a,b),.095f,0xffdb70,alpha,0);
+                    }
+                }
+            }
             case "han_phong"->model("non_han_phong_3d",o,1,yaw,pitch(v));
             case "phong_bo"->model("vong_gio_ban_cau_3d",pos,1,yaw,0);
             case "keo_chi"->{
@@ -393,10 +419,10 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 Vec3 eye=head.subtract(v.normalize().scale(.34));
                 if(head.distanceToSqr(o)>.16)SolVfxEngine.drawRibbon(buf,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_WHITE,List.of(o,eye),.04f,0xF0F4FF,alpha,0);
             }
-            case "manh_suong","hat_gai","thach_quyen","xa_to","ghep_canh","mat_san"->{
+            case "manh_suong","hat_gai","thach_quyen","xa_to","mat_san"->{
                 String id=switch(k){
                     case "manh_suong"->"manh_bang_dao_3d";case "hat_gai"->"hat_gai_moc_3d";
-                    case "thach_quyen"->"quyen_thach_3d";case "ghep_canh"->"nhanh_gai_quat_3d";
+                    case "thach_quyen"->"quyen_thach_3d";
                     case "mat_san"->"long_vu_roc";default->"mui_kim_xa_to";};
                 if(k.equals("hat_gai") && t>=d.durationTicks()){
                     Vec3 base=new Vec3(end.x,groundY(end,end.x,end.z),end.z);
@@ -409,8 +435,20 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 }
             }
             case "bang_toai"->{
-                if(t<28)new MagicScene(ps,buf,.96f).grounded("khoi_bang_giam",end,2.4*rise,yaw);
-                else ring(end,unit((t-28)/10)*2,false);
+                if(d.rHit()<2){
+                    if(t<28)new MagicScene(ps,buf,.96f).onSurface("khoi_bang_giam",end,2.4*rise,yaw);
+                }else{
+                    float burst=unit((t-28)/10);
+                    ring(end,d.rHit()*(t<28?rise:burst),false);
+                    if(t<28)ring(end,d.rHit()*(1-t/28),false);
+                    int count=FxOptions.source(d.caster())==0?6:12;
+                    for(int i=0;i<count;i++){
+                        Vec3 ray=radial(i*2*Math.PI/count);
+                        Vec3 at=end.add(ray.scale(d.rHit()*(.84+burst*.4))).add(0,burst*(1-burst)*6,0);
+                        double size=(i%2==0?1.4:.86)*rise*(1-burst);
+                        model("manh_bang_dao_3d",at.add(0,size*.53,0),size,yaw(ray),-74+burst*54);
+                    }
+                }
             }
             case "dem_trang","dia_thanh","rung_thuc"->{
                 boolean ice=k.equals("dem_trang"),wood=k.equals("rung_thuc");
@@ -439,14 +477,16 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 if(k.equals("bao_cheo")){
                     double outerR=Math.max(15.0,d.rHit());
                     ring(new Vec3(end.x,gy,end.z),outerR*rise,false);
-                    ring(new Vec3(end.x,gy+.2,end.z),outerR*0.6*rise,false);
+                    ring(end,outerR*(t<100?1-unit((t%20)/20):unit((t-100)/20)),false);
+                    double beat=.5+.5*Math.cos(t*Math.PI/10);
                     onSurface("mat_xoay_vong",end,7*rise,t*2.4f);
                     model("mat_xoay_vong",new Vec3(end.x,gy+5.0,end.z),9.0*rise/SolBlockModel.heightOf("mat_xoay_vong",6),-t*3.0f,0);
                     model("mat_xoay_vong",new Vec3(end.x,gy+10.5,end.z),11.0*rise/SolBlockModel.heightOf("mat_xoay_vong",6),t*3.6f,0);
-                    for(int i=0;i<14;i++){
-                        float angle=i*(360f/14f)+t*2.8f;
+                    int blades=FxOptions.source(d.caster())==0?5:10;
+                    for(int i=0;i<blades;i++){
+                        float angle=i*(360f/blades)+t*2.8f;
                         double r=outerR*(0.52+(i%3)*0.22);
-                        var point=new Vec3(end.x,gy+1.5+(i/13.0)*12.0,end.z).add(radial(Math.toRadians(angle)).scale(r));
+                        var point=new Vec3(end.x,gy+1.5+beat+(i/(double)blades)*12.0,end.z).add(radial(Math.toRadians(angle)).scale(r));
                         model("luoi_gio_cong",point,1.8,angle+90,0);
                     }
                     for(int i=0;i<6;i++){
@@ -459,7 +499,35 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 }
             }
             case "re_neo","tru_bazan"->onSurface(k.equals("re_neo")?"re_moc_troi":"cot_da_bazan",end,4*rise,yaw);
-            case "bam_dat"->model("vong_bam_dat_3d",o,1,t*.5f,0);
+            case "ghep_canh"->{
+                float close=unit((t-5)/15),fade=unit((32-t)/7);
+                ring(end,5*rise,false);
+                for(int i=0;i<8;i++){
+                    Vec3 ray=radial(i*Math.PI/4);
+                    Vec3 at=end.add(ray.scale(4.6-3.6*close));
+                    onSurface("re_moc_troi",at,(1.4+close)*rise*fade,yaw(ray));
+                    model("nhanh_gai_quat_3d",at.add(0,1.25*rise,0),rise*fade,yaw(ray)+180,-50+close*60);
+                }
+                if(t>=12&&t<24){
+                    double snap=Math.sin((t-12)*Math.PI/12);
+                    for(int i=0;i<3;i++){
+                        Vec3 dir=radial(i*Math.PI*2/3);
+                        model("nhanh_gai_quat_3d",end.add(dir.scale(3*(1-snap))).add(0,4-3*snap,0),
+                            2*fade,yaw(dir)+180,65);
+                    }
+                }
+                if(t>=20)ring(end,5*unit((t-20)/6),false);
+                if(t>=24)for(int i=0;i<12;i++)onSurface("re_moc_troi",end.add(radial(i*Math.PI/6).scale(3.7)),
+                    2.5*Math.sin((t-24)*Math.PI/8),i*30);
+            }
+            case "bam_dat"->{
+                if(d.durationTicks()==14){
+                    double wave=unit(t/13);
+                    ring(end,d.rHit()*wave,false);
+                    for(int i=0;i<8;i++)onSurface("cot_da_bazan",end.add(radial(i*Math.PI/4).scale(d.rHit()*wave)),
+                        1.2*Math.sin(wave*Math.PI),i*45);
+                }else model("vong_bam_dat_3d",o,1,t*1.5f,0);
+            }
             case "doi_chan"->{
                 end=end.add(0,.03,0);
                 int count=SpellMotion.quality()==0?6:12;

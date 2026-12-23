@@ -181,7 +181,7 @@ public final class AwakenClientFx {
     public static void renderWorld(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
         Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
@@ -288,7 +288,10 @@ public final class AwakenClientFx {
                 String name = (a.spec != null) ? a.spec.name() : a.powerId;
                 int theme = (a.spec != null) ? a.spec.themeColor() : 0xFFD47B;
                 int cy=h-69, cx=w/2;
-                int half=Math.min(w/2-8,Math.max(94,mc.font.width(a.spec.passive().name())/2+42));
+                String sub = (a.spec.title() != null && !a.spec.title().isEmpty())
+                    ? "« " + a.spec.title() + " »  ·  " + a.spec.passive().name()
+                    : "Nội tại  ·  " + a.spec.passive().name();
+                int half=Math.min(w/2-8,Math.max(94,Math.max(mc.font.width("Thức tỉnh  ·  "+name),mc.font.width(sub))/2+24));
                 int reveal=(int)(half*(1-Math.pow(1-alpha,3)));
                 if (alpha <= 0.38f || reveal < 4) continue;
                 g.fillGradient(cx-reveal,cy-14,cx+reveal,cy+15,(int)(alpha*221)<<24|0x0b0916,(int)(alpha*183)<<24|0x181222);
@@ -323,7 +326,7 @@ public final class AwakenClientFx {
                         g.drawString(mc.font,ch,x+dx,cy-5,(ab<<24)|ink,true);
                         x+=mc.font.width(ch);
                     }
-                    g.drawCenteredString(mc.font,"Nội tại  ·  "+a.spec.passive().name(),cx,cy+5,(ab<<24)|0xe7e1f7);
+                    g.drawCenteredString(mc.font,sub,cx,cy+5,(ab<<24)|0xe7e1f7);
                 }
             }
         }

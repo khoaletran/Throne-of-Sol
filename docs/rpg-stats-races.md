@@ -11,10 +11,10 @@
 ## 2. Hệ thống 9 Chủng Tộc & Tiến Hóa
 - **9 Tộc:** Người, Điểu Tộc, Người Lùn, Tộc Băng, Thạch Tộc, Triều Tộc, Tinh Linh, Ác Quỷ, Long Tộc.
 - **Cân bằng & Nội tại Cấp 3:** Mỗi tộc có ưu/nhược điểm rõ ràng, tổng ngân sách sức mạnh ngang nhau. **Cấp 3 là nội tại tự cường hóa kiểu tộc Người** (tự buff/tương tác chỉ số), **không dùng phép AoE spam**.
-- **Điều kiện tiến hóa (bắt buộc đủ CẢ HAI):**
-  - **Cấp 2:** Đạt mốc **Hồi I** VÀ **Cấp RPG ≥ 15**, kèm vật phẩm nâng tộc `upg_<slug>_t2`.
-  - **Cấp 3:** Đạt mốc **Hồi II** VÀ **Cấp RPG ≥ 28**, kèm vật phẩm nâng tộc `upg_<slug>_t3`.
-- **20 Công thức nâng tộc:** Dùng 4 Tinh Chất Huyết Thống ở 4 góc + xúc tác & nguyên liệu đặc trưng từng tộc trong `data/solrpg/recipe/`. Khi sửa nguyên liệu, phải cập nhật cả hướng dẫn tìm kiếm trong Patchouli (`Eclipse/narrative99.py`) và FTB Quests (`Eclipse/quests99.py`).
+- **Tự chế Thánh Vật**. Chọn tộc ở Tu Viện để mở ngay 5 công thức đúng tộc, gồm 3 Thánh Vật và 2 vật phẩm nâng. RelicRecipes kiểm tra tộc trên máy chủ khi ghép trong túi hoặc ở bàn chế tạo. Crafter không được tự động ghép. Không tặng, thu hồi hay cấp lại Thánh Vật khi đổi tộc. Vật phẩm nâng chỉ là nguyên liệu.
+- C1 dùng 3 hạt sắt, 1 que và nguyên liệu vanilla đặc trưng. C2 ghép C1 với upg_<slug>_t2, C3 ghép C2 với upg_<slug>_t3. Nhận món cũ theo ID kể cả khi có tên và dữ liệu tùy chỉnh.
+- **Tiến hóa trong K**. Ngoài giao tranh, C2 cần vượt Sao Hỏa (td ≥ 30), RPG ≥ 15 và có Thánh Vật C2. C3 cần vượt Sao Thiên Vương (td ≥ 60), RPG ≥ 28 và có Thánh Vật C3. Nếu đã ghép C3 từ sớm, C3 cũng chứng minh đã có C2. Vẫn phải bấm nâng từng cấp. Không tiêu hao Thánh Vật khi nâng. Nội tại theo cấp tộc, không cần cầm món.
+- **Nguyên liệu**. 18 công thức vật phẩm nâng tộc dùng toàn nguyên liệu vanilla. C2 có bốn phôi vàng ở góc và kim cương ở giữa. C3 có bốn kim cương ở góc và sao Nether ở giữa. Xem Eclipse/resources/data/solrpg/recipe và Eclipse/quests99.py. Đồng bộ hướng dẫn ở Eclipse/narrative99.py và FTB Quests.
 
 ## 3. Kích thước & Thể lực Epic Fight
 - **Scale nhân vật:** `Sol.modScale` dùng modifier `solrpg:race_scale` với `AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL` + `p.refreshDimensions()` để nhân sạch với `awakened:scaler_scale` của mod *The Awakening*.
@@ -22,14 +22,17 @@
 - **Thể lực Epic Fight:** Nối trực tiếp `EpicFightAttributes.MAX_STAMINA` (`25 + v[9]`) và `EpicFightAttributes.STAMINA_REGEN` trong `Sol.java`.
 
 ## 4. Lệnh quản trị RPG
-- `/solxp <targets> <amount>`: Cộng thẳng RPG EXP của *The Awakening*.
+- `/solxp <targets> <amount>`: Cộng thẳng EXP nhân vật SOL.
 - `/sol race <set|reset> ...`, `/sol tier ...`, `/sol xp ...`, `/sol level ...`, `/sol essence ...`, `/sol upgrade ...`, `/sol stage ...`, `/sol tp <abbey|village|arena>`, `/sol arena rebuild`, `/sol status`.
 
-## XP chiến dịch bản thử
+## XP chiến dịch 1.1.5 RPG Mastery
 
-- Xem [ngân sách XP](plans/KE-HOACH-CAN-BANG-THRONE-OF-SOL.md). Cấp dựa trên Awakened, không nâng theo TD hay đếm thư phụ. Giữ cấp cũ, cộng 3 điểm mỗi cấp mới. HubSkills chặn phần XP vượt cấp 60 trong award sau hệ số máy chủ.
-- Người nhận thêm 5/8/10% cho thưởng Sol, không tăng XP vanilla. XP nội bộ từ các mod khác giữ công thức riêng.
-- Mob dùng cấp vùng Threat.floor, Hạ Giới cấp 1. Overworld dùng vùng khởi đầu trước TD 2, sau đó dùng chương hiện tại, tối đa Trái Đất. Tạm phân hạng theo HP tối đa tại 30, 50, 100. sol_force ít nhất hạng mạnh, sol_raider ít nhất tinh anh.
+- SOL lưu cấp và XP nhân vật riêng với XP vanilla và Mastery. Từ cấp L lên cấp tiếp theo cần 50 × L XP (tổng 61.250 XP từ cấp 1 đến 50), tối đa cấp 50. Mỗi lần tăng cấp nhận 3 điểm chỉ số. Giữ cấp đã đạt và dùng XP lẻ đang có để lên cấp theo ngưỡng mới, không tự tăng cấp theo TD hay số thư phụ.
+- Nhân Tộc C1/C2/C3 nhận thêm 5/8/10% XP thưởng SOL. Nội tại XP vanilla cũ vẫn tăng 15/25/35%. Không nhân cho Mastery.
+- Nhiệm vụ, Hộ Vệ, Chủ Điện, mini boss giữ chìa và lõi dungeon SOL dùng khóa thưởng một lần theo người chơi. Lõi hạng 4/5/6 thưởng 100/180/300 XP. Không phát bù tự động.
+- Mob dùng cấp vùng CampaignXp.FLOOR, Hạ Giới cấp 1. Overworld dùng vùng khởi đầu trước TD 2, sau đó dùng chương hiện tại, tối đa Trái Đất. Tạm phân hạng theo HP tối đa tại 30, 50, 100. sol_force ít nhất hạng mạnh, sol_raider ít nhất tinh anh.
+- Sea Serpent (iceandfire:sea_serpent) và mob nhóm MONSTER tính theo hạng quái, kể cả khi không triển khai Enemy.
+- Động vật trưởng thành thuộc lớp Animal chưa có chủ cho 2 XP RPG khi hạ, trước hệ số Nhân Tộc và spawner. Không áp dụng điểm này cho con non hoặc thú đã thuần có chủ.
 - Chỉ người hạ nhận XP mob. Spawner và trial spawner nhân 0,3. Dùng nguồn FinalizeSpawnEvent và chủ sở hữu để loại mob triệu hồi. Mob cũ thiếu dữ liệu nguồn được tính như tự nhiên.
 
 ## Bản Balance Test
@@ -44,3 +47,7 @@ Chỉ số chín tộc theo kế hoạch trong docs/plans/KE-HOACH-CAN-BANG-THRO
 ## 1.1.5 Coop
 
 Tăng 35% sát thương phép trực tiếp được nhận diện trong Balance.spell khi người chơi đánh quái thù địch. Không áp dụng cho PvP. Các nguồn này không cộng thêm hệ số vật lý.
+
+## 1.1.6
+
+Campaign116 lưu sol_earth_progress riêng cho thế giới. Số phiếu cần đạt là 75% làm tròn gần nhất. Mốc đã mở được giữ vĩnh viễn. Sàn cấp theo chương là 1/5/10/15/21/27/33/40/47/50.

@@ -39,6 +39,7 @@ final class TempTerrainManager extends SavedData {
         n.put("tiles",list);return n;
     }
     static void install(){
+        FrostStep.install();
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((LevelTickEvent.Post e)->{if(e.getLevel() instanceof ServerLevel l)get(l).restore(l,l.getGameTime(),null);});
         bus.addListener((ServerStoppingEvent e)->{for(var l:e.getServer().getAllLevels())get(l).restore(l,Long.MAX_VALUE,null);});
@@ -270,7 +271,7 @@ final class TempTerrainManager extends SavedData {
         }
     }
     static void cast(ServerPlayer p,String key,Vec3 center){
-        int baseR=switch(key){case "dem_trang"->18;case "nhat_thuc"->18;case "thien_la"->16;case "rung_thuc"->15;case "dia_thanh"->14;
+        int baseR=switch(key){case "dem_trang"->16;case "nhat_thuc"->16;case "thien_la"->16;case "rung_thuc"->15;case "dia_thanh"->16;
             case "luoi_to","re_neo"->5;case "tru_bazan"->1;default->0;};
         if(baseR==0)return;
         final int r=baseR>1?Math.min(24,(int)Math.round(baseR*SolPlayerMagic.reach(p))):baseR;

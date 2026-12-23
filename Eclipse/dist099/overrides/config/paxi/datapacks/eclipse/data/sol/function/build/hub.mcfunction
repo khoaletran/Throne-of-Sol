@@ -32624,15 +32624,6 @@ setblock ~43 ~-6 ~44 deepslate_tile_wall
 setblock ~43 ~-5 ~44 deepslate_tile_wall
 setblock ~43 ~-2 ~45 shroomlight
 setblock ~43 ~-1 ~45 deepslate_tile_wall
-execute if score #landscape td matches 1 run function sol:landscape/dais
-function sol:conquest/socket0
-function sol:conquest/socket1
-function sol:conquest/socket2
-function sol:conquest/socket3
-function sol:conquest/socket4
-function sol:conquest/socket5
-function sol:conquest/socket6
-function sol:conquest/socket7
 scoreboard players set #hub td 1
 forceload remove -64 -68 63 56
 forceload add 0 0

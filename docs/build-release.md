@@ -95,3 +95,28 @@ Thư mục Extras của phiên bản 1.1.5 chứa ba JAR NeoForge và resource p
 
 ### Kiểm tra tài nguyên SOL
 - Chạy `python -X utf8 Eclipse/magic/verify_magic.py --assets-only` để đối chiếu tài nguyên trong hai JAR với nguồn, kiểm tra xương cánh, model, âm thanh và icon. Bỏ tùy chọn này để kiểm tra thêm các chế độ thi triển. Khi thử trong game, kiểm tra log sau khi dùng chiêu và tìm `Failed to load texture: solrpg:`, `ZipException` hoặc `Failed to load solmodel`.
+
+### Bản Thánh Vật
+Dùng ZIP 1.1.5 Kael làm nền cho gói 1.1.5-Relics. Giữ manifest và các mod phụ thuộc. Biên dịch Sol, SolItems, Panel, RelicRecipes và RelicCrafting cùng nhau. JAR chứa solhub.mixins.json và data/solrpg/recipe. Khi đóng gói, đồng bộ công thức trùng ID trong Paxi, hướng dẫn trong patchouli_books và bản dịch config/ftbquests/quests/lang/en_us.snbt. Khi cập nhật gói cũ có Paxi, cần đồng bộ các JSON trùng tên để tránh ghi đè công thức vanilla.
+
+### Relics MP Fix
+Biên dịch cả RaceForms, RaceVisualLayer và Panel. Chạy RaceFormsTest với java -ea, sau đó thử RemotePlayer có dữ liệu 0|1, dữ liệu hỏng và trạng thái hợp lệ kế tiếp. Eclipse/package_relics.py kiểm tra liên kết của Panel và RaceVisualLayer với RaceForms trong JAR trước khi đóng gói. Từ 1.1.5-Relics chỉ cần thay mods/solrpg.jar trên các máy khách.
+
+### Relics MP Gear
+Bản này khôi phục sol/mixin/Gear.class giống bản Kael và đăng ký Gear trong solhub.mixins.json. Eclipse/package_relics.py kiểm tra cả hai trước khi đóng gói. Với profile Relics MP Fix, thay mods/solrpg.jar trên máy chủ hoặc máy mở LAN và các máy khách. Chặn hao bền mới, giữ số hao mòn cũ.
+
+## 1.1.6
+
+Chạy python -X utf8 Eclipse/release116.py từ gốc với bản Mob Skills 1.1.5, classpath mobskill/compile.args và ba JAR theo inputs trong Eclipse/__pycache__/v116. Sau kiểm thử chạy lại với đối số package để xuất JAR, ZIP cập nhật, ZIP CurseForge và SHA256.
+
+## 1.1.7
+
+Từ thư mục gốc, chạy python -X utf8 Eclipse/release117.py với gói 1.1.6, ba JAR công trình của 1.1.6 và bộ mod của profile Throne Of Sol. Kiểm tra JAR trong Eclipse/__pycache__/v117, sau đó chạy python -X utf8 Eclipse/release117.py package. Gói Update giữ các tệp công trình và nhiệm vụ của 1.1.6. Người đã có 1.1.6 chỉ cần thay solrpg.jar.
+
+## 1.1.8
+
+Dùng gói 1.1.7 và classpath của 1.1.6. Chạy python -X utf8 Eclipse/release118.py để biên dịch và tạo JAR thử. Sau kiểm thử chạy python -X utf8 Eclipse/release118.py package để đóng gói mod đơn, bản Update và gói CurseForge. Không cần trộn lại sáu finds cũ.
+
+## 1.1.9
+
+Chạy python -X utf8 Eclipse/release119.py dùng bản 1.1.8 và classpath v116. JAR dùng ChestRoll sau bước sinh loot và bỏ bộ chỉnh loot expedition_gear cũ để không quay hai lần. Sau kiểm thử chạy python -X utf8 Eclipse/release119.py package. Từ 1.1.8 có thể cập nhật bằng cách thay solrpg.jar ở cả hai phía.

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *  - S2 Kéo Tâm (Lv6, range 20, Ø14): 30t singularity pull.
  *  - S3 Bước Nhẹ (Lv11, leap trail 9, NO AoE): forward-upward leap + brief light gravity.
  *  - S4 Đảo Trọng (Lv20, Ø22): lift then outward slam.
- *  - S5 Thiên Thạch Giáng (Lv28, R8–18 gameplay / temporary crater).
+ *  - S5 Thiên Thạch Giáng (Lv28, R10–22 gameplay / temporary crater).
  */
 public final class GravityServer {
     private static final AtomicInteger NEXT_ID = new AtomicInteger(10000);
@@ -121,7 +121,7 @@ public final class GravityServer {
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.7f, 0.55f);
                 broadcast(level, c, castId, 1, c.y + 5.0, 3.0f, 3.8f, 22);
                 AABB box = new AABB(c.x - 3.0, c.y - 2.0, c.z - 3.0, c.x + 3.0, c.y + 4.0, c.z + 3.0);
-                for (LivingEntity le : level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(p, e))) {
+                for (LivingEntity le : MagicDamage.targets(level, box, e -> validTarget(p, e))) {
                     if(new MagicDamage().pulse(p,le,1,1)) SolMagicNet.hit(p,le);
                     le.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
                     if(ChargeSystem.tier()==3)le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,12,4));
@@ -162,7 +162,7 @@ public final class GravityServer {
             case 5 -> { // Thiên Thạch Giáng — R8–18, fall from Y+95
                 Vec3 c = ground;
                 double startY=c.y+95;
-                float radius=ChargeSystem.tier()==3?18:ChargeSystem.tier()==2?13:8;
+                float radius=ChargeSystem.tier()==3?18:ChargeSystem.tier()==2?14:10;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.65f, 0.45f);
                 ACTIVE.add(new ActiveGrav(castId, p.getUUID(), level, 5, c, startY, radius, 120));
                 broadcast(level, c, castId, 5, startY, radius, 36.0f, 120);
@@ -204,11 +204,11 @@ public final class GravityServer {
                     AABB box = new AABB(g.center.x - g.radius, g.center.y - 5, g.center.z - g.radius,
                                         g.center.x + g.radius, g.center.y + 5, g.center.z + g.radius);
                     Vec3 pullTarget = g.center.add(0, 0.8, 0);
-                    for (LivingEntity le : g.level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(caster, e))) {
+                    for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
                         Vec3 to = pullTarget.subtract(le.position());
                         double d = to.length();
-                        if (d > g.radius || d < 0.6) continue;
-                        Vec3 pull = to.normalize().scale(0.16);
+                        if (MagicDamage.nearest(le,pullTarget).distanceToSqr(pullTarget)>g.radius*g.radius)continue;
+                        Vec3 pull = d<.6?Vec3.ZERO:to.normalize().scale(0.16);
                         le.setDeltaMovement(le.getDeltaMovement().add(pull));
                         le.hurtMarked = true;
                         if (g.age == 12 || g.age == 24) {
@@ -220,14 +220,14 @@ public final class GravityServer {
                     AABB box = new AABB(g.center.x - g.radius, g.center.y - 4, g.center.z - g.radius,
                                         g.center.x + g.radius, g.center.y + 6, g.center.z + g.radius);
                     if (g.age == 8) {
-                        for (LivingEntity le : g.level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(caster, e))) {
+                        for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
                             le.setDeltaMovement(le.getDeltaMovement().x, 0.82+.13*g.tier, le.getDeltaMovement().z);
                             le.hurtMarked = true;
                         }
                     } else if (g.age == 40 && !g.impacted) {
                         g.impacted = true;
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.85f, 0.55f);
-                        for (LivingEntity le : g.level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(caster, e))) {
+                        for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
                             Vec3 away = le.position().subtract(g.center);
                             double hLen = Math.hypot(away.x, away.z);
                             double nx = hLen > 0.1 ? away.x / hLen : 1.0;
@@ -239,15 +239,15 @@ public final class GravityServer {
                     }
                 }
                 case 5 -> { // Thiên Thạch Giáng impact follows the charge tier
-                    if (g.age == (g.radius==18?68:g.radius==13?74:82) && !g.impacted) {
-                        TempTerrainManager.crater(caster,g.center,g.radius==18?10:7.5,4,240,TempTerrainManager.CraterStyle.METEOR);
+                    if (g.age == (g.radius==22?68:g.radius==16?74:82) && !g.impacted) {
+                        TempTerrainManager.crater(caster,g.center,g.radius==22?13:g.radius==16?10:8,4,240,TempTerrainManager.CraterStyle.METEOR);
                         g.impacted = true;
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4f, 0.42f);
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.2f, 0.45f);
                         AABB box = new AABB(g.center.x - g.radius, g.center.y - 6, g.center.z - g.radius,
                                             g.center.x + g.radius, g.center.y + 10, g.center.z + g.radius);
-                        for (LivingEntity le : g.level.getEntitiesOfClass(LivingEntity.class, box, e -> validTarget(caster, e))) {
-                            double dist = Math.hypot(le.getX() - g.center.x, le.getZ() - g.center.z);
+                        for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
+                            double dist = Math.sqrt(MagicDamage.horizontalSq(le,g.center));
                             if (dist > g.radius) continue;
                             float falloff = (float) (1.0 - 0.35 * (dist / g.radius));
                             

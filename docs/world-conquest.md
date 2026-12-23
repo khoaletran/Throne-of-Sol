@@ -13,7 +13,7 @@
 - Tám phế tích (`r0..r7`) chỉ tìm đất và dựng khi người chơi tới đúng chương (`td = 10i+2` hoặc `10i+3`), tránh làm lag khi mới tạo world.
 
 ## 3. Conquest, Phế Tích & Loot
-- **Giảm mật độ 6 cấp:** `DistrictDensity` (mixin tại `PlanetSurface.java`) gọi `Conquest.keep(...)` lọc 6 nhóm `352 → 3520` block.
+- **Mật độ 6 cấp** do DistrictDensity gọi Conquest.keep khi Sites hoạt động. Sáu mốc lọc hiện là 240, 400, 560, 880, 1.568 và 2.688 khối. Giữ nguyên seed, vị trí ứng viên, biome, lưới 1.248 và cờ sol-landscape-v1. Chỉ tăng tỷ lệ giữ công trình có sẵn trong chunk mới. Không sinh bù ở chunk đã khám phá.
 - **Đảo trên trời & Hầm sâu (`fieldsky` / `fielddeep`):** Phân bố theo lưới `GRID = 1248`, chia 3 hạng (**Pháo đài / Thành trì / Huyền thoại**), khóa theo từng dimension hành tinh, có quái canh gác theo đợt (`sol_sealed`), rương theo hạng và Waystone sau khi dọn sạch.
 - **8 Phế tích giữ chìa (`r0..r7`):** Đã thiết kế lại theo chuẩn **kiến trúc độc bản V2** (mỗi công trình 1 phong cách mặt bằng, dáng đứng siêu thực và **cơ chế mở khóa riêng**, bỏ khuôn mẫu sân vuông + 2 cầu ngang cũ).
 - **6 Cấp rương & Loot:** `conquest.py` sinh `sol:loot_table/conquest/1..6` và 6 Global Loot Modifiers (`sol:bonus_1..6`) gắn thêm phần thưởng vào rương các mod khám phá.
@@ -45,7 +45,7 @@ Mỗi phế tích có **phong cách kiến trúc riêng** và **cơ chế giải
 
 
 ## Bản thử Conquest · Phân bố và phần thưởng
-Nguồn phân loại là `Eclipse/resources/sol/districts.tsv`. 57 nhóm giữ placement gốc, 36 nhóm lọc xác suất, 24 nhóm giới hạn dimension. Các mốc theo hạng là 400, 600, 900, 1150, 1650 và 2400 khối. Lọc chỉ loại bớt ứng viên hợp lệ. Mod có khoảng cách gốc lớn hơn hoặc ràng buộc biome có thể sinh thưa hơn. Đảo và hầm giữ lưới 1248 để bảo toàn tâm cũ, hạng huyền thoại lặp mỗi hai ô. Các mốc cũ chưa dọn có thể đổi hạng.
+Bảng Eclipse/resources/sol/districts.tsv cung cấp giới hạn dimension cho conquest.py. Các mức lọc lúc chạy nằm trong Eclipse/Conquest.java. Khoảng cách gốc của mod và biome có thể làm công trình thưa hơn mốc lọc. Đảo và hầm giữ lưới 1248 để bảo toàn tâm cũ.
 Mỗi cánh có hạng trừ một đợt, lõi có số đợt bằng hạng, mỗi đợt 4–6 quái. Rương Conquest có thêm một lượt chọn vật phẩm theo trọng số. Xem [kế hoạch Anti](qa/ANTI-CONQUEST-QA.md).
 
 
@@ -191,3 +191,31 @@ Climate.java dùng cùng đồng hồ game cho thời tiết hiển thị và á
 Khi giông Sao Mộc, nhân 0,45. Đợt khí hậu khác nhân 0,7. Vườn Rễ chỉ áp dụng quanh đền Trái Đất, giữ chu kỳ thời tiết Overworld. Sao Thủy có các mảng địa hình bạc mới trên sườn tây bắc ở chunk mới. Không sửa khối đã xây.
 
 Các đền Hộ Vệ chưa chốt tọa độ chọn tâm trong vành 1.000–3.000 m tính theo X/Z từ đá dịch chuyển làng Hạ Giới. Hai tâm phải cách nhau từ 1.000 m. Tránh vùng đền Trái Đất 1.100 m, vùng spawn và gốc 840 m. Giữ kiểm tra địa hình, nước, giao công trình và chunk có người ở. Nếu chưa thấy chỗ phù hợp, thử tiếp trong vành. Không di chuyển đền cũ, không thay cờ landscape.
+
+### Lối mở tạm bằng kỹ năng
+
+Vết Rạch, Xung Phong Thiết Giáp và Bá Quốc dùng TempTerrainManager lưu trạng thái khối trước khi mở lối trong 160 tick. Chỉ tác động lên đất, khối cỏ, đá, đá sâu, cát và sỏi. Bỏ qua khối sát chất lỏng, rương, khối có dữ liệu riêng, vùng cấm xây và vùng bị sự kiện BreakEvent từ chối. Không sinh vật phẩm rơi. Ô bị sinh vật chiếm khi đến hạn sẽ đợi trống mới khép trong lúc chơi. Cơ chế lưu và hoàn nguyên khi dỡ chunk hoặc dừng máy chủ vẫn áp dụng.
+
+## 1.1.6
+
+When Dungeons Arise, Dungeons and Taverns và MSS ưu tiên Trái Đất. Mỗi hành tinh còn lại dùng 3 mẫu theo biome. Áp dụng tại chunk mới, giữ cờ sol-landscape-v1 và tiến trình cũ. Xem regions và content trong Eclipse/release116.py.
+
+## 1.1.7 — Trang bị trong rương khám phá
+
+Eclipse/release117.py tạo sáu Global Loot Modifier trong solrpg.jar. Mỗi bảng loot chỉ nằm trong một hạng. Khi tạo loot lần đầu, hạng 1–6 có xác suất tương ứng 8%, 13%, 19%, 25%, 32%, 40% nhận một món thêm. Rương đã sinh đồ không tự làm mới. Không gắn modifier mới vào bảng quái, quà khởi đầu hoặc nhiệm vụ.
+
+Món thường xuất hiện từ hạng 1, món khá từ hạng 2, món hiếm từ hạng 4. Trọng số nhóm dự kiến là 35% vũ khí, 30% giáp và khiên, 20% phụ kiện, 15% bùa và nhẫn. Mỗi thẻ mở rộng theo các vật phẩm thực sự có trong registry. Nếu thiếu mod, hệ thống bỏ qua vật phẩm tương ứng. Giữ nguyên bảng rương gốc và các bonus_1 đến bonus_6 của Conquest.
+
+## 1.1.8
+
+Bản 1.1.8 dùng solrpg:expedition_gear thay cho sáu modifier finds của 1.1.7. Chỉ thêm tối đa một món từ danh mục SOL vào mỗi lượt đủ điều kiện. Bảng gốc của mod vẫn có thể cấp đồ riêng. Bảng rương kiểu minecraft:chest được nhận diện khi chạy, kèm danh mục công trình cũ, rương SOL, làng và cache của solhab. Rương đặt thủ công hoặc chứa sẵn vật phẩm mà không dùng bảng loot không có lượt quay.
+
+Hạng 1–6 lần lượt có 8%, 13%, 19%, 25%, 32%, 40% cơ hội. Nhà dân hạng 1, lò rèn và đền làng hạng 2. Lượt trúng tiếp tục chọn phẩm chất, sau đó chọn nhóm vũ khí / giáp và khiên / phụ kiện / bùa và nhẫn theo trọng số 35 / 30 / 20 / 15, cuối cùng chọn đều trong nhóm. Xem Finds.WEIGHTS theo phần nghìn. Không thay đổi rương đã sinh đồ.
+
+## 1.1.9
+
+ChestRoll xử lý danh sách sau khi các mod sinh loot. Finds giữ phân hạng công trình và trọng số sáu phẩm chất của 1.1.8. Rương Conquest hạng 1–6 nhắm lần lượt 5–7, 7–9, 9–12, 12–15, 15–19 và 19–23 chồng trước khi Minecraft tách chồng. Rương mod đã có nhiều đồ hơn thì giữ lại đồ gốc. Lượt trang bị có thể cộng thêm nếu đã đủ chồng và còn chỗ. Giới hạn danh sách khi thêm trang bị là 27 chồng. Không tự tạo loot cho thùng trang trí hoặc rương đã mở.
+
+Cơ hội nhận ít nhất một món SOL là 15%, 25%, 35%, 50%, 60%, 70%. Khi trúng, số món phân bố đều từ 1 tới giới hạn 1, 1, 2, 2, 3, 4. Loại món đã có khi chọn. Nếu đầy hoặc thiếu mod cung cấp đồ, số món thực có thể thấp hơn. Không bảo đảm hạng 6 luôn có đồ. Danh mục công nghệ được nhận diện theo mã trong Create, Create Optics, PneumaticCraft. Rương thường lọc 100% ống, cáp và máy nhận diện được, 95% linh kiện, 90% thiết bị. Xưởng cơ khí giữ 60%, hầm mỏ 10%, lò rèn giữ 5% thiết bị và linh kiện. Không lọc quặng, thỏi thô, trang bị bảo hộ, vật phẩm có tên riêng hoặc dữ liệu tùy chỉnh. Rương khởi đầu, bảng nhiệm vụ, bảng quái và khối không thuộc phạm vi.
+
+Đồ bù được chọn theo chủ đề như thực phẩm ở nhà dân, khoáng ở lò rèn, sách ở thư viện, thuốc ở đền, phụ kiện trên đảo bay. Tỉ lệ trong từng nhóm được tính riêng vì cơ hội trang bị do hạng rương quyết định. Vật phẩm gốc của mod khác vẫn có thể xuất hiện ngoài các tỉ lệ này.

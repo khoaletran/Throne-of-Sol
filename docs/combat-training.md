@@ -17,11 +17,13 @@
 ## 3. Võ đài & Huấn luyện Kael (`TrainingGround.java`)
 - **Võ đài Dark-Fantasy:** Kích thước `35×35×19` (`buildDarkFantasyArena`), tự động nâng cấp cho save cũ qua `#tr_kael_built = 2`, vùng bảo vệ `±18` quanh tâm võ đài trong `Sol.java`.
 - **3 Bài huấn luyện:**
-  1. **Đỡ** một đòn của phân thân bằng kiếm trong chế độ chiến đấu. Đỡ thường hoặc đỡ chuẩn đều được tính.
-  2. **Né** ba lần bằng [Left Alt]. Tính mỗi lần kỹ năng né hợp lệ, kể cả khi không bị đánh. Kael đứng chờ. Hai bài đầu không gây mất máu.
-  3. **Thực chiến** chỉ yêu cầu hạ phân thân 75 HP. Không khóa kết liễu, không tăng tốc hoặc phản kích khi chém liên tiếp.
+  1. **Đỡ**. Mở epicfight:guard, tự bật chiến đấu và hồi thể lực. Nhìn phân thân, giữ chuột phải với kiếm tương thích để đỡ 3 đòn. Khi ở gần phân thân của chính mình, chuột phải hoặc phím dùng đồ dự phòng kích hoạt phím Guard của Epic Fight. Không gửi gói kael_down hoặc kael_up. Khi Guard đang hoạt động, đòn tập đi qua GuardSkill gốc để Epic Fight chọn tư thế, phản ứng va chạm, âm thanh và chi phí thể lực theo vũ khí. Chỉ ghi điểm kiếm khi nhận BLOCKED hoặc parry từ đúng phân thân. Khiên giữ cơ chế riêng. Đỡ hụt không đẩy lùi.
+  2. **Lướt**. Khi đủ 3 lần đỡ, mở epicfight:step và hồi thể lực. Phân thân đứng yên, không đánh. Nhấn [Alt trái] cùng hướng [WASD] 3 lần. Mỗi lần bắt đầu hoạt ảnh lướt tính một lượt. Giữ nguyên kỹ năng đã học từ trước khi tập lại.
+  3. **Thực chiến** chỉ yêu cầu hạ phân thân 75 HP. Khi bị đánh trực diện giữa các nhát, Kael có 35% cơ hội phòng thủ, luôn phản ứng nếu bị đánh dồn cách nhau dưới 22 tick và đã hồi phòng thủ. Kael lách khi ở gần hoặc bị ép và có chỗ đáp, nếu không thì đỡ kiếm. Sau đó quét trả rồi trở lại chuỗi cũ. Hồi phòng thủ 52 tick. Không đỡ hoặc né trong lúc lấy đà và suốt 45 tick nghỉ sau liên hoàn.
 
-Kael vào thế lấy đà 20 tick trước đòn đánh. Người chơi canh bằng động tác, không có chữ, âm báo hay hạt báo đòn. Phân thân xuất hiện trên sàn gần tầm chân và vẫn rơi xuống nếu trượt khỏi mép. Mỗi người có một phân thân mang tên mình, ghép bằng UUID phiên tập. Chặn đánh và sát thương chéo kể cả đạn và đòn lan. Chỉ chủ được ghi nhận hoàn thành.
+Chỉ khi máy chủ nạp datapack chiến dịch có `sol:function/learn.mcfunction` mới áp dụng hai giới hạn sau. Mod đơn giữ cơ chế gốc. Thức tỉnh cận tử và dùng Ấn Chuyển Mệnh yêu cầu td ≥ 2 của chính người chơi (hoàn thành Giữ Thế Cùng Kael). Sát thương từ sol_trainer không bao giờ kích hoạt thức tỉnh, kể cả khi tập lại.
+
+Kael bước áp sát giữa các đòn và khóa hướng khi lấy đà. Máy chủ phát LONGSWORD_AUTO1 (chém xuống, dự kiến chạm tick 20) ở bài 1. Mỗi nhát xét một lần trong tầm 3 khối, kiểm tra độ cao và tầm nhìn. Bài 3 luân phiên chém xuống, quét ngang, liên hoàn hai nhát cùng hướng rồi nghỉ 45 tick. Người chơi canh bằng động tác, không có chữ, âm báo hay hạt báo đòn. Kael mới đứng giữa ô trên bục. Cả Kael cũ và phân thân đều kiểm tra mặt va chạm trong 5 khối dưới chân, kể cả cầu thang và phiến đá, không sửa block. Bài 2 cố định vị trí sau khi đặt chân xuống sàn. Mỗi người có một phân thân mang tên mình, ghép bằng UUID phiên tập. Chặn đánh và sát thương chéo kể cả đạn và đòn lan. Chỉ chủ được ghi nhận hoàn thành.
 
 ## 4. Tám Hộ Vệ Giữ Chìa (`Conquest.java`)
 - Theo thứ tự chương, bản Conquest dùng Kobolediator, Arch-Evoker, The Prowler, Ignited Berserker, Ignited Revenant, Aptrgangr, Deepling Brute và Ender Golem. Arch-Evoker thuộc The Awakening, bảy thực thể còn lại thuộc Cataclysm. Ba tiêu chí cũ vẫn chấp nhận kẻ gác vanilla đã sinh trong save cũ nếu đúng tag và dimension.
@@ -137,7 +139,7 @@ Gear kiểm tra loại item, tag và khả năng NeoForge ở hurtAndBreak. Ch�
 - Chạy từ gốc dự án, dùng Python với numpy và imageio-ffmpeg. `python Eclipse/magic/score107.py` tạo 107 OGG mono 48 kHz theo slug trong nhóm awakeningPool, MP3 và mốc thời gian trong SOL-107. Giữ nguyên 20 chiêu dự phòng. `synthesize.py` quản lý lớp âm theo bộ và bỏ qua âm chính của chiêu đang mở.
 - Máy chủ xác nhận thi triển qua Motion. SpellMotion dùng ô 1–5, bỏ qua chỉ số hoạt ảnh ngoài danh sách chiêu của thú. Hạt tại nguồn phân theo hướng lướt, cung chém, vòng quanh thân, quạt hoặc trục ngắm. Không lấy vị trí hạt làm vùng trúng.
 - Liên Hoàn Linh Quyền và Đạn Tơ Liên Thanh dùng gói NaturalVfx theo nhịp 4 tick. Đạn Tơ dùng ô 3. Giữ một lớp âm trúng theo người tung trong cùng tick. Khe Gãy phát vòng âm khi kéo, dừng khi hủy, thả, hết phiên hoặc đổi thế giới. Vệt kéo dùng cùng tầm lấy điểm 20 khối với máy chủ.
-- Tâm Bạo dùng hai biên tại 18 và 36 khối theo V3BodyNuclearSwordServer. Dấu đất tồn tại trong 12 tick nén và 6 tick chờ. Âm nổ gắn với gói wave pha 2. Các thông số này thay cho dự kiến R20 trong tài liệu mỹ thuật cũ.
+- Tâm Bạo dùng hai biên tại 22 và 44 khối theo V3BodyNuclearSwordServer. Dấu đất tồn tại trong 12 tick nén và 6 tick chờ. Âm nổ gắn với gói wave pha 2. Các thông số này thay cho dự kiến R20 trong tài liệu mỹ thuật cũ.
 - Bốn PNG của Bò Sữa dùng tại Linh Trận, Linh Quyền, Tâm Bạo và Khe Gãy. Model Blockbench giữ nguyên. Các biến thể Đại Hình tiếp tục dùng ID âm của chiêu gốc.
 - Chạy `python -X utf8 Eclipse/magic/verify_magic.py --sound-log SOL-107/live.log --sound-log SOL-107/retry.log` để kiểm JAR trong pack và dist099, đối chiếu hai log PlaySoundEvent đã thu. Log chỉ chứng minh client yêu cầu phát âm. Khi thay đổi mã cần thu lại log mới để kiểm tra lúc chạy.
 
@@ -157,10 +159,10 @@ Gear kiểm tra loại item, tag và khả năng NeoForge ở hurtAndBreak. Ch�
 
 ### Cắt Không Gian
 
-- Vết Rạch dùng DRAG. Giữ phím thi triển để khóa A, kéo tâm ngắm đến B rồi thả. Máy chủ lấy vật thể sống hoặc mặt khối gần nhất trong 18 khối. Nếu B hướng vào không khí thì dùng khoảng cách từ mắt tới A. Đường dài 0,2–18 khối, dung sai 0,35 khối. Chém ngay một lần trên đoạn, không phóng đạn. Đổi chiêu, mở menu hoặc giữ đủ 120 tick sẽ hủy. Đầu mút khuất hoặc đường quá ngắn không tốn Mana. Đòn hợp lệ rạch đất đá trên đoạn trong 8 giây và dừng ở khối không thể phá.
-- Phân Tuyến và Khe Gãy dùng CHARGE, phóng ngang theo yaw. Chữ X chỉ trúng một lần. Khe Gãy tụ 30 tick, hình rộng 42 khối, vùng trúng rộng 25 khối.
+- Vết Rạch dùng DRAG. Giữ phím thi triển để khóa A, kéo tâm ngắm đến B rồi thả. Máy chủ lấy vật thể sống hoặc mặt khối gần nhất trong 18 khối. Nếu B hướng vào không khí thì dùng khoảng cách từ mắt tới A. Khi vượt giới hạn, B được rút ngắn dọc tia ngắm. Đường dài 0,2–18 khối, dung sai 0,35 khối. Chém ngay một lần trên đoạn, không phóng đạn. Đổi chiêu, mở menu hoặc giữ đủ 120 tick sẽ hủy. Đầu mút khuất hoặc đường quá ngắn không tốn Mana. Đòn hợp lệ rạch đất đá trên đoạn trong 8 giây và dừng ở khối không thể phá.
+- Phân Tuyến và Khe Gãy dùng CHARGE, xuất phát từ mắt theo cả góc ngang và góc dọc khi thả phím. Chữ X chỉ trúng một lần. Khe Gãy tụ 30 tick, hình rộng 42 khối, vùng trúng rộng 25 khối.
 - Thiên La Trảm giữ ID sol_luoi_ran để tương thích biểu tượng, âm thanh và save. Các nút bạc nối thành lưới. Mỗi nút chớp theo fireTick, sau đó lưới siết lại. Giữ giới hạn hai lần trúng mỗi mục tiêu. Lưới phụ và lúc siết không gây thêm sát thương.
-- Đoạn Giới mở bằng bốn vết đỏ, phủ sắc đỏ trong bán kính 28 khối. Mỗi vệt kéo dài 10 tick và lệch pha. Giảm chớp giới hạn 20 thay vì 42 vết. Vùng đứng yên tối đa 180 tick, bấm lại hoặc rời vùng để hủy.
+- Đoạn Giới có bán kính 20 khối. Máy chủ và máy khách dùng chung 18 đường chém lệch pha, mỗi đường kéo dài 10 tick. Khi lưỡi chém vươn hết chiều dài, kiểm tra giao với hộp mục tiêu mở rộng 0,65 khối và tầm nhìn. Mỗi lần trúng gây 1/18 tổng sát thương, tối đa một ngân sách chiêu mỗi mục tiêu. Giảm chớp giảm độ sáng, giữ đủ đường gây sát thương. Vùng đứng yên tối đa 180 tick, bấm lại hoặc rời vùng để hủy.
 
 ### Hiệu ứng Cắt Không Gian khi giữ và thả
 - Bỏ các lưỡi chém phụ quanh bàn tay khi giữ chiêu 2–5. Vết Rạch có tia lóe chạy từ A đến B sau khi thả. Phân Tuyến mở nét bạc sau nét đỏ. Thiên La Trảm báo từng nút bằng ánh đỏ.
@@ -178,7 +180,48 @@ Gear kiểm tra loại item, tag và khả năng NeoForge ở hurtAndBreak. Ch�
 - Nhật Viêm tụ trên đầu, cao 14 đến 18 khối, đường kính tăng từ 8 lên 20 khối. Thả chiêu để phóng từ vị trí tụ tới điểm ngắm trong tầm 24 khối.
 - Dấu Giờ và Đoạt Tuổi dùng một lần bấm, tạo một vùng cố định ngay tại điểm ngắm trong tầm 16 và 24 khối. Dấu Giờ giữ vùng 30 tick. Đoạt Tuổi áp dụng ngay.
 - Dấu Neo lưu vị trí chân trong 240 tick. Bấm lại trong cùng chiều để về điểm an toàn đã đánh dấu. Hồi chiêu bắt đầu khi trở về hoặc hết hạn. Chỉ Quay Về của Thời Gian mới khôi phục máu.
-- Tia Sớm và Xuyên Quang đi theo đường ngắm, dừng ở vật cản. Tách Quang tạo lăng kính trong tầm 16 khối, tách tia tới 2, 3 hoặc 4 mục tiêu nhìn thấy trong bán kính 6 khối tùy mức tụ, thêm một khi có gương. Mỗi mục tiêu trúng một lần. Màn Quang đánh từ trên xuống. Hội Tụ khóa nền dưới điểm ngắm khi thả chiêu, tầm ngắm 48 khối. Khi ngắm ngang hoặc lên trời mà không trúng mục tiêu, dò nền cách 24 khối về phía trước. Cột sáng giáng thẳng từ độ cao 24 khối trong 6 tick. Trong bán kính 4,5 khối, sáu nhịp cách nhau 6 tick gây sát thương lên địch và xóa độc, yếu, chậm cho đồng minh.
+- Tia Sớm và Xuyên Quang đi theo đường ngắm, dừng ở vật cản. Tách Quang tạo lăng kính trong tầm 16 khối, tách tia tới 2, 3 hoặc 4 mục tiêu nhìn thấy trong bán kính 6 khối tùy mức tụ, thêm một khi có gương. Mỗi mục tiêu trúng một lần. Màn Quang giữ tối đa 50 tick, thả một kiếm mỗi 5 tick. Mỗi kiếm khóa nền dưới tâm ngắm trong tầm 48 khối khi phóng, rơi 8 tick và đánh trong bán kính 5 khối. Mỗi mục tiêu nhận 1/10 tổng sát thương mỗi kiếm sau khi áp giới hạn boss. Khi kết thúc, gương xuất hiện tại vùng vừa ngắm trong 4 giây. Hội Tụ khóa nền dưới điểm ngắm khi thả chiêu, tầm ngắm 48 khối. Khi ngắm ngang hoặc lên trời mà không trúng mục tiêu, dò nền cách 24 khối về phía trước. Cột sáng giáng thẳng từ độ cao 24 khối trong 6 tick. Trong bán kính 4,5 khối, sáu nhịp cách nhau 6 tick gây sát thương lên địch và xóa độc, yếu, chậm cho đồng minh.
 - Thập Lục Thần Giáo hiển thị 2 hoặc 3 model tùy chất lượng, giữ 5 nhịp sát thương. Thiên La chỉ gây sát thương khi hộp va chạm cắt thành hoặc mái vòm tơ đang co. Đứng hẳn bên trong không mất máu theo nhịp hoặc khi lồng biến mất.
 - Hồi Lưu, Triều Đảo, Mắt Xoáy, Kéo Tâm và các vùng đặt trên địa hình dùng `NaturalPowersServer.groundPoint`. Khi ngắm vào tường, máy chủ dò thẳng xuống phía ngoài mặt tường. Khi ngắm trượt, máy chủ dò theo hướng ngang tối đa 12 khối trong tầm chiêu rồi dò xuống. Nhật Thực và các vùng lấy người tung chiêu làm tâm dò ngay dưới chân. Dùng độ cao mặt va chạm hoặc mặt chất lỏng, kể cả bậc nửa khối. Nếu không tìm được nền thì hủy đặt vùng. Tâm sát thương và hiệu ứng lấy cùng tọa độ.
 - Các đòn định hướng Hỏa, Lôi, Thủy, Băng, Gió, Ánh Sáng, Thạch và tia Hạt Nhân lấy trục nhìn từ mắt. Lưới Tơ kiểm tra giao điểm trên đường ngắm để tránh kéo lệch sang quái đứng bên cạnh. Chiêu lướt và vùng đặt dưới đất giữ cách xác định hướng riêng.
+
+### Hộ Linh và vùng nổ
+
+- Hộ Linh bay sau vai, đánh theo đòn cận chiến trúng đích tối đa một lần mỗi tick. Sát thương phép phụ không kích hoạt đòn cận chiến mới. Khi giữ trận, Hộ Linh đứng tại neo và tự đánh bật địch ở gần.
+- Chiêu 3 cần Hộ Linh đã triệu hồi. C đặt trận trong 16 khối, tiêu 34 Mana và bắt đầu hồi chiêu. Trận tồn tại 10 giây, giảm 40% sát thương nhận trong bán kính 7 khối. Bấm C lần nữa gọi linh về sau vai. Shift + C dịch chuyển người chơi đến linh trong phạm vi 48 khối. Cả hai thao tác đều kết thúc trận, dùng được trong lúc hồi và không tiêu thêm Mana. Nếu vị trí bị chặn thì giữ neo đến khi hết hạn.
+- Hỏa Cầu bấm C nổ bán kính 6 khối. Nhật Viêm xuất phát trên đầu, bán kính thiêu đốt cơ bản 24 khối. Thiên Thạch Giáng nổ theo ba mức 10, 16 và 22 khối. Cự Ảnh nổ bán kính 28 khối.
+- Hố tạm có bán kính tối đa 11 khối với Nhật Viêm, 13 với thiên thạch và Cự Ảnh, 14 với Tâm Bạo. Mép đổi vật liệu tới 115% bán kính. Giữ giới hạn 4.096 ô tạm mỗi chiều và chờ sinh vật rời ô trống trước khi lấp.
+
+### Băng Toái
+
+- Chiêu 4 của Băng nhắm nền hoặc vị trí dưới mục tiêu trong tầm 20 khối. Vùng bán kính 5 khối gây 30% sát thương cơ bản ngay khi kết tinh và 70% khi vỡ sau 28 tick. Tổng cơ bản 36. Mỗi nhịp kiểm tra lại đối thủ trong vùng và vật cản.
+- Kẻ địch trúng nhịp đầu bị làm chậm trong 30 tick, mức chậm thấp hơn với boss. Hiển thị tối đa 6 khối băng giam cùng lúc, không giới hạn số mục tiêu nhận sát thương.
+
+### Cơ chế chiêu và Mastery
+
+- Dịch Chuyển mở Đột Kích Khe ở ô 2 tại Mastery 5, Dấu Neo ở ô 3 tại Mastery 12. Hoàn hồi chiêu khi kết liễu áp dụng cho ô đột kích.
+- Gió 5 gây sáu nhịp ở tick 20–120, cách nhau 20 tick. Năm nhịp đầu gây 14% mỗi nhịp, nhịp cuối 30%. Quái thường nhận lực hút, xoay, nâng rồi hất ra theo nhịp. Boss miễn lực kéo và hất.
+- Mộc 4 gom quái ở tick 5 và 12. Gai đánh 20% trong bán kính 5, khép 50% ở bán kính 3 tại tick 20 rồi trồi lên 30% ở bán kính 5 tại tick 26. Đòn khép hồi 18% máu thực mất, tối đa 4 HP. Boss chỉ bị làm chậm nhẹ.
+- Thạch 3 tích tối đa 20 sát thương trong thời gian giáp. Bấm lại hoặc hết hạn sẽ phát ba sóng cách nhau 6 tick, bán kính 4–6 khối. Mỗi sóng chạm một lần mỗi mục tiêu, phân bổ 25%, 25%, 50% trên tổng 9–18 sát thương cơ bản. Vòng cuối hất quái thường.
+- Cắt 5 dùng cùng đường, thời điểm vươn hết và độ rộng vết chém với client. Mỗi lần giao hộp va chạm gây 1/18 tổng sát thương, giới hạn riêng cho từng mục tiêu. Tia thẳng xét hộp va chạm dọc đoạn tia, đòn quạt kiểm tra hướng và tầm nhìn.
+- Mastery riêng từng bộ, tối đa 50. Các khoảng cấp [0,5), [5,12), [12,20), [20,30), [30,40), [40,50) cần lần lượt 15, 20, 30, 40, 55, 75 XP mỗi cấp. Tổng 2.155 XP. Điểm tích lũy masteryV2 được tính lại theo ngưỡng mới, giới hạn ở cấp 50. Dữ liệu trước masteryV2 chuyển một lần theo cấp và tỷ lệ XP, làm tròn xuống.
+- Dùng chiêu trúng động vật trưởng thành chưa có chủ +1 Mastery, kết liễu bằng chiêu +2 thay cho điểm trúng. Đánh thường không cho Mastery.
+- Kỹ năng trúng quái thường +1 XP, trúng boss +3 XP, tối đa một lần mỗi 20 tick trên mỗi mục tiêu. Kết liễu bằng kỹ năng nhận một mức duy nhất thay cho điểm trúng. Quái thường +5, mini boss (keyboss0–8, sol_chief, boss có thẻ c:bosses, Wither, Ender Dragon) +40, Hộ Vệ (warden0–7 hoặc sol_keeper) +80, Chủ Điện (keeper0–8) +150. Ưu tiên hạng cao nhất, không dựa riêng vào máu tối đa. Bỏ qua người chơi, thú có chủ và sol_trainer.
+- Nhảy Bước và trở về bằng Dấu Neo hoặc Quay Về +1 khi thực sự di chuyển. Đặt neo không cộng. Phong Bộ +2 mỗi lượt. Băng Bộ +1 mỗi 20 khối di chuyển. Các chiêu hỗ trợ được chọn trong Mastery.castXp cộng 2 khi kích hoạt thành công có tiêu Mana hoặc bắt đầu hồi. Không cộng khi tắt hoặc hủy chiêu.
+
+- Bản 1.1.5 RPG Mastery chỉ luyện bằng kỹ năng. Đòn thường, sát thương phụ từ đòn thường của Hộ Linh và Sư Tử, XP nhân vật và nhiệm vụ không cộng Mastery.
+- Cự Thể cộng 2 khi hoàn tất Cự Hóa hoặc 4 khi hoàn tất Đại Hình. Trong mỗi lần biến hình, đi trên đất đủ 20 khối cộng 1, tối đa 6 điểm di chuyển. Không tính cưỡi, bay hay lăn. Bắt được đạn bằng Chụp Trời cộng 3. Hóa thú thành công cộng 2. Xem gợi ý theo chiêu trong bảng K.
+
+### Chiêu đánh mob nhiều bộ phận (1.1.5 Mob Skills)
+
+- MagicDamage.targets tìm cả thực thể sống lẫn phần phụ NeoForge nằm trong vùng chiêu. Bộ lọc áp dụng cho chủ thể. Mỗi lần quét chỉ trả về mỗi chủ thể một lần. Chiêu dạng đường kiểm tra từng hộp va chạm riêng, giữ điểm chạm đầu tiên. Không gộp các phần thành một hộp lớn qua khoảng trống.
+- Cắt Không Gian kiểm tra từng vết trên thân và phần phụ. Giới hạn sát thương và thời gian chờ Mastery vẫn dùng UUID của chủ thể. Chiêu dạng quạt và vùng tròn tính tới bề mặt mục tiêu. Giữ các pha miễn nhiễm của mod gốc, gồm Kobolediator đang ngủ và Leviathan ở ngoài nước khi cấu hình tương ứng bật.
+- Sea Serpent của Ice and Fire kế thừa Animal. Xếp riêng vào quái cho XP. Kỹ năng gây sát thương chủ động của hệ Luật dùng nguồn phép có người thi triển để ghi công.
+
+## 1.1.6
+
+Băng Bộ S3 bật/tắt, tăng tốc 20%, tạo băng tạm trong 120 tick. Cự Thần S2 đánh trước mặt ở dạng thường và vẫn bắt đạn. Đỡ ưu tiên hoạt ảnh Epic Fight có sẵn, sau đó chọn theo nhóm vũ khí. Hộ vệ phóng lớn ×3 hoặc ×4, tăng tầm cận chiến và có sóng chấn động báo trước.
+
+Chỉ Leviathan có thẻ keeper7 được nhận đòn trên đấu trường khô. Leviathan hoang dã giữ điều kiện môi trường của Cataclysm.
+
+Chiêu chọn mặt đất dùng groundPoint chiếu xuống từ hitbox mục tiêu nhìn thấy trên đường ngắm, tránh rơi ra phía sau quái.

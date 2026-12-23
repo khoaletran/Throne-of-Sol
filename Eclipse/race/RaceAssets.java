@@ -135,7 +135,7 @@ public final class RaceAssets {
                                                              : RenderType.entityCutoutNoCull(e.albedo()));
         anchored(headPart, head, pose, base, packedLight, overlay);
         anchored(bodyPart, body, pose, base, packedLight, overlay);
-        if (e.hasGlow()) {
+        if (e.hasGlow()&&!sol.magic.SolBlockModel.shaders()) {
             // Use the same pose and UVs. Texture alpha keeps non-emissive texels out of this pass.
             VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(e.emissive()));
             anchored(headPart, head, pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);

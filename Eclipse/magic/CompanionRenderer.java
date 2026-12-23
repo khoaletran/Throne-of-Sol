@@ -15,7 +15,6 @@ import net.neoforged.bus.api.IEventBus;
 
 final class CompanionRenderer extends MobRenderer<SolCloneEntity,PlayerModel<SolCloneEntity>> {
     static void register(IEventBus bus){
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Rig::armor);
         bus.addListener((EntityRenderersEvent.RegisterRenderers e)->{
             e.registerEntityRenderer(Companions.CLONE.get(),CompanionRenderer::new);
             e.registerEntityRenderer(Companions.SPIRIT.get(),Spirit::new);
@@ -48,25 +47,18 @@ final class CompanionRenderer extends MobRenderer<SolCloneEntity,PlayerModel<Sol
         public ResourceLocation getTextureLocation(SolSpiritEntity s){return net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS;}
         public void render(SolSpiritEntity e,float yaw,float pt,PoseStack ps,MultiBufferSource buf,int light){
             int mode=e.getEntityData().get(SolCloneEntity.FORM);
-            String clip=switch(mode){
-                case 1->"hold_travel";case 2->"hold_point";case 3->"hold_return";case 4->"guard";
-                case 5->"hold_knockback";case 6->"assist_sweep";case 7->"guard_impact";
-                default->e.tickCount<12?"summon":"hover_follow";
-            };
             boolean ward=mode==2||mode==5;
-            float time=((e.tickCount-e.clipStart+pt)/20f)%(ward?1.55f:1.8f);
-            if(e.owner()!=null){
-                int id=e.owner().getId();
-                var act=SpellMotion.action(id);
-                var charge=ChargeFx.active.get(id);
-                if(charge!=null&&charge.msg().slot()==4){
-                    clip=ward?"merge_windup_at_chot":"merge_windup";
-                    time=ChargeFx.progress(id)*1.1f;
-                }else if(act!=null&&act.key.equals("ho_linh")&&act.slot==4&&act.age<14){
-                    clip=ward?"swap_at_chot":"swap";time=(act.age+pt)/20;
-                }
-            }
+            boolean attack=mode==5||mode==6||mode==8;
+            float time=e.tickCount-e.clipStart+pt;
             ps.pushPose();
+            if(!ward&&e.owner() instanceof net.minecraft.world.entity.LivingEntity owner){
+                yaw=owner.getViewYRot(pt);
+                var point=mode==8?owner.getEyePosition(pt).add(owner.getViewVector(pt).scale(3.2)).add(0,-.5,0)
+                    :SolCloneEntity.followPoint(owner.getPosition(pt),yaw);
+                var offset=point.subtract(e.getPosition(pt));
+                ps.translate(offset.x,offset.y,offset.z);
+                if(!attack&&owner.swinging){attack=true;time=owner.getAttackAnim(pt)*14;}
+            }
             ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-yaw));
             float targetHeight = ward ? 2.95f : 2.65f;
             float bob = (float) Math.sin((e.tickCount + pt) * 0.14) * 0.09f;
@@ -78,14 +70,11 @@ final class CompanionRenderer extends MobRenderer<SolCloneEntity,PlayerModel<Sol
                         points.add(SpellMaterials.ray(j * Math.PI / 2 + i * .073 + e.tickCount * .015).scale(1.25).add(0, 0.08, 0));
                     halo.strip(points, .055, 0x67f2fd, .82, true);
                 }
-            } else {
-                // Offset behind the owner's right shoulder so it never blocks camera or shrinks onto the head
-                ps.translate(1.15, 0.35 + bob, -0.55);
             }
-            if (ward) ps.translate(0.0, 0.25 + bob, 0.0);
-            String action=clip.startsWith("guard")?"guard":clip.equals("assist_sweep")?"attack":"idle";
+            ps.translate(0,ward?.25+bob:bob,0);
+            String action=attack?"attack":ward?"guard":"idle";
             SolBlockModel.renderClip("ho_linh_stand",ps,buf,targetHeight/SolBlockModel.heightOf("ho_linh_stand",2),
-                180,0,0,.96f,LightTexture.FULL_BRIGHT,false,action,action.equals("idle")?e.tickCount+pt:time*20);
+                0,0,0,.96f,LightTexture.FULL_BRIGHT,false,action,action.equals("idle")?e.tickCount+pt:time);
             ps.popPose();
         }
     }

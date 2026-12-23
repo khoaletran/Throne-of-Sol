@@ -18,7 +18,7 @@ public final class SolMagicNet {
         double rpgXpNext,
         float abilityPower,int mastery,
         boolean infiniteMana,
-        int cd0, int cd1, int cd2, int cd3, int cd4
+        int cd0, int cd1, int cd2, int cd3, int cd4, int masteryXp
     ) implements CustomPacketPayload {
         public static final Type<MagicStatePayload> ID = new Type<>(ResourceLocation.parse("solrpg:magic_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, MagicStatePayload> CODEC = StreamCodec.of(
@@ -36,7 +36,7 @@ public final class SolMagicNet {
                 buf.writeVarInt(p.cd1);
                 buf.writeVarInt(p.cd2);
                 buf.writeVarInt(p.cd3);
-                buf.writeVarInt(p.cd4);
+                buf.writeVarInt(p.cd4);buf.writeByte(p.masteryXp);
             },
             buf -> new MagicStatePayload(
                 buf.readUtf(64),
@@ -48,7 +48,7 @@ public final class SolMagicNet {
                 buf.readDouble(),
                 buf.readFloat(),buf.readVarInt(),
                 buf.readBoolean(),
-                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()
+                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),buf.readUnsignedByte()
             )
         );
         public Type<MagicStatePayload> type() { return ID; }
@@ -80,11 +80,11 @@ public final class SolMagicNet {
         );
         public Type<MagicCastPayload> type() { return ID; }
     }
-    public record MagicChargeStartPayload(int slot) implements CustomPacketPayload {
+    public record MagicChargeStartPayload(int slot,boolean shift) implements CustomPacketPayload {
         public static final Type<MagicChargeStartPayload> ID = new Type<>(ResourceLocation.parse("solrpg:charge_start"));
         public static final StreamCodec<RegistryFriendlyByteBuf, MagicChargeStartPayload> CODEC = StreamCodec.of(
-            (buf, p) -> buf.writeByte(p.slot),
-            buf -> new MagicChargeStartPayload(buf.readByte())
+            (buf, p) -> buf.writeByte(p.slot).writeBoolean(p.shift),
+            buf -> new MagicChargeStartPayload(buf.readByte(),buf.readBoolean())
         );
         public Type<MagicChargeStartPayload> type() { return ID; }
     }    public record MagicChargeReleasePayload(int slot) implements CustomPacketPayload {
@@ -374,7 +374,6 @@ public final class SolMagicNet {
         public Type<Motion> type(){return ID;}
     }
     static void hit(ServerPlayer p,net.minecraft.world.entity.LivingEntity target){
-        SolPlayerMagic.credit(p,target);
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(p.serverLevel(),null,
             target.getX(),target.getY(),target.getZ(),40,new Motion(p.getId(),SolPlayerMagic.getPowerId(p),0,target.getId()));
     }
@@ -385,7 +384,7 @@ public final class SolMagicNet {
             if(msg.slot()>0&&BeastPowersServer.POWER_IDS.contains(msg.power())) BeastModel.action(msg);
             SpellMotion.accept(msg);
         });
-        reg.playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
+        reg.versioned("5").playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
         reg.playToClient(MagicFailPayload.ID, MagicFailPayload.CODEC, (msg, ctx) -> SolMagicClientState.onFail(msg.message()));
         reg.playToServer(MagicSlotPayload.ID, MagicSlotPayload.CODEC, (msg, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) SolPlayerMagic.setActiveSlot(sp, msg.slot());
@@ -393,7 +392,7 @@ public final class SolMagicNet {
         reg.playToServer(MagicCastPayload.ID, MagicCastPayload.CODEC, (msg, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ChargeSystem.start(sp,msg.slot());
         });
-        reg.playToServer(MagicChargeStartPayload.ID,MagicChargeStartPayload.CODEC,(m,c)->ChargeSystem.start((ServerPlayer)c.player(),m.slot()));
+        reg.versioned("5").playToServer(MagicChargeStartPayload.ID,MagicChargeStartPayload.CODEC,(m,c)->ChargeSystem.start((ServerPlayer)c.player(),m.slot(),m.shift()));
         reg.playToServer(MagicChargeReleasePayload.ID,MagicChargeReleasePayload.CODEC,(m,c)->ChargeSystem.release((ServerPlayer)c.player(),m.slot()));
         reg.playToClient(MagicChargeStatePayload.ID,MagicChargeStatePayload.CODEC,(m,c)->ChargeFx.update(m));
         reg.playBidirectional(MagicChargeCancelPayload.ID,MagicChargeCancelPayload.CODEC,(m,c)->{

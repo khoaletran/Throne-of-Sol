@@ -162,13 +162,13 @@ public final class SolBlockModel {
 
         PoseStack.Pose pose = ps.last();
         var poses=animate(mesh,ps,action,age);
-        RenderType baseType = (translucent || aByte < 250)
+        RenderType baseType = ((translucent && !shaders()) || aByte < 250)
             ? RenderType.entityTranslucent(mesh.atlas)
             : RenderType.entityCutoutNoCull(mesh.atlas);
         VertexConsumer vc = buf.getBuffer(baseType);
         emitQuads(pose, poses, vc, mesh.quads, argb, packedLight);
 
-        if (mesh.hasEmissive && mesh.emissive != null) {
+        if (!shaders() && mesh.hasEmissive && mesh.emissive != null) {
             int em = Math.clamp(Math.round(alpha * 255f), 0, 255);
             int emArgb = 0xFF000000 | (em << 16) | (em << 8) | em;
             VertexConsumer evc = glowBuffer(buf, mesh);
@@ -261,12 +261,35 @@ public final class SolBlockModel {
             // Complete each pass on one buffer with the same joint transforms.
             emitQuads(ps.last(), poses, buf.getBuffer(RenderType.entityCutoutNoCull(mesh.atlas)),
                       mesh.quads, 0xFFFFFFFF, light);
-            if (mesh.hasEmissive)
+            if (mesh.hasEmissive&&!shaders())
                 emitQuads(ps.last(), poses, glowBuffer(buf, mesh), mesh.quads, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
         } finally {
             ps.popPose();
         }
     }
+
+    // Iris replaces additive eye blending. Opaque black in glow maps then masks the albedo.
+    private static final java.util.function.BooleanSupplier SHADERS=shaderProbe("isShaderPackInUse");
+    private static final java.util.function.BooleanSupplier SHADOW=shaderProbe("isRenderingShadowPass");
+    static boolean shadowPass(){return SHADOW.getAsBoolean();}
+    // Iris queues entity and text batches until its own pass boundary. Never drain them from spell renderers.
+    private static final class SpellBuffer {
+        static final MultiBufferSource.BufferSource INSTANCE=MultiBufferSource.immediate(
+            new com.mojang.blaze3d.vertex.ByteBufferBuilder(1024*1024));
+    }
+    static MultiBufferSource.BufferSource spellBuffers(){
+        return shaders()?SpellBuffer.INSTANCE:net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+    }
+    private static java.util.function.BooleanSupplier shaderProbe(String method){
+        try{
+            var api=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            var iris=api.getMethod("getInstance").invoke(null);
+            var enabled=api.getMethod(method);
+            return ()->{try{return Boolean.TRUE.equals(enabled.invoke(iris));}
+                       catch(ReflectiveOperationException ignored){return false;}};
+        }catch(ReflectiveOperationException|LinkageError unavailable){return ()->false;}
+    }
+    public static boolean shaders(){return SHADERS.getAsBoolean();}
 
     private static void emitQuads(PoseStack.Pose base, PoseStack.Pose[] poses, VertexConsumer vc, Quad[] quads, int argb, int light) {
         for (Quad q : quads) {

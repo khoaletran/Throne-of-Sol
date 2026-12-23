@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.core.component.DataComponents;
@@ -126,7 +126,9 @@ public class Sol {
 
     public Sol(IEventBus bus) {
         SolItems.register(bus);
+        Finds.register(bus);
         WorldRules.install();
+        Campaign116.install();
         if (net.neoforged.fml.ModList.get().isLoaded("waystones") && net.neoforged.fml.ModList.get().isLoaded("balm")) {
             Routes.install();
         }
@@ -199,6 +201,15 @@ public class Sol {
 
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent ev) -> {
             var d = ev.getDispatcher();
+            d.register(net.minecraft.commands.Commands.literal("solreward")
+                .requires(src -> src.hasPermission(2))
+                .then(net.minecraft.commands.Commands.argument("id",com.mojang.brigadier.arguments.StringArgumentType.word())
+                .then(net.minecraft.commands.Commands.argument("amount",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,100000))
+                .executes(ctx -> {
+                    var player=ctx.getSource().getPlayerOrException();
+                    reward(player,"ftb_"+ctx.getArgument("id",String.class),ctx.getArgument("amount",Integer.class));
+                    return 1;
+                }))));
             sol.magic.SolMagicBootstrap.registerCommands(d);
             d.register(
                 net.minecraft.commands.Commands.literal("solxp")
@@ -231,7 +242,6 @@ public class Sol {
                                             int li = lineageIdx(race);
                                             int tier = Math.clamp(score(t, keys[li]).get(), 1, 3);
                                             score(t, keys[li]).set(tier);
-                                            giveRelic(t, race, tier);
                                             int[] st = readState(t);
                                             apply(t, st);
                                             writeState(t, st, true);
@@ -248,7 +258,6 @@ public class Sol {
                                     int count = 0;
                                     for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
                                         score(t, "race").set(0);
-                                        removeOldRelics(t);
                                         last.remove(t);
                                         int[] st = readState(t);
                                         apply(t, st);
@@ -273,7 +282,6 @@ public class Sol {
                                             continue;
                                         }
                                         score(t, keys[lineageIdx(r)]).set(tier);
-                                        giveRelic(t, r, tier);
                                         if (tier >= 2) cmd(t, "advancement grant @s only sol:evolve_t2");
                                         if (tier >= 3) cmd(t, "advancement grant @s only sol:evolve_t3");
                                         int[] st = readState(t);
@@ -612,7 +620,7 @@ public class Sol {
             }
         });
 
-        NeoForge.EVENT_BUS.addListener((PlayerXpEvent.XpChange ev) -> {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerXpEvent.XpChange ev) -> {
             if (ev.getEntity() instanceof ServerPlayer p && ready(p) && ev.getAmount() > 0) {
                 if (score(p, "race").get() == 1) {
                     int t = Math.clamp(score(p, "lineage1").get(), 1, 3);
@@ -622,10 +630,90 @@ public class Sol {
             }
         });
 
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent ev) -> {
+            int source=switch(ev.getSpawnType()){
+                case SPAWNER,TRIAL_SPAWNER -> 1;
+                case SPAWN_EGG,MOB_SUMMONED,COMMAND,DISPENSER -> -1;
+                default -> 0;
+            };
+            if(source!=0)Conquest.persistent(ev.getEntity()).putInt("solXpSource",source);
+        });
+        NeoForge.EVENT_BUS.addListener((AdvancementEvent.AdvancementEarnEvent ev) -> {
+            var id=ev.getAdvancement().id();
+            if(ev.getEntity() instanceof ServerPlayer p && ready(p) && id.getNamespace().equals("sol")){
+                int amount=CampaignXp.story(id.getPath());
+                if(amount>0) reward(p,id.getPath(),amount);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+            (LivingDeathEvent ev) -> {
+                if(!ev.isCanceled() && ev.getSource().getEntity() instanceof ServerPlayer p
+                    && ev.getEntity() instanceof net.minecraft.world.entity.Mob mob && ready(p)&&!p.isCreative()&&!p.isSpectator())
+                    killXp(p,mob);
+            });
+
         if (FMLEnvironment.dist == Dist.CLIENT) {
             Panel.install(bus);
             sol.magic.SolMagicClient.install(bus);
         }
+    }
+
+    static void reward(ServerPlayer p,String key,double amount){
+        if(amount<=0)return;
+        if(key!=null){
+            var data=Conquest.persistent(p);
+            String persisted="PlayerPersisted";
+            var ledger=data.getCompound(persisted);
+            if(ledger.getBoolean("sol_xp_"+key))return;
+            ledger.putBoolean("sol_xp_"+key,true);
+            data.put(persisted,ledger);
+        }
+        int tier=score(p,"race").get()==1 ? Math.clamp(score(p,"lineage1").get(),1,3) : 0;
+        double gained=SolPlayerMagic.awardXp(p,amount*CampaignXp.human(tier));
+
+        if(gained>0&&(key!=null||amount>=40))p.displayClientMessage(Component.literal("§e✦ +"+Math.round(gained)+" RPG EXP"),true);
+    }
+
+    static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
+        var tags=m.getTags();
+        if(tags.contains("sol_trainer")||m instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID()!=null)return;
+        // Boss deaths and their matching advancement share a single reward key.
+        for(int i=0;i<=8;i++){
+            if(tags.contains("keeper"+i)){
+                reward(p,"q"+(i==8?81:(i+1)*10),CampaignXp.BOSS[i]);
+                return;
+            }
+            if(i<8&&tags.contains("warden"+i)){
+                reward(p,"q"+(10*i+4),CampaignXp.GUARD[i]);
+                return;
+            }
+            if(tags.contains("keyboss"+i)){
+                if(i!=8)reward(p,"mini"+i,Math.round(CampaignXp.BOSS[i]*.25));
+                return;
+            }
+        }
+        if(tags.contains("sol_keeper")||tags.contains("sol_trainer"))return;
+        boolean dungeon=tags.contains("sol_chief")||tags.contains("sol_elite")||tags.contains("sol_force")||tags.contains("sol_raider");
+        int source=Conquest.persistent(m).getInt("solXpSource");
+        if(source<0&&!dungeon)return;
+        if(!dungeon&&!sol.magic.MagicDamage.hostile(m)&&!sol.magic.MagicDamage.nativeBoss(m)){
+            if(sol.magic.MagicDamage.trainingAnimal(m))reward(p,null,source==1?.6:2);
+            return;
+        }
+        String dim=m.level().dimension().location().toString();
+        int zone=Conquest.realms.indexOf(dim);
+        if(dim.equals("sol:nhat"))zone=8;
+        else if(zone==7){
+            zone=Campaign116.earth(m)-1;
+        }
+        else if(dim.equals("minecraft:the_end"))zone=7;
+        int grade=m.getMaxHealth()>=100||tags.contains("sol_chief")||sol.magic.MagicDamage.nativeBoss(m)?3:
+            m.getMaxHealth()>=50||tags.contains("sol_raider")||tags.contains("sol_elite")?2:
+            m.getMaxHealth()>=30||tags.contains("sol_force")?1:0;
+        int level=dim.equals("minecraft:overworld")?Campaign116.floor(zone+1):zone<0?1:CampaignXp.FLOOR[zone];
+        if(dim.equals("minecraft:overworld")&&Campaign116.elite(m,zone+1))grade=Math.min(3,grade+1);
+        boolean spawner=source==1;
+        reward(p,null,CampaignXp.mob(zone,grade,SolPlayerMagic.getLevel(p)-level,spawner));
     }
 
     static boolean protectedAt(net.minecraft.world.level.LevelAccessor a, net.minecraft.core.BlockPos pos) {
@@ -875,45 +963,6 @@ public class Sol {
         {"Vảy Rồng Tro", "Long Lân Cổ Hỏa", "Chân Long Châu"}
     };
 
-    static void removeOldRelics(ServerPlayer p) {
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            ItemStack st = p.getInventory().getItem(i);
-            CustomData cd = st.get(DataComponents.CUSTOM_DATA);
-            if (cd != null && cd.copyTag().contains("sol_relic_race")) {
-                p.getInventory().setItem(i, ItemStack.EMPTY);
-            }
-        }
-    }
-
-    static boolean hasRelic(ServerPlayer p, int race) {
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            ItemStack st = p.getInventory().getItem(i);
-            CustomData cd = st.get(DataComponents.CUSTOM_DATA);
-            if (cd != null && cd.copyTag().getInt("sol_relic_race") == race) return true;
-        }
-        return false;
-    }
-
-    static void giveRelic(ServerPlayer p, int race, int tier) {
-        if (race < 1 || race > RACE_COUNT) return;
-        tier = Math.clamp(tier, 1, 3);
-        removeOldRelics(p);
-        Item base = SolItems.relicItem(race, tier);
-        ItemStack stack = new ItemStack(base);
-        String name = RELIC_NAMES[race][tier - 1];
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("§6✦ " + name + " §e[Cấp " + tier + "]"));
-        stack.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("§7Thánh Vật Chủng Tộc • §f" + names[race]),
-            Component.literal("§7Đặc tính tộc tự áp dụng theo cấp tiến hóa.")
-        )));
-        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        CompoundTag tag = new CompoundTag();
-        tag.putInt("sol_relic_race", race);
-        tag.putInt("sol_relic_tier", tier);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        if (!p.getInventory().add(stack)) p.drop(stack, false);
-    }
-
     static int countItem(ServerPlayer p, Item item) {
         if (item == null) return 0;
         int total = 0;
@@ -924,23 +973,8 @@ public class Sol {
         return total;
     }
 
-    static void consumeItem(ServerPlayer p, Item item, int amount) {
-        if (item == null || amount <= 0) return;
-        int left = amount;
-        for (int i = 0; i < p.getInventory().getContainerSize() && left > 0; i++) {
-            ItemStack st = p.getInventory().getItem(i);
-            if (st.is(item)) {
-                int take = Math.min(left, st.getCount());
-                st.shrink(take);
-                left -= take;
-            }
-        }
-    }
-
-    static void performEvolution(ServerPlayer p, int race, int targetTier, boolean updateScore) {
-        if (updateScore) score(p, keys[lineageIdx(race)]).set(targetTier);
+    private static void performEvolution(ServerPlayer p, int race, int targetTier) {
         cmd(p, targetTier == 2 ? "advancement grant @s only sol:evolve_t2" : "advancement grant @s only sol:evolve_t3");
-        giveRelic(p, race, targetTier);
         if (targetTier == 2) {
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
             p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.7, 1.0, 0.7, 0.2);
@@ -1052,8 +1086,7 @@ public class Sol {
                     cmd(p, "advancement grant @s only sol:pledge");
                     v[lineageIdx(v[1])] = 1;
                     v[19] = 0;
-                    giveRelic(p, v[1], 1);
-                    p.displayClientMessage(Component.literal("§6✦ Đã chốt Khế Ước: §e" + names[v[1]] + " §7• Đặc tính tộc tự áp dụng"), false);
+                    p.displayClientMessage(Component.literal("§6✦ Đã chốt Khế Ước: §e" + names[v[1]] + " §7• Đã mở công thức Thánh Vật C1–C3 và vật phẩm nâng tộc"), false);
                 }
             } else if (v[20] == 0) {
                 if (k == 41) {
@@ -1061,26 +1094,17 @@ public class Sol {
                     int curTier = Math.clamp(v[li], 1, 3);
                     if (curTier < 3) {
                         int nextTier = curTier + 1;
-                        boolean stageOk = curTier == 1 ? (v[0] >= 30 && v[4] >= 15) : (v[0] >= 60 && v[4] >= 28);
-                        if (stageOk) {
-                            Item upg = SolItems.upgradeItem(v[1], nextTier);
-                            if (upg != null && countItem(p, upg) >= 1) {
-                                consumeItem(p, upg, 1);
+                        if (RelicRecipes.stage(nextTier,v[0],v[4])) {
+                            if (RelicRecipes.hasProof(p.getInventory(),v[1],nextTier)) {
                                 v[li] = nextTier;
-                                performEvolution(p, v[1], nextTier, false);
+                                performEvolution(p, v[1], nextTier);
                                 dirty = true;
                             } else {
-                                String upgName = upg != null ? upg.getDescription().getString() : "Vật phẩm nâng cấp";
-                                p.displayClientMessage(Component.literal("§cCần chế tạo " + upgName + " (xem công thức trong JEI) để tiến hóa!"), true);
+                                p.displayClientMessage(Component.literal("§cCần mang "+RELIC_NAMES[v[1]][nextTier-1]+" để tiến hóa."),true);
                             }
                         } else {
                             p.displayClientMessage(Component.literal(curTier == 1 ? "§cCần vượt Hồi I (Sao Hỏa) VÀ đạt Cấp 15." : "§cCần vượt Hồi II (Sao Thiên Vương) VÀ đạt Cấp 28."), true);
                         }
-                    }
-                } else if (k == 42) {
-                    if (!hasRelic(p, v[1])) {
-                        giveRelic(p, v[1], Math.clamp(v[lineageIdx(v[1])], 1, 3));
-                        dirty = true;
                     }
                 } else if (k == 20 || k == 21) {
                     int i = k == 20 ? 15 : 17;
@@ -1098,12 +1122,8 @@ public class Sol {
             int li = lineageIdx(v[1]);
             v[li] = Math.clamp(v[li], 1, 3);
             v[4] = Math.max(1, v[4]);
-            int extras = 0;
-            for (int i = 0; i < SIDE_ADVS.length; i++) {
-                var adv = p.server.getAdvancements().get(SIDE_ADVS[i]);
-                if (adv != null && p.getAdvancements().getOrStartProgress(adv).isDone()) extras++;
-            }
-            int target = Math.min(50, 1 + v[0] / 2 + extras + (v[0] >= 81 ? 1 : 0));
+            // Preserve legacy ranks. New levels come only from earned RPG XP.
+            int target=SolPlayerMagic.getLevel(p);
             if(v[37]<2){
                 int refund=v[5]+v[7]+v[8]+v[9]+v[18]+v[35]+v[36];
                 if(v[37]==1)refund+=(SUBDIVISIONS-1)*(v[7]+v[18]+v[35]+v[36]);
@@ -1115,18 +1135,46 @@ public class Sol {
                 for(int idx:slots){v[5]+=v[idx];v[idx]=0;}
                 v[5]+=v[35];v[35]=0;v[37]=3;v[12]++;dirty=true;
             }
-            target=Math.max(target,SolPlayerMagic.getLevel(p));
             while (v[4] < target) {
                 v[5] += 3;
                 if (++v[4] % step == 0) v[6]++;
                 dirty = true;
             }
-            if(SolPlayerMagic.getLevel(p)<v[4])SolPlayerMagic.setLevel(p,v[4]);
+            if(SolPlayerMagic.getLevel(p)<v[4])SolPlayerMagic.restoreRank(p,v[4]);
             v[39]=Math.round(SolPlayerMagic.regenPerSecond(p)*100);
             syncSkills(p,v);
             apply(p, v);
             spawnTierParticles(p, v[1], v[li]);
         }
         writeState(p, v, dirty);
+        if(dirty||p.tickCount%20==0)RelicRecipes.sync(p,v[1]);
+    }
+}
+
+final class CampaignXp {
+    static final int[] FLOOR={3,7,12,17,23,29,35,41,50};
+    static final int[] BOSS={250,562,875,1462,1912,2362,2812,3850,1837};
+    static final int[] GUARD={150,338,525,878,1148,1418,1688,2310};
+    static final int[] MAIN={550,987,1363,2342,2745,3285,3825,5658};
+    static final int[][] MOB={{3,6,15,40},{5,10,25,60},{8,16,40,100},{12,24,60,150},
+        {18,36,90,225},{24,48,120,300},{30,60,150,375},{36,72,180,450},{45,90,225,560},{55,110,275,690}};
+    static double human(int tier){return switch(tier){case 1->1.05;case 2->1.08;case 3->1.10;default->1;};}
+    static double mob(int zone,int grade,int delta,boolean spawner){
+        double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=5?.8:delta<=10?.5:delta<=15?.25:.1;
+        return MOB[zone+1][grade]*factor*(spawner?.3:1);
+    }
+    static int story(String id){
+        if(id.equals("enter_sun"))return 192;
+        if(!id.matches("q[1-9][0-9]?"))return 0;
+        int n=Integer.parseInt(id.substring(1));
+        if(n==81)return BOSS[8];
+        if(n>80)return 0;
+        int i=n/10,k=n%10;
+        if(k==0)return BOSS[i-1];
+        if(k==4)return GUARD[i];
+        if(k==1&&i>0)return 0;
+        // q1..9 then q12..19 etc., excluding the guardian. Last step takes rounding residue.
+        int count=i==0?8:7;
+        return MAIN[i]/count+(k==9?MAIN[i]%count:0);
     }
 }

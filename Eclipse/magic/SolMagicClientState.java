@@ -8,7 +8,7 @@ public final class SolMagicClientState {
     private static int rpgLevel = 1;
     private static double rpgXp = 0.0;
     private static double rpgXpNext = 100.0;
-    public static int mastery;
+    public static int mastery,masteryXp;
     private static float abilityPower = 1.0f;
     private static boolean infiniteMana = false;
     private static final int[] cooldowns = new int[5];
@@ -23,7 +23,7 @@ public final class SolMagicClientState {
         rpgLevel = Math.max(1, s.rpgLevel());
         rpgXp = s.rpgXp();
         rpgXpNext = Math.max(1.0, s.rpgXpNext());
-        abilityPower = s.abilityPower();mastery=s.mastery();
+        abilityPower = s.abilityPower();mastery=s.mastery();masteryXp=s.masteryXp();
         infiniteMana = s.infiniteMana();
         cooldowns[0] = s.cd0();
         cooldowns[1] = s.cd1();
@@ -45,6 +45,7 @@ public final class SolMagicClientState {
     }
 
     public static void reset() {
+        mastery=masteryXp=0;
         powerId = "";
         activeSlot = 0;
         mana = 100f;

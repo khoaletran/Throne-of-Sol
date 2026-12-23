@@ -197,7 +197,7 @@ final class SkillLayers {
                 ray(a,b,k.equals("xuyen_quang")?.48:.14,k.equals("tach_quang")?0xffb8e3:color,8);
                 star(b,.64,color,.92);
             }
-            case "man_quang"->spray(b,2.4,4.5,0xffeb84,-.05);
+            case "man_quang"->{if(d.durationTicks()!=NaturalPowersServer.SWORD_LIFE)spray(b,2.4,4.5,0xffeb84,-.05);}
             case "hoi_tu"->{if(t>=6&&t<42)star(b.add(0,1,0),3.6,0xffed8b,1-((t-6)%6)/6);}
             case "manh_suong","hat_gai","mat_san","luoi_gio","xa_to","thach_quyen"->{
                 if(t<life)wake(a,p,k.equals("luoi_gio")?1.05:.55);

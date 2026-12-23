@@ -21,7 +21,7 @@ def build():
     out.mkdir(exist_ok=True)
     target = out / 'Throne-Of-Sol-1.1.5-Coop-LOCAL.zip'
     key = 'overrides/mods/solrpg.jar'
-    sources = 'landscape/Scenery landscape/Relief landscape/checks/Geometry Courts Trial5 Sol Gear Climate SolarLink Firmament PlanetSky LocalWeather PersonalClient PersonalQuests StoryGive StoryMail Panel RaceForms RaceVisualLayer RaceFormsTest EclipseHud HubMana RewardTitle Threat MobBalance Conquest Ritual WorldRules ArenaPlan Routes NpcScreen landscape/Sites Loadout Balance WeaponBalance TrainingGround CampaignXpTest MobBalanceTest'.split()
+    sources = 'landscape/Scenery landscape/Relief landscape/checks/Geometry Courts Trial5 Sol SolItems RelicRecipes RelicCrafting Gear Climate SolarLink Firmament PlanetSky LocalWeather PersonalClient PersonalQuests StoryGive StoryMail Panel RaceForms RaceVisualLayer RaceFormsTest EclipseHud HubMana RewardTitle Threat MobBalance Conquest Ritual WorldRules ArenaPlan Routes NpcScreen landscape/Sites Loadout Balance WeaponBalance TrainingGround CampaignXpTest MobBalanceTest'.split()
     with TemporaryDirectory(dir=cache) as temp, ZipFile(base / 'Throne-Of-Sol-1.1.4-XP-test-LOCAL.zip') as src:
         work = Path(temp)
         jar = work / 'solrpg.jar'
@@ -45,6 +45,8 @@ def build():
             updates['assets/simplybows/item_skins/'+item] = b'{"renderer":"minecraft:ranged","transforms":{"offhand":{"Tool_L":{"translation":[0.07,0,-0.15],"rotation":[-90,-8,0],"scale":[1,1,1]},"Chest":{"translation":[-0.2,0,0.1],"rotation":[40,100,90],"scale":[1,1,1]}}}}'
         for texture in (root/'resources/sol/sky').glob('cloud*.png'):
             updates['assets/solrpg/textures/sky/'+texture.name]=texture.read_bytes()
+        for recipe in (root/'resources/data/solrpg/recipe').glob('*.json'):
+            updates['data/solrpg/recipe/'+recipe.name]=recipe.read_bytes()
         updates['solhub.mixins.json'] = (root / 'solhub.mixins.json').read_bytes()
         buf = io.BytesIO()
         with ZipFile(jar) as original, ZipFile(buf, 'w', ZIP_DEFLATED) as result:

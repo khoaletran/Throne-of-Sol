@@ -51,3 +51,10 @@ Tăng 35% sát thương phép trực tiếp được nhận diện trong Balance
 ## 1.1.6
 
 Campaign116 lưu sol_earth_progress riêng cho thế giới. Số phiếu cần đạt là 75% làm tròn gần nhất. Mốc đã mở được giữ vĩnh viễn. Sàn cấp theo chương là 1/5/10/15/21/27/33/40/47/50.
+
+## 1.1.10 RC4 · Mastery V2 và XP nhóm (staging)
+
+- Giữ 50 cấp, tổng 2.155 XP và 3 điểm mỗi cấp RPG. Không thưởng gọi kiếm, bật dạng hoặc bấm hụt. Đòn thường cần kiếm liên kết đúng chủ, dạng thú, Cự Hóa, Đại Hình hoặc Hợp Linh.
+- Server ghi nhận sát thương thực. Mỗi mục tiêu một nhịp trong 20 tick, tối đa 5 XP hit trong 20 tick. Hạ mục tiêu thay XP hit cuối. Giữ mốc quái 5, thú hợp lệ 2, boss 40, Hộ Vệ 80 và keeper 150. Loại nguồn spawner, trứng, lệnh và thú có chủ khỏi Mastery, giữ ngoại lệ thực thể chiến dịch.
+- Mỗi boss lưu UUID người đóng góp trong 1.200 tick từ lần đóng góp gần nhất. Khi boss chết, mỗi người còn kết nối nhận đủ XP RPG theo quy tắc chiến dịch. Mastery yêu cầu đúng năng lực đã tham chiến. Hồi đủ 4 HP bị mất trong giao tranh hoặc giảm đủ 4 sát thương từ quái cho 2 XP, nghỉ 40 tick. Giải hiệu ứng thật cho 1 XP. Không chia pool, không xét đứng gần. Boss hồi đầy hoặc bị loại khỏi thế giới sẽ mất danh sách.
+- Di chuyển tối đa 6 XP trong 1.200 tick, không cộng lại tại điểm cách mốc cũ dưới 5 khối. Bay, dạng lớn và Băng Bộ cần 20 khối, dịch chuyển ít nhất 6 khối, Hỏa Bộ và Thiểm Bộ ít nhất 3 khối trong 10 tick.

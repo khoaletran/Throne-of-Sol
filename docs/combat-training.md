@@ -225,3 +225,7 @@ Băng Bộ S3 bật/tắt, tăng tốc 20%, tạo băng tạm trong 120 tick. C�
 Chỉ Leviathan có thẻ keeper7 được nhận đòn trên đấu trường khô. Leviathan hoang dã giữ điều kiện môi trường của Cataclysm.
 
 Chiêu chọn mặt đất dùng groundPoint chiếu xuống từ hitbox mục tiêu nhìn thấy trên đường ngắm, tránh rơi ra phía sau quái.
+
+## 1.1.10 RC4 · Kiếm Hồn và bay
+
+Đại kiếm C1–C3 và kiếm giáng dùng bốn model V5 hai mặt. Giữ nguyên hitbox, tầm đánh và kích thước boss. Ngự Kiếm, Bước Nhẹ, Thiên Võng, Phong Bộ và Màn Quang dùng chung chi phí bay 3 mana/giây, tăng 2 mỗi 100 tick, xóa mệt sau 200 tick trên đất. Roc dùng cơ chế riêng. Xem quy tắc nhận XP trong rpg-stats-races.md.

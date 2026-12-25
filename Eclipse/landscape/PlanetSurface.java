@@ -27,8 +27,11 @@ abstract class DistrictDensity {
         for(var set:state.possibleStructureSets()){
             if(set.value().placement()!=(Object)this)continue;
             var key=set.unwrapKey();
-            if(key.isPresent()&&!sol.Conquest.keep(key.get().location().toString(),state.getLevelSeed(),x,z))
-                callback.setReturnValue(false);
+            if(key.isPresent()){
+                String id=key.get().location().toString();
+                if(!sol.Conquest.keep(id,state.getLevelSeed(),x,z)||!sol.Conquest.separated(state,(net.minecraft.world.level.levelgen.structure.placement.StructurePlacement)(Object)this,id,x,z))
+                    callback.setReturnValue(false);
+            }
             return;
         }
     }

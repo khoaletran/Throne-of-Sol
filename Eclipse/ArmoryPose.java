@@ -25,6 +25,7 @@ abstract class ArmoryPose {
         Map<LivingMotion,AnimationAccessor<? extends StaticAnimation>> map=new HashMap<>();
         if(current!=null)map.putAll(current);
         map.put(LivingMotions.BLOCK,switch(kind){
+            case FIST -> Animations.SWORD_DUAL_GUARD;
             case SPEAR -> Animations.SPEAR_GUARD;
             case LONG -> Animations.LONGSWORD_GUARD;
             case KATANA -> Animations.UCHIGATANA_GUARD;

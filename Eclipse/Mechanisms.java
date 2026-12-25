@@ -41,7 +41,9 @@ final class Mechanisms {
     }
     static Marker place(ServerLevel l,int i){
         var old=find(l,i);if(old!=null)return old;
-        var template=l.getStructureManager().get(ResourceLocation.parse("sol:court-"+i)).orElseThrow();
+        var opt=l.getStructureManager().get(ResourceLocation.parse("sol:court-"+i));
+        if(opt.isEmpty())return null;
+        var template=opt.get();
         for(int dy:new int[]{1,3,5,7,9,11,13})for(int dz:new int[]{0,-3,-6,1,-9})for(int x:new int[]{0,-6,6,-12,12}){
             var b=center(i).offset(x,dy,dz);
             var start=b.west(4);var end=b.offset(4,5,3);

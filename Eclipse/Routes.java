@@ -4,6 +4,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.core.*;
 
 import net.minecraft.network.chat.Component;
@@ -71,6 +72,17 @@ final class Routes {
   var placed=WaystonesAPI.placeWaystone(l,b,new WaystoneStyle(ResourceLocation.parse("waystones:waystone")));
   placed.ifPresent(s->{if(s instanceof MutableWaystone m){m.setName(Component.literal(name));m.setVisibility(WaystoneVisibility.ACTIVATION);}});
   return placed.isPresent();
+ }
+ static boolean pavilion(ServerLevel l,BlockPos b,String name){
+  if(WaystonesAPI.getWaystoneAt(l,b).isPresent())return true;
+  var start=b.offset(-2,-1,-2);
+  for(var q:BlockPos.betweenClosed(start,start.offset(4,5,4))){
+   if(l.getBlockEntity(q)!=null||!l.getFluidState(q).isEmpty()||
+      q.getY()>=b.getY()&&!l.getBlockState(q).canBeReplaced())return false;
+  }
+  var lamp=l.getStructureManager().get(ResourceLocation.parse("sol:den_waystone_5x5"));
+  if(lamp.isEmpty()||!lamp.get().placeInWorld(l,start,start,new StructurePlaceSettings().setIgnoreEntities(true),l.random,2))return false;
+  return stone(l,b,name);
  }
  static final Queue<net.minecraft.world.level.ChunkPos> villages=new ArrayDeque<>();
  static final Set<Long> checked=new HashSet<>();
@@ -147,7 +159,7 @@ final class Routes {
   NeoForge.EVENT_BUS.addListener(Routes::tick);
   NeoForge.EVENT_BUS.addListener(Routes::useSocket);
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e)->{
-   if(!e.getPlayer().isCreative()&&e.getLevel() instanceof ServerLevel l
+   if(!e.getPlayer().isCreative()&&e.getLevel() instanceof ServerLevel l&&!Builds.canBreak(l,e.getPos(),e.getState())
     &&net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getState().getBlock()).getNamespace().equals("waystones")){
     if(l.dimension().location().getNamespace().equals("sol")||WorldRules.mode!=0&&same(l,7)&&world(7,"built").get()==1&&e.getPos().closerThan(town(7),3))e.setCanceled(true);
    }
@@ -199,12 +211,12 @@ final class Routes {
   }
   world(i,"steps").set(1);
  }
- static void prepare(ServerPlayer p,int i,ServerLevel l){
-  var rng=p.getRandom();
+ static void prepare(ServerPlayer p,int i,ServerLevel l,boolean travel){
+  if(travel&&world(i,"spot").get()==1){landing(p,i,l,true);return;}
   if(world(i,"built").get()!=1){
-   double a=rng.nextDouble()*Math.PI*2;
+   double a=new Random(l.getSeed()+i+world(i,"seek").get()*7919L).nextDouble()*Math.PI*2;
    int vx=((x(i)+(int)(1050*Math.cos(a)))&~15)+8,vz=(((int)(1050*Math.sin(a)))&~15)+8;
-   l.getChunk(vx>>4,vz>>4);
+   if(!Sites.load(l,vx,vz,8))return; world(i,"seek").set(world(i,"seek").get()+1);
    int top=-999,low=999;
    for(int dx=-7;dx<=7;dx++)for(int dz=-7;dz<=7;dz++){
     int h=l.getHeight(Heightmap.Types.WORLD_SURFACE,vx+dx,vz+dz);
@@ -225,35 +237,58 @@ final class Routes {
    System.out.println("ASTRA town "+i+" "+b);
   }
   var v=town(i);
-  l.getChunkAt(v);
+  if(!Sites.load(l,v.getX(),v.getZ(),9))return;
   if(world(i,"steps").get()==0)access(l,v,i);
-  if(!stone(l,v,towns[i]+" • "+worlds[i]))return;
+  if(!pavilion(l,v,towns[i]+" • "+worlds[i])&&!stone(l,v,towns[i]+" • "+worlds[i]))return;
   if(world(i,"temple").get()==0){
-   var t=temple(i);
-   for(int k=0;k<5;k++)if(stone(l,t.above(k),"Đền • "+worlds[i])){world(i,"temple").set(k+1);break;}
+   var t=temple(i);if(!Sites.load(l,t.getX(),7,5))return;
+   for(int k=0;k<5;k++)if(pavilion(l,t.above(k),"Đền • "+worlds[i])||stone(l,t.above(k),"Đền • "+worlds[i])){world(i,"temple").set(k+1);break;}
    if(world(i,"temple").get()==0)return;
   }
+  landing(p,i,l,travel);
+ }
+ static void landing(ServerPlayer p,int i,ServerLevel l,boolean travel){
+  var v=town(i);
   var sx=Sol.score(p,"landX"+i);var sz=Sol.score(p,"landZ"+i);
-  boolean saved=p.getTags().contains("trLand"+i);
-  double theta=Math.atan2(v.getZ()-7,v.getX()-x(i))+(rng.nextDouble()-.5)*.50;
-  int r=1502+rng.nextInt(1497);
-  int bx=saved?sx.get():x(i)+(int)Math.round(Math.cos(theta)*r);
-  int bz=saved?sz.get():7+(int)Math.round(Math.sin(theta)*r);
-  for(int d=0;d<25;d++){
-   int xx=bx+(d==0?0:rng.nextInt(13)-6),zz=bz+(d==0?0:rng.nextInt(13)-6);
-   double dist=Math.hypot(xx-x(i),zz-7);
-   if(dist<1500||dist>3000)continue;
-   l.getChunk(xx>>4,zz>>4);
-   BlockPos b=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(xx,0,zz));
-   if(!safe(l,b))continue;
-   if(!p.teleportTo(l,xx+.5,b.getY(),zz+.5,Set.of(),(float)Math.toDegrees(Math.atan2(xx-x(i),7-zz)),0))return;
-   sx.set(xx);sz.set(zz);p.addTag("trLand"+i);Sol.score(p,"voyage").set(0);
-   if(p.getTags().contains("trTown"+i))Sol.score(p,"direct").set(1);Sol.score(p,"trail").set(i+1);Sol.score(p,"attempt").set(0);p.fallDistance=0;
-   Sol.cmd(p,"function sol:travel/land"+i);
-   System.out.println("ASTRA landing "+i+" "+b+" radius="+dist);
+  boolean saved=travel&&p.getTags().contains("trLand"+i);
+  int tries=world(i,"tries").get();
+  if(world(i,"spot").get()==0){
+   var random=new Random(l.getSeed()+tries*7919L+i);
+   double theta=Math.atan2(v.getZ()-7,v.getX()-x(i))+(random.nextDouble()-.5)*.5;
+   int r=1510+random.nextInt(1470);
+   world(i,"bx").set(x(i)+(int)Math.round(Math.cos(theta)*r));
+   world(i,"bz").set(7+(int)Math.round(Math.sin(theta)*r));
+  }
+  int xx=saved?sx.get():world(i,"bx").get(),zz=saved?sz.get():world(i,"bz").get();
+  if(!l.getWorldBorder().isWithinBounds(new BlockPos(xx,0,zz))||Math.hypot(xx-x(i),zz-7)>3000){
+   if(saved)p.removeTag("trLand"+i);
+   else {world(i,"tries").set(tries+1);world(i,"spot").set(0);}
    return;
   }
-  if(saved&&val(p,"attempt")>=4)p.removeTag("trLand"+i);
+  if(!Sites.load(l,xx,zz,16))return;
+  var b=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(xx,0,zz));
+  double dist=Math.hypot(xx-x(i),zz-7);
+  if(!safe(l,b)||dist<1500||dist>3000){
+   if(saved)p.removeTag("trLand"+i);
+   world(i,"spot").set(0);world(i,"tries").set(tries+1);Sites.clearTickets();return;
+  }
+  if(!saved){world(i,"spot").set(1);world(i,"by").set(b.getY());}
+  if(!travel){
+   var c=new net.minecraft.world.level.ChunkPos(b);
+   l.getChunkSource().addRegionTicket(Sites.LANDING,c,3,c);return;
+  }
+  if(!waiting(p,i)||val(p,"combat")>0)return;
+  Sol.cmd(p,"function sol:arrive"+i);
+  if(!p.teleportTo(l,xx+.5,b.getY(),zz+.5,Set.of(),(float)Math.toDegrees(Math.atan2(xx-x(i),7-zz)),0))return;
+  sx.set(xx);sz.set(zz);p.addTag("trLand"+i);Sol.score(p,"voyage").set(0);
+  if(p.getTags().contains("trTown"+i))Sol.score(p,"direct").set(1);Sol.score(p,"trail").set(i+1);Sol.score(p,"attempt").set(0);p.fallDistance=0;
+  Sol.cmd(p,"function sol:travel/land"+i);
+  System.out.println("ASTRA landing "+i+" "+b+" radius="+dist);
+  Sites.clearTickets();
+ }
+ static boolean waiting(ServerPlayer p,int i){
+  return p.isAlive()&&!p.isSpectator()&&val(p,"td")>=10*i+5&&p.level().dimension().location().toString().equals("sol:tuvien")
+   &&p.distanceToSqr(sockets[i].getCenter())<=49&&p.serverLevel().getBlockState(sockets[i]).is(Blocks.LODESTONE);
  }
  // Old saves contain paired interaction and text entities. Only retire intact generated pairs.
  static void retirePlaques(ServerPlayer p,ServerLevel level){
@@ -293,7 +328,7 @@ final class Routes {
   }
   p.teleportTo(l,destination.getX()+0.5,destination.getY(),destination.getZ()+2.5,Set.of(),180f,0f);
   p.fallDistance=0;
-  TrainingGround.ensureArena(p,l,destination);
+  if(Sol.trainingEnabled())TrainingGround.ensureArena(p,l,destination);
   p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới! Hãy đi theo chỉ đường tới Võ Đài Tro Tàn (300–500m) gặp Thầy Kael."));
  }
  static void dropFromAbbeyToOverworld(ServerPlayer p){
@@ -308,7 +343,7 @@ final class Routes {
   p.fallDistance=0;
   p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,160,0,false,false));
   p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,120,4,false,false));
-  TrainingGround.ensureArena(p,l,destination);
+  if(Sol.trainingEnabled())TrainingGround.ensureArena(p,l,destination);
   p.sendSystemMessage(Component.literal("§6Bạn rơi xuyên qua tầng mây Tu Viện và đáp xuống Làng Hạ giới..."));
  }
  static BlockPos objective(ServerPlayer p,int td){
@@ -324,7 +359,7 @@ final class Routes {
    return new BlockPos(3,121,7);
   }
   if(td==1&&same(l,7)){
-   var ka=TrainingGround.arenaPos();
+   var ka=Sol.trainingArena();
    return marked(p,"kael",ka!=null?ka:destination);
   }
   if(td==80&&dim.equals("sol:nhat")){
@@ -364,6 +399,7 @@ final class Routes {
    dropFromAbbeyToOverworld(p);return;
   }
   if(p.tickCount%10!=0)return;
+  if(p.tickCount%40==0)Sites.shrineGate(p);
   point(p);
   if(p.tickCount%40==0)retirePlaques(p,l);
   if(l.dimension().location().toString().equals("sol:tuvien")&&p.tickCount%20==0&&WorldRules.score("#ready").get()==1){
@@ -385,18 +421,9 @@ final class Routes {
   }
   if(same(l,7)){
    if(destination==null)villageExit(p);
-   if(destination!=null)TrainingGround.ensureArena(p,l,destination);
+   if(destination!=null)if(Sol.trainingEnabled())TrainingGround.ensureArena(p,l,destination);
   }
-  int i=val(p,"voyage")-1;
-  if(i>=0&&i<8){
-   var n=Sol.score(p,"attempt");
-   if(val(p,"td")<10*i+5||n.get()>=24){
-    Sol.score(p,"voyage").set(0);n.set(0);
-    p.sendSystemMessage(Component.literal("Chưa tìm được điểm đáp an toàn. Chạm lại bệ hành tinh tại Tu Viện."));return;
-   }
-   n.set(n.get()+1);prepare(p,i,level(p,i));return;
-  }
-  i=val(p,"trail")-1;
+  int i=val(p,"trail")-1;
   if(i<0||i>7||!same(l,i)||world(i,"built").get()!=1||p.isSpectator())return;
   if(p.getTags().contains("trTemple"+i)&&p.blockPosition().closerThan(temple(i),5)){
    Sol.score(p,"trail").set(0);return;

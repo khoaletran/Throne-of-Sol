@@ -125,24 +125,38 @@ public final class MagicDamage {
         };
         return Math.min(amount, e.getMaxHealth() * pct);
     }
-    // Synchronous server damage from basic-attack passives does not train skills.
-    private static int passiveDepth;
-    static void passive(Runnable action){
-        passiveDepth++;
-        try { action.run(); } finally { passiveDepth--; }
-    }
+    static void passive(Runnable action){action.run();}
     static boolean hit(ServerPlayer p, LivingEntity e, float amount) {
         int slot = Math.clamp(SolPlayerMagic.selected(p) + 1, 1, 5);
         return hit(p, e, amount, slot);
     }
+    public static boolean isAlly(ServerPlayer caster, net.minecraft.world.entity.Entity e) {
+        if (caster == null || e == null) return false;
+        if (e == caster || e.getUUID().equals(caster.getUUID())) return true;
+        if (e.isAlliedTo(caster) || caster.isAlliedTo(e)) return true;
+        if (e instanceof ServerPlayer other) {
+            if (!caster.server.isPvpAllowed()) return true;
+            var api = dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
+            if (api.isManagerLoaded()) {
+                var team = api.getManager().getTeamForPlayer(other).orElse(null);
+                if (team != null && team.getMembers().contains(caster.getUUID())) return true;
+            }
+        }
+        if (e instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID() != null) {
+            if (caster.getUUID().equals(own.getOwnerUUID())) return true;
+            var owner = own.getOwner();
+            if (owner != null && isAlly(caster, owner)) return true;
+        }
+        return false;
+    }
     static boolean hit(ServerPlayer p, LivingEntity e, float amount, int slot) {
+        if (isAlly(p, e)) return false;
         float base = baseDamage(p, slot);
         if(amount<=0||!e.isAlive())return false;
         int immunity=e.invulnerableTime;
         e.invulnerableTime = 0;
-        boolean hit=e.hurt(p.damageSources().indirectMagic(p, p), cap(e, amount, slot, base));
-        if(hit){ if(passiveDepth==0)SolPlayerMagic.credit(p,e); }
-        else e.invulnerableTime=immunity;
+        boolean hit=Training.hurt(e,p.damageSources().indirectMagic(p, p), cap(e, amount, slot, base));
+        if(!hit) e.invulnerableTime=immunity;
         return hit;
     }
     static float baseDamage(ServerPlayer p, int slot) {
@@ -159,6 +173,16 @@ public final class MagicDamage {
         float total=base*charge*SolPlayerMagic.abilityPower(p,slot-1);
         float used=spent.getOrDefault(e.getUUID(),0f);
         float dmg=Math.min(total*fraction,cap(e,total,slot,base)-used);
+        if(dmg<=0||!hit(p,e,dmg,slot))return false;
+        spent.put(e.getUUID(),used+dmg);
+        return true;
+    }
+    /** Split the capped total across explicit combo/impact stages, including bosses. */
+    boolean pulseShare(ServerPlayer p,LivingEntity e,int slot,float fraction){
+        float base=baseDamage(p,slot);
+        float total=cap(e,base*charge*SolPlayerMagic.abilityPower(p,slot-1),slot,base);
+        float used=spent.getOrDefault(e.getUUID(),0f);
+        float dmg=Math.min(total*fraction,total-used);
         if(dmg<=0||!hit(p,e,dmg,slot))return false;
         spent.put(e.getUUID(),used+dmg);
         return true;

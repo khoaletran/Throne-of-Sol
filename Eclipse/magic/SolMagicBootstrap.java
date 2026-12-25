@@ -18,6 +18,7 @@ public final class SolMagicBootstrap {
     public static void init(IEventBus modBus) {
         SolMagicRegistry.load();
         ChargeSystem.install();
+        NeoForge.EVENT_BUS.addListener(Training::damage);
         TempTerrainManager.install();
         Companions.register(modBus);
         NearDeathAwakening.install();

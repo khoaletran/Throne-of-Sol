@@ -51,6 +51,32 @@ public final class SolItems {
     public static final DeferredItem<Item> AN_CHUYEN_MENH = reg("an_chuyen_menh", () -> new AnChuyenMenhItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> KIEM_LINH_SWORD = reg("kiem_linh_sword", () -> new SwordItem(Tiers.DIAMOND, new Item.Properties().stacksTo(1).rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.2F))));
 
+    // Kiếm Hồn uses distinct item ids for Epic Fight capability and matching sheath skin.
+    public static final DeferredItem<Item> KIEM_HON_KATANA_2 = magicBlade("kiem_hon_katana_2", false);
+    public static final DeferredItem<Item> KIEM_HON_KATANA_3 = magicBlade("kiem_hon_katana_3", false);
+    public static final DeferredItem<Item> KIEM_HON_GREATSWORD_1 = magicBlade("kiem_hon_greatsword_1", true);
+    public static final DeferredItem<Item> KIEM_HON_GREATSWORD_2 = magicBlade("kiem_hon_greatsword_2", true);
+    public static final DeferredItem<Item> KIEM_HON_GREATSWORD_3 = magicBlade("kiem_hon_greatsword_3", true);
+    public static final DeferredItem<Item> KIEM_HON_SAYA_1 = ITEMS.register("kiem_hon_saya_1", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> KIEM_HON_SAYA_2 = ITEMS.register("kiem_hon_saya_2", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> KIEM_HON_SAYA_3 = ITEMS.register("kiem_hon_saya_3", () -> new Item(new Item.Properties().stacksTo(1)));
+    private static DeferredItem<Item> magicBlade(String id,boolean great){
+        return ITEMS.register(id,()->new SwordItem(Tiers.DIAMOND,new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+                .attributes(SwordItem.createAttributes(Tiers.DIAMOND,great?5:3,great?-3.0f:-2.2f))));
+    }
+    public static boolean kiemHonGreat(ItemStack s){return s.is(KIEM_HON_GREATSWORD_1.get())||s.is(KIEM_HON_GREATSWORD_2.get())||s.is(KIEM_HON_GREATSWORD_3.get());}
+    public static boolean kiemHonKatana(ItemStack s){return s.is(KIEM_LINH_SWORD.get())||s.is(KIEM_HON_KATANA_2.get())||s.is(KIEM_HON_KATANA_3.get());}
+    public static boolean kiemHonBlade(ItemStack s){return kiemHonGreat(s)||kiemHonKatana(s);}
+    public static boolean kiemHonSaya(ItemStack s){return s.is(KIEM_HON_SAYA_1.get())||s.is(KIEM_HON_SAYA_2.get())||s.is(KIEM_HON_SAYA_3.get());}
+    public static int kiemHonTier(ItemStack s){
+        return s.is(KIEM_HON_KATANA_3.get())||s.is(KIEM_HON_GREATSWORD_3.get())||s.is(KIEM_HON_SAYA_3.get())?3:
+               s.is(KIEM_HON_KATANA_2.get())||s.is(KIEM_HON_GREATSWORD_2.get())||s.is(KIEM_HON_SAYA_2.get())?2:1;
+    }
+    public static Item kiemHonItem(boolean great,int tier){
+        return (great?(tier==3?KIEM_HON_GREATSWORD_3:tier==2?KIEM_HON_GREATSWORD_2:KIEM_HON_GREATSWORD_1):
+                      (tier==3?KIEM_HON_KATANA_3:tier==2?KIEM_HON_KATANA_2:KIEM_LINH_SWORD)).get();
+    }
+
     // 2. Race-specific upgrade items (#5-22)
     public static final DeferredItem<Item> UPG_HUMAN_T2 = reg("upg_human_t2", () -> new RaceUpgradeItem(1, 2));
     public static final DeferredItem<Item> UPG_HUMAN_T3 = reg("upg_human_t3", () -> new RaceUpgradeItem(1, 3));

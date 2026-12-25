@@ -120,6 +120,17 @@ final class EpicFightCompat {
             if ("TOGGLE".equals(castMode) || "CHANNEL".equals(castMode) || "DRAG".equals(castMode)) return;
             var patch = EpicFightCapabilities.getEntityPatch(p, PlayerPatch.class);
             if (patch == null || !patch.isEpicFightMode()) return;
+            if("sol_kiem_linh".equals(powerId)){
+                boolean great=SolItems.kiemHonGreat(p.getMainHandItem());
+                var anim=slug.equals("buoc_theo_luoi")?
+                   (great?switch(sol.magic.V3BodyNuclearSwordServer.comboBeat(p)){
+                        case 1->yesman.epicfight.gameasset.Animations.GREATSWORD_DASH;
+                        case 2->yesman.epicfight.gameasset.Animations.GREATSWORD_AUTO1;
+                        default->yesman.epicfight.gameasset.Animations.GREATSWORD_AUTO2;}:yesman.epicfight.gameasset.Animations.UCHIGATANA_DASH):
+                    slug.equals("kiem_do")?(great?yesman.epicfight.gameasset.Animations.GREATSWORD_AUTO2:yesman.epicfight.gameasset.Animations.UCHIGATANA_SHEATHING_AUTO):null;
+                if(anim!=null)patch.playAnimationSynchronized(anim,.08f);
+                return;
+            }
             var anim = switch (slug) {
                 case "phi_kiem", "buoc_theo_luoi", "kiem_do", "tram_truc_tam", "kiem_tran",
                      "phan_tuyen", "luoi_ran", "luoi_gio", "xuyen_quang", "xe_moi", "vuot_nang" ->

@@ -17,6 +17,13 @@ public final class SolMagicClient {
     private static KeyMapping castKey;
     public static SolMagicRegistry.SkillSpec display(SolMagicRegistry.PowerSpec power,int slot){
         var p=Minecraft.getInstance().player;
+        if(power.id().equals("sol_kiem_linh")){
+            boolean great=p!=null&&sol.SolItems.kiemHonGreat(p.getMainHandItem());
+            if(p!=null&&!sol.SolItems.kiemHonBlade(p.getMainHandItem())){
+                for(int i=0;i<p.getInventory().getContainerSize();i++)if(sol.SolItems.kiemHonGreat(p.getInventory().getItem(i))){great=true;break;}
+            }
+            return SolMagicRegistry.swordVariant(power.skills().get(slot),great);
+        }
         return SolMagicRegistry.variant(power.skills().get(slot),power.id().equals("sol_cu_the")&&p!=null&&
             p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE).getModifier(V3BodyNuclearSwordServer.GIANT_REACH)!=null);
     }

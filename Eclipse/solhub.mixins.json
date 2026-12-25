@@ -1,1 +1,42 @@
-{"required": true, "minVersion": "0.8", "package": "sol.mixin", "compatibilityLevel": "JAVA_21", "mixins": ["AbbeyLogin", "PlanetSurface", "DistrictDensity", "Gear", "RelicCrafting", "RelicAutomation", "KeeperReach", "KeeperSea", "FindsContext", "ChestRoll", "ArmoryGuard", "ArmoryPose"], "injectors": {"defaultRequire": 1}, "client": ["SpellPose", "SpellHand", "BladeItem"]}
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "sol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbbeyLogin",
+    "PlanetSurface",
+    "DistrictDensity",
+    "Gear",
+    "RelicCrafting",
+    "RelicAutomation",
+    "KeeperReach",
+    "KeeperSea",
+    "FindsContext",
+    "ChestRoll",
+    "ArmoryGuard",
+    "ArmoryPose",
+    "ArmorySwing",
+    "ArmorySwingDedup",
+    "SolRewardTitle",
+    "PersonalQuests",
+    "PersonalLogin",
+    "PersonalMembers",
+    "PersonalInventory",
+    "StoryGive",
+    "SolarLink"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "SpellPose",
+    "SpellHand",
+    "BladeItem",
+    "BladeKatana",
+    "PersonalClient",
+    "BowHands",
+    "Firmament",
+    "PlanetClouds"
+  ]
+}

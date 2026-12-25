@@ -157,7 +157,7 @@ public final class Campaign116 extends SavedData {
             var s=ev.getServer();
             if(s.getTickCount()%40==0 && s.getScoreboard().getObjective("td")!=null){
                 starter=Routes.destination;
-                arena=TrainingGround.arenaPos();
+                arena=Sol.trainingArena();
                 data(s.overworld()).update(s.overworld());
             }
         });

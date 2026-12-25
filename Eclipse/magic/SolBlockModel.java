@@ -94,6 +94,7 @@ public final class SolBlockModel {
         public float minY;
         public float height;
         Quad[] quads;
+        Quad[] katanaHilt;
         ResourceLocation atlas;
         ResourceLocation emissive;
         boolean hasEmissive;
@@ -175,6 +176,22 @@ public final class SolBlockModel {
             emitQuads(pose, poses, evc, mesh.quads, emArgb, LightTexture.FULL_BRIGHT);
         }
 
+        ps.popPose();
+    }
+
+    /** Original hilt faces only; the sheath owns the pose while sheathed. */
+    public static void renderKatanaHilt(String name, PoseStack ps, MultiBufferSource buf, float scale, int light) {
+        BakedMesh mesh=get(name);
+        if(mesh==null||mesh.quads==null)return;
+        if(mesh.katanaHilt==null)mesh.katanaHilt=java.util.Arrays.stream(mesh.quads).filter(q->{
+            for(float[] v:q.p)if(v[1]>.201f)return false;
+            return true;
+        }).toArray(Quad[]::new);
+        ps.pushPose();ps.scale(scale,scale,scale);
+        var pose=ps.last();
+        emitQuads(pose,null,buf.getBuffer(RenderType.entityCutoutNoCull(mesh.atlas)),mesh.katanaHilt,0xFFFFFFFF,light);
+        if(!shaders()&&mesh.hasEmissive&&mesh.emissive!=null)
+            emitQuads(pose,null,glowBuffer(buf,mesh),mesh.katanaHilt,0xFFFFFFFF,LightTexture.FULL_BRIGHT);
         ps.popPose();
     }
 

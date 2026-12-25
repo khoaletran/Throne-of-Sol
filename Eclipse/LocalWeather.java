@@ -17,7 +17,10 @@ import static java.lang.Math.*;
 final class LocalWeather {
     static final DustParticleOptions sulphur=new DustParticleOptions(new Vector3f(1,.89f,.44f),.65f);
     static final DustParticleOptions sand=new DustParticleOptions(new Vector3f(.86f,.32f,.14f),1.3f);
+    private static boolean installed;
     static void install(){
+        if(installed)return;
+        installed=true;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->tick());
         NeoForge.EVENT_BUS.addListener((ViewportEvent.RenderFog e)->{
             var m=Minecraft.getInstance();var l=m.level;int i=Climate.world(l);

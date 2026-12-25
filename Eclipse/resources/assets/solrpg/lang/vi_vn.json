@@ -5,7 +5,7 @@
   "item.solrpg.primordial_dawn_core": "Lõi Bình Minh Cổ Đại",
   "item.solrpg.vow_rebind_scroll": "Khế Ước Cải Huyết",
   "item.solrpg.an_chuyen_menh": "Ấn Chuyển Mệnh",
-  "item.solrpg.kiem_linh_sword": "Kiếm Linh",
+  "item.solrpg.kiem_linh_sword": "Katana · Cấp 1",
   "item.solrpg.upg_human_t2": "Huy Ấn Phàm Nhân",
   "item.solrpg.upg_human_t3": "Tàn Hỏa Ý Chí",
   "item.solrpg.upg_avian_t2": "Lông Gió Mắt Bão",
@@ -111,5 +111,13 @@
   "item.solrpg.ashen_chronicle": "Bìa Sổ Hồ Sơ Tro Tàn (Patchouli Book)",
   "item.solrpg.echo_ledger": "Sổ Hồi Âm (Mở Lời Chứng & Thư)",
   "item.solrpg.stat_reset_ash": "Chén Tro Tẩy Tủy (Reset Chỉ Số & Passive)",
-  "item.solrpg.abbey_bell_charm": "Chuông Hồi Tu Viện (Dịch Chuyển Về Tu Viện)"
+  "item.solrpg.abbey_bell_charm": "Chuông Hồi Tu Viện (Dịch Chuyển Về Tu Viện)",
+  "item.solrpg.kiem_hon_greatsword_1": "Đại Kiếm · Cấp 1",
+  "item.solrpg.kiem_hon_saya_1": "Bao Katana · Cấp 1",
+  "item.solrpg.kiem_hon_katana_2": "Katana · Cấp 2",
+  "item.solrpg.kiem_hon_greatsword_2": "Đại Kiếm · Cấp 2",
+  "item.solrpg.kiem_hon_saya_2": "Bao Katana · Cấp 2",
+  "item.solrpg.kiem_hon_katana_3": "Katana · Cấp 3",
+  "item.solrpg.kiem_hon_greatsword_3": "Đại Kiếm · Cấp 3",
+  "item.solrpg.kiem_hon_saya_3": "Bao Katana · Cấp 3"
 }

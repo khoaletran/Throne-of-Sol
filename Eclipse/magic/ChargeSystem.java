@@ -27,7 +27,7 @@ final class ChargeSystem {
         final int max;
         int ticks;
         Vec3 target;
-        boolean traveled;
+
         Session(ServerPlayer p,SolMagicRegistry.SkillSpec s){
             giant=V3BodyNuclearSwordServer.giant(p);player=p;level=p.serverLevel();power=SolPlayerMagic.getPowerId(p);skill=s;
             bodyHold=power.equals("sol_cu_the") && (s.slot()==2 || s.slot()==3);
@@ -40,7 +40,8 @@ final class ChargeSystem {
         boolean valid(){
             return giant==V3BodyNuclearSwordServer.giant(player)&&player.isAlive()&&!player.isRemoved()&&!player.isSpectator()&&level==player.level()
                 &&power.equals(SolPlayerMagic.getPowerId(player))&&SolPlayerMagic.selected(player)==skill.slot()
-                &&SolPlayerMagic.mastery(player)>=skill.unlockLevel()&&player.containerMenu==player.inventoryMenu;
+                &&SolPlayerMagic.mastery(player)>=skill.unlockLevel()&&player.containerMenu==player.inventoryMenu
+                &&(!power.equals("sol_kiem_linh")||sol.SolItems.kiemHonGreat(player.getMainHandItem()));
         }
         int tier(){return ticks>=max?3:ticks>=Math.round(max*0.55f)?2:ticks>=Math.round(max*0.22f)?1:0;}
         void sync(){
@@ -95,10 +96,6 @@ final class ChargeSystem {
                 player.startFallFlying();
                 player.setPose(net.minecraft.world.entity.Pose.FALL_FLYING);
                 player.setDeltaMovement(player.getLookAngle().scale(.68));
-                if(!traveled&&player.position().distanceToSqr(target)>.01){
-                    traveled=true;
-                    SolPlayerMagic.travelCredit(player,skill.slug());
-                }
                 player.hurtMarked=true;target=player.position();
                 return;
             }
@@ -193,7 +190,7 @@ final class ChargeSystem {
         Vec3 point=block.getLocation();
         boolean hit=block.getType()!=HitResult.Type.MISS;
         for(var mob:MagicDamage.targets(caster.level(),new AABB(eye,point).inflate(.1),
-                e->e!=caster&&e.isAlive()&&!e.isSpectator()&&e.isPickable()&&!e.isAlliedTo(caster)&&!caster.isAlliedTo(e))){
+                e->e!=caster&&e.isAlive()&&!e.isSpectator()&&e.isPickable()&&!e.isAlliedTo(caster)&&!caster.isAlliedTo(e)&&!(caster instanceof ServerPlayer sp&&MagicDamage.isAlly(sp,e)))){
             var contact=MagicDamage.contact(mob,eye,point,0);
             if(contact!=null){
                 point=contact;
@@ -234,6 +231,12 @@ final class ChargeSystem {
         var ps=SolMagicRegistry.power(SolPlayerMagic.getPowerId(p));
         if(ps==null||slot<0||slot>=ps.skills().size()||slot!=SolPlayerMagic.selected(p)||sessions.containsKey(p.getUUID()))return;
         var s=SolMagicRegistry.variant(ps.skills().get(slot),V3BodyNuclearSwordServer.giant(p));
+        if(ps.id().equals("sol_kiem_linh")){
+            s=SolMagicRegistry.swordVariant(s,sol.SolItems.kiemHonGreat(p.getMainHandItem()));
+            if(slot!=3||!sol.SolItems.kiemHonGreat(p.getMainHandItem())){
+                SolPlayerMagic.activateSlot(p,slot,null,shift);return;
+            }
+        }
         Session a=new Session(p,s);
         if(!a.valid()){
             if(s.unlockLevel()>SolPlayerMagic.mastery(p))SolPlayerMagic.fail(p,"Cần Thông Thạo "+s.unlockLevel());
@@ -285,7 +288,7 @@ final class ChargeSystem {
         for(Session a:List.copyOf(sessions.values())){
             var p=a.player;
             if(!a.valid()||!a.channel&&!SolPlayerMagic.isInfiniteMana(p)&&SolPlayerMagic.getMana(p)<a.skill.manaCost()){cancel(p);continue;}
-            if(a.channel&&!SolPlayerMagic.drainSustained(p,a.skill.manaCost()/a.max)){end(p,true);continue;}
+            if(a.channel&&!(a.travel||a.skill.slug().equals("man_quang")?SolPlayerMagic.drainFlight(p):SolPlayerMagic.drainSustained(p,a.skill.manaCost()/a.max))){end(p,true);continue;}
             a.ticks++;
             if(!a.channel&&!a.drag&&a.max>=40){
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,6,2,false,false));

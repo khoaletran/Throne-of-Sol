@@ -73,7 +73,7 @@ final class Courts {
         return p.getTags().contains("court6_"+i)&&(i==8?s==80:s==i*10+8||s==i*10+9);
     }
     static boolean survivor(ServerPlayer p,int i){
-        return p.serverLevel().players().stream().anyMatch(q->q!=p&&Threat.active(q)&&enrolled(q,i)&&inCourt(q,i)&&!q.getTags().contains("return6"));
+        return p.serverLevel().players().stream().anyMatch(q->q!=p&&Threat.active(q)&&inCourt(q,i)&&!q.getTags().contains("return6"));
     }
     static void wipe(ServerPlayer p,int i){
         Mechanisms.reset(p.serverLevel(),i);
@@ -91,7 +91,10 @@ final class Courts {
             owed(q.serverLevel(),q.getStringUUID()).set(0);
         }
     }
+    private static boolean installed;
     static void install(){
+        if(installed)return;
+        installed=true;
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((PlayerEvent.Clone e)->{
             if(!e.isWasDeath()||!(e.getOriginal() instanceof ServerPlayer old)||!(e.getEntity() instanceof ServerPlayer p))return;

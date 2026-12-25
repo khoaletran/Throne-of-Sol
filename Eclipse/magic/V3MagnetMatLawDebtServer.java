@@ -84,6 +84,7 @@ public final class V3MagnetMatLawDebtServer {
     private static final class MatState {
         String activeCoat = ""; // "", "WOOD", "IRON", "GLASS"
         int coatTicks = 0;
+        UUID protector;
         boolean oneHitShield = false;
         int dualTicks = 0;
         int dualSwapTimer = 0;
@@ -156,6 +157,8 @@ public final class V3MagnetMatLawDebtServer {
                 if (ms != null && !ms.activeCoat.isEmpty() && ev.getAmount() > 0f) {
                     if (ms.oneHitShield) {
                         ms.oneHitShield = false;
+                        var giver=ms.protector==null?null:p.server.getPlayerList().getPlayer(ms.protector);
+                        if(giver!=null&&"sol_di_chat".equals(SolPlayerMagic.getPowerId(giver)))Training.defend(giver,ev.getSource().getEntity(),ev.getAmount()*.45f);
                         ev.setAmount(ev.getAmount() * 0.55f);
                         clearCoat(p, ms);
                         p.level().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.7f, 1.2f);
@@ -193,6 +196,7 @@ public final class V3MagnetMatLawDebtServer {
                         float deferred = Math.min(ev.getNewDamage() * 0.40f, Math.max(0f, DEBT_CAP - SolPlayerMagic.getDebtTotal(caster)));
                         if (deferred > 0.05f) {
                             ev.setNewDamage(ev.getNewDamage() - deferred);
+                            Training.defend(caster,ev.getSource().getEntity(),deferred);
                             addDebt(caster, deferred, p.getUUID().toString());
                             ds.allyGuardTicks = 0;
                             ds.allyGuardUuid = null;
@@ -211,6 +215,7 @@ public final class V3MagnetMatLawDebtServer {
                 if (defer > 0.05f) {
                     ev.setNewDamage(incoming - defer);
                     String srcUuid = ev.getSource().getEntity() != null ? ev.getSource().getEntity().getUUID().toString() : "";
+                    Training.defend(p,ev.getSource().getEntity(),defer);
                     addDebt(p, defer, srcUuid);
                     if (own.stanceTicks > 0) own.stanceTicks = 0;
                     else own.secondWindowTicks = 0;
@@ -249,7 +254,7 @@ public final class V3MagnetMatLawDebtServer {
                         penalizedCasters.add(casterId);
                         z.triggeredOnce = true;
                         z.perTargetIcd.put(aid, 30);
-                        attacker.hurt(caster.damageSources().magic(), 5.5f * SolPlayerMagic.abilityPower(caster));
+                        Training.hurt(attacker,caster.damageSources().indirectMagic(caster,caster), 5.5f * SolPlayerMagic.abilityPower(caster));
                         emitVfx(caster, "sol_luat_an", 1, 2, z.center, attacker.position().add(0, 1.0, 0), new Vec3(0, 1, 0), z.radius, z.radius, 10, "proc_atk");
                         caster.level().playSound(null, attacker.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.7f);
                     }
@@ -263,7 +268,7 @@ public final class V3MagnetMatLawDebtServer {
                         ServerPlayer caster = ls.arenaLevel.getServer().getPlayerList().getPlayer(casterId);
                         if (caster != null) {
                             ls.arenaIcd.put(aid, 35);
-                            attacker.hurt(caster.damageSources().magic(), 7.0f * SolPlayerMagic.abilityPower(caster));
+                            Training.hurt(attacker,caster.damageSources().indirectMagic(caster,caster), 7.0f * SolPlayerMagic.abilityPower(caster));
                             emitVfx(caster, "sol_luat_an", 4, 2, attacker.position(), attacker.position(), new Vec3(0, 1, 0), 3.0f, 3.5f, 12, "gate_b");
                         }
                     }
@@ -512,6 +517,7 @@ public final class V3MagnetMatLawDebtServer {
                 MatState tms = mat(target.getUUID());
                 String s = SolPlayerMagic.getDiChatSample(p);
                 applyCoat(target, tms, s, 160, true);
+                tms.protector=p.getUUID();
                 p.level().playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.7f, 1.25f);
                 emitVfx(p, "sol_di_chat", 3, 1, p.position().add(0, 1.1, 0), target.position().add(0, 1.1, 0), p.getLookAngle(), 1.5f, 1.8f, 18, s);
                 syncHud(p);
@@ -703,8 +709,8 @@ public final class V3MagnetMatLawDebtServer {
                 boolean refunded = false;
                 for (LivingEntity e : MagicDamage.targets(p.serverLevel(), p.getBoundingBox().inflate(4.0))) {
                     if (e.equals(p) || !e.isAlive()) continue;
-                    if(!e.hurt(p.damageSources().playerAttack(p), 7.5f * ap))continue;
-                    SolPlayerMagic.credit(p,e);
+                    if(!Training.hurt(e,p.damageSources().playerAttack(p), 7.5f * ap))continue;
+
                     SolMagicNet.hit(p, e);
                     if (!refunded && total > 0.01f && !debtSrc.isEmpty() && debtSrc.equals(e.getUUID().toString())) {
                         float refund = Math.min(total * 0.25f, 6.0f);
@@ -798,6 +804,7 @@ public final class V3MagnetMatLawDebtServer {
                 if (!(proj instanceof AbstractArrow || proj instanceof Snowball || proj instanceof SmallFireball || proj instanceof ThrownEgg)) continue;
                 Vec3 to = proj.position().subtract(p.position());
                 if (to.normalize().dot(fwd) > 0.2) {
+                    if(proj.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                     proj.discard();
                     ms.ringBlocksLeft--;
                     p.level().playSound(null, p.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.7f, 1.8f);

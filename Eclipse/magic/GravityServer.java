@@ -90,6 +90,7 @@ public final class GravityServer {
     }
 
     private static boolean validTarget(ServerPlayer caster, Entity e) {
+        if (MagicDamage.isAlly(caster, e)) return false;
         if (!(e instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) return false;
         if (le.getUUID().equals(caster.getUUID())) return false;
         if (le instanceof TamableAnimal ta && caster.getUUID().equals(ta.getOwnerUUID())) return false;
@@ -178,7 +179,7 @@ public final class GravityServer {
             var p=server.getPlayerList().getPlayer(id);var base=platforms.get(id);
             if(p==null){platforms.remove(id);continue;}
             if(!p.isAlive()||p.level()!=base.level||!SolPlayerMagic.getPowerId(p).equals("sol_trong_luc")||
-                !SolPlayerMagic.drainSustained(p,.15f)){land(p);continue;}
+                !SolPlayerMagic.drainFlight(p)){land(p);continue;}
             if(!p.getAbilities().mayfly||(!p.getAbilities().flying&&!p.onGround())){
                 p.getAbilities().mayfly=true;
                 if(!p.onGround())p.getAbilities().flying=true;

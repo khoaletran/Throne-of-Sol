@@ -82,7 +82,10 @@ public final class BeastPowersServer {
     private static final Map<UUID,Quarry> hunt=new HashMap<>();
     public static void install() {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre e)->{
-            if(e.getEntity() instanceof ServerPlayer victim&&isTransformed(victim,"sol_nemea"))e.setNewDamage(e.getNewDamage()*.6f);
+            if(e.getEntity() instanceof ServerPlayer victim&&isTransformed(victim,"sol_nemea")){
+                Training.defend(victim,e.getSource().getEntity(),e.getNewDamage()*.4f);
+                e.setNewDamage(e.getNewDamage()*.6f);
+            }
             if(!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                 ||!(e.getSource().getDirectEntity() instanceof ServerPlayer p)||!hasActiveForm(p)||e.getEntity()==p)return;
             var f=forms.get(p.getUUID());
@@ -137,6 +140,7 @@ public final class BeastPowersServer {
     }
 
     private static boolean validTarget(ServerPlayer caster, Entity e) {
+        if (MagicDamage.isAlly(caster, e)) return false;
         if (!(e instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) return false;
         if (le.getUUID().equals(caster.getUUID())) return false;
         if (le instanceof TamableAnimal ta && caster.getUUID().equals(ta.getOwnerUUID())) return false;
@@ -165,7 +169,13 @@ public final class BeastPowersServer {
                 var marked=hunt.get(p.getUUID());
                 if(halfAngleDeg==45&&marked!=null&&marked.expiry>lvl.getGameTime()&&marked.target.equals(le.getUUID()))scale*=1.35f;
             }
-            if (MagicDamage.hit(p,le,dmg*scale)) SolMagicNet.hit(p,le);
+            if (MagicDamage.hit(p,le,dmg*scale)){
+                SolMagicNet.hit(p,le);
+                var quarry=hunt.get(p.getUUID());
+                if(halfAngleDeg==45&&quarry!=null&&quarry.expiry>lvl.getGameTime()&&quarry.target.equals(le.getUUID())&&Training.eligible(le)){
+                    hunt.remove(p.getUUID());Training.give(p,2);
+                }
+            }
             if (eff != null) le.addEffect(new MobEffectInstance(eff));
         }
     }

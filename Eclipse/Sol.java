@@ -181,12 +181,7 @@ public class Sol {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent ev) -> {
             if (protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent ev) -> {
-            if (!ev.getPlayer().isCreative() && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent ev) -> {
-            if (!(ev.getEntity() instanceof net.minecraft.world.entity.player.Player pl && pl.isCreative()) && protectedAt(ev.getLevel(), ev.getPos())) ev.setCanceled(true);
-        });
+        Builds.install();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate ev) ->
             ev.getAffectedBlocks().removeIf(pos -> protectedAt(ev.getLevel(), pos))
         );
@@ -397,7 +392,7 @@ public class Sol {
                         .then(net.minecraft.commands.Commands.literal("arena")
                             .then(net.minecraft.commands.Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
                                 .executes(ctx -> {
-                                    var arena = TrainingGround.arenaPos();
+                                    var arena = Sol.trainingArena();
                                     if (arena == null) {
                                         ctx.getSource().sendFailure(Component.literal("Chưa có Võ Đài Kael — hãy xuống Làng Hạ giới trước."));
                                         return 0;
@@ -414,7 +409,7 @@ public class Sol {
                     .then(net.minecraft.commands.Commands.literal("arena")
                         .then(net.minecraft.commands.Commands.literal("rebuild")
                             .executes(ctx -> {
-                                var arena = TrainingGround.arenaPos();
+                                var arena = Sol.trainingArena();
                                 if (arena == null) {
                                     ctx.getSource().sendFailure(Component.literal("Chưa có Võ Đài Kael trong thế giới này."));
                                     return 0;
@@ -440,7 +435,7 @@ public class Sol {
                                 int lvl = SolPlayerMagic.getLevel(t);
                                 int td = score(t, "td").get();
                                 int ess = score(t, "essence").get() + countItem(t, SolItems.BLOODLINE_ESSENCE.get());
-                                var arena = TrainingGround.arenaPos();
+                                var arena = Sol.trainingArena();
                                 String diff = WorldRules.names[WorldRules.mode];
                                 String msg = String.format("§6[%s] §eTộc: %s (C%d) §7| §aCấp RPG: %d §7| §bTD: %d §7| §dTinh chất: %d §7| §cĐộ khó: %s §7| Võ đài: %s",
                                     t.getScoreboardName(), names[Math.clamp(r, 0, RACE_COUNT)], tier, lvl, td, ess, diff, arena != null ? arena.toShortString() : "Chưa dựng");
@@ -647,6 +642,7 @@ public class Sol {
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
             (LivingDeathEvent ev) -> {
+                if(!ev.isCanceled() && ev.getEntity() instanceof net.minecraft.world.entity.Mob boss && sol.magic.Training.finish(boss))return;
                 if(!ev.isCanceled() && ev.getSource().getEntity() instanceof ServerPlayer p
                     && ev.getEntity() instanceof net.minecraft.world.entity.Mob mob && ready(p)&&!p.isCreative()&&!p.isSpectator())
                     killXp(p,mob);
@@ -674,7 +670,8 @@ public class Sol {
         if(gained>0&&(key!=null||amount>=40))p.displayClientMessage(Component.literal("§e✦ +"+Math.round(gained)+" RPG EXP"),true);
     }
 
-    static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
+    public static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
+        if(!ready(p))return;
         var tags=m.getTags();
         if(tags.contains("sol_trainer")||m instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID()!=null)return;
         // Boss deaths and their matching advancement share a single reward key.
@@ -716,13 +713,17 @@ public class Sol {
         reward(p,null,CampaignXp.mob(zone,grade,SolPlayerMagic.getLevel(p)-level,spawner));
     }
 
+    static boolean trainingEnabled(){return net.neoforged.fml.ModList.get().isLoaded("epicfight");}
+    static net.minecraft.core.BlockPos trainingArena(){
+        return trainingEnabled()?TrainingGround.arenaPos():null;
+    }
     static boolean protectedAt(net.minecraft.world.level.LevelAccessor a, net.minecraft.core.BlockPos pos) {
         if (!(a instanceof net.minecraft.world.level.Level l)) return false;
         int x = pos.getX(), z = pos.getZ();
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
         if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
-        var ka = TrainingGround.arenaPos();
+        var ka = Sol.trainingArena();
         if (ka != null && Math.abs(x - ka.getX()) <= 18 && Math.abs(z - ka.getZ()) <= 18) return true;
         for (int i=0;i<RUINS.length;i++)
             if(Math.abs(x-RUINS[i][0])<=Sites.protection(i) && Math.abs(z-RUINS[i][1])<=Sites.protection(i))return true;
@@ -788,7 +789,7 @@ public class Sol {
         int tab=npcTabOf(actor),td=score(p,"td").get();
         String dim=p.level().dimension().location().toString();
         if(score(p,"race").get()==0)return;
-        if(id==2&&tab==2&&td>=1&&dim.equals("minecraft:overworld")){TrainingGround.start(p,actor);return;}
+        if(id==2&&tab==2&&td>=1&&dim.equals("minecraft:overworld")){if(trainingEnabled())TrainingGround.start(p,actor);return;}
         if(!dim.equals("sol:tuvien"))return;
         if(id==1&&tab==0&&td==0){cmd(p,"function sol:vow");Routes.villageExit(p);}
         else if(id==6&&tab==0&&td==1){Routes.warpToOverworldKael(p);return;}

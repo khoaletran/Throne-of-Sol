@@ -110,6 +110,7 @@ public class SolCloneEntity extends PathfinderMob {
             else{
                 var proj=level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,p.getBoundingBox().inflate(3.5),pr->pr.getOwner()!=p).stream().findFirst().orElse(null);
                 if(proj!=null){
+                    if(proj.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                     proj.discard();blockProjCd=80;impact=8;
                     SolPlayerMagic.restoreMana(p,12.0f);
                     SolPlayerMagic.reduceCooldown(p,3,40);
@@ -127,8 +128,8 @@ public class SolCloneEntity extends PathfinderMob {
                     .stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
                 if(enemy!=null){
                     getLookControl().setLookAt(enemy,40,40);strike();
-                    if(enemy.hurt(p.damageSources().indirectMagic(this,p),4f*SolPlayerMagic.abilityPower(p))){
-                    SolPlayerMagic.credit(p,enemy);
+                    if(Training.hurt(enemy,p.damageSources().indirectMagic(this,p),4f*SolPlayerMagic.abilityPower(p))){
+
                         SolMagicNet.hit(p,enemy);
                         enemy.knockback(.68,getX()-enemy.getX(),getZ()-enemy.getZ());
                     }
@@ -158,8 +159,8 @@ public class SolCloneEntity extends PathfinderMob {
             if(distanceToSqr(target)<5&&hasLineOfSight(target)&&tickCount%16==1){
                 impact=11;
                 swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-                if(target.hurt(p.damageSources().indirectMagic(this,p),3f*SolPlayerMagic.abilityPower(p))){
-                    SolPlayerMagic.credit(p,target);
+                if(Training.hurt(target,p.damageSources().indirectMagic(this,p),3f*SolPlayerMagic.abilityPower(p))){
+
                     SolMagicNet.hit(p,target);
                 }
             }

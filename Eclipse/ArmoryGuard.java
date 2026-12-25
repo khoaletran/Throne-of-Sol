@@ -24,6 +24,7 @@ abstract class ArmoryGuard {
         if(result.getReturnValue()!=null||type!=GuardSkill.BlockType.GUARD)return;
         var kind=Armory116.kind(p.getOriginal(),String.valueOf(item.getWeaponCategory()));
         if(kind!=Armory116.Kind.NONE)result.setReturnValue(switch(kind){
+            case FIST -> Animations.SWORD_DUAL_GUARD_HIT;
             case SPEAR -> Animations.SPEAR_GUARD_HIT;
             case LONG -> Animations.LONGSWORD_GUARD_HIT;
             case KATANA -> Animations.UCHIGATANA_GUARD_HIT;

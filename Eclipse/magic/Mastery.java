@@ -33,21 +33,15 @@ public final class Mastery {
     }
     public static String training(String slug){
         return switch(slug){
-            case "cu_hoa" -> "Cự Hóa +2 • Đi 20 khối +1, tối đa 6";
-            case "dai_hinh" -> "Đại Hình +4 • Đi 20 khối +1, tối đa 6";
-            case "chup_troi" -> "Đấm trúng +1 • Boss +3 • Bắt đạn +3";
-            case "nhay_buoc","dau_neo","quay_ve" -> "Dịch chuyển thành công +1 XP";
-            case "truot_bang" -> "Băng Bộ • Đi 20 khối +1 XP";
-            case "phong_bo" -> "Di chuyển +2 XP mỗi lần dùng chiêu";
-            case "lang_hoa","su_hoa","ung_hoa" -> "Hóa thú thành công +2 XP";
-            default -> castXp(slug)>0?"Kích hoạt thành công +2 XP":"Trúng quái +1 • Boss +3 • Hạ quái +5 XP";
+            case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "Đi 20 khối +1 XP • tối đa 6 XP/phút";
+            case "chup_troi" -> "Đấm trúng +1 • Boss +3 • Bắt đạn địch +2";
+            case "nhay_buoc","dau_neo" -> "Dịch chuyển ít nhất 6 khối +1 XP";
+            default -> "Trúng quái +1 • Boss +3 • Hạ quái +5 XP";
         };
     }
     public static int castXp(String slug){
         return switch(slug){
-            case "nhay_buoc","dau_neo","quay_ve" -> 1;
-            case "phong_bo","lan_bong","mang_nuoc","vo_go","bam_dat","buoc_nhe",
-                "goi_linh","che_chu","hop_linh","khai_kiem","lay_mau","doi_vo" -> 2;
+            case "nhay_buoc","dau_neo" -> 1;
             default -> 0;
         };
     }

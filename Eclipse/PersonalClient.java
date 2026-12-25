@@ -23,7 +23,7 @@ abstract class PersonalClient {
 @Mixin(value=yesman.epicfight.client.events.engine.RenderEngine.class,remap=false)
 abstract class BowHands {
     // Let vanilla handle both hands during bow use, preserving the active stack and pull predicates.
-    @Inject(method="epicfight$renderHand",at=@At("HEAD"),cancellable=true)
+    @Inject(method="epicfight$renderHand",at=@At("HEAD"),cancellable=true,require=0)
     private void bow(net.neoforged.neoforge.client.event.RenderHandEvent event,CallbackInfo ci){
         var p=net.minecraft.client.Minecraft.getInstance().player;
         if(p!=null&&p.isUsingItem()&&p.getUseItem().getItem() instanceof net.minecraft.world.item.BowItem)ci.cancel();

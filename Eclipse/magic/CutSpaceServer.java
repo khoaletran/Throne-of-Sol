@@ -111,6 +111,7 @@ public final class CutSpaceServer {
     }
 
     private static boolean isValidTarget(ServerPlayer caster, Entity e) {
+        if (MagicDamage.isAlly(caster, e)) return false;
         if (!(e instanceof LivingEntity le)) return false;
         if (!le.isAlive() || le.isSpectator()) return false;
         if (le.getUUID().equals(caster.getUUID())) return false;

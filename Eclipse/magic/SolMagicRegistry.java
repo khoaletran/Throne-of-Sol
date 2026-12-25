@@ -67,6 +67,18 @@ public final class SolMagicRegistry {
             i==1?28:i==2?40:64,i==1?120:i==2?160:240,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
     }
 
+    static SkillSpec swordVariant(SkillSpec s,boolean great){
+        if(s.slot()==0||s.slot()==4)return s;
+        int i=s.slot();
+        String name=great?(i==1?"Ngự Kiếm":i==2?"Tam Trùng Trảm":"Bá Kiếm"):(i==1?"Kiếm Tâm":i==2?"Thiểm Trảm":"Trảm Trực Tâm");
+        String desc=great?(i==1?"Bật/tắt đứng trên kiếm bay; 3 mana/s, tăng 2 mỗi 5 giây.":i==2?"Bổ dọc, quét quạt, đập đất. Bấm lại trong 3 giây, hồi sau chuỗi.":"Giữ tích lực, vung sóng ngang và đẩy lùi."):
+            (i==1?"Cường hóa 8 giây, 3 đòn đánh trúng tiếp theo thêm 15% sát thương.":i==2?"Lướt chém trên đường tới điểm an toàn.":"Một vết chém dọc bay về trước, sát thương chuẩn.");
+        String mode=great&&i==1?"TOGGLE":great&&i==3?"CHARGE":"TAP";
+        float mana=great&&i==1?0:s.manaCost();
+        return new SkillSpec(s.id(),s.slug(),i,name,s.unlockLevel(),i==2?"Cận chiến / lướt":i==3?"16 block":"Bản thân",
+              s.visualRange(),desc,desc,mana,s.cooldownTicks(),s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),s.icon(),mode,s.baseDamage(),great&&i==3?32:s.chargeTicks());
+    }
+
     public record PowerSpec(
         String id,
         String slug,

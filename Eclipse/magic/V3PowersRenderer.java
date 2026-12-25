@@ -69,6 +69,10 @@ public final class V3PowersRenderer {
             CASTS.removeIf(c -> c.msg.caster() == msg.caster() && c.msg.powerId().equals(msg.powerId()) && c.msg.skillIndex() == msg.skillIndex());
             return;
         }
+        if(msg.powerId().equals("sol_kiem_linh")){
+            if(msg.extra().equals("giant_impact"))CASTS.removeIf(c->c.msg.caster()==msg.caster()&&c.msg.extra().equals("descent"));
+            if(msg.extra().equals("sword_ride"))CASTS.removeIf(c->c.msg.caster()==msg.caster()&&c.msg.extra().equals("sword_ride"));
+        }
         CASTS.add(new ActiveCast(msg));
         if (CASTS.size() > 64) CASTS.remove(0);
     }
@@ -93,7 +97,7 @@ public final class V3PowersRenderer {
                 if(c.age%3==0&&c.age<12)SolVfxEngine.spawnSwirlMotes(center,0xa8ecff,3,true);
                 if(c.age==10)MagicAudio.cue("silence_drop",center,1);
             }
-            if (m.powerId().equals("sol_kiem_linh") && m.skillIndex() == 4 && c.age == 48) {
+            if (m.powerId().equals("sol_kiem_linh") && m.skillIndex() == 4 && m.extra().equals("giant_impact") && c.age == 1) {
                 Vec3 hitPos = new Vec3(m.ox(), m.oy(), m.oz());
                 MagicAudio.cue("giant_sword_plunge",hitPos,1);
                 SolLayers.hit(hitPos);
@@ -169,7 +173,7 @@ public final class V3PowersRenderer {
             var o=new Vec3(m.ox(),m.oy(),m.oz());
             var end=new Vec3(m.tx(),m.ty(),m.tz());
             var dir=end.subtract(o);
-            SkillLayers.special(scene,m,o,end,pt);
+            if(!m.powerId().equals("sol_kiem_linh"))SkillLayers.special(scene,m,o,end,pt);
             if(m.powerId().equals("sol_hat_nhan")){
                 if(m.skillIndex()==4 && m.extra().equals("charge")){
                     var warning=new MagicScene(ps,buffers,.87f);
@@ -228,7 +232,39 @@ public final class V3PowersRenderer {
                 }
             }
             if(m.powerId().equals("sol_kiem_linh")){
-                if(m.skillIndex()==4&&cast.age>=48)scene.cracks(o.add(0,.1,0),12);
+                if(m.extra().equals("sword_ride")){
+                    var client=Minecraft.getInstance();
+                    var owner=client.level==null?null:client.level.getEntity(m.caster());
+                    if(owner==null||!owner.isAlive())continue;
+                    int tier=owner instanceof net.minecraft.world.entity.LivingEntity le?sol.SolItems.kiemHonTier(le.getMainHandItem()):1;
+                    // Local sword origin is the grip. Put the player's feet over the broad blade instead.
+                    Vec3 facing=Vec3.directionFromRotation(0,owner.getYRot()).multiply(1,0,1).normalize();
+                    Vec3 feet=owner.getPosition(pt).add(0,-.065,0).subtract(facing.scale(.50+.10*tier));
+                    ps.pushPose();ps.translate(feet.x,feet.y,feet.z);
+                    SolBlockModel.render("kiem_hon_greatsword_c"+tier,ps,buffers,1.15f,-owner.getYRot(),90f,0,1,15728880,false);ps.popPose();continue;
+                }
+                if(m.extra().equals("giant_impact")){
+                    scene.cracks(o.add(0,.1,0),8);
+                    ps.pushPose();ps.translate(o.x,o.y,o.z);
+                    SolBlockModel.render("kiem_hon_colossal",ps,buffers,1f,28,0,0,Math.min(1f,(1f-t)*6),15728880,false);
+                    ps.popPose();
+                    if(cast.age<18){
+                        ps.pushPose();ps.translate(o.x,o.y,o.z);ps.scale(.54f,1,.54f);
+                        SolBlockModel.render("kiem_hon_colossal_impact",ps,buffers,1f,0,0,0,Math.min(.85f,(18-cast.age)/8f),15728880,true);
+                        ps.popPose();
+                    }
+                    if(cast.age<14)scene.ring(o.add(0,.09,0),14*MagicScene.unit(cast.age/12f),false);continue;
+                }
+                if(m.extra().startsWith("great_combo_")||m.extra().equals("great_wave")){
+                    Vec3 right=dir.cross(new Vec3(0,1,0)).normalize();Vec3 at=o.lerp(end,Math.min(1,t*2));
+                    if(m.extra().endsWith("_3"))scene.ring(end.add(0,-.8,0),3.4f*MagicScene.unit(t*3),false);
+                    else scene.slash("sword_cyan",at,right,m.extra().equals("great_wave")?3.0:4,m.extra().endsWith("_1")?90:0);
+                    continue;
+                }
+                if(m.extra().equals("katana_focus")){scene.ring(o,1.0f,false);continue;}
+                if(m.extra().equals("katana_echo")){scene.slash("sword_cyan",o,new Vec3(-dir.z,0,dir.x).normalize(),1.8,20);continue;}
+                if(m.extra().equals("katana_draw")){scene.ring(o.add(0,-.3,0),1.2f,false);continue;}
+
                 if(m.extra().equals("iaijutsu_draw")){
                     float heading=MagicScene.yaw(dir);
                     scene.model("bao_kiem_tram_tam",o.add(MagicScene.radial(Math.toRadians(heading+90)).scale(.48)).add(0,-.71,0),.78,heading,-16);
@@ -242,15 +278,10 @@ public final class V3PowersRenderer {
                     float travel=MagicScene.unit(t*2.4f);
                     Vec3 wavePos=o.lerp(end,travel);
                     float fade=Math.min(1f,(1f-t)*3.5f);
-                    scene.slash("cut_red",wavePos,right,9.0,0);
-                    scene.slash("cut_white",wavePos.add(dir.scale(0.15)),right,7.4,0);
-                    SolVfxEngine.drawRibbon(buffers,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_RED,java.util.List.of(o,wavePos),0.48f*fade,0xff3b5c,fade,0);
-                    scene.ring(o.subtract(0,0.3,0),4.5f*MagicScene.unit(t*3.5f),false);
-                    ps.pushPose();
-                    ps.translate(wavePos.x,wavePos.y-0.2,wavePos.z);
-                    float sc=8.5f/Math.max(0.1f,SolBlockModel.heightOf("cu_kiem_quat",8.07f));
-                    SolBlockModel.render("cu_kiem_quat",ps,buffers,sc,MagicScene.yaw(dir),MagicScene.pitch(dir)+90f,0f,fade*0.9f,net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,true);
-                    ps.popPose();
+                    scene.slash("sword_cyan",wavePos,right,4.0,90);
+                    scene.slash("cut_white",wavePos.add(dir.scale(0.15)),right,3.2,90);
+                    // Upright travelling cut; no large red horizontal mesh or false secondary hit.
+                    SolVfxEngine.drawRibbon(buffers,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_RED,java.util.List.of(o,wavePos),.10f*fade,0x8FA8C8,fade,0);
                     continue;
                 }
                 if(m.extra().equals("edge")){
@@ -351,15 +382,11 @@ public final class V3PowersRenderer {
                 if (slot == 4) {
                     PoseStack pose = new PoseStack();
                     pose.last().pose().set(matrix);
-                    double drop = Math.clamp((t*110 - 24) / 24, 0.0, 1.0);
-                    float targetH = 22f * Math.min(1f, t * 4f);
-                    float sc = targetH / Math.max(0.1f, SolBlockModel.heightOf("cu_kiem_giang_lam", 15.0f));
-                    double yOffset = 34.5 * (1.0 - drop * drop) - 2.5; // plunges DEEP into the ground!
-                    pose.translate(o.x, o.y + yOffset, o.z);
-                    float age=t*110;
-                    boolean impact=age>=48&&age<62;
-                    SolBlockModel.renderClip("cu_kiem_giang_lam",pose,SolBlockModel.spellBuffers(),sc,
-                        28,0,0,Math.min(1,(1-t)*6),15728880,false,impact?"impact":"loop",impact?age-48:age);
+                    if(!m.extra().equals("descent"))return;
+                    double drop=Math.clamp(t,0,1);
+                    double yOffset=40*(1-drop*drop);
+                    pose.translate(o.x,o.y+yOffset,o.z);
+                    SolBlockModel.render("kiem_hon_colossal",pose,SolBlockModel.spellBuffers(),1f,28,0,0,1,15728880,false);
                 } else if (slot > 0) {
                     Vec3 at = o.lerp(end, t);
                     PoseStack pose = new PoseStack();
@@ -444,7 +471,7 @@ public final class V3PowersRenderer {
     }
 
     private static void renderKiemLinh(Matrix4f mat, SolMagicNet.V3VfxPayload m, float t, float fade, float am, boolean lowFx) {
-        if(m.skillIndex()==4)drawRing(mat,SolLayers.texture("kiem_linh",true),m.ox(),m.oy()+.07,m.oz(),16,.23f,48,.45f,1,.75f,.9f,0);
+        if(m.skillIndex()==4&&m.extra().equals("descent"))drawRing(mat,SolLayers.texture("kiem_linh",true),m.ox(),m.oy()+.07,m.oz(),m.rHit(),.23f,48,.45f,1,.75f,.9f,0);
     }
 
     private static void renderTuCuc(Matrix4f mat, SolMagicNet.V3VfxPayload m, float t, float fade, float am, boolean lowFx) {

@@ -18,6 +18,9 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.scores.ScoreHolder;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,12 +38,12 @@ public final class Conquest {
         }
     }
     static {
-        group(240,"iceandfire:pixie_village=8 terralith:underground=11");
-        group(400,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
-        group(560,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
-        group(880,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
-        group(1568,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
-        group(2688,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
+        group(300,"iceandfire:pixie_village=8 terralith:underground=11");
+        group(500,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
+        group(700,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
+        group(1000,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
+        group(1500,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
+        group(2000,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
     }
     public static boolean keep(String key,long seed,int x,int z){
         if(key.startsWith("sol:expedition/")||key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:"))
@@ -49,6 +52,113 @@ public final class Conquest {
         if(spec==null)return true;
         double rate=spec[0]*16.0/spec[1];
         return new Random(seed^((long)x*341873128712L+(long)z*132897987541L)^key.hashCode()).nextDouble()<rate*rate;
+    }
+
+    // Reserve a horizontal safety margin between native candidates without requesting chunks.
+    // Rare/large sites win over small ones; ties use a stable seed + key + chunk order.
+    static String reservationKey(String key){
+        // D&T intentionally starts a mineshaft under the badlands outpost with the same placement.
+        return key.equals("nova_structures:badlands_miner_outpost_mineshafts")
+            ?"nova_structures:badlands_miner_outpost":key;
+    }
+    // Do not reserve hypothetical vanilla village/monument locations; impossible
+    // biome candidates can otherwise erase rare boss generation worldwide.
+    // These progression structures retain their original placements and exclusions.
+    static boolean protectedSet(String key){
+        return key.equals("minecraft:villages")||key.equals("minecraft:strongholds")
+            ||key.equals("minecraft:woodland_mansions")||key.equals("minecraft:monuments")||key.equals("minecraft:ocean_monuments")
+            ||key.equals("minecraft:ancient_cities")||key.startsWith("nova_structures:villages_");
+    }
+    static int managedSpacing(String key,StructurePlacement placement){
+        if(protectedSet(key))return 0;
+        int[] spec=density.get(key);
+        if(spec!=null)return spec[1];
+        if(key.startsWith("sol:expedition/"))return 1500;
+        if(key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:")){
+            // New mod sets have different native spacings. Do not rank a little camp
+            // or decorative floating tree as highly as a rare large structure.
+            if(key.startsWith("mss:")&&!key.contains("castle")&&!key.contains("tower")&&!key.contains("arena"))
+                return 300;
+            if(placement instanceof RandomSpreadStructurePlacement random){
+                int blocks=random.spacing()*16;
+                if(blocks<=300)return 300;
+                if(blocks<=500)return 500;
+                if(blocks<=700)return 700;
+                if(blocks<=1000)return 1000;
+                if(blocks<=1500)return 1500;
+            }
+            return 2000;
+        }
+        return 0;
+    }
+    static int footprintRadius(String key){
+        // Conservative horizontal bounds (including diagonal), based on installed
+        // jigsaw max_distance_from_center and larger native structures.
+        if(key.equals("cataclysm:acropolis"))return 288; // 187 * sqrt(2) + anchor margin
+        if(key.equals("minecraft:villages")||key.startsWith("nova_structures:villages_"))return 144;
+        if(key.startsWith("cataclysm:")||key.startsWith("dungeons_arise:")
+            ||key.startsWith("nova_structures:")||key.startsWith("terralith:")
+            ||key.startsWith("mss:")||protectedSet(key))return 208; // 128 * sqrt(2) + anchor margin
+        if(key.contains("mineshaft")||key.startsWith("sol:expedition/")||key.contains("ancient_cit"))return 224;
+        return 112;
+    }
+    static int separationBlocks(String key,String other,int a,int b){
+        // Leave a 32-block gap beyond the conservative envelopes; minimum 300 blocks.
+        return Math.max(Math.max(300,(a+b+5)/6),footprintRadius(key)+footprintRadius(other)+32);
+    }
+    static boolean near(int x,int z,int a,int b,int gap){
+        long dx=(long)(x-a)*16,dz=(long)(z-b)*16;
+        return dx*dx+dz*dz<(long)gap*gap;
+    }
+    static long order(long seed,String key,int x,int z){
+        long h=seed^(341873128712L*x)^(132897987541L*z)^((long)key.hashCode()*0x9e3779b97f4a7c15L);
+        h=(h^(h>>>30))*0xbf58476d1ce4e5b9L;
+        h=(h^(h>>>27))*0x94d049bb133111ebL;
+        return h^(h>>>31);
+    }
+    static boolean outranks(long seed,String key,int x,int z,int tier,String other,int a,int b,int otherTier){
+        if(tier!=otherTier)return otherTier>tier;
+        int order=Long.compareUnsigned(order(seed,other,a,b),order(seed,key,x,z));
+        if(order!=0)return order>0;
+        int name=other.compareTo(key);
+        if(name!=0)return name>0;
+        return a!=x?a>x:b>z;
+    }
+    public static boolean separated(ChunkGeneratorStructureState state,StructurePlacement self,String key,int x,int z){
+        int tier=managedSpacing(key,self);
+        if(tier==0)return true;
+        long seed=state.getLevelSeed();
+        for(var holder:state.possibleStructureSets()){
+            var id=holder.unwrapKey();
+            if(id.isEmpty())continue;
+            String other=id.get().location().toString();
+            var placement=holder.value().placement();
+            int otherTier=managedSpacing(other,placement);
+            if(otherTier<tier)continue;
+            int gap=separationBlocks(key,other,tier,otherTier);
+            String canonical=reservationKey(key),competitor=reservationKey(other);
+            if(placement instanceof RandomSpreadStructurePlacement random){
+                int size=random.spacing(),radius=(gap+15)/16;
+                // One raw candidate in each placement cell. Do not call isStructureChunk
+                // recursively: it contains this very filter and inter-structure exclusions.
+                for(int i=Math.floorDiv(x-radius,size);i<=Math.floorDiv(x+radius,size);i++)
+                    for(int j=Math.floorDiv(z-radius,size);j<=Math.floorDiv(z+radius,size);j++){
+                        // A one-chunk cell has zero displacement; avoid allocating its placement RNG.
+                        var candidate=size==1?null:random.getPotentialStructureChunk(seed,i*size,j*size);
+                        int a=candidate==null?i:candidate.x,b=candidate==null?j:candidate.z;
+                        if(!near(x,z,a,b,gap)||!outranks(seed,canonical,x,z,tier,competitor,a,b,otherTier))continue;
+                        if(random.applyAdditionalChunkRestrictions(a,b,seed)&&keep(other,seed,a,b))return false;
+                    }
+            }else if(placement instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement ring){
+                var positions=state.getRingPositionsFor(ring);
+                if(positions!=null)for(var candidate:positions)
+                    if(near(x,z,candidate.x,candidate.z,gap)
+                        &&outranks(seed,canonical,x,z,tier,competitor,candidate.x,candidate.z,otherTier)
+                        &&placement.applyAdditionalChunkRestrictions(candidate.x,candidate.z,seed)&&keep(other,seed,candidate.x,candidate.z))
+                        return false;
+            }
+        }
+        return true;
     }
 
     static final List<String> realms=List.of(Routes.dims);
@@ -74,7 +184,11 @@ public final class Conquest {
         var entry=board.getPlayerScoreInfo(who,objective);
         return entry==null?0:entry.value();
     }
+    private static boolean installed;
     static void install(){
+        if(installed)return;
+        installed=true;
+        Ritual.install();
         ShrineTrials.install();
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(Conquest::tick);
@@ -125,6 +239,15 @@ public final class Conquest {
                     Math.abs(b.getX()-x)<=6 && Math.abs(b.getZ()-z-34)<=6) || c.getInhabitedTime()>2400 ||
                 c.getAllReferences().values().stream().anyMatch(set->!set.isEmpty()) ||
                 Sol.protectedAt(l,new BlockPos(cx*16+8,64,cz*16+8))){
+                status(l,site,3);return;
+            }
+        }
+        // Existing generated structures get precedence over a new conquest district.
+        // Inspect only loaded neighbors; never generate/ticket extra chunks for this check.
+        for(int cx=(x-150)>>4;cx<=(x+150)>>4;cx++)for(int cz=(z-150)>>4;cz<=(z+150)>>4;cz++){
+            var c=l.getChunkSource().getChunkNow(cx,cz);
+            if(c!=null&&(!c.getAllStarts().isEmpty()&&c.getAllStarts().values().stream().anyMatch(st->st.isValid())
+                    ||c.getAllReferences().values().stream().anyMatch(set->!set.isEmpty()))){
                 status(l,site,3);return;
             }
         }
@@ -181,10 +304,11 @@ public final class Conquest {
             if(i<0)continue;
             if(server.getTickCount()%20==0 && Sites.enabled(server) && p.getTags().contains("sol_started"))scan(p,i);
             if(l.getDifficulty()==Difficulty.PEACEFUL)continue;
-            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(40),a->a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
+            for(var entity:l.getEntities(p,p.getBoundingBox().inflate(112),a->a.getTags().contains("sol_trial")||a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
                 if(!seen.add(entity.getUUID()))continue;
                 if(entity instanceof Mob boss)keeper(l,boss);
                 else if(entity instanceof Marker marker){
+                    if(marker.getTags().contains("sol_trial")){Ritual.wave(marker,l);continue;}
                     var near=l.getNearestPlayer(marker,18);
                     if(near instanceof ServerPlayer visitor && !visitor.isSpectator())wave(l,marker,visitor,i);
                 }
@@ -192,7 +316,7 @@ public final class Conquest {
         }
     }
 
-    static net.minecraft.nbt.CompoundTag persistent(Entity entity){
+    public static net.minecraft.nbt.CompoundTag persistent(Entity entity){
         return ((net.neoforged.neoforge.common.extensions.IEntityExtension)entity).getPersistentData();
     }
     static void wave(ServerLevel l,Marker m,ServerPlayer p,int i){
@@ -311,8 +435,7 @@ public final class Conquest {
             m.setHealth(m.getMaxHealth());m.setCustomName(Component.literal(titles[i]));
         }
         Vec3 center=new Vec3(d.getDouble("cx"),d.getDouble("cy"),d.getDouble("cz"));
-        if(m.position().distanceToSqr(center)>18*18)m.teleportTo(center.x+4,center.y,center.z);
-        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&p.position().distanceToSqr(center)<24*24).toList();
+        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&Courts.inside(m,p.position())).toList();
         if(players.isEmpty())return;
         var bar=bars.computeIfAbsent(m.getUUID(),id->new ServerBossEvent(m.getName(),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS));
         players.forEach(bar::addPlayer);

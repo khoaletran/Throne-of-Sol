@@ -35,7 +35,6 @@ public final class SolPlayerMagic {
         double rpgXp = 0.0;
         float abilityPower = 1.0f;
         CompoundTag mastery=new CompoundTag();
-        final java.util.Map<java.util.UUID,Long> recentHits=new java.util.HashMap<>();
         boolean masteryDirty;
         final int[] cooldowns = new int[5];
         boolean infiniteMana = false;
@@ -172,6 +171,7 @@ public final class SolPlayerMagic {
     }
 
     public static void onLogout(ServerPlayer p) {
+        FLIGHT_COST.remove(p.getUUID());
         Data d = CACHE.remove(p.getUUID());
         if (d != null) save(p, d);
     }
@@ -227,7 +227,6 @@ public final class SolPlayerMagic {
         GravityServer.cancelPlayer(p);
         SupernaturalPowersServer.cancelPlayer(p);
         V3BodyNuclearSwordServer.cancelPlayer(p);
-        d.recentHits.clear();
         d.powerId = spec.id();
         d.activeSlot = 0;
         Arrays.fill(d.cooldowns, 0);
@@ -341,7 +340,6 @@ public final class SolPlayerMagic {
         GravityServer.cancelPlayer(p);
         SupernaturalPowersServer.cancelPlayer(p);
         V3BodyNuclearSwordServer.cancelPlayer(p);
-        d.recentHits.clear();
         d.powerId = spec.id();
         if (d.activeSlot >= spec.skills().size()) d.activeSlot = 0;
         // Preserve rpgLevel, rpgXp, mindPoints, magicPoints, mana (no free refill), cooldowns (no reset), firstSealGranted
@@ -416,33 +414,7 @@ public final class SolPlayerMagic {
     static double reach(ServerPlayer p,int slot){return 1+.01*masteryAboveUnlock(p,slot);}
     static int duration(ServerPlayer p,int base){return duration(p,selected(p),base);}
     static int duration(ServerPlayer p,int slot,int base){return (int)(base*(1+.008*masteryAboveUnlock(p,slot)));}
-    private static final Set<net.minecraft.world.entity.LivingEntity> rewardedKills=
-        Collections.newSetFromMap(new WeakHashMap<>());
-    static void credit(ServerPlayer p,net.minecraft.world.entity.LivingEntity e){
-        if(!hasPower(p)||e instanceof net.minecraft.world.entity.player.Player||
-            e instanceof net.minecraft.world.entity.OwnableEntity pet&&pet.getOwnerUUID()!=null)return;
-        int kill=Mastery.killXp(e.getTags(),MagicDamage.hostile(e),MagicDamage.nativeBoss(e));
-        if(kill==0 && MagicDamage.trainingAnimal(e))kill=2;
-        if(kill==0)return;
-        var d=get(p);
-        if(e.isDeadOrDying()){
-            if(rewardedKills.add(e))award(d,kill);
-            d.recentHits.remove(e.getUUID());
-            return;
-        }
-        long now=p.serverLevel().getGameTime();
-        if(d.recentHits.size()>128)d.recentHits.values().removeIf(until->until<=now);
-        if(d.recentHits.getOrDefault(e.getUUID(),0L)>now)return;
-        d.recentHits.put(e.getUUID(),now+20);
-        award(d,kill>=40?3:1);
-    }
-    static void frostCredit(ServerPlayer p){award(get(p),1);}
-    static void bodyCredit(ServerPlayer p,int amount){
-        if("sol_cu_the".equals(getPowerId(p))&&p.isAlive())award(get(p),amount);
-    }
-    static void travelCredit(ServerPlayer p,String slug){
-        award(get(p),Mastery.castXp(slug));
-    }
+    static void train(ServerPlayer p,int xp){award(get(p),xp);}
     private static void award(Data d,int amount){
         int current=d.mastery.getInt(d.powerId);
         if(amount<=0||current>=Mastery.start(50))return;
@@ -498,6 +470,25 @@ public final class SolPlayerMagic {
         save(p, d);
         sync(p);
         return true;
+    }
+
+    private static final Map<UUID,int[]> FLIGHT_COST=new HashMap<>();
+    static float flightManaPerTick(int ticks){return (3+2*(ticks/100))/20f;}
+    static boolean drainFlight(ServerPlayer p){
+        int[] s=FLIGHT_COST.computeIfAbsent(p.getUUID(),k->new int[3]);
+        s[1]=0;s[2]=(int)p.server.getTickCount();
+        if(!drainSustained(p,flightManaPerTick(s[0])))return false;
+        s[0]=Math.min(s[0]+1,72000);
+        return true;
+    }
+    static boolean flightCostActive(ServerPlayer p){
+        int[] s=FLIGHT_COST.get(p.getUUID());
+        return s!=null&&p.server.getTickCount()-s[2]<=1;
+    }
+    private static void tickFlightRecovery(ServerPlayer p){
+        int[] s=FLIGHT_COST.get(p.getUUID());if(s==null)return;
+        if(flightCostActive(p)||!p.onGround()){s[1]=0;return;}
+        if(++s[1]>=200)FLIGHT_COST.remove(p.getUUID());
     }
 
     public static boolean drainSustained(ServerPlayer p, float perTick) {
@@ -591,6 +582,7 @@ public final class SolPlayerMagic {
         if (ps == null || slot < 0 || slot >= ps.skills().size()) return false;
 
         SolMagicRegistry.SkillSpec skill = SolMagicRegistry.variant(ps.skills().get(slot),V3BodyNuclearSwordServer.giant(p));
+        if ("sol_kiem_linh".equals(ps.id())) skill=SolMagicRegistry.swordVariant(skill,sol.SolItems.kiemHonGreat(p.getMainHandItem()));
         // Enforce Power Mastery for skill unlocks (Lv0 always usable immediately)
         if (skill.unlockLevel() > 0 && mastery(p) < skill.unlockLevel()) {
             fail(p, "Cần Thông Thạo " + skill.unlockLevel());
@@ -598,9 +590,9 @@ public final class SolPlayerMagic {
         }
 
         var before=p.position();
-        int previousCd=d.cooldowns[slot];
-        float previousMana=d.mana;
+
         boolean success=skill.slug().equals("che_chu")?Companions.castWard(p,skill,Companions.spirit(p),shift)
+            :"sol_kiem_linh".equals(ps.id())?V3BodyNuclearSwordServer.castKiemLinh(p,skill,slot,shift)
             :"sol_cat_khong_gian".equals(ps.id())
             ? CutSpaceServer.activate(p,skill,slot,anchor) : dispatch(p,ps,skill,slot);
         if(success)TempTerrainManager.cast(p,skill.slug(),switch(skill.slug()){
@@ -608,13 +600,8 @@ public final class SolPlayerMagic {
             default->p.position();
         });
         if(success){
-            boolean moved=p.position().distanceToSqr(before)>.01;
-            if(BeastPowersServer.POWER_IDS.contains(ps.id())&&slot==3&&BeastPowersServer.hasActiveForm(p))award(d,2);
-            boolean eligible=switch(skill.slug()){
-                case "nhay_buoc","quay_ve","dau_neo" -> moved;
-                default -> previousCd==0&&(d.cooldowns[slot]>0||d.mana<previousMana);
-            };
-            if(eligible)award(d,Mastery.castXp(skill.slug()));
+            if(Mastery.castXp(skill.slug())>0&&p.position().distanceToSqr(before)>=36)Training.move(p);
+            if(skill.slug().equals("hoa_bo")||skill.slug().equals("thiem_bo"))Training.dash(p,before);
             sol.Sol.playEpicCast(p, ps.id(), skill.slug(), skill.castMode());
             PacketDistributor.sendToPlayersNear(p.serverLevel(),null,p.getX(),p.getY(),p.getZ(),96,
                 new SolMagicNet.Motion(p.getId(),ps.id(),slot+1,0));
@@ -704,6 +691,8 @@ public final class SolPlayerMagic {
     public static void serverTick(MinecraftServer server) {
         long gameTick = server.overworld().getGameTime();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            tickFlightRecovery(p);
+            Training.tick(p);
             Data d = get(p);
             boolean changed = false;
             for (int i = 0; i < 5; i++) {
@@ -715,7 +704,7 @@ public final class SolPlayerMagic {
             if (d.infiniteMana && d.mana < d.manaMax) {
                 d.mana = d.manaMax;
                 changed = true;
-            } else if (d.mana < d.manaMax && (gameTick - d.lastSpendTick) >= REGEN_DELAY_TICKS) {
+            } else if (d.mana < d.manaMax && !flightCostActive(p) && (gameTick - d.lastSpendTick) >= REGEN_DELAY_TICKS) {
                 recomputeDerived(p, d);
                 d.mana = Math.min(d.manaMax, d.mana + d.manaRegenPerSec / 20.0f);
                 changed = true;

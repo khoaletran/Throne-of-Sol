@@ -55,7 +55,7 @@ final class FrostStep {
         if(step>.001 && step<1.6){
             if(!SolPlayerMagic.drainSustained(p,.1f)){off(p);SolPlayerMagic.fail(p,"Băng Bộ đã tắt • Hết Mana");return;}
             distance+=step;
-            if(distance>=20){distance-=20;SolPlayerMagic.frostCredit(p);}
+            if(distance>=20){distance-=20;Training.move(p);}
         }
         var l=p.serverLevel();
         var base=BlockPos.containing(p.getX(),p.getY()-.05,p.getZ());

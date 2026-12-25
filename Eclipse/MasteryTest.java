@@ -18,11 +18,11 @@ public final class MasteryTest {
         check(Mastery.killXp(Set.of(),true,false),5);
         check(Mastery.killXp(Set.of("sol_trainer"),true,true),0);
         check(Mastery.killXp(Set.of("court1","seal0"),false,false),0);
-        for(String slug:new String[]{"nhay_buoc","dau_neo","quay_ve"})check(Mastery.castXp(slug),1);
+        for(String slug:new String[]{"nhay_buoc","dau_neo"})check(Mastery.castXp(slug),1);
         check(Mastery.castXp("dot_kich_khe"),0);
-        for(String slug:new String[]{"cu_hoa","dai_hinh","chup_troi","su_hoa"})check(Mastery.castXp(slug),0);
-        check(Mastery.castXp("vo_go"),2);
-        check(Mastery.castXp("phong_bo"),2);
+        for(String slug:new String[]{"cu_hoa","dai_hinh","chup_troi","su_hoa","quay_ve","khai_kiem"})check(Mastery.castXp(slug),0);
+        check(Mastery.castXp("vo_go"),0);
+        check(Mastery.castXp("phong_bo"),0);
         check(Mastery.start(5),75);
         check(Mastery.start(50),2155);
         for(int old=0;old<=500;old++){

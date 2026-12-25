@@ -127,6 +127,7 @@ public final class NaturalPowersServer {
             } else if ("sol_moc".equals(pid) && (src.is(DamageTypes.SWEET_BERRY_BUSH) || src.is(DamageTypes.CACTUS))) {
                 dmg *= 0.40f; // Dịu Gai
             }
+            Training.defend(p,src.getEntity(),ev.getNewDamage()-dmg);
             ev.setNewDamage(dmg);
         });
 
@@ -165,6 +166,7 @@ public final class NaturalPowersServer {
     }
 
     static boolean validTarget(ServerPlayer caster, Entity e) {
+        if(MagicDamage.isAlly(caster,e))return false;
         if(e.isAlliedTo(caster)||caster.isAlliedTo(e))return false;
         if (!(e instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) return false;
         if (le.getUUID().equals(caster.getUUID())) return false;
@@ -263,7 +265,7 @@ public final class NaturalPowersServer {
                 if (MagicDamage.nearest(le,c).distanceToSqr(c) > r*r) continue;
             } else if (MagicDamage.horizontalSq(le,c)>r*r) continue;
             if ((cast==null?MagicDamage.hit(p,le,dmg*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor()):cast.damage.pulse(p,le,cast.slot,dmg))) SolMagicNet.hit(p,le);
-            if (eff != null) le.addEffect(new MobEffectInstance(eff));
+            if (eff != null && le.addEffect(new MobEffectInstance(eff)))Training.hit(p,le,1);
             if (igniteSec > 0) le.igniteForSeconds(igniteSec);
         }
     }
@@ -276,7 +278,7 @@ public final class NaturalPowersServer {
             Vec3 to=MagicDamage.cone(le,origin,dir,range,cosMin);
             if(to==null || !p.hasLineOfSight(le))continue;
             if (MagicDamage.hit(p,le,dmg*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor())) SolMagicNet.hit(p,le);
-            if (eff != null) le.addEffect(new MobEffectInstance(eff));
+            if (eff != null && le.addEffect(new MobEffectInstance(eff)))Training.hit(p,le,1);
             if (igniteSec > 0) le.igniteForSeconds(igniteSec);
             if (push != 0.0) {
                 le.setDeltaMovement(le.getDeltaMovement().add(to.x * push, push > 0 ? Math.max(0.2, to.y * push) : 0.0, to.z * push));
@@ -418,6 +420,7 @@ public final class NaturalPowersServer {
                 broadcast(p, lvl, "sol_loi", id, 3, chest, t.add(0, 1, 0), fwd, 1f, 2f, 10);
             }
             case 4 -> { // Liên Lôi (chain up to 2 jumps)
+                int chained=0;
                 Vec3 first = projectilePoint(p, 18);
                 Vec3 prev=chest;
                 var seen=new java.util.HashSet<UUID>();
@@ -432,7 +435,10 @@ public final class NaturalPowersServer {
                     seen.add(next.getUUID());
                     var point=next.getEyePosition();
                     broadcast(p,lvl,"sol_loi",NEXT_ID.getAndIncrement(),4,prev,point,point.subtract(prev).normalize(),.5f,1,12);
-                    if(MagicDamage.hit(p,next,MagicDamage.skillBase(p, 4)*0.65f*SolPlayerMagic.abilityPower(p, 3)*ChargeSystem.factor(),4))SolMagicNet.hit(p,next);
+                    if(MagicDamage.hit(p,next,MagicDamage.skillBase(p, 4)*0.65f*SolPlayerMagic.abilityPower(p, 3)*ChargeSystem.factor(),4)){
+                        SolMagicNet.hit(p,next);
+                        if(Training.eligible(next)&&++chained==3)Training.give(p,2);
+                    }
                     prev=point;
                 }
                 lvl.playSound(null, first.x, first.y, first.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.7f, 1.5f);
@@ -457,7 +463,7 @@ public final class NaturalPowersServer {
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_thuy",2,chest,c,fwd,r,40));
                     broadcast(p,lvl,"sol_thuy",id,2,c,c,fwd,r,r,40);
                 }
-            case 3 -> { p.clearFire(); SHIELD_AMOUNT.put(p.getUUID(), 0.35f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WATER_AMBIENT, SoundSource.PLAYERS, 1f, 1.2f); broadcast(p, lvl, "sol_thuy", id, 3, chest, chest, fwd, 1.3f, 1.5f, SolPlayerMagic.duration(p,200)); }
+            case 3 -> { if(p.isOnFire())Training.support(p,p,1); p.clearFire(); SHIELD_AMOUNT.put(p.getUUID(), 0.35f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WATER_AMBIENT, SoundSource.PLAYERS, 1f, 1.2f); broadcast(p, lvl, "sol_thuy", id, 3, chest, chest, fwd, 1.3f, 1.5f, SolPlayerMagic.duration(p,200)); }
                 case 4 -> {
                     Vec3 c=ground;
                     float r=4;
@@ -630,7 +636,7 @@ public final class NaturalPowersServer {
                     ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",2,chest,c,fwd,r,36));
                     broadcast(p,lvl,"sol_moc",id,2,chest,c,fwd,r,r,36);
                 }
-            case 3 -> { ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",3,chest,chest,fwd,1,100)); SHIELD_AMOUNT.put(p.getUUID(), 0.45f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); p.heal(2.0f); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.9f, 0.9f); broadcast(p, lvl, "sol_moc", id, 3, chest, chest, fwd, 1.5f, 1.8f, SolPlayerMagic.duration(p,200)); }
+            case 3 -> { ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",3,chest,chest,fwd,1,100)); SHIELD_AMOUNT.put(p.getUUID(), 0.45f); SHIELD_EXPIRE.put(p.getUUID(), lvl.getGameTime() + SolPlayerMagic.duration(p,200)); Training.heal(p,p,2.0f); lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.9f, 0.9f); broadcast(p, lvl, "sol_moc", id, 3, chest, chest, fwd, 1.5f, 1.8f, SolPlayerMagic.duration(p,200)); }
             case 4 -> {
                 ACTIVE.add(new DelayedCast(id,p.getUUID(),lvl,"sol_moc",4,chest,ground,fwd,5,32));
                 broadcast(p,lvl,"sol_moc",id,4,chest,ground,fwd,5,5,32);
@@ -742,6 +748,7 @@ public final class NaturalPowersServer {
                 }
                 for(var arrow:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,new AABB(v,v).inflate(3),e->e.getOwner()!=p)){
                     if(Math.abs(arrow.position().subtract(v).dot(c.fwd))<1.2&&arrow.getDeltaMovement().dot(c.fwd)<0){
+                        if(arrow.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                         arrow.setDeltaMovement(c.fwd.scale(.7));arrow.hurtMarked=true;
                     }
                 }
@@ -823,10 +830,10 @@ public final class NaturalPowersServer {
                                 if(t==20)healed+=Math.max(0,hp-e.getHealth())*.18f;
                             }
                         }
-                        if(healed>0)p.heal(Math.min(4,healed));
+                        if(healed>0)Training.heal(p,p,Math.min(4,healed));
                         l.playSound(null,v.x,v.y,v.z,SoundEvents.WOOD_BREAK,SoundSource.PLAYERS,.9f,t==20?.55f:1.25f);
                     }
-                }else if(c.slot==3){if(t%32==0)p.heal(1);}
+                }else if(c.slot==3){if(t%32==0)Training.heal(p,p,1);}
                 else if(t%12==1)hitSphere(c,p,l,v,r,12f/c.durationTicks,new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,24,4),0);
             }
         }
@@ -951,10 +958,8 @@ public final class NaturalPowersServer {
                             if (af < -0.5 || af > len) continue;
                             if (rel.subtract(dir.scale(af)).length() > c.radius + le.getBbWidth() * 0.5) continue;
                             if (le == p || p.isAlliedTo(le)) {
-                                le.removeEffect(MobEffects.POISON);
-                                le.removeEffect(MobEffects.WEAKNESS);
-                                le.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-                                if(elapsed==0)le.heal(4.0f);
+                                if(le.removeEffect(MobEffects.POISON)|le.removeEffect(MobEffects.WEAKNESS)|le.removeEffect(MobEffects.MOVEMENT_SLOWDOWN))Training.support(p,le,1);
+                                if(elapsed==0)Training.heal(p,le,4.0f);
                             } else if (validTarget(p, le)) {
                                 if (c.damage.pulse(p, le, 5, 1f / 6f)) SolMagicNet.hit(p, le);
                                 le.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
@@ -1000,9 +1005,8 @@ public final class NaturalPowersServer {
                         AABB hbox = new AABB(c.target.x - c.radius, c.target.y - 3, c.target.z - c.radius, c.target.x + c.radius, c.target.y + 6, c.target.z + c.radius);
                         for (LivingEntity ally : MagicDamage.targets(c.level, hbox, e -> e.isAlive() && (e == p || p.isAlliedTo(e)))) {
                             if (Math.hypot(ally.getX() - c.target.x, ally.getZ() - c.target.z) > c.radius) continue;
-                            ally.heal(2.5f);
-                            ally.removeEffect(MobEffects.POISON);
-                            ally.removeEffect(MobEffects.WEAKNESS);
+                            Training.heal(p,ally,2.5f);
+                            if(ally.removeEffect(MobEffects.POISON)|ally.removeEffect(MobEffects.WEAKNESS))Training.support(p,ally,1);
                         }
                     }
                 }

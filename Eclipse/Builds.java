@@ -33,7 +33,10 @@ final class Builds extends SavedData {
     static boolean canBreak(ServerLevel l,BlockPos pos,BlockState s){
         return id(s).equals(get(l).placed.get(pos.asLong()));
     }
+    private static boolean installed;
     static void install(){
+        if(installed)return;
+        installed=true;
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.LOWEST,(BlockEvent.BreakEvent e)->{
             if(e.isCanceled()||!(e.getLevel() instanceof ServerLevel l)||!Sol.protectedAt(l,e.getPos()))return;

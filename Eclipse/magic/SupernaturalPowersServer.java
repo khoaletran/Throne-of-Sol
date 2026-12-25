@@ -130,6 +130,7 @@ public final class SupernaturalPowersServer {
             if (!(ev.getEntity() instanceof ServerPlayer p)) return;
             if (!"sol_ho_linh".equals(SolPlayerMagic.getPowerId(p))) return;
             if (SPIRIT_MERGE.contains(p.getUUID())) {
+                Training.defend(p,ev.getSource().getEntity(),ev.getNewDamage()*.4f);
                 ev.setNewDamage(ev.getNewDamage() * 0.60f);
                 return;
             }
@@ -138,7 +139,8 @@ public final class SupernaturalPowersServer {
             if (sp != null && p.position().distanceTo(sp) <= 10.0) {
                 if (now >= SPIRIT_GUARD_CD.getOrDefault(p.getUUID(), 0L)) {
                     SPIRIT_GUARD_CD.put(p.getUUID(), now + 240L);
-                    ev.setNewDamage(ev.getNewDamage() * 0.90f);
+                    Training.defend(p,ev.getSource().getEntity(),ev.getNewDamage()*.1f);
+                ev.setNewDamage(ev.getNewDamage() * 0.90f);
                 }
             }
         });
@@ -158,6 +160,7 @@ public final class SupernaturalPowersServer {
         if(hooks.remove(p.getUUID())!=null)
             broadcast(p,p.serverLevel(),"sol_to_tuyen",0,2,p.position(),p.position(),Vec3.ZERO,0,0,0);
         UUID id = p.getUUID();
+        SKY_CLOUD_UNTIL.remove(id);
         ACTIVE.removeIf(c -> c.casterId.equals(id));
         Mark mark = marks.remove(id);
         if(mark!=null) clearMark(p,mark);
@@ -167,6 +170,7 @@ public final class SupernaturalPowersServer {
     }
 
     private static boolean validTarget(ServerPlayer caster, Entity e) {
+        if(MagicDamage.isAlly(caster,e))return false;
         if(e.isAlliedTo(caster)||caster.isAlliedTo(e))return false;
         if (!(e instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) return false;
         if (le.getUUID().equals(caster.getUUID())) return false;
@@ -282,6 +286,7 @@ public final class SupernaturalPowersServer {
                 Vec3 chest=p.position().add(0,1.15,0);
                 p.setDeltaMovement(aim.scale(1.45).add(0,0.42,0));p.hurtMarked=true;
                 p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
+                SKY_CLOUD_UNTIL.put(owner,p.level().getGameTime()+50L);
                 SolPlayerMagic.startCooldown(p,slot,24);
                 broadcast(p,p.serverLevel(),powerId,NEXT_ID.getAndIncrement(),2,chest,chest.add(aim.scale(14)),aim,1,2,12);
                 return true;
@@ -306,7 +311,7 @@ public final class SupernaturalPowersServer {
             p.setDeltaMovement(Vec3.ZERO);
             p.hurtMarked=true;
             p.fallDistance=0;
-            if(spec.slug().equals("quay_ve") && p.getHealth()<mark.hp)p.heal((mark.hp-p.getHealth())*.5f);
+            if(spec.slug().equals("quay_ve") && p.getHealth()<mark.hp)Training.heal(p,p,(mark.hp-p.getHealth())*.5f);
             SolPlayerMagic.startCooldown(p,slot,mark.cooldown);
             broadcast(p,p.serverLevel(),powerId,NEXT_ID.getAndIncrement(),slot+1,from,dest,p.getLookAngle(),2,3,16);
             return true;
@@ -432,7 +437,7 @@ public final class SupernaturalPowersServer {
                         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,70,0));
                         if(e instanceof net.minecraft.world.entity.Mob m&&!MagicDamage.boss(m)){
                             var rival=lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,m.getBoundingBox().inflate(12),o->o!=m&&validTarget(p,o)).stream().findFirst().orElse(null);
-                            if(rival!=null)m.setTarget(rival);
+                            if(rival!=null){m.setTarget(rival);Training.order(p,m,rival);}
                         }
                         // For the attached hook only, use the entity ID as the visual reference.
                         id=e.getId();
@@ -446,7 +451,7 @@ public final class SupernaturalPowersServer {
                         point=chest.add(aim.scale(14));
                         if(aim.y>0.10){
                             SolPlayerMagic.startCooldown(p,slot,24);
-                            SolPlayerMagic.restoreMana(p,12f);
+                            // Sky movement never refunds mana; flight fatigue is charged each airborne tick.
                         }
                     }
                 }
@@ -496,6 +501,15 @@ public final class SupernaturalPowersServer {
     }
 
     public static void serverTick(MinecraftServer server) {
+        for(var id:List.copyOf(SKY_CLOUD_UNTIL.keySet())){
+            var p=server.getPlayerList().getPlayer(id);
+            if(p==null||!p.isAlive()||!SolPlayerMagic.getPowerId(p).equals("sol_to_tuyen")||
+               SKY_CLOUD_UNTIL.get(id)<=p.level().getGameTime()||(p.onGround()&&p.getDeltaMovement().y<=0)){SKY_CLOUD_UNTIL.remove(id);continue;}
+            if(!SolPlayerMagic.drainFlight(p)){
+                SKY_CLOUD_UNTIL.remove(id);SolPlayerMagic.startCooldown(p,1,80);
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
+            }
+        }
         if (!SPIRIT_MERGE.isEmpty()) {
             for (UUID uid : List.copyOf(SPIRIT_MERGE)) {
                 ServerPlayer mp = server.getPlayerList().getPlayer(uid);
@@ -538,7 +552,7 @@ public final class SupernaturalPowersServer {
                     if(c.slot==1 && (t%5==1 || t==30)){
                         for(var mob:MagicDamage.targets(l,new AABB(v,v).inflate(c.radius),e->validTarget(p,e))){
                             if(mob.getBoundingBox().distanceToSqr(v)>c.radius*c.radius)continue;
-                            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,8,1));
+                            if(mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,8,1))&&t==1)Training.hit(p,mob,1);
                             if(t==30 && c.damage.pulse(p,mob,1,1))SolMagicNet.hit(p,mob);
                         }
                     }
@@ -551,6 +565,7 @@ public final class SupernaturalPowersServer {
                             }else mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,12,2));
                         }
                         for(var shot:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,box,e->e.getOwner()!=p)){
+                            if(shot.getDeltaMovement().lengthSqr()>0&&shot.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                             shot.setDeltaMovement(Vec3.ZERO);shot.setNoGravity(true);shot.hurtMarked=true;
                             c.slowed.add(shot.getUUID());
                         }
@@ -579,6 +594,7 @@ public final class SupernaturalPowersServer {
                         if(t%20==1)SolPlayerMagic.reduceOtherCooldowns(p,4,20);
                         for(var shot:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,box,e->e.getOwner()!=p)){
                             if(c.slowed.add(shot.getUUID())){
+                                if(shot.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                                 shot.setOwner(p);
                                 shot.setDeltaMovement(shot.getDeltaMovement().scale(-1.2));
                                 shot.hurtMarked=true;

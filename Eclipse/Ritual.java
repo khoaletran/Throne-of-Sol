@@ -67,6 +67,7 @@ final class Ritual {
         return p.serverLevel().players().stream().filter(q->Threat.active(q)&&stage(q)==stage(p)&&q.blockPosition().closerThan(c,64)).toList();
     }
     static boolean mode(ServerPlayer p){
+        if(!net.neoforged.fml.ModList.get().isLoaded("epicfight"))return true;
         var patch=EpicFightCapabilities.getEntityPatch(p,PlayerPatch.class);
         if(patch!=null&&patch.isEpicFightMode())return true;
         var d=persistent(p);long now=p.level().getGameTime();
@@ -89,7 +90,10 @@ final class Ritual {
         var team=api.getManager().getTeamForPlayer(target).orElse(null);
         return team!=null&&PartyProtection.blocks(attacker.getUUID(),target.getUUID(),team.getMembers());
     }
+    private static boolean installed;
     static void install(){
+        if(installed)return;
+        installed=true;
         var bus=NeoForge.EVENT_BUS;
         Courts.install();
         bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e)->{
@@ -118,9 +122,27 @@ final class Ritual {
                 if(friendly(attacker,target)){e.setCanceled(true);return;}
             }
             if(p!=null&&e.getEntity() instanceof Mob boss&&boss.getTags().contains("sol_managed")
-                &&Threat.chapter(boss)>=0&&!persistent(boss).getBoolean("in"+p.getUUID())){e.setCanceled(true);return;}
-            if(p!=null&&p!=e.getEntity()&&!(e.getEntity() instanceof ServerPlayer)&&!mode(p)){e.setCanceled(true);return;}
+                &&Threat.chapter(boss)>=0){
+                var bd=persistent(boss);
+                if(!bd.getBoolean("in"+p.getUUID())){
+                    if(Threat.active(p)&&Courts.inCourt(p,Threat.chapter(boss)))bd.putBoolean("in"+p.getUUID(),true);
+                    else{e.setCanceled(true);return;}
+                }
+                bd.putLong("lastCombat",boss.level().getGameTime());
+            }
+            boolean magic=e.getSource().is(net.minecraft.world.damagesource.DamageTypes.MAGIC)
+                ||e.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
+                ||e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
+                ||e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+                ||sol.magic.Training.isAbility(e.getSource());
+            if(p!=null&&p!=e.getEntity()&&!(e.getEntity() instanceof ServerPlayer)&&!magic&&!mode(p)){e.setCanceled(true);return;}
             if(e.getSource().getEntity() instanceof Mob m&&persistent(m).getLong("solPeace")>m.level().getGameTime())e.setCanceled(true);
+        });
+        bus.addListener((LivingHealEvent e)->{
+            if(!(e.getEntity() instanceof Mob m)||!(m.level() instanceof ServerLevel l)||!m.getTags().contains("sol_managed"))return;
+            long now=l.getGameTime();
+            boolean near=l.players().stream().anyMatch(q->q.isAlive()&&!q.isSpectator()&&q.distanceToSqr(m)<=112*112);
+            if(near||now-persistent(m).getLong("lastCombat")<600)e.setCanceled(true);
         });
         bus.addListener((MobEffectEvent.Added e)->{
             if(!(e.getEntity() instanceof ServerPlayer target))return;
@@ -131,7 +153,10 @@ final class Ritual {
         });
         bus.addListener((LivingDamageEvent.Post e)->{
             if(e.getNewDamage()<=0)return;
-            if(e.getEntity() instanceof Mob m)credit(m,owner(e.getSource().getEntity()));
+            if(e.getEntity() instanceof Mob m){
+                if(m.getTags().contains("sol_managed"))persistent(m).putLong("lastCombat",m.level().getGameTime());
+                credit(m,owner(e.getSource().getEntity()));
+            }
             if(e.getSource().getEntity() instanceof Mob m&&e.getEntity() instanceof ServerPlayer p)credit(m,p);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e)->{

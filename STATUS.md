@@ -7,7 +7,6 @@
 
 | Agent | Nhánh / Worktree | Vùng file đang khóa | Việc đang làm | Cập nhật |
 |---|---|---|---|---|
-| Codex | `codex/vfx-22` | `SOL-VFX-BO-SUA*` | Danh mục VFX | 2026-12-27 |
 | _(trống)_ | `codex/vfx-22` | — | Đã sửa & kiểm chứng toàn bộ 20 mục `/ponytail-review` | 2026-12-27 |
 
 ## 2. Mốc JAR hiện tại (Build Registry)

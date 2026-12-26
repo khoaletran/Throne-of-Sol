@@ -61,18 +61,24 @@ public final class SolMagicRegistry {
     static SkillSpec variant(SkillSpec s,boolean giant){
         if(!giant||s.slot()<1||s.slot()>3)return s;
         int i=s.slot();
-        String name=i==1?"Xả Hơi Đốt":i==2?"Cự Dậm Địa Chấn":"Bá Quốc Tối Thượng";
-        String desc=i==1?"Hất lùi kẻ địch và đạn bay quanh chân, đồng thời gây bỏng nhẹ.":i==2?"Dậm mạnh làm nứt đất bán kính 12 khối quanh người. Hố đất tự khép lại sau 8 giây.":"Giữ tụ đủ lực để phóng sóng xuyên đất rộng 7 khối, tầm xa 44 khối. Địa hình tự khép lại sau 8 giây.";
+        String key=i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong";
+        String nameFb=i==1?"Xả Hơi Đốt":i==2?"Cự Dậm Địa Chấn":"Bá Quốc Tối Thượng";
+        String descFb=i==1?"Hất lùi kẻ địch và đạn bay quanh chân, đồng thời gây bỏng nhẹ.":i==2?"Dậm mạnh làm nứt đất bán kính 12 khối quanh người. Hố đất tự khép lại sau 8 giây.":"Giữ tụ đủ lực để phóng sóng xuyên đất rộng 7 khối, tầm xa 44 khối. Địa hình tự khép lại sau 8 giây.";
+        String name=sol.SolText.tr("solrpg.skill.variant."+key+".name",nameFb);
+        String desc=sol.SolText.tr("solrpg.skill.variant."+key+".desc",descFb);
         return new SkillSpec(s.id(),s.slug(),i,name,s.unlockLevel(),s.impactRange(),s.visualRange(),desc,desc,
-            i==1?28:i==2?40:64,i==1?240:i==2?360:560,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
+            i==1?28:i==2?40:64,i==1?240:i==2?360:560,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+key+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
     }
 
     static SkillSpec swordVariant(SkillSpec s,boolean great){
         if(s.slot()==0||s.slot()==4)return s;
         int i=s.slot();
-        String name=great?(i==1?"Ngự Kiếm":i==2?"Tam Trùng Trảm":"Bá Kiếm"):(i==1?"Kiếm Tâm":i==2?"Thiểm Trảm":"Trảm Trực Tâm");
-        String desc=great?(i==1?"Bật hoặc tắt trạng thái đứng trên kiếm bay. Tốn 3 Ma lực/giây, tăng thêm 2 mỗi 5 giây.":i==2?"Chuỗi 3 đòn liên tiếp: bổ dọc, quét ngang rồi đập đất. Bấm lại trong 3 giây để nối chiêu.":"Giữ tụ lực rồi vung sóng kiếm ngang đẩy lùi kẻ địch phía trước."):
+        String key=great?(i==1?"ngu_kiem":i==2?"tam_trung_tram":"ba_kiem"):(i==1?"kiem_tam":i==2?"thiem_tram":"tram_truc_tam");
+        String nameFb=great?(i==1?"Ngự Kiếm":i==2?"Tam Trùng Trảm":"Bá Kiếm"):(i==1?"Kiếm Tâm":i==2?"Thiểm Trảm":"Trảm Trực Tâm");
+        String descFb=great?(i==1?"Bật hoặc tắt trạng thái đứng trên kiếm bay. Tốn 3 Ma lực/giây, tăng thêm 2 mỗi 5 giây.":i==2?"Chuỗi 3 đòn liên tiếp: bổ dọc, quét ngang rồi đập đất. Bấm lại trong 3 giây để nối chiêu.":"Giữ tụ lực rồi vung sóng kiếm ngang đẩy lùi kẻ địch phía trước."):
             (i==1?"Cường hóa 8 giây: 3 đòn đánh trúng tiếp theo gây thêm 15% sát thương kèm tiếng vọng kiếm.":i==2?"Lướt thẳng xuyên qua mục tiêu và chém nhanh tới điểm đáp an toàn.":"Phóng một vết chém dọc bay xa 16 khối, gây sát thương chuẩn bỏ qua giáp.");
+        String name=sol.SolText.tr("solrpg.skill.variant."+key+".name",nameFb);
+        String desc=sol.SolText.tr("solrpg.skill.variant."+key+".desc",descFb);
         String mode=great&&i==1?"TOGGLE":great&&i==3?"CHARGE":"TAP";
         float mana=great&&i==1?0:s.manaCost();
         int cd=i==1?(great?120:180):i==2?(great?280:220):(great?420:560);

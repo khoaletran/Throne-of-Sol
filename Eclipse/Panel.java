@@ -209,7 +209,7 @@ public class Panel extends Screen {
                 option.cycle();rebuildWidgets();
             });
         }
-        button(313,181,144,21,SpellMotion.zoomEnabled()?"Đổi FOV • Bật":"Đổi FOV • Tắt",
+        button(313,181,144,21,SolText.tr(SpellMotion.zoomEnabled()?"solrpg.ui.fov_on":"solrpg.ui.fov_off",SpellMotion.zoomEnabled()?"Góc nhìn khi tung • Bật":"Góc nhìn khi tung • Tắt"),
             SpellMotion.zoomEnabled(),true,()->{SpellMotion.change("fov");rebuildWidgets();});
         btn(163,264,144,"Theo mức chung",true,()->{FxOptions.clearOverrides();rebuildWidgets();});
         btn(313,264,144,"< Quay lại",true,()->{fxOpen=false;rebuildWidgets();});
@@ -331,17 +331,17 @@ public class Panel extends Screen {
                         int y=64+32*i;
                         String mid=m[1];
                         if(isLeader&&!mid.equals(leaderId)){
-                            button(415,y+5,40,19,"Kick",false,true,()->send("party:kick:"+mid));
+                            button(415,y+5,40,19,SolText.tr("solrpg.ui.party_kick","Loại"),false,true,()->send("party:kick:"+mid));
                         }
                     }
                     btn(160,266,24,"<",page>0,()->{page--;rebuildWidgets();});
                     btn(210,266,24,">",(page+1)*5<members.size(),()->{page++;rebuildWidgets();});
-                    button(240,266,54,20,"Mời",false,true,()->{inviteView=true;page=0;rebuildWidgets();});
+                    button(240,266,54,20,SolText.tr("solrpg.ui.party_invite","Mời"),false,true,()->{inviteView=true;page=0;rebuildWidgets();});
                     if(isLeader){
-                        button(298,266,80,20,ff?"PvP: Bật":"PvP: Tắt",ff,true,()->send("party:ff"));
-                        button(382,266,79,20,"Giải tán",false,true,()->send("party:disband"));
+                        button(298,266,80,20,SolText.tr(ff?"solrpg.ui.party_pvp_on":"solrpg.ui.party_pvp_off",ff?"PvP: Bật":"PvP: Tắt"),ff,true,()->send("party:ff"));
+                        button(382,266,79,20,SolText.tr("solrpg.ui.party_disband","Giải tán"),false,true,()->send("party:disband"));
                     }else{
-                        button(372,266,89,20,"Rời đội",false,true,()->send("party:leave"));
+                        button(372,266,89,20,SolText.tr("solrpg.ui.party_leave","Rời đội"),false,true,()->send("party:leave"));
                     }
                 }
             }
@@ -390,17 +390,17 @@ public class Panel extends Screen {
         Choice.model(g,11,3,13,65,142,162,r(),preview(),rotation,hideArmor,30f);
         center(g,31,170,"↔",MUTED);center(g,126,170,"↔",MUTED);
         label(g,16,187,"Tộc",MUTED);right(g,139,187,names[r()]+" • C"+preview(),JADE);
-        center(g,77,200,power==null?"Chưa có năng lực":font.plainSubstrByWidth(power.name(),120),GOLD);
-        meter(g,215,"Máu",p.getHealth(),p.getMaxHealth(),draft[0]*2,0xff4fb574);
-        meter(g,234,"Mana",SolMagicClientState.infiniteMana()?SolMagicClientState.manaMax():SolMagicClientState.mana(),SolMagicClientState.manaMax(),draft[3]*8f,0xff508aea);
-        meter(g,253,"Thể lực",efStamina[0],efStamina[1],draft[2],0xffea963b);
-        meter(g,272,"EXP",SolMagicClientState.rpgXp(),SolMagicClientState.rpgXpNext(),0,0xffe5b857);
+        center(g,77,200,power==null?SolText.tr("solrpg.ui.party_empty","Chưa có năng lực"):font.plainSubstrByWidth(sol.magic.SolMagicClient.powerName(power),120),GOLD);
+        meter(g,215,SolText.tr("solrpg.ui.health","Máu"),p.getHealth(),p.getMaxHealth(),draft[0]*2,0xff4fb574);
+        meter(g,234,SolText.tr("solrpg.ui.mana","Ma lực"),SolMagicClientState.infiniteMana()?SolMagicClientState.manaMax():SolMagicClientState.mana(),SolMagicClientState.manaMax(),draft[3]*8f,0xff508aea);
+        meter(g,253,SolText.tr("solrpg.ui.stamina","Thể lực"),efStamina[0],efStamina[1],draft[2],0xffea963b);
+        meter(g,272,SolText.tr("solrpg.ui.exp","Kinh nghiệm"),SolMagicClientState.rpgXp(),SolMagicClientState.rpgXpNext(),0,0xffe5b857);
     }
     void trainPage(GuiGraphics g,int mx,int my){
         label(g,161,36,"RÈN LUYỆN",GOLD);
         right(g,460,36,"Còn "+(state[5]-used())+" điểm",JADE);
         var p=minecraft.player;
-        String[] desc={"+2 HP • ¼ giáp","+0,25 công","+1 TL • +2% hồi","+8 MP • +0,5/s","+4%"};
+        String[] desc={"+2 "+SolText.tr("solrpg.ui.health","Máu")+" • ¼ giáp","+0,25 công","+1 "+SolText.tr("solrpg.ui.stamina","Thể lực")+" • +2% hồi","+8 "+SolText.tr("solrpg.ui.mana","Ma lực")+" • +0,5/s","+4%"};
         for(int i=0;i<draft.length;i++){
             int y=49+i*23,base=state[Sol.slots[i]];
             cut(g,159,y,304,21,0xff151313);
@@ -417,7 +417,7 @@ public class Panel extends Screen {
             SolMagicClientState.abilityPower()*100,state[39]/100d,p.getAttributeValue(Attributes.ARMOR),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
             p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)*100,p.getAttributeValue(Attributes.MOVEMENT_SPEED)*1000};
         double[] delta={draft[1]*.25,0,draft[4]*4.0,draft[3]*.5*(r()==7&&tier()==3?1.5:1),draft[0]*.25,0,0,0};
-        String[] titles={"Công","Tốc đánh","Ma lực","Hồi Mana","Giáp","Độ cứng giáp","Kháng đẩy","Tốc độ"};
+        String[] titles={"Công","Tốc đánh",SolText.tr("solrpg.ui.mana","Ma lực"),"Hồi "+SolText.tr("solrpg.ui.mana","Ma lực"),"Giáp","Độ bền giáp","Kháng đẩy","Tốc độ"};
         String[] units={"","/s","%","/s","","","%","%"};
         for(int i=0;i<8;i++){
             int x=160+i/4*153,y=206+i%4*13;
@@ -427,7 +427,7 @@ public class Panel extends Screen {
             right(g,x+145,y,val,delta[i]>0?JADE:PALE);
         }
         int room=0;for(int i=0;i<draft.length;i++)room+=limit(i)-value(i);
-        String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?"Giao tranh • Khóa đặt lại":room==0?"Đã đạt giới hạn • Prestige để mở thêm": "Shift ±5   •   Ctrl tối đa   •   +3 điểm mỗi cấp";
+        String help=confirm?"Đặt lại toàn bộ bằng 1 mảnh thạch anh tím":state[20]>0?SolText.tr("solrpg.ui.stat_combat_lock","Đang giao tranh • Tạm khóa đặt lại"):room==0?SolText.tr("solrpg.ui.stat_limit","Đã đạt giới hạn • Chuyển sinh để mở thêm"):SolText.tr("solrpg.ui.stat_hint","Shift ±5  •  Ctrl tối đa  •  +3 điểm mỗi cấp");
         label(g,161,259,help,confirm?GOLD:MUTED);
     }
     record Cost(boolean previous,boolean upgrade,boolean relic,boolean stage,boolean safe){
@@ -449,7 +449,7 @@ public class Panel extends Screen {
     }
     void racePage(GuiGraphics g){
         int t=preview(),cur=tier();
-        center(g,310,35,names[r()]+"   •   "+tierTitles[r()][t-1],GOLD);
+        center(g,310,35,SolText.tr("solrpg.race."+r()+".name",names[r()])+"   •   "+SolText.tr("solrpg.race."+r()+".t"+t+".title",tierTitles[r()][t-1]),GOLD);
         for(int i=1;i<=3;i++){
             int x=110+i*100,c=i==t?GOLD:i<=cur?JADE:LINE;
             if(i<3){
@@ -463,9 +463,9 @@ public class Panel extends Screen {
         g.fillGradient(161,100,461,148,0xff332a21,0xff241f1c);
         label(g,168,106,t==cur?"Đang dùng":"Xem trước C"+t,JADE);
         right(g,454,106,Sol.RELIC_NAMES[r()][t-1],GOLD);
-        g.drawWordWrap(font,Component.literal(tierTraits[r()][t-1]),168,121,285,PALE);
+        g.drawWordWrap(font,Component.literal(SolText.tr("solrpg.race."+r()+".t"+t+".trait",tierTraits[r()][t-1])),168,121,285,PALE);
         if(cur==3){
-            line(g,160,"HUYẾT THỐNG • C3");
+            line(g,160,SolText.tr("solrpg.ui.bloodline_header","Huyết thống")+" • C3");
             center(g,310,205,"Đã đạt cấp tiến hóa cao nhất",JADE);
             return;
         }
@@ -477,8 +477,8 @@ public class Panel extends Screen {
         paymentRow(g,2,SolItems.upgradeItem(r(),cur+1),e.upgrade(),e.relic());
         g.renderItem(SolItems.relicItem(r(),cur+1).getDefaultInstance(),164,223);
         label(g,186,227,"Ghép thành "+Sol.RELIC_NAMES[r()][cur],e.relic()?JADE:GOLD);
-        center(g,310,247,!e.safe()?"Tạm khóa khi giao tranh":!e.stage()?"Được chế trước • Chưa đủ điều kiện tiến hóa":e.relic()?"Tiến hóa giữ lại Thánh Vật":"Ghép hai món trên bàn chế tạo • Xem JEI",e.ready()?JADE:GOLD);
-        label(g,163,270,"Tự chế C1–C3 • Xem JEI",MUTED);
+        center(g,310,247,!e.safe()?"Tạm khóa khi giao tranh":!e.stage()?"Được chế trước • Chưa đủ điều kiện tiến hóa":e.relic()?"Tiến hóa giữ lại Thánh Vật":SolText.tr("solrpg.ui.craft_hint","Ghép hai món trên bàn chế tạo"),e.ready()?JADE:GOLD);
+        label(g,163,270,SolText.tr("solrpg.ui.craft_tier","Tự chế tạo từ C1 đến C3"),MUTED);
     }
     // Iris is optional. Only queue changed options for the bundled Photon version.
     static final class Photon {
@@ -567,15 +567,15 @@ public class Panel extends Screen {
     }
     void settingsPage(GuiGraphics g){
         if(!shaderOpen){
-            line(g,43,"ĐỒ HỌA");
+            line(g,43,SolText.tr("solrpg.ui.graphics_header","Đồ họa"));
             label(g,163,68,"Photon 1.4",PALE);
             label(g,163,82,photon!=null&&!photon.saved.equals(photon.draft)?"Có thay đổi chưa áp dụng":"Chất lượng và hiệu ứng",MUTED);
-            line(g,110,"XEM TRƯỚC NHÂN VẬT");
-            label(g,163,134,"Hiển thị giáp",PALE);
+            line(g,110,SolText.tr("solrpg.ui.preview_header","Xem trước nhân vật"));
+            label(g,163,134,SolText.tr("solrpg.ui.show_armor","Hiển thị giáp"),PALE);
             label(g,163,148,"Chỉ áp dụng trong menu này",MUTED);
-            label(g,163,169,"HIỆU ỨNG KỸ NĂNG",GOLD);
-            label(g,163,227,"Rung camera",PALE);
-            label(g,163,252,"Giảm chớp sáng",PALE);
+            label(g,163,169,SolText.tr("solrpg.ui.vfx_header","Hiệu ứng kỹ năng"),GOLD);
+            label(g,163,227,SolText.tr("solrpg.ui.camera_shake","Rung camera"),PALE);
+            label(g,163,252,SolText.tr("solrpg.ui.reduce_flash","Giảm chớp sáng"),PALE);
             label(g,163,274,SpellMotion.reduced()?"Đã tạm tắt rung và thay đổi góc nhìn.":"Áp dụng ngay và lưu trên máy này.",MUTED);
             return;
         }
@@ -596,23 +596,25 @@ public class Panel extends Screen {
     }
     void skills(GuiGraphics g){
         var power=SolMagicClientState.currentPower();
-        if(power==null){center(g,310,140,"Chưa thức tỉnh năng lực (vượt qua cận tử hoặc dùng Ấn Chuyển Mệnh)",MUTED);return;}
-        String headTitle=power.name()+(power.title()!=null&&!power.title().isEmpty()?" · "+power.title():"")+" • Cấp "+SolMagicClientState.rpgLevel();
+        if(power==null){center(g,310,140,SolText.tr("solrpg.ui.no_power","Chưa thức tỉnh năng lực (vượt qua cận tử hoặc dùng Ấn Chuyển Mệnh)"),MUTED);return;}
+        String pTitle=sol.magic.SolMagicClient.powerTitle(power);
+        String headTitle=sol.magic.SolMagicClient.powerName(power)+(pTitle.isEmpty()?"":" · "+pTitle)+" • "+SolText.tr("solrpg.ui.level","Cấp %s",SolMagicClientState.rpgLevel());
         line(g,39,font.plainSubstrByWidth(headTitle,282));
         int mastery=SolMagicClientState.mastery, need=sol.magic.Mastery.cost(mastery), xp=SolMagicClientState.masteryXp;
         int progress=mastery>=50?10:xp*10/need;
-        label(g,163,233,"Thông thạo  "+mastery+"/50",GOLD);
-        label(g,358,233,mastery>=50?"Tối đa":xp+" / "+need+" điểm",JADE);
+        label(g,163,233,SolText.tr("solrpg.ui.mastery","Thông thạo")+"  "+mastery+"/50",GOLD);
+        label(g,358,233,mastery>=50?SolText.tr("solrpg.ui.max","Tối đa"):xp+" / "+need+" "+SolText.tr("solrpg.ui.points","%s điểm","").trim(),JADE);
         for(int i=0;i<10;i++){
             int x=163+i*30;
             g.fill(x,247,x+27,255,LINE);
             g.fill(x+1,248,x+26,254,i<progress?JADE:0xff302a23);
             if(i<progress)g.fill(x+1,248,x+26,250,0xffa8f3db);
         }
-        if(mastery<50&&skill>=0&&skill<power.skills().size())
-            label(g,163,258,sol.magic.Mastery.training(power.skills().get(skill).slug()),MUTED);
-        var pass=power.passive();
-        g.drawWordWrap(font,Component.literal("Nội tại: "+pass.name()+" — "+pass.description()),162,54,298,PALE);
+        if(mastery<50&&skill>=0&&skill<power.skills().size()){
+            String tslug=power.skills().get(skill).slug();
+            label(g,163,258,SolText.tr(sol.magic.Mastery.trainingKey(tslug),sol.magic.Mastery.training(tslug)),MUTED);
+        }
+        g.drawWordWrap(font,Component.literal(sol.magic.SolMagicClient.passiveName(power)+" — "+sol.magic.SolMagicClient.passiveDesc(power)),162,54,298,PALE);
         for(int i=0;i<Math.min(5,power.skills().size());i++){
             var a=sol.magic.SolMagicClient.display(power,i);
             boolean locked=sol.magic.SkillIcons.beastLock(a)||SolMagicClientState.mastery<a.unlockLevel();
@@ -628,20 +630,20 @@ public class Panel extends Screen {
         int skip=Math.min(Math.max(0,lines.size()-7),scroll);
         for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,107+(i-skip)*10,PALE);
         if(lines.size()>7)label(g,445,171,"↕",GOLD);
-        label(g,220,181,"Tiêu hao: "+num(a.manaCost())+(a.slug().equals("goi_linh")?" Ma lực/giây":" Ma lực"),JADE);
+        label(g,220,181,a.slug().equals("goi_linh")?SolText.tr("solrpg.ui.cost_mana_sec","Tiêu hao: %s Ma lực/giây",num(a.manaCost())):SolText.tr("solrpg.ui.cost_mana","Tiêu hao: %s Ma lực",num(a.manaCost())),JADE);
         int cooldown=sol.magic.SolPlayerMagic.cooldownTicks(a.cooldownTicks(),mastery-power.skills().get(skill).unlockLevel());
-        label(g,220,197,"Hồi chiêu: "+num(cooldown/20d)+"s  •  Mở ở Thông thạo "+a.unlockLevel(),MUTED);
-        label(g,220,214,a.slug().equals("che_chu")?"C: đặt/gọi linh  •  Shift+C: dịch chuyển tới linh":switch(a.castMode()){
-            case "CHARGE" -> "Giữ C tụ lực rồi thả để tung chiêu";
-            case "CHANNEL" -> "Giữ C duy trì, thả để dừng";
-            case "DRAG" -> "Giữ C kéo tâm ngắm rồi thả";
-            case "TOGGLE" -> "Nhấn C để bật hoặc tắt";
-            case "CHANGE" -> "Nhấn C để đổi trạng thái";
-            default -> "Nhấn C để thi triển ngay";
+        label(g,220,197,SolText.tr("solrpg.ui.cooldown_unlock","Hồi chiêu: %ss  •  Mở ở Thông thạo %s",num(cooldown/20d),a.unlockLevel()),MUTED);
+        label(g,220,214,a.slug().equals("che_chu")?SolText.tr("solrpg.ui.cast_spirit_pin","C: đặt/gọi linh  •  Shift+C: dịch chuyển tới linh"):switch(a.castMode()){
+            case "CHARGE" -> SolText.tr("solrpg.ui.cast_charge","Giữ C tụ lực rồi thả để tung chiêu");
+            case "CHANNEL" -> SolText.tr("solrpg.ui.cast_channel","Giữ C duy trì, thả để dừng");
+            case "DRAG" -> SolText.tr("solrpg.ui.cast_drag","Giữ C kéo tâm ngắm rồi thả");
+            case "TOGGLE" -> SolText.tr("solrpg.ui.cast_toggle","Nhấn C để bật hoặc tắt");
+            case "CHANGE" -> SolText.tr("solrpg.ui.cast_change","Nhấn C để đổi trạng thái");
+            default -> SolText.tr("solrpg.ui.cast_tap","Nhấn C để thi triển ngay");
         },GOLD);
     }
     void passive(GuiGraphics g){
-        line(g,40,"ĐỘT PHÁ   •   "+state[6]+" điểm");
+        line(g,40,SolText.tr("solrpg.ui.breakthrough_header","Đột phá")+"   •   "+SolText.tr("solrpg.ui.points","%s điểm",state[6]));
         center(g,310,58,"Nhận 1 điểm mỗi "+state[13]+" cấp",MUTED);
         g.fill(232,82,385,83,LINE);gem(g,308,82,GOLD);
         for(int i=0;i<2;i++){
@@ -756,22 +758,22 @@ public class Panel extends Screen {
         g.pose().popPose();
         if(ux(mx)>=10&&ux(mx)<149&&uy(my)>=265&&uy(my)<287)
             g.renderComponentTooltip(font,java.util.List.of(
-                Component.literal("§6EXP nhân vật • Cấp tối đa 50"),
-                Component.literal("Hạ quái, boss, thú trưởng thành (+2 XP),"),
-                Component.literal("dọn lõi dungeon SOL và làm nhiệm vụ."),
+                Component.literal("§6Kinh nghiệm nhân vật • Cấp tối đa 50"),
+                Component.literal("Hạ quái, Boss, thú trưởng thành (+2 điểm),"),
+                Component.literal("dọn lõi hầm và làm nhiệm vụ."),
                 Component.literal("Mỗi cấp nhận 3 điểm chỉ số."),
-                Component.literal("Mastery chỉ tăng khi dùng kỹ năng.")),mx,my);
+                Component.literal("Thông thạo chỉ tăng khi dùng kỹ năng.")),mx,my);
         if(tab==2&&SolMagicClientState.currentPower()!=null&&ux(mx)>=163&&ux(mx)<461&&uy(my)>=231&&uy(my)<269){
             g.renderComponentTooltip(font,java.util.List.of(
-                Component.literal("§6Mastery • Sát thương kỹ năng"),
+                Component.literal("§6Thông thạo • Sát thương kỹ năng"),
                 Component.literal("Thú trưởng thành chưa có chủ"),
-                Component.literal("Trúng +1 XP • Kết liễu +2 XP"),
-                Component.literal("Trúng quái +1 XP • Trúng boss +3 XP"),
+                Component.literal("Trúng +1 điểm • Kết liễu +2 điểm"),
+                Component.literal("Trúng quái +1 điểm • Trúng Boss +3 điểm"),
                 Component.literal("Mỗi mục tiêu tính một lần mỗi giây."),
                 Component.literal("§eKết liễu thay cho điểm đánh trúng"),
-                Component.literal("Quái +5 XP • Mini boss +40 XP"),
-                Component.literal("Hộ Vệ +80 XP • Chủ Điện +150 XP"),
-                Component.literal("Dịch chuyển thành công +1 XP")),mx,my);
+                Component.literal("Quái +5 điểm • Boss nhỏ +40 điểm"),
+                Component.literal("Hộ Vệ +80 điểm • Chủ Điện +150 điểm"),
+                Component.literal("Dịch chuyển thành công +1 điểm")),mx,my);
         }
         if(tab==0&&ux(mx)>=160&&ux(mx)<461&&uy(my)>=204&&uy(my)<256){
             int i=(uy(my)-204)/13+(ux(mx)>=313?4:0);
@@ -789,7 +791,7 @@ public class Panel extends Screen {
                     boolean pct=mod.operation()!=net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                     details.add(Component.literal(src+"   "+num(mod.amount()*(pct?100:1))+(pct?"%":"")));
                 }
-            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +4% mỗi điểm":"Mana hồi mỗi giây khi đủ điều kiện"));
+            }else details.add(Component.literal(i==2?"Hiệu quả tùy kỹ năng • +4% mỗi điểm":"Ma lực hồi mỗi giây khi đủ điều kiện"));
             g.renderComponentTooltip(font,details,mx,my);
         }
     }

@@ -28,7 +28,7 @@ public final class SolSkillWheel {
     private static int downTicks = 0;
 
     public static void registerKey(RegisterKeyMappingsEvent e) {
-        wheelKey = new KeyMapping("Vòng chọn kỹ năng SOL", GLFW.GLFW_KEY_TAB, "Thái Dương");
+        wheelKey = new KeyMapping("key.solrpg.wheel", GLFW.GLFW_KEY_TAB, "key.categories.solrpg");
         e.register(wheelKey);
     }
 
@@ -214,7 +214,7 @@ public final class SolSkillWheel {
                 double ang=-Math.PI/2+STEP*i;
                 int x=cx+(int)Math.round(Math.cos(ang)*radius),y=cy+(int)Math.round(Math.sin(ang)*radius);
                 if(i>=count){
-                    g.drawCenteredString(font,"Hủy",x,y-4,i==hov?GOLD:IVORY);
+                    g.drawCenteredString(font,sol.SolText.tr("solrpg.ui.wheel_cancel","Hủy"),x,y-4,i==hov?GOLD:IVORY);
                     continue;
                 }
                 var skill=sol.magic.SolMagicClient.display(power,i);
@@ -225,15 +225,24 @@ public final class SolSkillWheel {
                 int cd=SolMagicClientState.cooldownLeft(i);
                 if(SkillIcons.beastLock(skill)||lv<skill.unlockLevel() || cd>0&&!SkillIcons.freeAction(skill)){
                     disc(g,x,y,11,0xce100d16);
-                    g.drawCenteredString(font,SkillIcons.beastLock(skill)?"Thú":lv<skill.unlockLevel()?"T"+skill.unlockLevel():""+((cd+19)/20),x,y-4,IVORY);
+                    g.drawCenteredString(font,SkillIcons.beastLock(skill)?sol.SolText.tr("solrpg.ui.wheel_beast_lock","Thú"):lv<skill.unlockLevel()?"T"+skill.unlockLevel():""+((cd+19)/20),x,y-4,IVORY);
                 }
                 g.drawCenteredString(font,""+(i+1),x+8,y-12,i==cur?GOLD:IVORY);
             }
             if(hov>=count)return;
-            String mode=switch(sk.castMode()){case "CHARGE"->"Tụ";case "CHANNEL"->"Giữ";case "DRAG"->"Kéo";case "CHANGE"->"Đổi";case "TOGGLE"->"Bật/tắt";default->"Nhấn";};
+            String mode=switch(sk.castMode()){
+                case "CHARGE"->sol.SolText.tr("solrpg.ui.mode.charge","Tụ");
+                case "CHANNEL"->sol.SolText.tr("solrpg.ui.mode.channel","Giữ");
+                case "DRAG"->sol.SolText.tr("solrpg.ui.mode.drag","Kéo");
+                case "CHANGE"->sol.SolText.tr("solrpg.ui.mode.change","Đổi");
+                case "TOGGLE"->sol.SolText.tr("solrpg.ui.mode.toggle","Bật/tắt");
+                default->sol.SolText.tr("solrpg.ui.mode.tap","Nhấn");
+            };
             var baseSk = power.skills().get(Math.clamp(focus,0,count-1));
             int effCd = SolPlayerMagic.cooldownTicks(sk.cooldownTicks(), Math.max(0, lv - baseSk.unlockLevel()));
-            String info=lv<sk.unlockLevel()?"Cần Thông thạo "+sk.unlockLevel():mode+" · "+(int)sk.manaCost()+" Ma lực · "+(effCd/20f)+"s";
+            String info=lv<sk.unlockLevel()
+                ?sol.SolText.tr("solrpg.ui.wheel_need_mastery","Cần Thông thạo %s",sk.unlockLevel())
+                :sol.SolText.tr("solrpg.ui.wheel_info","%s · %s Ma lực · %ss",mode,(int)sk.manaCost(),(effCd/20f));
             int y=cy+outer+7;
             int half=Math.max(font.width(sk.name()),font.width(info))/2+5;
             g.fill(cx-half,y-3,cx+half,y+20,0xc5090811);

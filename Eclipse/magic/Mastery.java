@@ -69,6 +69,14 @@ public final class Mastery {
         int adjusted=(!boss&&baseXp==5)?zoneKillBase(zone):baseXp;
         return adjusted*masteryFactor(masteryLevel,mobTier,boss);
     }
+    public static String trainingKey(String slug){
+        return switch(slug){
+            case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "solrpg.training.move";
+            case "chup_troi" -> "solrpg.training.catch";
+            case "nhay_buoc","dau_neo" -> "solrpg.training.blink";
+            default -> "solrpg.training.default";
+        };
+    }
     public static String training(String slug){
         return switch(slug){
             case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "Đi 20 khối: +1 điểm (tối đa 6/phút)";

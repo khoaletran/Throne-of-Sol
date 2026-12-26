@@ -18,7 +18,7 @@ class Choice extends Screen {
   hp=numbers(f[3]);damage=numbers(f[4]);
   if(id==0&&host&&!(m.screen instanceof Choice))pending=true;
   if(id>0){pending=false;if(m.screen instanceof Choice c && !c.races)m.setScreen(null);}
-  if(m.player!=null&&(id!=selected||id==0&&!host))m.player.displayClientMessage(Component.literal(id==0?"Đợi chủ thế giới chọn độ khó":"Độ khó: "+WorldRules.names[id]),false);
+  if(m.player!=null&&(id!=selected||id==0&&!host))m.player.displayClientMessage(id==0?Component.translatable("solrpg.ui.choice_wait"):Component.literal(WorldRules.names[id]),false);
   selected=id;
  }
  static String[] numbers(String s){
@@ -40,20 +40,20 @@ class Choice extends Screen {
  boolean dragging,confirming;
  Button accept;
  Choice(int current){
-  super(Component.literal(current<0?"Độ khó thế giới":"Khế ước Cửu Tộc"));
+  super(Component.translatable(current<0?"solrpg.ui.choice_difficulty":"solrpg.ui.choice_race"));
   original=current;races=current>=0;pick=current<0?2:Math.max(1,current);
  }
  private int tier(){return original==0?1:Panel.tierOf(Panel.state,pick);}
  private void choose(int id){
   confirming=false;pick=id;accept.active=pick!=original;
-  accept.setMessage(Component.literal(races?(pick==original?"Đang sử dụng":"Chọn "+Panel.names[pick]):"Xác nhận độ khó"));
+  accept.setMessage(Component.literal(races?(pick==original?SolText.tr("solrpg.ui.choice_using","Đang sử dụng"):SolText.tr("solrpg.ui.choice_pick","Chọn %s",SolText.tr("solrpg.race."+pick+".name",Panel.names[pick]))):SolText.tr("solrpg.ui.choice_confirm_diff","Xác nhận độ khó")));
  }
  private void commit(){
   if(!races){NpcScreen.send(100+pick);return;}
   var st=Panel.state;
   if(st==null||st[1]!=original||pick==original)return;
   if(original!=0)return;
-  if(!confirming){confirming=true;accept.setMessage(Component.literal("Xác nhận vĩnh viễn"));return;}
+  if(!confirming){confirming=true;accept.setMessage(Component.translatable("solrpg.ui.choice_confirm_perm"));return;}
   NpcScreen.send(200+((st[12]+1)*100+60+pick));
  }
  protected void init(){
@@ -93,7 +93,7 @@ class Choice extends Screen {
     int tint=colors[id];
     for(int j=0;j<4;j++)g.fill(a+7+j*4,b+16-j*2,a+10+j*4,b+20,j<id?tint:0xff4e4439);
     g.drawString(font,getMessage(),a+24,b+4,yes?JADE:PALE);
-    g.drawString(font,"Máu ×"+hp[id]+"  Sát thương ×"+damage[id],a+24,b+14,MUTED);
+    g.drawString(font,SolText.tr("solrpg.ui.choice_hp_dmg","Máu ×%s  Sát thương ×%s",hp[id],damage[id]),a+24,b+14,MUTED);
     if(yes)gem(g,a+w-10,b+7,JADE);
    }
   }

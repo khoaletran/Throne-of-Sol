@@ -15,12 +15,35 @@ import org.lwjgl.glfw.GLFW;
 public final class SolMagicClient {
     public static boolean reducedFlash = false;
     private static KeyMapping castKey;
+    public static String powerName(SolMagicRegistry.PowerSpec p) {
+        return sol.SolText.tr("solrpg.power." + p.id() + ".name", p.name());
+    }
+    public static String powerTitle(SolMagicRegistry.PowerSpec p) {
+        return p.title() == null || p.title().isEmpty() ? "" : sol.SolText.tr("solrpg.power." + p.id() + ".title", p.title());
+    }
+    public static String passiveName(SolMagicRegistry.PowerSpec p) {
+        return sol.SolText.tr("solrpg.passive." + p.id() + ".name", p.passive().name());
+    }
+    public static String passiveDesc(SolMagicRegistry.PowerSpec p) {
+        return sol.SolText.tr("solrpg.passive." + p.id() + ".desc", p.passive().description());
+    }
     public static SolMagicRegistry.SkillSpec display(SolMagicRegistry.PowerSpec power,int slot){
+        SolMagicRegistry.SkillSpec s;
         if(power.id().equals("sol_kiem_linh")){
             boolean great=(SolMagicClientState.icons&SkillIcons.GREAT)!=0;
-            return SolMagicRegistry.swordVariant(power.skills().get(slot),great);
+            s=SolMagicRegistry.swordVariant(power.skills().get(slot),great);
+            if(slot>=1&&slot<=3)return s;
+        }else{
+            boolean giant=power.id().equals("sol_cu_the")&&(SolMagicClientState.icons&16)!=0;
+            s=SolMagicRegistry.variant(power.skills().get(slot),giant);
+            if(giant&&slot>=1&&slot<=3)return s;
         }
-        return SolMagicRegistry.variant(power.skills().get(slot),power.id().equals("sol_cu_the")&&(SolMagicClientState.icons&16)!=0);
+        String name=sol.SolText.tr("solrpg.skill."+s.id()+".name",s.name());
+        String desc=sol.SolText.tr("solrpg.skill."+s.id()+".desc",s.mechanics());
+        String rng=sol.SolText.tr("solrpg.skill."+s.id()+".range",s.impactRange());
+        return new SolMagicRegistry.SkillSpec(s.id(),s.slug(),s.slot(),name,s.unlockLevel(),rng,s.visualRange(),desc,desc,
+            s.manaCost(),s.cooldownTicks(),s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),
+            s.icon(),s.castMode(),s.baseDamage(),s.chargeTicks());
     }
 
     public static void install(IEventBus modBus) {
@@ -31,7 +54,7 @@ public final class SolMagicClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e)->MicroPixelFx.transition(e.getEntity(),true));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e)->MicroPixelFx.transition(e.getEntity(),false));
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
-            castKey = new KeyMapping("Thi triển kỹ năng", GLFW.GLFW_KEY_C, "Thái Dương");
+            castKey = new KeyMapping("key.solrpg.cast", GLFW.GLFW_KEY_C, "key.categories.solrpg");
             e.register(castKey);
             SolSkillWheel.registerKey(e);
         });

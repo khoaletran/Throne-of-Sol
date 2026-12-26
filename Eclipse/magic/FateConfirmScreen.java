@@ -14,7 +14,7 @@ public class FateConfirmScreen extends Screen {
     private final boolean mainHand;
 
     public FateConfirmScreen(SolMagicNet.FateConfirmPayload msg) {
-        super(Component.literal("Ấn Chuyển Mệnh"));
+        super(Component.translatable("solrpg.ui.fate_title"));
         this.currentPowerName = msg.currentPowerName();
         this.mainHand = msg.mainHand();
         this.candidates = new ArrayList<>();
@@ -33,13 +33,13 @@ public class FateConfirmScreen extends Screen {
     protected void init() {
         int cx = width / 2;
         int cy = height / 2;
-        Button confirmBtn = Button.builder(Component.literal("Xác nhận"), b -> {
+        Button confirmBtn = Button.builder(Component.translatable("solrpg.ui.confirm"), b -> {
             PacketDistributor.sendToServer(new SolMagicNet.FateConfirmActionPayload(mainHand));
             onClose();
         }).bounds(cx - 104, cy + 53, 98, 20).build();
         confirmBtn.active = !candidates.isEmpty();
         addRenderableWidget(confirmBtn);
-        addRenderableWidget(Button.builder(Component.literal("Hủy"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("solrpg.ui.cancel"), b -> onClose())
             .bounds(cx + 6, cy + 53, 98, 20).build());
     }
 
@@ -55,20 +55,20 @@ public class FateConfirmScreen extends Screen {
         g.fill(x, y, x + 1, y + h, 0xffd4a45a);
         g.fill(x + w - 1, y, x + w, y + h, 0xffd4a45a);
 
-        g.drawCenteredString(font, "✦ ẤN CHUYỂN MỆNH ✦", width / 2, y + 12, 0xffd98aff);
+        g.drawCenteredString(font, "✦ " + sol.SolText.tr("solrpg.ui.fate_title", "Ấn Chuyển Mệnh").toUpperCase() + " ✦", width / 2, y + 12, 0xffd98aff);
         String prompt = (currentPowerName == null || currentPowerName.isEmpty())
-            ? "Dùng 1 Ấn để thức tỉnh năng lực ngẫu nhiên?"
-            : "Dùng 1 Ấn để đổi " + currentPowerName + " lấy năng lực ngẫu nhiên?";
+            ? sol.SolText.tr("solrpg.ui.fate_prompt_new", "Dùng 1 Ấn để thức tỉnh năng lực ngẫu nhiên?")
+            : sol.SolText.tr("solrpg.ui.fate_prompt_swap", "Dùng 1 Ấn để đổi %s lấy năng lực ngẫu nhiên?", currentPowerName);
         g.drawWordWrap(font, Component.literal(prompt), x + 16, y + 30, w - 32, 0xffffefd1);
 
         if (candidates.isEmpty()) {
-            g.drawCenteredString(font, "Hiện chưa có bộ hợp lệ khác để đổi (không trừ ấn).", width / 2, y + 67, 0xffff9b85);
+            g.drawCenteredString(font, sol.SolText.tr("solrpg.ui.fate_none", "Hiện chưa có bộ hợp lệ khác để đổi (không trừ ấn)."), width / 2, y + 67, 0xffff9b85);
         } else if (candidates.size() == 1) {
-            g.drawCenteredString(font, "Kết quả chắc chắn: " + candidates.get(0) + " (100%)", width / 2, y + 67, 0xff8fe8b8);
+            g.drawCenteredString(font, sol.SolText.tr("solrpg.ui.fate_one", "Kết quả chắc chắn: %s (100%%)", candidates.get(0)), width / 2, y + 67, 0xff8fe8b8);
         } else {
             int pct = Math.round(100f / candidates.size());
 
-            g.drawCenteredString(font, "Số bộ đủ điều kiện: " + candidates.size() + " (~" + pct + "% mỗi bộ)", width / 2, y + 66, 0xffadd8ff);
+            g.drawCenteredString(font, sol.SolText.tr("solrpg.ui.fate_pool", "Số bộ đủ điều kiện: %s (~%s%% mỗi bộ)", candidates.size(), pct), width / 2, y + 66, 0xffadd8ff);
             var pool=SolMagicRegistry.readyPowers().stream().filter(p->candidates.contains(p.name())).toList();
             for(int i=0;i<pool.size();i++){
                 int cols=Math.min(10,pool.size()-i/10*10);

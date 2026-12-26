@@ -2262,8 +2262,8 @@
           "unlockLevel": 34,
           "impactRange": "Vồ 14 khối",
           "visualRange": "Dạng thú",
-          "effect": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
-          "mechanics": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
+          "effect": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ mạnh theo hướng ngắm.",
+          "mechanics": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ mạnh theo hướng ngắm.",
           "manaCost": 55,
           "cooldownTicks": 920,
           "status": "COMPLETE",
@@ -2272,9 +2272,9 @@
           "textureExtras": [],
           "icon": "solrpg:textures/solmagic/icons/sol_thon_nhat.png",
           "castMode": "TAP",
-          "chargeHint": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ cực mạnh theo hướng ngắm.",
+          "chargeHint": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ mạnh theo hướng ngắm.",
           "soundHint": "Dùng âm thanh hóa thú cùng bộ",
-          "description": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
+          "description": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ mạnh theo hướng ngắm.",
           "baseDamage": 65
         }
       ],
@@ -2611,8 +2611,8 @@
           "unlockLevel": 12,
           "impactRange": "Lao xông phía trước",
           "visualRange": "Xung Phong Thiết Giáp",
-          "effect": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
-          "mechanics": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
+          "effect": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc Boss (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
+          "mechanics": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc Boss (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
           "manaCost": 36,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -2623,7 +2623,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để chọn quãng lao, thả để xông tới. Dừng trước chướng ngại hoặc boss.",
           "soundHint": "Xung Phong Thiết Giáp",
-          "description": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
+          "description": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc Boss (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
           "baseDamage": 18,
           "chargeTicks": 24
         },
@@ -2792,8 +2792,8 @@
           "unlockLevel": 29,
           "impactRange": "Lõi 14 khối, sóng 28 khối",
           "visualRange": "Co hạt → lặng → sóng 360°",
-          "effect": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
-          "mechanics": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
+          "effect": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương lớn, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
+          "mechanics": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương lớn, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
           "manaCost": 140,
           "cooldownTicks": 2160,
           "status": "COMPLETE",
@@ -2806,7 +2806,7 @@
           "soundHint": "Co hạt dâng → Lặng → Đại bùng.",
           "baseDamage": 100,
           "chargeTicks": 52,
-          "description": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi."
+          "description": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương lớn, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi."
         }
       ],
       "title": "Mặt Trời Nhân Tạo"

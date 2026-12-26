@@ -37,3 +37,12 @@ __pycache__/
 classes/
 *.log
 StudioSource/session.lock
+
+# Organized outputs & local archives
+dist/
+archive/
+Eclipse/RC4-staging/
+Eclipse/dist*/
+Eclipse/Throne-Of-Sol-1.1.*/
+Eclipse/worldgen-overhaul/
+*.bak

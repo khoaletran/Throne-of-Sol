@@ -19,3 +19,12 @@
 1. **Giữ nguyên vị trí file đang được script 0.9.9 đọc trực tiếp:** `COT-TRUYEN.md` (gốc), `Eclipse/Guide099.md`, `Eclipse/landscape/*.md`. Tài liệu đời cũ được lưu tại `docs/archive/`.
 2. **Không làm hỏng save cũ:** Không tự ý xóa hoặc ghi đè cờ `sol-landscape-v1` / tiến trình save người chơi đang có.
 3. **Cập nhật đúng nguồn:** Khi thay đổi cơ chế hoặc thiết kế thuộc mảng nào, cập nhật lại file `docs/*.md` tương ứng (hoặc `COT-TRUYEN.md` nếu đổi cốt truyện).
+
+## Quy tắc phối hợp nhiều agent (Bắt buộc)
+1. **Khóa việc qua [`STATUS.md`](./STATUS.md):** Đọc `STATUS.md` trước khi sửa file, ghi tên agent / nhánh / vùng file đang khóa khi bắt đầu, gỡ khóa và cập nhật lại khi xong. **Cấm sửa file đang bị agent khác khóa.**
+2. **Cách ly khi làm song song:** Dùng `git worktree` + nhánh riêng (`agent/<tên>/<việc>`). Không nhiều agent cùng sửa trực tiếp trên một nhánh làm việc; chỉ merge về nhánh tích hợp rồi mới build JAR.
+3. **Phân vùng sở hữu mặc định:**
+   - **Asset / VFX / Model (Bò Sữa / Codex):** `Eclipse/resources/assets/`, `BeastModel`, `MagicScene`, `SkillLayers`, `MarkRenderer`, `V3PowersRenderer`, `NaturalPowersRenderer`, `CutSpaceRenderer`, `GravityRenderer`, `CompanionRenderer`.
+   - **Logic / Cân bằng / Hệ thống (Antigravity):** `*Server.java`, `Eclipse/resources/data/solrpg/solmagic/registry.json`, `Mastery`, `Training`, `SolParty`, `Conquest`, `Panel`, `SolMixinPlugin`, `FtbCompat`, `Sol.java`.
+   - Khi cần sửa chéo sang vùng bên kia: ghi yêu cầu vào mục **Handoff** trong `STATUS.md` thay vì tự sửa trực tiếp.
+4. **Build duy nhất qua [`tools/build_mod.py`](./tools/build_mod.py):** Chạy `python tools/build_mod.py` (thêm `--deploy-test` để chép sang bản test). **Tuyệt đối không ghi đè `C:\Users\Hi\curseforge\minecraft\Instances\Throne Of Sol\mods\solrpg.jar`** nếu chưa có yêu cầu trực tiếp của người dùng.

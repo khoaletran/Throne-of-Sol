@@ -175,6 +175,10 @@ public final class GravityServer {
         return true;
     }
 
+    public static void reset() {
+        ACTIVE.clear();
+        platforms.clear();
+    }
     public static void serverTick(MinecraftServer server) {
         for(var id:List.copyOf(platforms.keySet())){
             var p=server.getPlayerList().getPlayer(id);var base=platforms.get(id);
@@ -210,9 +214,11 @@ public final class GravityServer {
                         Vec3 to = pullTarget.subtract(le.position());
                         double d = to.length();
                         if (MagicDamage.nearest(le,pullTarget).distanceToSqr(pullTarget)>g.radius*g.radius)continue;
-                        Vec3 pull = d<.6?Vec3.ZERO:to.normalize().scale(0.16);
-                        le.setDeltaMovement(le.getDeltaMovement().add(pull));
-                        le.hurtMarked = true;
+                        if(!MagicDamage.boss(le)){
+                            Vec3 pull = d<.6?Vec3.ZERO:to.normalize().scale(0.16);
+                            le.setDeltaMovement(le.getDeltaMovement().add(pull));
+                            le.hurtMarked = true;
+                        }
                         if (g.age == 12 || g.age == 24) {
                             if(g.damage.pulse(caster,le,2,.5f)) SolMagicNet.hit(caster,le);
                         }
@@ -223,8 +229,10 @@ public final class GravityServer {
                                         g.center.x + g.radius, g.center.y + 6, g.center.z + g.radius);
                     if (g.age == 8) {
                         for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
-                            le.setDeltaMovement(le.getDeltaMovement().x, 0.82+.13*g.tier, le.getDeltaMovement().z);
-                            le.hurtMarked = true;
+                            if(!MagicDamage.boss(le)){
+                                le.setDeltaMovement(le.getDeltaMovement().x, 0.82+.13*g.tier, le.getDeltaMovement().z);
+                                le.hurtMarked = true;
+                            }
                         }
                     } else if (g.age == 40 && !g.impacted) {
                         g.impacted = true;
@@ -235,14 +243,16 @@ public final class GravityServer {
                             double nx = hLen > 0.1 ? away.x / hLen : 1.0;
                             double nz = hLen > 0.1 ? away.z / hLen : 0.0;
                             if(g.damage.pulse(caster,le,4,1)) SolMagicNet.hit(caster,le);
-                            le.setDeltaMovement(nx * .24, -1.95, nz * .24);
-                            le.hurtMarked = true;
+                            if(!MagicDamage.boss(le)){
+                                le.setDeltaMovement(nx * .24, -1.95, nz * .24);
+                                le.hurtMarked = true;
+                            }
                         }
                     }
                 }
                 case 5 -> { // Thiên Thạch Giáng impact follows the charge tier
-                    if (g.age == (g.radius==22?68:g.radius==16?74:82) && !g.impacted) {
-                        TempTerrainManager.crater(caster,g.center,g.radius==22?13:g.radius==16?10:8,4,240,TempTerrainManager.CraterStyle.METEOR);
+                    if (g.age == (g.tier==3?68:g.tier==2?74:82) && !g.impacted) {
+                        TempTerrainManager.crater(caster,g.center,g.tier==3?13:g.tier==2?10:8,4,240,TempTerrainManager.CraterStyle.METEOR);
                         g.impacted = true;
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4f, 0.42f);
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.2f, 0.45f);
@@ -254,8 +264,10 @@ public final class GravityServer {
                             float falloff = (float) (1.0 - 0.35 * (dist / g.radius));
                             
                             if(g.damage.pulse(caster,le,5,falloff)) SolMagicNet.hit(caster,le);
-                            le.setDeltaMovement(le.getDeltaMovement().x, 0.65, le.getDeltaMovement().z);
-                            le.hurtMarked = true;
+                            if(!MagicDamage.boss(le)){
+                                le.setDeltaMovement(le.getDeltaMovement().x, 0.65, le.getDeltaMovement().z);
+                                le.hurtMarked = true;
+                            }
                             System.out.printf("[SOL Gravity] S5 HIT cast=%d target=%s falloff=%.2f dist=%.1f%n",
                                 g.castId, le.getName().getString(), falloff, dist);
                         }

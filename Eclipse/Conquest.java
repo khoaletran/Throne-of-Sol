@@ -315,7 +315,17 @@ public final class Conquest {
         int baseX=site.x,baseZ=site.z;
         int curStatus=status(l,site,-1);
         boolean isRetry=(curStatus==4&&retries(l,site,0)<2);
-        if(Math.abs(p.getX()-baseX)>180||Math.abs(p.getZ()-baseZ)>180||(curStatus!=0&&!isRetry))return;
+        if(Math.abs(p.getX()-baseX)>180||Math.abs(p.getZ()-baseZ)>180)return;
+        if(curStatus==1){
+            boolean tracked=pendingBuilds.stream().anyMatch(pb->pb.dim.equals(l.dimension().location())&&pb.site.x==site.x&&pb.site.z==site.z);
+            if(!tracked){
+                int[] bp=builtPos(l,site);
+                int by=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bp[0],bp[1]+34);
+                pendingBuilds.add(new PendingBuild(l.dimension().location(),site,bp[0],bp[1],by,l.getGameTime()-80));
+            }
+            return;
+        }
+        if(curStatus!=0&&!isRetry)return;
         boolean sawUnloaded=false;
         for(int[] off:FALLBACK_OFFSETS){
             int x=baseX+off[0],z=baseZ+off[1];
@@ -370,6 +380,7 @@ public final class Conquest {
             PendingBuild pb=it.next();
             ServerLevel l=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,pb.dim));
             if(l==null){it.remove();continue;}
+            if(!l.isLoaded(new BlockPos(pb.cx,pb.y,pb.cz)))continue;
             long age=l.getGameTime()-pb.startedAt;
             if(age<80)continue;
             boolean hasMarker=!l.getEntitiesOfClass(Marker.class,new AABB(pb.cx-64,pb.y-96,pb.cz-64,pb.cx+64,pb.y+128,pb.cz+64),
@@ -491,12 +502,16 @@ public final class Conquest {
             }
             if(core){
                 status(l,t,2);
-                if(!p.isCreative()&&!p.isSpectator())
-                    Sol.reward(p,"vault_"+i+"_"+t.x+"_"+t.z,(rank==6?300:rank==5?180:100)*(i==7?1+.08*Campaign116.data(l).stage():1));
-                if(i==7&&!p.isCreative()&&!p.isSpectator()&&Campaign116.data(l).stage()>=2)
-                    p.addItem(new ItemStack(Campaign116.data(l).stage()>=6?Items.DIAMOND:Items.EMERALD,1+Campaign116.data(l).stage()/3));
-                hint(p,Math.min(6,rank+1),true);
-                Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
+                double xp=(rank==6?300:rank==5?180:100)*(i==7?1+.08*Campaign116.data(l).stage():1);
+                String rid="vault_"+i+"_"+t.x+"_"+t.z;
+                for(ServerPlayer member:l.players()){
+                    if(member.isCreative()||member.isSpectator()||!member.blockPosition().closerThan(b,32))continue;
+                    Sol.reward(member,rid,xp);
+                    if(i==7&&Campaign116.data(l).stage()>=2)
+                        member.addItem(new ItemStack(Campaign116.data(l).stage()>=6?Items.DIAMOND:Items.EMERALD,1+Campaign116.data(l).stage()/3));
+                    hint(member,Math.min(6,rank+1),true);
+                }
+                if(WaystonesCompat.loaded())Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
             }
             p.sendSystemMessage(Component.literal("§6Đã dọn sạch khu vực. Chạm lại bệ để nhận tiến trình."));
             m.discard();return;

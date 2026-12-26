@@ -49,6 +49,9 @@ public final class SolMagicClient {
                 FateRerollClientFx.reset();
                 V3PowersRenderer.reset();
                 SolVfxEngine.reset();
+                BeastModel.reset();
+                SolSkillWheel.reset();
+                sol.EclipseHud.reset();
                 return;
             }
             if(!mc.isPaused())SolSkillWheel.clientTick();

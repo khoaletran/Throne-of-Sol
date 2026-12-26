@@ -53,6 +53,7 @@ public final class SolSkillWheel {
         return !wheelKey.isUnbound() && InputConstants.isKeyDown(m.getWindow().getWindow(),key.getValue());
     }
 
+    static void reset(){wasDown=false;downTicks=0;}
     public static void clientTick() {
         Minecraft m = Minecraft.getInstance();
         if (m.player == null || wheelKey == null) {
@@ -178,7 +179,7 @@ public final class SolSkillWheel {
 
         @Override
         public void tick() {
-            if (SolMagicClientState.currentPower()!=power || !minecraft.player.isAlive()) { onClose(); return; }
+            if (minecraft == null || minecraft.player == null || SolMagicClientState.currentPower()!=power || !minecraft.player.isAlive()) { onClose(); return; }
             if (!isWheelKeyHeld()) {
                 int i = hoveredIndex();
                 if (i >= 0 && i < count) {
@@ -230,7 +231,9 @@ public final class SolSkillWheel {
             }
             if(hov>=count)return;
             String mode=switch(sk.castMode()){case "CHARGE"->"Tụ";case "CHANNEL"->"Giữ";case "DRAG"->"Kéo";case "CHANGE"->"Đổi";case "TOGGLE"->"Bật/tắt";default->"Nhấn";};
-            String info=lv<sk.unlockLevel()?"Thông Thạo "+sk.unlockLevel():mode+" · "+(int)sk.manaCost()+" MP  /  "+sk.cooldownTicks()/20f+"s";
+            var baseSk = power.skills().get(Math.clamp(focus,0,count-1));
+            int effCd = SolPlayerMagic.cooldownTicks(sk.cooldownTicks(), Math.max(0, lv - baseSk.unlockLevel()));
+            String info=lv<sk.unlockLevel()?"Thông Thạo "+sk.unlockLevel():mode+" · "+(int)sk.manaCost()+" MP  /  "+(effCd/20f)+"s";
             int y=cy+outer+7;
             int half=Math.max(font.width(sk.name()),font.width(info))/2+5;
             g.fill(cx-half,y-3,cx+half,y+20,0xc5090811);

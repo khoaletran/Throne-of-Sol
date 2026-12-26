@@ -42,13 +42,24 @@ public final class SupernaturalPowersServer {
     private static final Map<UUID, long[]> BLINK_KILL_WINDOW = new HashMap<>();
     private static final Map<UUID, UUID> BLINK_TARGET = new HashMap<>();
     private static final Map<UUID, Long> BLINK_PASSIVE_CD = new HashMap<>();
-    private static final Map<UUID, Vec3> CLONE_POS = new HashMap<>();
-    private static final Map<UUID, Long> CLONE_EXP = new HashMap<>();
     private static final Map<UUID, Long> CLONE_MANA_CD = new HashMap<>();
-    private static final Map<UUID, Vec3> SPIRIT_POS = new HashMap<>();
-    private static final Map<UUID, Long> SPIRIT_EXP = new HashMap<>();
     private static final Map<UUID, Long> SPIRIT_GUARD_CD = new HashMap<>();
     private static final Set<UUID> SPIRIT_MERGE = new HashSet<>();
+
+    public static void reset() {
+        ACTIVE.clear();
+        marks.clear();
+        hooks.clear();
+        SILK_MARK.clear();
+        SPIRIT_ASSIST_CD.clear();
+        SKY_CLOUD_UNTIL.clear();
+        BLINK_KILL_WINDOW.clear();
+        BLINK_TARGET.clear();
+        BLINK_PASSIVE_CD.clear();
+        CLONE_MANA_CD.clear();
+        SPIRIT_GUARD_CD.clear();
+        SPIRIT_MERGE.clear();
+    }
 
     private static final class DelayedCast {
         final MagicDamage damage=new MagicDamage();
@@ -110,7 +121,7 @@ public final class SupernaturalPowersServer {
                     long now=p.serverLevel().getGameTime();
                     if(now>=SPIRIT_ASSIST_CD.getOrDefault(p.getUUID(),0L)){
                         SPIRIT_ASSIST_CD.put(p.getUUID(),now+1L);
-                        MagicDamage.passive(()->MagicDamage.hit(p,ev.getEntity(),5f*SolPlayerMagic.abilityPower(p)));
+                        MagicDamage.passive(()->MagicDamage.hit(p,ev.getEntity(),5f*SolPlayerMagic.abilityPower(p),1));
                         broadcast(p,p.serverLevel(),"sol_ho_linh",NEXT_ID.getAndIncrement(),2,spirit.position().add(0,1,0),ev.getEntity().getBoundingBox().getCenter(),p.getLookAngle(),1,1.5f,8);
                     }
                 }
@@ -132,9 +143,9 @@ public final class SupernaturalPowersServer {
             var companion=Companions.spirit(p); Vec3 sp=companion==null?null:companion.position();
             if (sp != null && p.position().distanceTo(sp) <= 10.0) {
                 if (now >= SPIRIT_GUARD_CD.getOrDefault(p.getUUID(), 0L)) {
-                    SPIRIT_GUARD_CD.put(p.getUUID(), now);
+                    SPIRIT_GUARD_CD.put(p.getUUID(), now + 240L);
                     Training.defend(p,ev.getSource().getEntity(),ev.getNewDamage()*.1f);
-                ev.setNewDamage(ev.getNewDamage() * 0.90f);
+                    ev.setNewDamage(ev.getNewDamage() * 0.90f);
                 }
             }
         });
@@ -150,17 +161,36 @@ public final class SupernaturalPowersServer {
     private static void clearMark(ServerPlayer p,Mark m){
         broadcast(p,m.level,m.power,0,m.slot+1,m.point,m.point,Vec3.ZERO,0,0,0);
     }
+    private static void unfreezeSlowed(DelayedCast c) {
+        if (!"sol_khe_gio".equals(c.powerId) || c.slot != 4 || c.slowed.isEmpty()) return;
+        for (UUID sid : c.slowed) {
+            if (c.level.getEntity(sid) instanceof net.minecraft.world.entity.projectile.Projectile shot) {
+                shot.setNoGravity(false);
+            }
+        }
+        c.slowed.clear();
+    }
     public static void cancelPlayer(ServerPlayer p) {
         if(hooks.remove(p.getUUID())!=null)
             broadcast(p,p.serverLevel(),"sol_to_tuyen",0,2,p.position(),p.position(),Vec3.ZERO,0,0,0);
         UUID id = p.getUUID();
         SKY_CLOUD_UNTIL.remove(id);
-        ACTIVE.removeIf(c -> c.casterId.equals(id));
+        SPIRIT_ASSIST_CD.remove(id);
+        BLINK_KILL_WINDOW.remove(id);
+        BLINK_PASSIVE_CD.remove(id);
+        CLONE_MANA_CD.remove(id);
+        SPIRIT_GUARD_CD.remove(id);
+        for (var it = ACTIVE.iterator(); it.hasNext(); ) {
+            DelayedCast c = it.next();
+            if (c.casterId.equals(id)) {
+                unfreezeSlowed(c);
+                it.remove();
+            }
+        }
         Mark mark = marks.remove(id);
         if(mark!=null) clearMark(p,mark);
         BLINK_TARGET.remove(id);
-        CLONE_POS.remove(id); CLONE_EXP.remove(id);
-        SPIRIT_POS.remove(id); SPIRIT_EXP.remove(id); unmerge(p);
+        unmerge(p);
     }
 
     private static boolean validTarget(ServerPlayer caster, Entity e) {
@@ -290,14 +320,16 @@ public final class SupernaturalPowersServer {
                 broadcast(p,hook.level,powerId,NEXT_ID.getAndIncrement(),2,p.getEyePosition(),end,p.getLookAngle(),1,2,12);
                 return true;
             }
-            Long skyUntil=SKY_CLOUD_UNTIL.remove(owner);
+            Long skyUntil=SKY_CLOUD_UNTIL.get(owner);
             if(skyUntil!=null&&skyUntil>p.level().getGameTime()){
+                if(SolPlayerMagic.cooldownLeft(p,slot)>0)return false;
+                if(!SolPlayerMagic.consumeMana(p,spec.manaCost()))return false;
+                SKY_CLOUD_UNTIL.remove(owner);
                 Vec3 aim=p.getLookAngle().normalize();
                 Vec3 chest=p.position().add(0,1.15,0);
                 p.setDeltaMovement(aim.scale(1.45).add(0,0.42,0));p.hurtMarked=true;
                 p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
-                SKY_CLOUD_UNTIL.put(owner,p.level().getGameTime()+50L);
-                SolPlayerMagic.startCooldown(p,slot,24);
+                SolPlayerMagic.startCooldown(p,slot,Math.max(spec.cooldownTicks(),24));
                 broadcast(p,p.serverLevel(),powerId,NEXT_ID.getAndIncrement(),2,chest,chest.add(aim.scale(14)),aim,1,2,12);
                 return true;
             }
@@ -560,9 +592,13 @@ public final class SupernaturalPowersServer {
                 mp.displayClientMessage(net.minecraft.network.chat.Component.literal("§7Dấu đã hết hạn."),true);
             }
         }
+        if(server.getTickCount()%200==0&&!SILK_MARK.isEmpty()){
+            long nowMark=server.overworld().getGameTime();
+            SILK_MARK.values().removeIf(exp->exp<=nowMark);
+        }
         for(var c:java.util.List.copyOf(ACTIVE)){
             ServerPlayer p=server.getPlayerList().getPlayer(c.casterId);
-            if(p==null||!p.isAlive()||p.serverLevel()!=c.level||!c.powerId.equals(SolPlayerMagic.getPowerId(p))){ACTIVE.remove(c);continue;}
+            if(p==null||!p.isAlive()||p.serverLevel()!=c.level||!c.powerId.equals(SolPlayerMagic.getPowerId(p))){unfreezeSlowed(c);ACTIVE.remove(c);continue;}
             int t=++c.age;
             var v=c.target;var l=c.level;
             if(t>=c.durationTicks)ACTIVE.remove(c);
@@ -583,15 +619,13 @@ public final class SupernaturalPowersServer {
                                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,12,6));
                             }else mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,12,2));
                         }
-                        for(var shot:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,box,e->e.getOwner()!=p)){
+                        for(var shot:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,box,e->e.getOwner()!=p&&!MagicDamage.isAlly(p,e.getOwner()))){
                             if(shot.getDeltaMovement().lengthSqr()>0&&shot.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                             shot.setDeltaMovement(Vec3.ZERO);shot.setNoGravity(true);shot.hurtMarked=true;
                             c.slowed.add(shot.getUUID());
                         }
                         if(t==c.durationTicks){
-                            for(var shot:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,box,e->c.slowed.contains(e.getUUID()))){
-                                shot.setNoGravity(false);
-                            }
+                            unfreezeSlowed(c);
                             hitSphere(c,p,l,v,c.radius,1f,null);
                             for(var entry:c.echo.entrySet()){
                                 if(l.getEntity(entry.getKey()) instanceof LivingEntity e&&validTarget(p,e))
@@ -662,7 +696,7 @@ public final class SupernaturalPowersServer {
                                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,16,1));
                                 c.slowed.add(mob.getUUID());
                             }
-                            if(t>=10){
+                            if(t>=10&&!MagicDamage.boss(mob)){
                                 var inward=v.subtract(mob.position()).multiply(1,0,1).normalize();
                                 mob.push(inward.x*.45,.05,inward.z*.45);
                                 mob.hurtMarked=true;

@@ -6,11 +6,12 @@ import net.minecraft.resources.ResourceLocation;
 import sol.magic.SolMagicClientState;
 import sol.magic.SolMagicRegistry;
 
-final class EclipseHud {
+public final class EclipseHud {
  static final int DARK=0xff100e13,BRASS=0xff96703d,GOLD=0xffffd47b,IVORY=0xffffefd1;
  static int prev=-1,showUntil;
  static float trail;
  static int lastTick;
+ public static void reset(){prev=-1;showUntil=0;trail=0;lastTick=0;}
  static void box(GuiGraphics g,int x,int y,int w,int h,int c){
   if(w>0&&h>0)g.fill(x,y,x+w,y+h,c);
  }

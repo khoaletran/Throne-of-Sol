@@ -77,8 +77,10 @@ final class LocalWeather {
     static long wetUntil;
     static void tick(){
         var m=Minecraft.getInstance();var p=m.player;var l=m.level;int i=Climate.world(l);
-        if(p==null||m.isPaused()||i<0)return;
+        if(p==null){wetUntil=0;return;}
+        if(m.isPaused()||i<0)return;
         var b=p.blockPosition();long t=l.getGameTime();
+        if(wetUntil>t+360)wetUntil=0;
         if(i==7&&!Climate.forest(b))return;
         boolean outside=l.canSeeSky(b.above())&&!Climate.deep(i,b);
         boolean gust=Climate.squall(i,t),court=Climate.court(i,b);

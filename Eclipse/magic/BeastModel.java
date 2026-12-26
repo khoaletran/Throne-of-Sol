@@ -11,6 +11,7 @@ final class BeastModel {
     private record Action(String key,String clip,long start,float duration){}
     private static final HashMap<Integer,Action> actions=new HashMap<>();
     private static int last=-1;
+    static void reset(){actions.clear();last=-1;}
     static void tick(Minecraft mc){
         if(mc.player==null||mc.level==null){actions.clear();last=-1;return;}
         long now=mc.level.getGameTime();

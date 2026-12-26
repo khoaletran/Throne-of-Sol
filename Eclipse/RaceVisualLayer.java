@@ -41,7 +41,7 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             } catch (Throwable ignored) {}
         });
         if (ModList.get().isLoaded("epicfight")) {
-            EpicFightCompat.registerRaceLayer();
+            EpicFightClientCompat.registerRaceLayer();
         }
     }
 

@@ -115,7 +115,7 @@ final class ChargeSystem {
                 SolCasts.strand(player,priorThread,end);priorThread=end;
                 if(hitTarget!=null){
                     float mul=SupernaturalPowersServer.consumeSilkMark(hitTarget,level.getGameTime());
-                    if(MagicDamage.hit(player,hitTarget,4.5f*SolPlayerMagic.abilityPower(player)*mul))SolMagicNet.hit(player,hitTarget);
+                    if(damage.pulse(player,hitTarget,3,(1f/13f)*mul))SolMagicNet.hit(player,hitTarget);
                     hitTarget.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20,0));
                 }
                 PacketDistributor.sendToPlayersNear(level,null,player.getX(),player.getY(),player.getZ(),96,

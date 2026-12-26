@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.blay09.mods.waystones.api.WaystonesAPI;
 import static sol.Conquest.persistent;
 import static sol.Ritual.*;
 
@@ -119,8 +118,7 @@ final class Courts {
         var shrine=i<8?Sites.anchor(i):null;
         if(!main&&!(s%10==3&&l.dimension()==Level.OVERWORLD&&shrine!=null&&shrine.closerThan(p.blockPosition(),90)))return;
         BlockPos origin=main?(i==8?new BlockPos(8,81,66):Routes.temple(i)):shrine;
-        BlockPos b=WaystonesAPI.getAllWaystones(p.server).filter(w->w.getDimension().equals(l.dimension())&&w.getPos().closerThan(origin,main?18:86))
-            .map(w->w.getPos()).min(Comparator.comparingDouble(q->q.distSqr(origin))).orElse(origin);
+        BlockPos b=WaystonesCompat.nearest(p.server,l,origin,main?18:86);
         persistent(p).putString("returnDim6",l.dimension().location().toString());
         persistent(p).putLong("returnPos6",b.asLong());
     }
@@ -207,7 +205,7 @@ final class Courts {
     }
     static void tick(ServerPlayer p,int i,int s){
         if(!inCourt(p,i))return;
-        if(i==8&&p.tickCount%100==0&&p.getZ()>28)Routes.pavilion(p.serverLevel(),new BlockPos(8,81,66),"Cổng • Mặt Trời");
+        if(i==8&&p.tickCount%100==0&&p.getZ()>28&&WaystonesCompat.loaded())Routes.pavilion(p.serverLevel(),new BlockPos(8,81,66),"Cổng • Mặt Trời");
         if(i!=8&&s%10<8)return;
         Mechanisms.tick(p,i,s);
         boolean first=p.addTag("court6_"+i);

@@ -18,7 +18,16 @@ public final class SolMagicBootstrap {
     public static void init(IEventBus modBus) {
         SolMagicRegistry.load();
         ChargeSystem.install();
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> SkillMarks.clearAll());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> {
+            SkillMarks.clearAll();
+            SolPlayerMagic.reset();
+            CutSpaceServer.reset();
+            GravityServer.reset();
+            NaturalPowersServer.reset();
+            SupernaturalPowersServer.reset();
+            BeastPowersServer.reset();
+            V3BodyNuclearSwordServer.reset();
+        });
         NeoForge.EVENT_BUS.addListener(Training::damage);
         TempTerrainManager.install();
         Companions.register(modBus);
@@ -60,7 +69,6 @@ public final class SolMagicBootstrap {
                 SupernaturalPowersServer.cancelPlayer(p);
                 BeastPowersServer.revert(p);
                 V3BodyNuclearSwordServer.cancelPlayer(p);
-                V3MagnetMatLawDebtServer.cancelPlayer(p);
             } else {
                 CutSpaceServer.onEntityDeath(ev.getEntity().getUUID());
             }
@@ -75,7 +83,6 @@ public final class SolMagicBootstrap {
                 SupernaturalPowersServer.cancelPlayer(p);
                 BeastPowersServer.revert(p);
                 V3BodyNuclearSwordServer.cancelPlayer(p);
-                V3MagnetMatLawDebtServer.cancelPlayer(p);
                 SolPlayerMagic.onLogout(p);
             }
         });
@@ -89,7 +96,6 @@ public final class SolMagicBootstrap {
                 SupernaturalPowersServer.cancelPlayer(p);
                 BeastPowersServer.revert(p);
                 V3BodyNuclearSwordServer.cancelPlayer(p);
-                V3MagnetMatLawDebtServer.cancelPlayer(p);
             }
         });
     }
@@ -170,24 +176,9 @@ public final class SolMagicBootstrap {
                         GravityServer.cancelPlayer(p);
                         CutSpaceServer.cancelPlayer(p);
                         V3BodyNuclearSwordServer.cancelPlayer(p);
-                        V3MagnetMatLawDebtServer.cancelPlayer(p);
                         p.displayClientMessage(Component.literal("§7[SOL Magic] Đã ngắt chiêu hiện tại."), true);
                         return 1;
                     }))
-                .then(Commands.literal("debug")
-                    .requires(src -> src.hasPermission(2))
-                    .then(Commands.literal("on").executes(ctx -> {
-                        ServerPlayer p = ctx.getSource().getPlayerOrException();
-                        V3MagnetMatLawDebtServer.setDebugOverlay(p, true);
-                        ctx.getSource().sendSuccess(() -> Component.literal("§e[SOL Magic V3] Debug Hitbox Overlay: BẬT"), false);
-                        return 1;
-                    }))
-                    .then(Commands.literal("off").executes(ctx -> {
-                        ServerPlayer p = ctx.getSource().getPlayerOrException();
-                        V3MagnetMatLawDebtServer.setDebugOverlay(p, false);
-                        ctx.getSource().sendSuccess(() -> Component.literal("§7[SOL Magic V3] Debug Hitbox Overlay: TẮT"), false);
-                        return 1;
-                    })))
                 .then(Commands.literal("infinite")
                     .requires(src -> src.hasPermission(2))
                     .then(Commands.literal("on").executes(ctx -> {

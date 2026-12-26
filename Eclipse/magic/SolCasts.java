@@ -222,13 +222,13 @@ final class SolCasts {
                 }
             }
             if(victim!=null)hit(victim,.6f);
-            Vec3 land=floor(center.subtract(dir.normalize().scale(.05)).add(0,.6,0),64);
-            if(land==null){
+            Vec3 land=floor(center.subtract(dir.normalize().scale(.05)),64);
+            if(land==null&&level.dimension()!=net.minecraft.world.level.Level.NETHER){
                 int gy=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (int)Math.floor(center.x),(int)Math.floor(center.z));
-                if(gy<=level.getMinBuildHeight()){fx(center,center,0,1);return true;}
-                land=new Vec3(center.x,gy,center.z);
+                if(gy>level.getMinBuildHeight()&&Math.abs(gy-center.y)<=16)land=new Vec3(center.x,gy,center.z);
             }
+            if(land==null){fx(center,center,0,1);return true;}
             center=land;planted=true;age=0;life=160;
             fx(center,center,1,life);
         }

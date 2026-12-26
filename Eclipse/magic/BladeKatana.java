@@ -42,14 +42,16 @@ abstract class BladeKatana {
         // Only the native state decides which geometry is visible. Never draw a
         // separate blade near the sheath in the sheathed stance.
         float scale=1.15f;
+        boolean left=hand==InteractionHand.OFF_HAND;
+        float sign=left?-1f:1f;
         showSaya |= sheathed;
         if(!sheathed){
             ps.pushPose();
             MathUtils.mulStack(ps,renderer.getCorrectionMatrix(patch,hand,poses));
             // Actual native uchigatana grip after its item-space transform.
             ps.translate(0,-.213,.098);
-            ps.mulPose(Axis.YP.rotationDegrees(-90));
-            ps.mulPose(Axis.ZP.rotationDegrees(10));
+            ps.mulPose(Axis.YP.rotationDegrees(-90*sign));
+            ps.mulPose(Axis.ZP.rotationDegrees(10*sign));
             // Align the curved blade's cutting edge with the native katana edge.
             ps.mulPose(Axis.YP.rotationDegrees(180));
             sol.magic.SolBlockModel.render(blade,ps,buf,scale,0,0,0,1,light,false);
@@ -60,10 +62,10 @@ abstract class BladeKatana {
             ps.pushPose();
             MathUtils.mulStack(ps,renderer.getCorrectionMatrix(patch,off,poses));
             // Native sheath mouth, with tip going down towards the hip.
-            ps.translate(-.0014,.0586,.07465);
+            ps.translate(-.0014*sign,.0586,.07465);
             ps.mulPose(Axis.XP.rotationDegrees(71.91f));
-            ps.mulPose(Axis.YP.rotationDegrees(87.25f));
-            ps.mulPose(Axis.ZP.rotationDegrees(124.59f));
+            ps.mulPose(Axis.YP.rotationDegrees(87.25f*sign));
+            ps.mulPose(Axis.ZP.rotationDegrees(124.59f*sign));
             sol.magic.SolBlockModel.render(saya,ps,buf,scale,0,0,0,1,light,false);
             if(sheathed){
                 // Same pose and scale, guard flush against mouth. Draw only the

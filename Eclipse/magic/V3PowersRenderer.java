@@ -161,7 +161,7 @@ public final class V3PowersRenderer {
             }
 
             if (hud.debugOverlay() && m.rHit() > 0.1f) {
-                drawRing(mat, TEX_CALCITE, m.ox(), m.oy() + 0.08, m.oz(), m.rHit(), 0.08f, 32, 0.9f, 1.0f, 0.3f, 0.3f, 0.85f);
+                drawRing(mat, TEX_CALCITE, m.ox(), m.oy() + 0.08, m.oz(), m.rHit(), 0.08f, 32, 1.0f, 0.3f, 0.3f, 0.85f, 0.0f);
             }
         }
 
@@ -259,7 +259,7 @@ public final class V3PowersRenderer {
                     var client=Minecraft.getInstance();
                     var owner=client.level==null?null:client.level.getEntity(m.caster());
                     if(owner==null||!owner.isAlive())continue;
-                    int tier=owner instanceof net.minecraft.world.entity.LivingEntity le?sol.SolItems.kiemHonTier(le.getMainHandItem()):1;
+                    int tier=m.rVis()>=1f&&m.rVis()<=3f?Math.round(m.rVis()):(owner instanceof net.minecraft.world.entity.LivingEntity le?sol.SolItems.kiemHonTier(le.getMainHandItem()):1);
                     // Local sword origin is the grip. Put the player's feet over the broad blade instead.
                     Vec3 facing=Vec3.directionFromRotation(0,owner.getYRot()).multiply(1,0,1).normalize();
                     Vec3 side=facing.cross(new Vec3(0,1,0)).normalize();

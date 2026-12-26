@@ -47,8 +47,8 @@ public final class SkillIcons {
             case "phi_kiem" -> (flags&GREAT)!=0?(on?"greatsword_land":"greatsword"):(flags&BUFF)!=0?"kiem_tam_active":"";
             case "buoc_theo_luoi" -> (flags&GREAT)==0?"":(flags&THIRD)!=0?"3":(flags&SECOND)!=0?"2":"greatsword";
             case "kiem_do" -> (flags&GREAT)!=0?"greatsword":"";
-            case "chup_troi" -> on?"throw":(flags&16)!=0?"dai_hinh":(flags&1)!=0?"giant":"";
-            case "luan_thanh","phong_dai_binh_khi" -> (flags&16)!=0?"dai_hinh":"";
+            case "chup_troi" -> on?"throw":(flags&1)!=0?"giant":"";
+            case "luan_thanh","phong_dai_binh_khi" -> "";
             case "cu_hoa","dai_hinh" -> on?"off":"";
             case "phong_bo" -> on?"release":"";
             case "song_kich" -> (flags&FULL)!=0?"full":on?"on":"";

@@ -26,6 +26,11 @@ public final class CutSpaceServer {
     // Passive: Vết Rách Nông — casterUUID -> (targetUUID -> lastGameTime)
     private static final Map<UUID, Map<UUID, Long>> SHALLOW_CUT_USED = new HashMap<>();
 
+    public static void reset() {
+        ACTIVE_CASTS.clear();
+        SHALLOW_CUT_USED.clear();
+    }
+
     private static final float SKILL2_DAMAGE = 13.0f;
     private static final float SKILL3_DAMAGE = 18.0f;
     private static final float SKILL4_DAMAGE = 13.5f;

@@ -66,7 +66,7 @@ public final class FateSealServer {
         if (CutSpaceServer.hasActiveCast(p) || GravityServer.hasActiveCast(p)
             || NaturalPowersServer.hasActiveCast(p) || SupernaturalPowersServer.hasActiveCast(p)
             || BeastPowersServer.hasActiveForm(p)
-            || V3BodyNuclearSwordServer.hasActiveCast(p) || V3MagnetMatLawDebtServer.hasActiveCast(p)) {
+            || V3BodyNuclearSwordServer.hasActiveCast(p)) {
             return "Hãy thu hồi kỹ năng/vùng đang hoạt động trước khi đổi bộ.";
         }
         if (SolPlayerMagic.isRerollLocked(p)) {

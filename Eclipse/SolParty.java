@@ -282,7 +282,12 @@ public final class SolParty extends SavedData {
             msg(target, "§e[Tổ Đội] Không có lời mời nào đang chờ.");
             return false;
         }
-        UUID chosen = partyIdOrNull != null && map.containsKey(partyIdOrNull)
+        if (partyIdOrNull != null && !map.containsKey(partyIdOrNull)) {
+            msg(target, "§e[Tổ Đội] Lời mời đã hết hạn hoặc không còn tồn tại.");
+            sendState(target);
+            return false;
+        }
+        UUID chosen = partyIdOrNull != null
             ? partyIdOrNull
             : map.keySet().iterator().next();
         Party party = data.parties.get(chosen);
@@ -316,7 +321,11 @@ public final class SolParty extends SavedData {
             return false;
         }
         UUID chosen = partyIdOrNull != null ? partyIdOrNull : map.keySet().iterator().next();
-        map.remove(chosen);
+        if (map.remove(chosen) == null) {
+            msg(target, "§e[Tổ Đội] Lời mời đã hết hạn hoặc không còn tồn tại.");
+            sendState(target);
+            return false;
+        }
         if (map.isEmpty()) INVITES.remove(target.getUUID());
         msg(target, "§7[Tổ Đội] Đã từ chối lời mời.");
         sendState(target);
@@ -338,7 +347,10 @@ public final class SolParty extends SavedData {
             data.parties.remove(party.id);
         } else {
             if (party.leader.equals(p.getUUID())) {
-                party.leader = party.members.iterator().next();
+                party.leader = party.members.stream()
+                    .filter(id -> server.getPlayerList().getPlayer(id) != null)
+                    .findFirst()
+                    .orElse(party.members.iterator().next());
                 broadcast(server, party, "§e[Tổ Đội] §f" + p.getGameProfile().getName() + " đã rời đội. Đội trưởng mới: §e" + playerName(server, party.leader));
             } else {
                 broadcast(server, party, "§7[Tổ Đội] §f" + p.getGameProfile().getName() + " đã rời đội.");

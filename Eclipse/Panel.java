@@ -75,7 +75,7 @@ public class Panel extends Screen {
         });
         RaceVisualLayer.register(bus);
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
-            EpicFightCompat.installClientScaleHook();
+            EpicFightClientCompat.installClientScaleHook();
             NeoForge.EVENT_BUS.addListener(Panel::practiceGuard);
         }
         NeoForge.EVENT_BUS.addListener(Panel::client);
@@ -118,22 +118,8 @@ public class Panel extends Screen {
         }
     }
 
-    private static boolean bridgedGuard;
     private static void practiceGuard(ClientTickEvent.Pre event){
-        var m=Minecraft.getInstance();
-        var key=yesman.epicfight.api.client.input.action.EpicFightInputAction.GUARD.keyMapping();
-        boolean held=m.player!=null && m.level!=null && m.screen==null && m.isWindowActive()
-                && (m.options.keyUse.isDown() || org.lwjgl.glfw.GLFW.glfwGetMouseButton(m.getWindow().getWindow(),1)==1);
-        if(held && (!key.isDown() || bridgedGuard)){
-            String name="Phân Thân Thầy Kael • "+m.player.getScoreboardName();
-            if(!m.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,m.player.getBoundingBox().inflate(8),
-                    z->z.hasCustomName() && z.getCustomName().getString().endsWith(name)).isEmpty()){
-                key.setDown(true);
-                bridgedGuard=true;
-                return;
-            }
-        }
-        if(bridgedGuard){key.setDown(false);bridgedGuard=false;}
+        EpicFightClientCompat.practiceGuard(Minecraft.getInstance());
     }
 
     static void client(ClientTickEvent.Post e) {
@@ -270,8 +256,8 @@ public class Panel extends Screen {
                 button(161,85+29*i,46,26,"   "+(i+1),skill==i,true,()->{skill=j;scroll=0;rebuildWidgets();});
             }
             var a=sol.magic.SolMagicClient.display(power,skill);
-            boolean unlocked=SolMagicClientState.mastery>=a.unlockLevel();
-            btn(327,266,133,"Chọn kỹ năng",unlocked,()->PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(skill)));
+            boolean unlocked=!sol.magic.SkillIcons.beastLock(a)&&SolMagicClientState.mastery>=a.unlockLevel();
+            btn(327,266,133,"Chọn kỹ năng",unlocked,()->SolMagicClientState.selectSlot(skill));
         }else if(tab==3){
             for(int i=0;i<2;i++){
                 int j=i,n=state[i==0?15:17],x=164+i*152;
@@ -362,6 +348,7 @@ public class Panel extends Screen {
         }
     }
     public void tick(){
+        if(minecraft==null||minecraft.player==null||state==null){onClose();return;}
         if(tab==4&&minecraft.player.tickCount%60==0)send("team");
         if(tab==1&&tier()<3&&minecraft.player.tickCount%5==0&&!cost().equals(evolution))rebuildWidgets();
     }

@@ -202,6 +202,7 @@ public final class SpellMotion {
             world=mc.level; SolLayers.history.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
             NaturalPowersRenderer.reset();AwakenClientFx.reset();FateRerollClientFx.reset();
             CutSpaceRenderer.reset();GravityRenderer.reset();
+            V3PowersRenderer.reset();BeastModel.reset();ChargeFx.reset();SolVfxEngine.reset();
         }
         if(world==null||mc.player==null||mc.isPaused())return;
         force*=.74f; particles=0;

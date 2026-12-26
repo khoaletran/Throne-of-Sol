@@ -188,6 +188,10 @@ public final class SolPlayerMagic {
         sync(newP);
     }
 
+    public static void reset() {
+        CACHE.clear();
+        FLIGHT_COST.clear();
+    }
     public static void onLogout(ServerPlayer p) {
         FLIGHT_COST.remove(p.getUUID());
         Data d = CACHE.remove(p.getUUID());
@@ -239,12 +243,15 @@ public final class SolPlayerMagic {
         BeastPowersServer.revert(p);
         CutSpaceServer.cancelPlayer(p);
         Data d = get(p);
+        int[] savedCooldowns = d.cooldowns.clone();
         ChargeSystem.cancel(p);
         Companions.clear(p);
         NaturalPowersServer.cancelPlayer(p);
         GravityServer.cancelPlayer(p);
         SupernaturalPowersServer.cancelPlayer(p);
+        CutSpaceServer.cancelPlayer(p);
         V3BodyNuclearSwordServer.cancelPlayer(p);
+        System.arraycopy(savedCooldowns, 0, d.cooldowns, 0, d.cooldowns.length);
         d.powerId = spec.id();
         d.activeSlot = 0;
         Arrays.fill(d.cooldowns, 0);
@@ -353,12 +360,15 @@ public final class SolPlayerMagic {
         FrostStep.off(p);
         BeastPowersServer.revert(p);
         Data d = get(p);
+        int[] savedCooldowns = d.cooldowns.clone();
         ChargeSystem.cancel(p);
         Companions.clear(p);
         NaturalPowersServer.cancelPlayer(p);
         GravityServer.cancelPlayer(p);
         SupernaturalPowersServer.cancelPlayer(p);
+        CutSpaceServer.cancelPlayer(p);
         V3BodyNuclearSwordServer.cancelPlayer(p);
+        System.arraycopy(savedCooldowns, 0, d.cooldowns, 0, d.cooldowns.length);
         d.powerId = spec.id();
         if (d.activeSlot >= spec.skills().size()) d.activeSlot = 0;
         // Preserve rpgLevel, rpgXp, mindPoints, magicPoints, mana (no free refill), cooldowns (no reset), firstSealGranted
@@ -646,9 +656,6 @@ public final class SolPlayerMagic {
         }
         if (V3BodyNuclearSwordServer.POWER_IDS.contains(ps.id())) {
             return V3BodyNuclearSwordServer.activate(p, ps.id(), skill, slot);
-        }
-        if (V3MagnetMatLawDebtServer.POWER_IDS.contains(ps.id())) {
-            return V3MagnetMatLawDebtServer.activate(p, ps.id(), skill, slot);
         }
 
         p.displayClientMessage(Component.literal("§7[SOL Magic] §f" + skill.name() + " §7mới đăng ký dữ liệu (chưa hoàn thiện)."), true);

@@ -78,6 +78,12 @@ public final class BeastPowersServer {
         if(value==0)a.removeModifier(id);
         else if(a.getModifier(id)==null)a.addTransientModifier(new AttributeModifier(id,value,percent?AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL:AttributeModifier.Operation.ADD_VALUE));
     }
+    public static void reset() {
+        forms.clear();
+        DASHES.clear();
+        FORM_POWER.clear();
+        hunt.clear();
+    }
     private static final Map<UUID, String> FORM_POWER = new HashMap<>();
 
     record Quarry(UUID target,long expiry){}
@@ -94,7 +100,7 @@ public final class BeastPowersServer {
                 e.setNewDamage(e.getNewDamage()*.85f);
             }
             if(!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                ||!(e.getSource().getDirectEntity() instanceof ServerPlayer p)||!hasActiveForm(p)||e.getEntity()==p)return;
+                ||!(e.getSource().getDirectEntity() instanceof ServerPlayer p)||!hasActiveForm(p)||e.getEntity()==p||MagicDamage.isAlly(p,e.getEntity()))return;
             var f=forms.get(p.getUUID());
             var power=FORM_POWER.get(p.getUUID());
             var prey=hunt.get(p.getUUID());
@@ -383,7 +389,7 @@ public final class BeastPowersServer {
                 }
                 for (LivingEntity le : MagicDamage.targets(d.level, p.getBoundingBox().inflate(1.6), e -> validTarget(p, e))) {
                     if (d.hit.add(le.getUUID())) {
-                        if (MagicDamage.hit(p, le, d.dmg)) SolMagicNet.hit(p, le);
+                        if (MagicDamage.hit(p, le, d.dmg, 3)) SolMagicNet.hit(p, le);
                         if(d.eff!=null&&!MagicDamage.boss(le))le.addEffect(new MobEffectInstance(d.eff));
                         if(isTransformed(p,"sol_roc")&&!MagicDamage.boss(le))le.push(p.getLookAngle().x,.22,p.getLookAngle().z);
                     }

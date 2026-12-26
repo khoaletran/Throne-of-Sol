@@ -44,57 +44,26 @@ CF_TEST_JAR = (
 
 MOD_VERSION = "1.1.10-RC4-mastery"
 
-# Root Eclipse/*.java files that are standalone helpers/tools or superseded legacy files,
-# NOT compiled into the mod JAR (verified against rebuild.py baseline).
+# Root Eclipse/*.java files that are standalone helpers/tools or unbundled legacy files.
+# All active runtime classes and mixins MUST be compiled fresh every build.
 EXCLUDED_ROOT_SOURCES = {
     "Balance.java",
-    "ChestRoll.java",
-    "Choice.java",
     "ExportArena.java",
-    "FindsContext.java",
-    "Gear.java",
-    "HubMana.java",
-    "KeeperReach.java",
-    "KeeperSea.java",
     "Loadout.java",
-    "NpcScreen.java",
     "Probe.java",
-    "RaceForms.java",
-    "RaceVisualLayer.java",
-    "RelicCrafting.java",
-    "RelicRecipes.java",
-    "TrainingGround.java",
     "WeaponBalance.java",
-    "WorldRules.java",
 }
 
-# Magic/*.java files that belong to earlier/excluded branches not bundled in RC4.
-EXCLUDED_MAGIC_SOURCES = {
-    "AwakenClientFx.java",
-    "ChargeFx.java",
-    "CompanionRenderer.java",
-    "CutSpaceRenderer.java",
-    "FateConfirmScreen.java",
-    "FateRerollClientFx.java",
-    "FateSealServer.java",
-    "FxOptions.java",
-    "GravityRenderer.java",
-    "MicroPixelFx.java",
-    "NearDeathAwakening.java",
-    "Rig.java",
-    "SolSpiritEntity.java",
-    "SolVfxEngine.java",
-    "SpellMaterials.java",
-    "SpellMotion.java",
-    "SpellPose.java",
-    "TempTerrainManager.java",
-}
+# Magic/*.java files excluded from build (none currently — all active magic files compile fresh).
+EXCLUDED_MAGIC_SOURCES: set[str] = set()
 
-# Landscape/*.java files excluded from RC4 rebuild baseline.
-EXCLUDED_LANDSCAPE_SOURCES = {
-    "Relief.java",
-    "Scenery.java",
-}
+# Landscape/*.java files excluded from build (none currently — all active landscape files compile fresh).
+EXCLUDED_LANDSCAPE_SOURCES: set[str] = set()
+
+# Removed classes that must be stripped if still present in an older staging JAR.
+STRIP_CLASS_PREFIXES = (
+    "sol/magic/V3MagnetMatLawDebtServer",
+)
 
 UNIT_TESTS = [
     ("sol.magic.MasteryTest", ECLIPSE / "MasteryTest.java"),
@@ -296,9 +265,13 @@ def main() -> int:
         with zipfile.ZipFile(STAGING_JAR, "r") as z:
             data = {k: z.read(k) for k in z.namelist() if not k.endswith("/")}
 
-        # Remove stale test classes if any ever crept in
+        # Remove stale test classes and deleted classes if any ever crept in
         for k in list(data.keys()):
-            if k.endswith(".class") and ("Test.class" in k or "Test$" in k):
+            if k.endswith(".class") and (
+                "Test.class" in k
+                or "Test$" in k
+                or any(k.startswith(pref) for pref in STRIP_CLASS_PREFIXES)
+            ):
                 del data[k]
 
         # Pack freshly compiled classes (excluding *Test*.class)

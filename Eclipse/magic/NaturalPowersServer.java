@@ -58,6 +58,13 @@ public final class NaturalPowersServer {
         if (cd != null && cd > 0) SolPlayerMagic.startCooldown(p, 2, cd);
     }
 
+    public static void reset() {
+        ACTIVE.clear();
+        DASHES.clear();
+        SHIELD_AMOUNT.clear();
+        SHIELD_EXPIRE.clear();
+        SHIELD_CD.clear();
+    }
     private static final class ActiveDash {
         final UUID casterId;
         final ServerLevel level;
@@ -712,7 +719,7 @@ public final class NaturalPowersServer {
     }
 
     static void pull(ServerPlayer p,Vec3 at,double r,double force,double up){
-        for(var e:p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new AABB(at,at).inflate(r),e->validTarget(p,e)&&e.getMaxHealth()<150)){
+        for(var e:p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new AABB(at,at).inflate(r),e->validTarget(p,e)&&!MagicDamage.boss(e))){
             var d=at.subtract(e.position());
             if(d.horizontalDistance()>r)continue;
             var v=new Vec3(d.x,0,d.z).normalize().scale(force);
@@ -777,7 +784,7 @@ public final class NaturalPowersServer {
                     l.playSound(null,v.x,v.y,v.z,SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.PLAYERS,.65f,1.45f);
                     return;
                 }
-                for(var arrow:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,new AABB(v,v).inflate(3),e->e.getOwner()!=p)){
+                for(var arrow:l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,new AABB(v,v).inflate(3),e->e.getOwner()!=p&&!MagicDamage.isAlly(p,e.getOwner()))){
                     if(Math.abs(arrow.position().subtract(v).dot(c.fwd))<1.2&&arrow.getDeltaMovement().dot(c.fwd)<0){
                         if(arrow.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
                         arrow.setDeltaMovement(c.fwd.scale(.7));arrow.hurtMarked=true;
@@ -803,7 +810,7 @@ public final class NaturalPowersServer {
                         if(wave<1||wave>13)continue;
                         double radius=(4+c.stored*.1)*wave/13;
                         for(var e:MagicDamage.targets(l,new AABB(c.epicenter,c.epicenter).inflate(radius+1,2,radius+1),
-                            e->validTarget(p,e)&&e instanceof net.minecraft.world.entity.monster.Enemy)){
+                            e->validTarget(p,e))){
                             double dist=e.position().subtract(c.epicenter).horizontalDistance();
                             if(dist>radius||(wave>1&&dist<=radius*(wave-1)/wave))continue;
                             int mask=c.waveHits.getOrDefault(e.getUUID(),0);
@@ -884,7 +891,7 @@ public final class NaturalPowersServer {
                 if (p == null || !p.isAlive() || p.serverLevel() != d.level) { dit.remove(); continue; }
                 for (LivingEntity le : MagicDamage.targets(d.level, p.getBoundingBox().inflate(1.6), e -> validTarget(p, e))) {
                     if (d.hit.add(le.getUUID())) {
-                        if (MagicDamage.hit(p, le, d.dmg)) SolMagicNet.hit(p, le);
+                        if (MagicDamage.hit(p, le, d.dmg, 3)) SolMagicNet.hit(p, le);
                         if (d.igniteSec > 0){le.igniteForSeconds(d.igniteSec);SkillMarks.fire(p,le,3);}
                     }
                 }
@@ -960,10 +967,10 @@ public final class NaturalPowersServer {
                         if(offset==0&&sign==1)continue;
                         Vec3 front=c.origin.add(side.scale(sign*offset));
                         TempTerrainManager.wave(p,front,side.scale(-sign));
-                        for(var mob:c.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new AABB(front,front).inflate(9,6,9),e->validTarget(p,e))){
+                        for(var mob:MagicDamage.targets(c.level,new AABB(front,front).inflate(9,6,9),e->validTarget(p,e))){
                             Vec3 delta=mob.position().subtract(front);
                             if(Math.abs(delta.dot(side))>2.2||Math.abs(delta.dot(c.fwd))>10)continue;
-                            if(offset>0)mob.push(-sign*side.x*.78,.32,-sign*side.z*.78);
+                            if(offset>0&&!MagicDamage.boss(mob))mob.push(-sign*side.x*.78,.32,-sign*side.z*.78);
                             if(c.damage.pulse(p,mob,5,.5f))SolMagicNet.hit(p,mob);
                         }
                     }

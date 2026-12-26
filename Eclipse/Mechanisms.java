@@ -10,16 +10,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.phys.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
-import me.desht.pneumaticcraft.common.block.entity.tube.PressureTubeBlockEntity;
-import net.refractionoptics.create_optics.content.mirror.MirrorBlockEntity;
-import net.refractionoptics.create_optics.content.sensor.OpticalSensorBlockEntity;
 import static sol.Conquest.persistent;
 import static sol.Ritual.*;
 
@@ -68,30 +58,22 @@ final class Mechanisms {
         if(!l.getBlockState(p).is(block)&&l.getBlockEntity(p)==null)l.setBlockAndUpdate(p,block.defaultBlockState());
     }
     static boolean moving(ServerLevel l,BlockPos q){
-        return l.getBlockEntity(q) instanceof KineticBlockEntity k&&Math.abs(k.getSpeed())>.01F;
+        return MechanismsCompat.moving(l,q);
     }
     static boolean beam(ServerLevel l,BlockPos q){
-        return l.getBlockEntity(q) instanceof OpticalSensorBlockEntity s&&s.getReceiver().isLit();
+        return MechanismsCompat.beam(l,q);
     }
     static float pressure(ServerLevel l,BlockPos q){
-        if(l.getBlockEntity(q) instanceof PressureTubeBlockEntity tube&&tube.getAirHandler(null)!=null)
-            return tube.getAirHandler(null).getPressure();
-        return -1;
+        return MechanismsCompat.pressure(l,q);
     }
     static int water(ServerLevel l,BlockPos q){
-        if(!(l.getBlockEntity(q) instanceof FluidTankBlockEntity tank))return -1;
-        var f=tank.getTankInventory().getFluid();
-        return f.isEmpty()?0:f.getFluid()==Fluids.WATER?f.getAmount():-1;
+        return MechanismsCompat.water(l,q);
     }
     static void drain(ServerLevel l,BlockPos b){
-        for(int x:new int[]{-1,1})if(l.getBlockEntity(b.offset(x,1,2)) instanceof FluidTankBlockEntity t)
-            t.getTankInventory().drain(8000,FluidAction.EXECUTE);
+        MechanismsCompat.drain(l,b);
     }
     static void dose(ServerLevel l,BlockPos b,int amount){
-        if(l.getBlockEntity(b.offset(-1,1,2)) instanceof FluidTankBlockEntity tank){
-            int existing=water(l,b.offset(-1,1,2))+water(l,b.offset(1,1,2));
-            if(existing>=0&&existing<amount)tank.getTankInventory().fill(new FluidStack(Fluids.WATER,amount-existing),FluidAction.EXECUTE);
-        }
+        MechanismsCompat.dose(l,b,amount);
     }
     static void reset(ServerLevel l,int i){
         var m=find(l,i);if(m==null)return;
@@ -108,20 +90,11 @@ final class Mechanisms {
     }
     static void apply(ServerLevel l,Marker m,int i,int v){
         var d=persistent(m);var b=m.blockPosition();d.putInt("last",v);
-        if((i==2||i==6||i==7)&&l.getBlockEntity(b.offset(-1,2,2)) instanceof CreativeMotorBlockEntity motor)
-            motor.generatedSpeed.setValue(64);
+        if(i==2||i==6||i==7)MechanismsCompat.setMotorSpeed(l,b.offset(-1,2,2),64);
         switch(i){
             case 0 -> {
                 // Incoming +X reflects toward +Z when the pane normal bisects -X and +Z.
-                for(int y:new int[]{2,4})if(l.getBlockEntity(b.offset(0,y,1)) instanceof MirrorBlockEntity mirror){
-                    int step=y==2?v/3:v%3;
-                    for(int n=0;n<16;n++){
-                        var normal=mirror.getPaneNormal(1f);
-                        if(normal.x<-.70&&normal.z>.70)break;
-                        mirror.turn(1);
-                    }
-                    mirror.turn(step-2);
-                }
+                for(int y:new int[]{2,4})MechanismsCompat.turnMirror(l,b.offset(0,y,1),y==2?v/3:v%3);
             }
             case 5 -> {
                 boolean left=v>=1,right=v>=2;
@@ -129,10 +102,7 @@ final class Mechanisms {
             }
             case 1 -> {
                 int bars=Math.max(0,v-1);
-                for(int x=-3;x<=3;x++)for(int z=1;z<=2;z++)if(l.getBlockEntity(b.offset(x,2,z)) instanceof PressureTubeBlockEntity tube){
-                    var a=tube.getAirHandler(null);
-                    if(a!=null)a.addAir(bars*a.getVolume()-a.getAir());
-                }
+                for(int x=-3;x<=3;x++)for(int z=1;z<=2;z++)MechanismsCompat.setTubePressure(l,b.offset(x,2,z),bars);
                 for(int x=0;x<3;x++)change(l,b.offset(x*3-3,3,2),x<v?Blocks.OCHRE_FROGLIGHT:Blocks.COPPER_BLOCK);
             }
             case 2 -> {
@@ -144,9 +114,8 @@ final class Mechanisms {
             case 4,8 -> {
                 for(int j=0;j<(i==4?2:1);j++){
                     int x=i==8?0:j==0?-2:2;
-                    if(l.getBlockEntity(b.offset(x,3,0)) instanceof CreativeMotorBlockEntity motor)
-                        motor.generatedSpeed.setValue(i==4?((j==0?v/4:v%4)+1)*(j==0?16:-16):8+v*4);
-                    if(l.getBlockEntity(b.offset(x,3,1)) instanceof MechanicalBearingBlockEntity bearing&&!bearing.isRunning())bearing.assemble();
+                    MechanismsCompat.setMotorSpeed(l,b.offset(x,3,0),i==4?((j==0?v/4:v%4)+1)*(j==0?16:-16):8+v*4);
+                    MechanismsCompat.assembleBearing(l,b.offset(x,3,1));
                     d.remove("spin"+j);d.remove("seen"+j);
                 }
                 if(i==8)for(int j=0;j<4;j++)change(l,b.offset(new int[]{-4,-3,3,4}[j],1,3),j<v?Blocks.OCHRE_FROGLIGHT:Blocks.BLACKSTONE);
@@ -163,9 +132,8 @@ final class Mechanisms {
     }
     static boolean aligned(ServerLevel l,Marker m,int i,int j){
         var d=persistent(m);
-        if(!(l.getBlockEntity(m.blockPosition().offset(i==8?0:j==0?-2:2,3,1)) instanceof MechanicalBearingBlockEntity rotor)
-                ||!rotor.isRunning()||rotor.getSpeed()==0)return false;
-        float angle=rotor.getInterpolatedAngle(1f);
+        Float angle=MechanismsCompat.runningBearingAngle(l,m.blockPosition().offset(i==8?0:j==0?-2:2,3,1));
+        if(angle==null)return false;
         if(d.contains("angle"+j)&&Math.abs(angle-d.getFloat("angle"+j))>.05f)d.putBoolean("spin"+j,true);
         d.putFloat("angle"+j,angle);
         if(d.getBoolean("spin"+j)&&Math.abs(net.minecraft.util.Mth.wrapDegrees(angle))<=26)d.putBoolean("seen"+j,true);

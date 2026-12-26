@@ -64,17 +64,11 @@ final class Routes {
  static BlockPos temple(int i){return new BlockPos(x(i)+3,y[i]+Math.max(0,world(i,"temple").get()-1),7);}
  static BlockPos town(int i){return new BlockPos(world(i,"x").get(),world(i,"y").get(),world(i,"z").get());}
  static boolean stone(ServerLevel l,BlockPos b,String name){
-  if(WaystonesAPI.getWaystoneAt(l,b).isPresent())return true;
-  if(!l.getBlockState(b).canBeReplaced()||!l.getBlockState(b.above()).canBeReplaced())return false;
-  if(!l.getBlockState(b).isAir())l.setBlockAndUpdate(b,Blocks.AIR.defaultBlockState());
-  if(!l.getBlockState(b.above()).isAir())l.setBlockAndUpdate(b.above(),Blocks.AIR.defaultBlockState());
-  if(!l.getBlockState(b.below()).isFaceSturdy(l,b.below(),Direction.UP))l.setBlockAndUpdate(b.below(),Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-  var placed=WaystonesAPI.placeWaystone(l,b,new WaystoneStyle(ResourceLocation.parse("waystones:waystone")));
-  placed.ifPresent(s->{if(s instanceof MutableWaystone m){m.setName(Component.literal(name));m.setVisibility(WaystoneVisibility.ACTIVATION);}});
-  return placed.isPresent();
+  return WaystonesCompat.stone(l,b,name);
  }
  static boolean pavilion(ServerLevel l,BlockPos b,String name){
-  if(WaystonesAPI.getWaystoneAt(l,b).isPresent())return true;
+  if(!WaystonesCompat.loaded())return false;
+  if(WaystonesCompat.hasAt(l,b))return true;
   var start=b.offset(-2,-1,-2);
   for(var q:BlockPos.betweenClosed(start,start.offset(4,5,4))){
    if(l.getBlockEntity(q)!=null||!l.getFluidState(q).isEmpty()||

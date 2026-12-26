@@ -453,6 +453,17 @@ public class Sol {
                 t3BuffUntil.remove(p.getUUID());
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent ev) -> {
+            if (ev.getEntity() instanceof ServerPlayer p) {
+                t3Cd.remove(p.getUUID());
+                t3BuffUntil.remove(p.getUUID());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> {
+            t3Cd.clear();
+            t3BuffUntil.clear();
+            ArenaPlan.reset();
+        });
 
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             EpicFightCompat.installServer();

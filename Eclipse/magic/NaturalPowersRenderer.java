@@ -40,7 +40,8 @@ public final class NaturalPowersRenderer {
             this.seed=d.seed();
             this.d = d;
             Vec3 forward=new Vec3(d.tx()-d.ox(),0,d.tz()-d.oz());
-            var entity=Minecraft.getInstance().level.getEntity(d.caster());
+            var lvl=Minecraft.getInstance().level;
+            var entity=lvl!=null?lvl.getEntity(d.caster()):null;
             yaw=forward.horizontalDistance()>.05?MagicScene.yaw(forward):entity!=null?-entity.getYRot():MagicScene.yaw(new Vec3(d.fx(),0,d.fz()));
             life=Math.max(d.durationTicks(),d.skillIndex()==5?104:d.skillIndex()==4?40:22);
             var ps = SolMagicRegistry.power(d.powerId());

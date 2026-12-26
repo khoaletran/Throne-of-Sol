@@ -53,7 +53,7 @@ final class MarkRenderer {
                     copies=Math.clamp((int)Math.ceil(delta.length()/2),1,10);
                     ps.mulPose(Axis.YP.rotation((float)Math.atan2(delta.x,delta.z)));
                     ps.mulPose(Axis.XP.rotation((float)-Math.atan2(delta.y,delta.horizontalDistance())));
-                    ps.scale(1,1,(float)delta.length()/copies);scale=1;
+                    ps.scale(1,1,Math.max(0.01f,(float)delta.length()/copies));scale=1;
                 }
                 case SkillMarks.ICE -> {ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));alpha*=.4f+.18f*m.count;}
                 case SkillMarks.ARMOR -> {ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));copies=2;}

@@ -15,6 +15,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             ||id.equals("cot_da_bazan")||id.equals("nhanh_gai_quat_3d")||id.equals("choi_gai_cam_dat");
         float intro=organic?Math.min(24f,Math.max(12f,life*.30f)):Math.min(12f,life*.25f);
         float outro=organic?Math.min(18f,Math.max(10f,life*.25f)):Math.min(12f,life*.25f);
+        if(life>0){intro=Math.min(intro,life*.5f);outro=Math.min(outro,life*.5f);}
         boolean spawn=age<intro,impact=life>0&&age>life-outro;
         String action=spawn?"spawn":impact?"impact":"loop";
         float time=organic&&!spawn&&!impact?age*.65f:age;
@@ -22,8 +23,8 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         if(mesh==null)return;
         var clip=mesh.clips==null?null:mesh.clips.get(action);
         if(clip!=null){
-            if(spawn)time=clip.ticks*age/intro;
-            if(impact)time=clip.ticks*(age-life+outro)/outro;
+            if(spawn)time=clip.ticks*age/Math.max(1f,intro);
+            else if(impact)time=clip.ticks*(age-life+outro)/Math.max(1f,outro);
         }
         SolBlockModel.renderClip(id,ps,buf,scale,yaw,pitch,0,alpha,LightTexture.FULL_BRIGHT,true,action,time);
     }

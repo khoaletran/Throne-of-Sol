@@ -133,7 +133,7 @@ public final class V3BodyNuclearSwordServer {
         float dmg = Math.min(30f, MagicDamage.baseDamage(p, 3) + ns.shellAbsorbed * 0.85f) * ap * heatMul(ns);
         ns.shellTicks = 0; ns.shellAbsorbCap = 0f; ns.shellAbsorbed = 0f; ns.heat = 0f;
         SolPlayerMagic.startCooldown(p, 2, 240);
-        damageRadius(p.serverLevel(), p, origin, 8.0, dmg, 1.35);
+        damageRadius(p.serverLevel(), p, origin, 8.0, dmg, 1.35, 3);
         p.level().playSound(null, p.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
         emitVfx(p, "sol_hat_nhan", 2, 1, origin, origin, new Vec3(0, 1, 0), 8.0f, 8.5f, 18, "vent");
     }
@@ -242,9 +242,11 @@ public final class V3BodyNuclearSwordServer {
                     float ap=SolPlayerMagic.abilityPower(p);
                     float mShare=0.35f*(SolPlayerMagic.mastery(p)/50.0f);
                     e.setAmount(e.getAmount()*(1.0f+(ap-1.0f)*mShare));
-                    SolPlayerMagic.restoreMana(p,3.5f);
-                    if(ap>1.05f&&e.getEntity() instanceof LivingEntity le){
-                        p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,le.getX(),le.getY()+le.getBbHeight()*0.5,le.getZ(),4,0.25,0.25,0.25,0.05);
+                    if(e.getAmount()>0f&&!MagicDamage.isAlly(p,e.getEntity())&&!(e.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand)){
+                        SolPlayerMagic.restoreMana(p,3.5f);
+                        if(ap>1.05f&&e.getEntity() instanceof LivingEntity le){
+                            p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,le.getX(),le.getY()+le.getBbHeight()*0.5,le.getZ(),4,0.25,0.25,0.25,0.05);
+                        }
                     }
                 }
             }
@@ -325,9 +327,14 @@ public final class V3BodyNuclearSwordServer {
         return false;
     }
 
+    public static void reset() {
+        BODY.clear();
+        NUC.clear();
+        SWORD.clear();
+    }
     public static void cancelPlayer(ServerPlayer p) {
         UUID id = p.getUUID();
-        BodyState bs = BODY.get(id);
+        BodyState bs = BODY.remove(id);
         if (bs != null) {
             revertScale(p, bs);
             if(bs.catchWindowTicks>0 || bs.catchHoldTicks>0)
@@ -400,6 +407,7 @@ public final class V3BodyNuclearSwordServer {
                     yield false;
                 }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
+                if (bs.active && !bs.giantUlt) revertScale(p, bs);
                 bs.active = true;
                 bs.giantUlt = false;
                 stats(p,true,false);
@@ -424,7 +432,7 @@ public final class V3BodyNuclearSwordServer {
                     if(!MagicDamage.boss(mob)&&p.level().noCollision(mob,mob.getBoundingBox().move(at.subtract(mob.position()))))mob.teleportTo(at.x,at.y,at.z);
                     var center=MagicDamage.boss(mob)?MagicDamage.nearest(mob,at).getCenter():mob.position();
                     double slamR = 8;
-                    damageRadius(p.serverLevel(),p,center,slamR,28f*SolPlayerMagic.abilityPower(p),.65);
+                    damageRadius(p.serverLevel(),p,center,slamR,28f*SolPlayerMagic.abilityPower(p),.65,4);
                     TempTerrainManager.crater(p,center,Math.min(4.0,slamR),1,120,TempTerrainManager.CraterStyle.STONE);
                     emitVfx(p,"sol_cu_the",1,2,center,center,dir,(float)slamR,(float)(slamR+0.5),18,"slam");
                     yield true;
@@ -507,6 +515,7 @@ public final class V3BodyNuclearSwordServer {
                     yield false;
                 }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
+                if (bs.active && !bs.giantUlt) revertScale(p, bs);
                 bs.active = true;
                 bs.giantUlt = true;
                 bs.targetScale = DAI_HINH_SCALE;
@@ -836,7 +845,7 @@ public final class V3BodyNuclearSwordServer {
             p.setDeltaMovement(0,.18,0);p.hurtMarked=true;
             p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,0.8f,0.95f);
             p.level().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT,SoundSource.PLAYERS,0.55f,1.15f);
-            emitVfx(p,"sol_kiem_linh",1,1,p.position(),p.position(),dir,0,1,14,"sword_ride");
+            emitVfx(p,"sol_kiem_linh",1,1,p.position(),p.position(),dir,0,SolItems.kiemHonTier(p.getMainHandItem()),14,"sword_ride");
             return true;
         }
         if(slot==2&&ss.great){
@@ -1061,7 +1070,7 @@ public final class V3BodyNuclearSwordServer {
         if (ns.reactorTicks > 0 && ns.reactorLevel != null) {
             ns.reactorTicks--;
             AABB box = new AABB(ns.reactorPos, ns.reactorPos).inflate(6.0);
-            for (Projectile proj : ns.reactorLevel.getEntitiesOfClass(Projectile.class, box, e -> e.getOwner() != p)) {
+            for (Projectile proj : ns.reactorLevel.getEntitiesOfClass(Projectile.class, box, e -> e.getOwner() != p && !MagicDamage.isAlly(p, e.getOwner()))) {
                 Vec3 to = ns.reactorPos.subtract(proj.position());
                 if (to.lengthSqr() > 0.2) { proj.setDeltaMovement(to.normalize().scale(0.45)); proj.hurtMarked = true; }
             }
@@ -1083,7 +1092,7 @@ public final class V3BodyNuclearSwordServer {
             ns.quangaDelay--;
             if (ns.quangaDelay <= 0) {
                 TempTerrainManager.crater(p, ns.quangaPos, 7.0, 2, 180, TempTerrainManager.CraterStyle.SCORCHED);
-                damageRadius(ns.quangaLevel, p, ns.quangaPos, 9.0, 26f * ns.fieldAP, 0.55);
+                damageRadius(ns.quangaLevel, p, ns.quangaPos, 9.0, 26f * ns.fieldAP, 0.55, 5);
                 ns.quangaLevel.playSound(null, BlockPos.containing(ns.quangaPos), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.1f, 0.78f);
                 emitVfx(p, "sol_hat_nhan", 3, 1, ns.quangaPos, ns.quangaPos, new Vec3(0, 1, 0), 9.0f, 9.5f, 80, "pillar_hit");
                 ns.quangaPhase = 0;
@@ -1171,7 +1180,7 @@ public final class V3BodyNuclearSwordServer {
             }else{
                 if(!p.getAbilities().flying||!p.getAbilities().mayfly){p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.onUpdateAbilities();}
                 p.fallDistance=0;
-                if(p.tickCount%8==0)emitVfx(p,"sol_kiem_linh",1,1,p.position(),p.position(),CutSpaceServer.horizontalForward(p),0,1,12,"sword_ride");
+                if(p.tickCount%8==0)emitVfx(p,"sol_kiem_linh",1,1,p.position(),p.position(),CutSpaceServer.horizontalForward(p),0,SolItems.kiemHonTier(p.getMainHandItem()),12,"sword_ride");
             }
         }
         if(ss.heartWindupTicks>0&&--ss.heartWindupTicks==0){
@@ -1225,16 +1234,18 @@ public final class V3BodyNuclearSwordServer {
             var source=slot==3?new net.minecraft.world.damagesource.DamageSource(p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.DAMAGE_TYPE,ResourceLocation.parse("solrpg:heart_cut"))),p,p):p.damageSources().indirectMagic(p,p);
             float amount=slot==3?Math.min(14f,MagicDamage.boss(e)?.12f*e.getMaxHealth():14f):(slot==1?13f/3:MagicDamage.baseDamage(p,3))*ap;
-            if(Training.hurt(e,source,MagicDamage.cap(e,amount))){SolMagicNet.hit(p,e);}
+            if(slot==2){
+                if(MagicDamage.hit(p,e,amount,3)){SolMagicNet.hit(p,e);}
+            }else if(Training.hurt(e,source,MagicDamage.cap(e,amount,slot+1,amount))){SolMagicNet.hit(p,e);}
         }
     }
 
     // ─── Helpers ───
-    private static void damageRadius(ServerLevel level, ServerPlayer caster, Vec3 center, double radius, float dmg, double knock) {
+    private static void damageRadius(ServerLevel level, ServerPlayer caster, Vec3 center, double radius, float dmg, double knock, int slot) {
         for (LivingEntity e : MagicDamage.targets(level, new AABB(center, center).inflate(radius))) {
             if (!NaturalPowersServer.validTarget(caster,e)) continue;
             if (MagicDamage.nearest(e,center).distanceToSqr(center) > radius * radius) continue;
-            MagicDamage.hit(caster,e,dmg);
+            MagicDamage.hit(caster,e,dmg,slot);
             if (knock > 0.01 && !MagicDamage.boss(e)) {
                 Vec3 d = e.position().subtract(center);
                 Vec3 n = d.lengthSqr() > 1e-4 ? new Vec3(d.x, 0, d.z).normalize() : new Vec3(0, 0, 1);

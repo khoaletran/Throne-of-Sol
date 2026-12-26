@@ -11,6 +11,8 @@ class ArenaPlan {
     void add(BlockPos p,BlockState b){steps.add(new Step(p,b,0));}
     void foundation(BlockPos p,BlockState b,boolean start){steps.add(new Step(p,b,start?1:2));}
     static ArenaDraw plan;
+    static BlockPos planCenter;
+    static void reset(){plan=null;planCenter=null;}
     static ArenaDraw prepare(ServerLevel level,BlockPos center,boolean legacy){
         var draw=new ArenaDraw();
         // Old cursors refer to the unmodified stream, including duplicate writes.
@@ -75,9 +77,10 @@ class ArenaPlan {
             if(!ok){score("#arenaTry").set(n+1);Sites.clearTickets();return;}
             score("#arenaX").set(x);score("#arenaY").set(y);score("#arenaZ").set(z);
         }
-        if(plan==null){
+        if(plan==null||!c.equals(planCenter)){
             if(score("#arenaStep").get()==0)score("#arenaFormat").set(1);
             plan=prepare(l,c,score("#arenaFormat").get()!=1);
+            planCenter=c;
         }
         int j=score("#arenaStep").get(),end=Math.min(j+(player.server.getAverageTickTimeNanos()<35000000L?1200:600),plan.steps.size());
         boolean stop=false;
@@ -94,15 +97,17 @@ class ArenaPlan {
         score("#arenaStep").set(j);
         if(j==plan.steps.size()){
             var gate=c.offset(0,2,12);
-            if(!Routes.pavilion(l,gate,"Võ Đài Kael • Hạ Giới")&&!Routes.stone(l,gate,"Võ Đài Kael • Hạ Giới")){
-                boolean placed=false;
-                for(int offset:new int[]{1,-1,2,-2,3,-3}){
-                    if(Routes.stone(l,gate.offset(offset,0,0),"Võ Đài Kael • Hạ Giới")){placed=true;break;}
+            if(WaystonesCompat.loaded()){
+                if(!Routes.pavilion(l,gate,"Võ Đài Kael • Hạ Giới")&&!Routes.stone(l,gate,"Võ Đài Kael • Hạ Giới")){
+                    boolean placed=false;
+                    for(int offset:new int[]{1,-1,2,-2,3,-3}){
+                        if(Routes.stone(l,gate.offset(offset,0,0),"Võ Đài Kael • Hạ Giới")){placed=true;break;}
+                    }
+                    if(!placed)return;
                 }
-                if(!placed)return;
             }
             score("#tr_kael_x").set(x);score("#tr_kael_y").set(y);score("#tr_kael_z").set(z);
-            score("#tr_kael_built").set(2);plan=null;
+            score("#tr_kael_built").set(2);plan=null;planCenter=null;
             System.out.println("SOL Kael arena ready "+c.toShortString());
             for(var p:l.players())if(Routes.val(p,"td")==1)
                 p.sendSystemMessage(net.minecraft.network.chat.Component.literal("§aVõ Đài Tro Tàn đã sẵn sàng. Theo chỉ đường đến gặp Kael tại "+c.toShortString()+"."));

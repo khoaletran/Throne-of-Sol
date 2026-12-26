@@ -13,8 +13,6 @@ import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.*;
 import net.neoforged.neoforge.event.tick.*;
 import net.neoforged.neoforge.network.PacketDistributor;
-import yesman.epicfight.world.capabilities.EpicFightCapabilities;
-import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 import static sol.Conquest.persistent;
 
 final class Ritual {
@@ -68,8 +66,7 @@ final class Ritual {
     }
     static boolean mode(ServerPlayer p){
         if(!net.neoforged.fml.ModList.get().isLoaded("epicfight"))return true;
-        var patch=EpicFightCapabilities.getEntityPatch(p,PlayerPatch.class);
-        if(patch!=null&&patch.isEpicFightMode())return true;
+        if(EpicFightCompat.isEpicFightMode(p))return true;
         var d=persistent(p);long now=p.level().getGameTime();
         if(!d.contains("solWarn")||now-d.getLong("solWarn")>=40){
             d.putLong("solWarn",now);
@@ -85,7 +82,7 @@ final class Ritual {
     }
     static boolean friendly(ServerPlayer attacker,ServerPlayer target){
         if(attacker==null||attacker==target)return false;
-        if(SolParty.blocksFriendlyFire(attacker,target))return true;
+        if(SolParty.sameParty(attacker,target))return SolParty.blocksFriendlyFire(attacker,target);
         if(net.neoforged.fml.ModList.get().isLoaded("ftbteams"))
             return PartyProtection.blocks(attacker.getUUID(),target.getUUID(),FtbCompat.membersOf(target));
         return false;
@@ -125,7 +122,12 @@ final class Ritual {
                 &&Threat.chapter(boss)>=0){
                 var bd=persistent(boss);
                 if(!bd.getBoolean("in"+p.getUUID())){
-                    if(Threat.active(p)&&Courts.inCourt(p,Threat.chapter(boss)))bd.putBoolean("in"+p.getUUID(),true);
+                    int ch=Threat.chapter(boss),rstep=bd.getInt("ritualStep");
+                    boolean eligible=Threat.active(p)&&Courts.inCourt(p,ch)
+                        &&stage(p)==rstep
+                        &&(rstep!=80||persistent(p).getBoolean("solar5"))
+                        &&p.getTags().contains("seal"+ch)!=bd.getBoolean("minor");
+                    if(eligible)bd.putBoolean("in"+p.getUUID(),true);
                     else{e.setCanceled(true);return;}
                 }
                 bd.putLong("lastCombat",boss.level().getGameTime());

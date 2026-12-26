@@ -232,6 +232,29 @@ public final class V3PowersRenderer {
                 }
             }
             if(m.powerId().equals("sol_kiem_linh")){
+                var fx=new SolLayers(buffers,ps.last().pose());
+                float fade=Math.min(1f,(1f-t)*3.0f);
+                Vec3 flatDir=new Vec3(dir.x,0,dir.z);
+                if(flatDir.lengthSqr()<1e-4)flatDir=new Vec3(0,0,1);else flatDir=flatDir.normalize();
+                Vec3 right=flatDir.cross(new Vec3(0,1,0)).normalize();
+                if(m.extra().equals("summon_katana")||m.extra().equals("summon")){
+                    float r=0.55f+1.15f*MagicScene.unit(t*1.9f);
+                    scene.ring(o.add(0,-.85,0),r,false);
+                    fx.strip(java.util.List.of(o.add(0,-.9,0),o.add(0,.4+1.6*t,0)),.10,0x8CE8FF,.85*fade,true);
+                    fx.strip(java.util.List.of(o.add(0,-.9,0),o.add(0,.4+1.6*t,0)),.035,0xFFFFFF,fade,true);
+                    continue;
+                }
+                if(m.extra().equals("summon_great")){
+                    float r=1.85f*MagicScene.unit(t*2.2f);
+                    scene.ring(o.add(0,-.88,0),r,false);
+                    fx.strip(java.util.List.of(o.add(0,-.9,0),o.add(0,1.2+2.0*t,0)),.22,0x3BA4FF,.85*fade,true);
+                    fx.strip(java.util.List.of(o.add(0,-.9,0),o.add(0,1.2+2.0*t,0)),.07,0xD8F3FF,fade,true);
+                    for(int i=0;i<4;i++){
+                        Vec3 rv=MagicScene.radial(i*Math.PI*.5+t*1.2);
+                        fx.strip(java.util.List.of(o.add(0,-.85,0).add(rv.scale(.4)),o.add(0,-.65+.4*t,0).add(rv.scale(.4+1.4*t))),.05,0x8CE8FF,.8*fade,true);
+                    }
+                    continue;
+                }
                 if(m.extra().equals("sword_ride")){
                     var client=Minecraft.getInstance();
                     var owner=client.level==null?null:client.level.getEntity(m.caster());
@@ -239,32 +262,115 @@ public final class V3PowersRenderer {
                     int tier=owner instanceof net.minecraft.world.entity.LivingEntity le?sol.SolItems.kiemHonTier(le.getMainHandItem()):1;
                     // Local sword origin is the grip. Put the player's feet over the broad blade instead.
                     Vec3 facing=Vec3.directionFromRotation(0,owner.getYRot()).multiply(1,0,1).normalize();
+                    Vec3 side=facing.cross(new Vec3(0,1,0)).normalize();
                     Vec3 feet=owner.getPosition(pt).add(0,-.065,0).subtract(facing.scale(.50+.10*tier));
                     ps.pushPose();ps.translate(feet.x,feet.y,feet.z);
-                    SolBlockModel.render("kiem_hon_greatsword_c"+tier,ps,buffers,1.15f,-owner.getYRot(),90f,0,1,15728880,false);ps.popPose();continue;
+                    SolBlockModel.render("kiem_hon_greatsword_c"+tier,ps,buffers,1.15f,-owner.getYRot(),90f,0,1,15728880,false);ps.popPose();
+                    // Dual wind ribbons streaming behind the flying greatsword.
+                    double trailLen=2.4+0.5*tier;
+                    for(int s=-1;s<=1;s+=2){
+                        Vec3 tip=feet.add(side.scale(s*0.32)).subtract(facing.scale(0.8));
+                        Vec3 mid=tip.subtract(facing.scale(trailLen*0.5)).add(0,Math.sin(t*12+s)*0.08,0);
+                        Vec3 tail=tip.subtract(facing.scale(trailLen));
+                        fx.strip(java.util.List.of(tip,mid,tail),.065,0x8CE8FF,.62,true);
+                        fx.strip(java.util.List.of(tip,mid,tail),.022,0xFFFFFF,.85,true);
+                    }
+                    continue;
                 }
                 if(m.extra().equals("giant_impact")){
                     scene.cracks(o.add(0,.1,0),8);
                     ps.pushPose();ps.translate(o.x,o.y,o.z);
-                    SolBlockModel.render("kiem_hon_colossal",ps,buffers,1f,28,0,0,Math.min(1f,(1f-t)*6),15728880,false);
+                    SolBlockModel.render("kiem_hon_colossal",ps,buffers,.43f,28,0,0,Math.min(1f,(1f-t)*6),15728880,false);
                     ps.popPose();
                     if(cast.age<18){
                         ps.pushPose();ps.translate(o.x,o.y,o.z);ps.scale(.54f,1,.54f);
                         SolBlockModel.render("kiem_hon_colossal_impact",ps,buffers,1f,0,0,0,Math.min(.85f,(18-cast.age)/8f),15728880,true);
                         ps.popPose();
                     }
-                    if(cast.age<14)scene.ring(o.add(0,.09,0),14*MagicScene.unit(cast.age/12f),false);continue;
-                }
-                if(m.extra().startsWith("great_combo_")||m.extra().equals("great_wave")){
-                    Vec3 right=dir.cross(new Vec3(0,1,0)).normalize();Vec3 at=o.lerp(end,Math.min(1,t*2));
-                    if(m.extra().endsWith("_3"))scene.ring(end.add(0,-.8,0),3.4f*MagicScene.unit(t*3),false);
-                    else scene.slash("sword_cyan",at,right,m.extra().equals("great_wave")?3.0:4,m.extra().endsWith("_1")?90:0);
+                    if(cast.age<14){
+                        scene.ring(o.add(0,.09,0),14*MagicScene.unit(cast.age/12f),false);
+                        scene.ring(o.add(0,.22,0),8.5*MagicScene.unit(cast.age/10f),false);
+                    }
+                    for(int i=0;i<6;i++){
+                        double ang=i*Math.PI/3+t*0.8;
+                        Vec3 base=o.add(MagicScene.radial(ang).scale(4.8+0.8*t));
+                        double yBase=0.5+t*4.5+(i%2)*1.2;
+                        fx.strip(java.util.List.of(base.add(0,yBase,0),base.add(0,yBase+2.4,0)),.09,0x8CE8FF,.72*fade,true);
+                    }
                     continue;
                 }
-                if(m.extra().equals("katana_focus")){scene.ring(o,1.0f,false);continue;}
-                if(m.extra().equals("katana_echo")){scene.slash("sword_cyan",o,new Vec3(-dir.z,0,dir.x).normalize(),1.8,20);continue;}
-                if(m.extra().equals("katana_draw")){scene.ring(o.add(0,-.3,0),1.2f,false);continue;}
-
+                if(m.extra().equals("great_combo_1")){
+                    Vec3 at=o.lerp(end,Math.min(1,t*2.2));
+                    scene.slash("sword_cyan",at,right,4.2,90);
+                    scene.slash("cut_white",at.add(flatDir.scale(0.18)),right,3.0,90);
+                    fx.strip(java.util.List.of(o.add(0,-.55,0),at.add(0,-.55,0)),.22,0x3BA4FF,.78*fade,true);
+                    fx.strip(java.util.List.of(o.add(0,-.55,0),at.add(0,-.55,0)),.07,0xD8F3FF,fade,true);
+                    continue;
+                }
+                if(m.extra().equals("great_combo_2")){
+                    Vec3 at=o.lerp(end,Math.min(1,t*2.0));
+                    double baseYaw=Math.atan2(flatDir.x,flatDir.z);
+                    double arcSweep=Math.toRadians(60);
+                    java.util.List<Vec3> arc=new java.util.ArrayList<>(9);
+                    for(int i=0;i<=8;i++){
+                        double ang=baseYaw-arcSweep+(arcSweep*2)*(i/8.0);
+                        arc.add(o.add(Math.sin(ang)*4.5,0.2,Math.cos(ang)*4.5));
+                    }
+                    fx.strip(arc,.45,0x3BA4FF,.75*fade,true);
+                    fx.strip(arc,.14,0xFFFFFF,fade,true);
+                    scene.slash("sword_cyan",at,right,4.8,0);
+                    continue;
+                }
+                if(m.extra().equals("great_combo_3")){
+                    Vec3 impact=end.add(0,-.7,0);
+                    scene.slash("sword_cyan",end.add(0,.6*(1-Math.min(1,t*3)),0),right,4.4,90);
+                    scene.cracks(impact,3.6);
+                    scene.ring(impact,3.4*MagicScene.unit(t*2.8),false);
+                    scene.ring(impact.add(0,.14,0),2.2*MagicScene.unit(t*3.2),false);
+                    continue;
+                }
+                if(m.extra().equals("great_wave")){
+                    float travel=MagicScene.unit(t*2.0f);
+                    Vec3 wavePos=o.lerp(end,travel);
+                    scene.slash("sword_cyan",wavePos,right,4.2,0);
+                    scene.slash("cut_white",wavePos.add(flatDir.scale(0.2)),right,3.0,0);
+                    for(int s=-1;s<=1;s+=2){
+                        Vec3 wakeStart=o.add(right.scale(s*1.3)).add(0,-.7,0);
+                        Vec3 wakeEnd=wavePos.add(right.scale(s*1.3)).add(0,-.7,0);
+                        fx.strip(java.util.List.of(wakeStart,wakeEnd),.22,0x3BA4FF,.7*fade,true);
+                        fx.strip(java.util.List.of(wakeStart,wakeEnd),.07,0xD8F3FF,.9*fade,true);
+                    }
+                    continue;
+                }
+                if(m.extra().equals("katana_focus")){
+                    scene.ring(o.add(0,.08,0),1.05f,false);
+                    for(int i=0;i<3;i++){
+                        double ang=i*2*Math.PI/3+t*6.5;
+                        Vec3 orbPos=o.add(Math.sin(ang)*1.1,1.0+Math.sin(ang*2)*0.12,Math.cos(ang)*1.1);
+                        Vec3 prevPos=o.add(Math.sin(ang-0.5)*1.1,1.0+Math.sin((ang-0.5)*2)*0.12,Math.cos(ang-0.5)*1.1);
+                        fx.strip(java.util.List.of(prevPos,orbPos),.06,0x8CE8FF,.8*fade,true);
+                        fx.disk(orbPos,.18,ang,4,0xFFFFFF,fade);
+                    }
+                    continue;
+                }
+                if(m.extra().startsWith("katana_echo")){
+                    Vec3 side=new Vec3(-dir.z,0,dir.x);
+                    if(side.lengthSqr()<1e-4)side=new Vec3(1,0,0);else side=side.normalize();
+                    int tilt=m.extra().endsWith("_1")?38:m.extra().endsWith("_2")?-38:86;
+                    double angle=Math.toRadians(tilt);
+                    var axis=side.scale(Math.cos(angle)).add(0,Math.sin(angle),0);
+                    double span=(tilt==86?3.6:2.65)*MagicScene.unit(t*5);
+                    scene.slash("sword_cyan",o,side,span,tilt);
+                    var streak=java.util.List.of(o.subtract(axis.scale(span)),o.add(dir.scale(.36)),o.add(axis.scale(span)));
+                    fx.strip(streak,.24,0x38bcff,.82*fade,true);
+                    fx.strip(streak,.072,0xffffff,fade,true);
+                    continue;
+                }
+                if(m.extra().equals("katana_draw")){
+                    scene.ring(o.add(0,-.3,0),1.6f*(1f-0.65f*t),false);
+                    fx.strip(java.util.List.of(o,end),.04,0x8CE8FF,0.55f*(0.5f+0.5f*t),false);
+                    continue;
+                }
                 if(m.extra().equals("iaijutsu_draw")){
                     float heading=MagicScene.yaw(dir);
                     scene.model("bao_kiem_tram_tam",o.add(MagicScene.radial(Math.toRadians(heading+90)).scale(.48)).add(0,-.71,0),.78,heading,-16);
@@ -273,19 +379,39 @@ public final class V3PowersRenderer {
                     continue;
                 }
                 if(m.extra().equals("heart_slash")){
-                    Vec3 right=dir.cross(new Vec3(0,1,0));
-                    if(right.lengthSqr()<1e-4)right=new Vec3(1,0,0);else right=right.normalize();
                     float travel=MagicScene.unit(t*2.4f);
                     Vec3 wavePos=o.lerp(end,travel);
-                    float fade=Math.min(1f,(1f-t)*3.5f);
                     scene.slash("sword_cyan",wavePos,right,4.0,90);
                     scene.slash("cut_white",wavePos.add(dir.scale(0.15)),right,3.2,90);
-                    // Upright travelling cut; no large red horizontal mesh or false secondary hit.
-                    SolVfxEngine.drawRibbon(buffers,ps.last().pose(),SolVfxEngine.RIBBON_SLASH_RED,java.util.List.of(o,wavePos),.10f*fade,0x8FA8C8,fade,0);
+                    // Space-tearing cyan-white core ribbon + perpendicular cross-glint
+                    fx.strip(java.util.List.of(o,end),.24,0x5CE1FF,.75*fade,true);
+                    fx.strip(java.util.List.of(o,end),.08,0xFFFFFF,fade,true);
+                    fx.strip(java.util.List.of(wavePos.subtract(right.scale(1.1)),wavePos.add(right.scale(1.1))),.06,0xFFFFFF,.85*fade,true);
                     continue;
                 }
                 if(m.extra().equals("edge")){
-                    scene.slash("sword_cyan",o.lerp(end,.5),new Vec3(-dir.z,0,dir.x).normalize(),3,(m.castId()%3-1)*25);
+                    fx.strip(java.util.List.of(o,end),.18,0x5CE1FF,.8*fade,true);
+                    fx.strip(java.util.List.of(o,end),.06,0xFFFFFF,fade,true);
+                    scene.slash("sword_cyan",o.lerp(end,0.35),right,2.6,28);
+                    scene.slash("cut_white",o.lerp(end,0.72),right,2.6,-28);
+                    scene.ring(end.add(0,-.8,0),1.4*MagicScene.unit(t*2.6),false);
+                    continue;
+                }
+                if(m.extra().equals("descent")){
+                    fx.strip(java.util.List.of(o,o.add(0,40,0)),.28,0x5CE1FF,.38,false);
+                    double drop=Math.clamp(t,0,1);
+                    double yNow=24*(1-drop*drop*drop);
+                    ps.pushPose();ps.translate(o.x,o.y+yNow,o.z);
+                    SolBlockModel.render("kiem_hon_colossal",ps,buffers,.43f,28,0,0,1,15728880,false);
+                    ps.popPose();
+                    scene.ring(o.add(0,.13,0),6*MagicScene.unit(t*4),false);
+                    for(int i=0;i<6;i++){
+                        Vec3 axis=MagicScene.radial(i*Math.PI/3+t*4);
+                        Vec3 tip=o.add(0,yNow,0);
+                        fx.strip(java.util.List.of(tip,tip.add(axis.scale(1.8)).add(0,5,0),tip.add(axis.scale(.7)).add(0,17,0)),.16,0x91efff,.85,true);
+                    }
+                    if(yNow<26)scene.ring(o.add(0,24,0),4.5*MagicScene.unit((26-yNow)/10),false);
+                    if(yNow<12)scene.ring(o.add(0,10,0),6.2*MagicScene.unit((12-yNow)/10),false);
                     continue;
                 }
             }
@@ -377,26 +503,6 @@ public final class V3PowersRenderer {
                 pose.translate(o.x, o.y + 1.8, o.z);
                 SolBlockModel.render("tam_bao_core", pose, bufs, coreSize / Math.max(0.1f, SolBlockModel.heightOf("tam_bao_core", 2.0f)), t * 60f, 0f, 0f, Math.min(1f, (1f - t) * 4f), 15728880, true);
                 
-            }
-            case "sol_kiem_linh" -> {
-                if (slot == 4) {
-                    PoseStack pose = new PoseStack();
-                    pose.last().pose().set(matrix);
-                    if(!m.extra().equals("descent"))return;
-                    double drop=Math.clamp(t,0,1);
-                    double yOffset=40*(1-drop*drop);
-                    pose.translate(o.x,o.y+yOffset,o.z);
-                    SolBlockModel.render("kiem_hon_colossal",pose,SolBlockModel.spellBuffers(),1f,28,0,0,1,15728880,false);
-                } else if (slot > 0) {
-                    Vec3 at = o.lerp(end, t);
-                    PoseStack pose = new PoseStack();
-                    pose.last().pose().set(matrix);
-                    pose.translate(at.x, at.y, at.z);
-                    float sc = 1.6f / Math.max(0.1f, SolBlockModel.heightOf("kiem_linh_cam_tay", 1.6f));
-                    float dirYaw = (float) Math.toDegrees(Math.atan2(dir.x, dir.z));
-                    float dirPitch = (float) Math.toDegrees(Math.atan2(-dir.y, Math.hypot(dir.x, dir.z)));
-                    SolBlockModel.render("kiem_linh_cam_tay", pose, SolBlockModel.spellBuffers(), sc, dirYaw, dirPitch + 90f, 0f, 0.95f, 15728880, false);
-                }
             }
             case "sol_luat_an" -> {
                 if(slot!=4||m.phase()!=0)return;

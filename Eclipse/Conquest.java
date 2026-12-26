@@ -69,42 +69,100 @@ public final class Conquest {
             ||key.equals("minecraft:woodland_mansions")||key.equals("minecraft:monuments")||key.equals("minecraft:ocean_monuments")
             ||key.equals("minecraft:ancient_cities")||key.startsWith("nova_structures:villages_");
     }
-    static int managedSpacing(String key,StructurePlacement placement){
-        if(protectedSet(key))return 0;
+    enum Layer { SURFACE, UNDERGROUND, SKY }
+    record Profile(int tier, int radius, Layer layer) {}
+
+    static String expeditionPlanet(String key){
+        if(!key.startsWith("sol:expedition/"))return null;
+        String rest=key.substring("sol:expedition/".length());
+        int slash=rest.indexOf('/');
+        return slash>0?rest.substring(0,slash):null;
+    }
+
+    static Profile expeditionProfile(String key){
+        String name=key.substring(key.lastIndexOf('/')+1);
+        return switch(name){
+            // Group 1 — 300b small structures, r=22
+            case "small_deepslate_house","jungle_ruins","illager_camp","red_sand",
+                 "frozen_pond","palm_island","conduit_ruin" -> new Profile(300,22,Layer.SURFACE);
+            // Group 2 — 500b towers & outposts, r=36
+            case "badlands_miner_outpost","shrine_tower","shrine_combat_tier_5" -> new Profile(500,36,Layer.SURFACE);
+            // Group 3 — 700b temples & medium dungeons
+            case "abandoned_temple","illager_fort","large_tower","stray_fort",
+                 "undead_pirate_ship" -> new Profile(700,52,Layer.SURFACE);
+            case "foundry","creeping_crypt" -> new Profile(700,56,Layer.UNDERGROUND);
+            // Group 4 — 1000b fortresses & sky citadels
+            case "jungle","castle_ruin","keep_kayra","monastery","volcano" -> new Profile(1000,84,Layer.SURFACE);
+            case "heavenly_challenger" -> new Profile(1000,88,Layer.SKY);
+            // Group 5 — 1500b major dungeon/palace
+            case "shiraz_palace" -> new Profile(1500,132,Layer.SURFACE);
+            default -> new Profile(700,52,Layer.SURFACE);
+        };
+    }
+
+    static Profile profile(String key,StructurePlacement placement){
+        if(protectedSet(key))return new Profile(0,0,Layer.SURFACE);
+        if(key.startsWith("sol:expedition/"))return expeditionProfile(key);
         int[] spec=density.get(key);
-        if(spec!=null)return spec[1];
-        if(key.startsWith("sol:expedition/"))return 1500;
-        if(key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:")){
-            // New mod sets have different native spacings. Do not rank a little camp
-            // or decorative floating tree as highly as a rare large structure.
+        int tier;
+        if(spec!=null){
+            tier=spec[1];
+        }else if(key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:")){
             if(key.startsWith("mss:")&&!key.contains("castle")&&!key.contains("tower")&&!key.contains("arena"))
-                return 300;
-            if(placement instanceof RandomSpreadStructurePlacement random){
+                tier=300;
+            else if(placement instanceof RandomSpreadStructurePlacement random){
                 int blocks=random.spacing()*16;
-                if(blocks<=300)return 300;
-                if(blocks<=500)return 500;
-                if(blocks<=700)return 700;
-                if(blocks<=1000)return 1000;
-                if(blocks<=1500)return 1500;
-            }
-            return 2000;
+                tier=blocks<=300?300:blocks<=500?500:blocks<=700?700:blocks<=1000?1000:blocks<=1500?1500:2000;
+            }else tier=2000;
+        }else{
+            return new Profile(0,0,Layer.SURFACE);
         }
-        return 0;
+
+        Layer layer=Layer.SURFACE;
+        if(key.startsWith("mss:")||key.contains("sky")||key.equals("sol:expedition/moc/heavenly_challenger"))
+            layer=Layer.SKY;
+        else if(key.contains("mineshaft")||key.contains("underground")||key.startsWith("betterdungeons:")
+            ||key.equals("mowziesmobs:wrought_chambers")||key.equals("iceandfire:dragon_cave")
+            ||key.equals("nova_structures:bunker")||key.contains("crypt")
+            ||key.equals("cataclysm:ancient_factory")||key.equals("awakened:sunken_vault")
+            ||key.contains("ancient_cit"))
+            layer=Layer.UNDERGROUND;
+
+        int radius;
+        if(key.equals("cataclysm:acropolis"))radius=190;
+        else if(key.equals("cataclysm:sunken_city")||key.equals("cataclysm:ancient_factory")||key.contains("ancient_cit"))radius=160;
+        else if(tier<=300)radius=22;
+        else if(tier<=500)radius=36;
+        else if(tier<=700)radius=layer==Layer.UNDERGROUND?56:52;
+        else if(tier<=1000)radius=84;
+        else if(tier<=1500)radius=132;
+        else radius=160;
+        return new Profile(tier,radius,layer);
+    }
+
+    static int managedSpacing(String key,StructurePlacement placement){
+        return profile(key,placement).tier();
     }
     static int footprintRadius(String key){
-        // Conservative horizontal bounds (including diagonal), based on installed
-        // jigsaw max_distance_from_center and larger native structures.
-        if(key.equals("cataclysm:acropolis"))return 288; // 187 * sqrt(2) + anchor margin
-        if(key.equals("minecraft:villages")||key.startsWith("nova_structures:villages_"))return 144;
-        if(key.startsWith("cataclysm:")||key.startsWith("dungeons_arise:")
-            ||key.startsWith("nova_structures:")||key.startsWith("terralith:")
-            ||key.startsWith("mss:")||protectedSet(key))return 208; // 128 * sqrt(2) + anchor margin
-        if(key.contains("mineshaft")||key.startsWith("sol:expedition/")||key.contains("ancient_cit"))return 224;
-        return 112;
+        return profile(key,null).radius();
+    }
+    static int separationBlocks(String key,Profile pa,String other,Profile pb){
+        if(pa.tier()==0||pb.tier()==0)return 0;
+        String kp=expeditionPlanet(key),op=expeditionPlanet(other);
+        if(kp!=null&&op!=null&&!kp.equals(op))return 0;
+        if(pa.layer()==Layer.SKY||pb.layer()==Layer.SKY){
+            if(pa.layer()!=pb.layer())return 0;
+            return pa.radius()+pb.radius()+32;
+        }
+        if(pa.layer()!=pb.layer())return 24;
+        int pad=(pa.tier()>=1000||pb.tier()>=1000)?32:20;
+        int dist=pa.radius()+pb.radius()+pad;
+        if(pa.tier()>=1000&&pb.tier()>=1000)return Math.max(300,dist);
+        return dist;
     }
     static int separationBlocks(String key,String other,int a,int b){
-        // Leave a 32-block gap beyond the conservative envelopes; minimum 300 blocks.
-        return Math.max(Math.max(300,(a+b+5)/6),footprintRadius(key)+footprintRadius(other)+32);
+        return separationBlocks(key,new Profile(a,footprintRadius(key),profile(key,null).layer()),
+            other,new Profile(b,footprintRadius(other),profile(other,null).layer()));
     }
     static boolean near(int x,int z,int a,int b,int gap){
         long dx=(long)(x-a)*16,dz=(long)(z-b)*16;
@@ -125,7 +183,8 @@ public final class Conquest {
         return a!=x?a>x:b>z;
     }
     public static boolean separated(ChunkGeneratorStructureState state,StructurePlacement self,String key,int x,int z){
-        int tier=managedSpacing(key,self);
+        Profile myProfile=profile(key,self);
+        int tier=myProfile.tier();
         if(tier==0)return true;
         long seed=state.getLevelSeed();
         for(var holder:state.possibleStructureSets()){
@@ -133,9 +192,11 @@ public final class Conquest {
             if(id.isEmpty())continue;
             String other=id.get().location().toString();
             var placement=holder.value().placement();
-            int otherTier=managedSpacing(other,placement);
+            Profile otherProfile=profile(other,placement);
+            int otherTier=otherProfile.tier();
             if(otherTier<tier)continue;
-            int gap=separationBlocks(key,other,tier,otherTier);
+            int gap=separationBlocks(key,myProfile,other,otherProfile);
+            if(gap<=0)continue;
             String canonical=reservationKey(key),competitor=reservationKey(other);
             if(placement instanceof RandomSpreadStructurePlacement random){
                 int size=random.spacing(),radius=(gap+15)/16;
@@ -175,14 +236,29 @@ public final class Conquest {
         int rank=Math.floorMod(a,3)==0&&Math.floorMod(b,3)==0?6:Math.floorMod(a+b,3)==1?5:4;
         return new Site(x,z,rank,random.nextBoolean());
     }
-    static int status(ServerLevel level,Site site,int value){
+    static int siteInt(ServerLevel level,Site site,String prefix,int value,boolean write,int fallback){
         var board=level.getScoreboard();
         var objective=board.getObjective("district");
-        if(objective==null)return -1;
-        var who=ScoreHolder.forNameOnly("#c"+level.dimension().location().getPath()+"_"+site.x+"_"+site.z);
-        if(value>=0)board.getOrCreatePlayerScore(who,objective).set(value);
+        if(objective==null)return fallback;
+        var who=ScoreHolder.forNameOnly("#"+prefix+level.dimension().location().getPath()+"_"+site.x+"_"+site.z);
+        if(write)board.getOrCreatePlayerScore(who,objective).set(value);
         var entry=board.getPlayerScoreInfo(who,objective);
-        return entry==null?0:entry.value();
+        return entry==null?fallback:entry.value();
+    }
+    static int retries(ServerLevel level,Site site,int inc){
+        int cur=siteInt(level,site,"cr",0,false,0);
+        if(inc>0){cur+=inc;siteInt(level,site,"cr",cur,true,0);}
+        return cur;
+    }
+    static void setBuiltPos(ServerLevel level,Site site,int x,int z){
+        siteInt(level,site,"cx",x,true,site.x);
+        siteInt(level,site,"cz",z,true,site.z);
+    }
+    static int[] builtPos(ServerLevel level,Site site){
+        return new int[]{siteInt(level,site,"cx",0,false,site.x),siteInt(level,site,"cz",0,false,site.z)};
+    }
+    static int status(ServerLevel level,Site site,int value){
+        return siteInt(level,site,"c",value,value>=0,level.getScoreboard().getObjective("district")==null?-1:0);
     }
     private static boolean installed;
     static void install(){
@@ -192,7 +268,7 @@ public final class Conquest {
         ShrineTrials.install();
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(Conquest::tick);
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->bars.clear());
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{bars.clear();pendingBuilds.clear();});
         bus.addListener(Conquest::death);
         bus.addListener(Conquest::damage);
         bus.addListener((PlayerInteractEvent.RightClickItem event)->{
@@ -211,53 +287,109 @@ public final class Conquest {
         Site goal=null;
         for(int a=-4;a<=4;a++)for(int b=-4;b<=4;b++){
             Site t=site(l.getSeed(),i,Math.floorDiv(p.getBlockX(),GRID)+a,Math.floorDiv(p.getBlockZ(),GRID)+b);
-            double d=Math.hypot(t.x-p.getX(),t.z+34-p.getZ());
-            if(t.rank>=rank && d>120 && d<best && l.getWorldBorder().isWithinBounds(new BlockPos(t.x,64,t.z)) && status(l,t,-1)<2){
+            int[] pos=builtPos(l,t);
+            int st=status(l,t,-1);
+            double d=Math.hypot(pos[0]-p.getX(),pos[1]+34-p.getZ());
+            if(t.rank>=rank && d>120 && d<best && l.getWorldBorder().isWithinBounds(new BlockPos(pos[0],64,pos[1])) && st!=2 && st!=3){
                 goal=t;best=d;
             }
         }
         if(goal==null)return;
-        var name=Component.literal(goal.label()+" • Tìm tháp đèn gần X "+goal.x+" Z "+(goal.z+34));
+        int[] gpos=builtPos(l,goal);
+        var name=Component.literal(goal.label()+" • Tìm tháp đèn gần X "+gpos[0]+" Z "+(gpos[1]+34));
         p.sendSystemMessage(name);
         if(gift){
             var map=new ItemStack(Items.COMPASS);
             map.set(DataComponents.CUSTOM_NAME,name);
-            map.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(GlobalPos.of(l.dimension(),new BlockPos(goal.x,64,goal.z+34))),false));
+            map.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(GlobalPos.of(l.dimension(),new BlockPos(gpos[0],64,gpos[1]+34))),false));
             if(!p.addItem(map))p.drop(map,false);
         }
     }
+    static final int[][] FALLBACK_OFFSETS={{0,0},{96,0},{-96,0},{0,96},{0,-96},{128,128},{-128,128},{128,-128},{-128,-128}};
+    record PendingBuild(ResourceLocation dim,Site site,int cx,int cz,int y,long startedAt){}
+    static final List<PendingBuild> pendingBuilds=new ArrayList<>();
+
     static void scan(ServerPlayer p,int i){
         ServerLevel l=p.serverLevel();
         Site site=site(l.getSeed(),i,Math.floorDiv(p.getBlockX(),GRID),Math.floorDiv(p.getBlockZ(),GRID));
-        int x=site.x,z=site.z;
-        if(Math.abs(p.getX()-x)>86||Math.abs(p.getZ()-z)>86||status(l,site,-1)!=0)return;
-        // Do not stamp a new district across a previous build, settlement or shrine.
-        for(int cx=(x-56)>>4;cx<=(x+56)>>4;cx++)for(int cz=(z-46)>>4;cz<=(z+46)>>4;cz++){
-            var c=l.getChunkSource().getChunkNow(cx,cz);
-            if(c==null)return;
-            if(c.getBlockEntities().keySet().stream().anyMatch(b->(site.sky?b.getY()>205:b.getY()<0)||
-                    Math.abs(b.getX()-x)<=6 && Math.abs(b.getZ()-z-34)<=6) || c.getInhabitedTime()>2400 ||
-                c.getAllReferences().values().stream().anyMatch(set->!set.isEmpty()) ||
-                Sol.protectedAt(l,new BlockPos(cx*16+8,64,cz*16+8))){
-                status(l,site,3);return;
+        int baseX=site.x,baseZ=site.z;
+        int curStatus=status(l,site,-1);
+        boolean isRetry=(curStatus==4&&retries(l,site,0)<2);
+        if(Math.abs(p.getX()-baseX)>180||Math.abs(p.getZ()-baseZ)>180||(curStatus!=0&&!isRetry))return;
+        boolean sawUnloaded=false;
+        for(int[] off:FALLBACK_OFFSETS){
+            int x=baseX+off[0],z=baseZ+off[1];
+            // Protect main boss courts, villages and spawn areas.
+            if(Math.abs(x)<=128&&z>=-200&&z<=150)continue;
+            boolean loaded=true,blocked=false;
+            for(int cx=(x-72)>>4;cx<=(x+72)>>4&&!blocked;cx++)for(int cz=(z-62)>>4;cz<=(z+62)>>4;cz++){
+                var c=l.getChunkSource().getChunkNow(cx,cz);
+                if(c==null){loaded=false;break;}
+                if(Sol.protectedAt(l,new BlockPos(cx*16+8,64,cz*16+8))||c.getInhabitedTime()>2400){
+                    blocked=true;break;
+                }
+                if(c.getBlockEntities().keySet().stream().anyMatch(b->
+                    (site.sky?b.getY()>180:b.getY()<16)
+                    ||(Math.abs(b.getX()-x)<=10&&Math.abs(b.getZ()-z-34)<=10))){
+                    blocked=true;break;
+                }
+                if(!site.sky&&c.getAllReferences().values().stream().anyMatch(set->!set.isEmpty())
+                    &&Math.abs(cx*16+8-x)<=28&&Math.abs(cz*16+8-(z+34))<=28){
+                    blocked=true;break;
+                }
+            }
+            if(!loaded){sawUnloaded=true;continue;}
+            if(blocked)continue;
+            int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z+34);
+            if(y<24||y>198||!l.getFluidState(new BlockPos(x,y-1,z+34)).isEmpty())continue;
+            // Check local slope across 4 corners around the entrance.
+            int minH=y,maxH=y;
+            for(int sx:new int[]{-6,6})for(int sz:new int[]{-6,6}){
+                int ch=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+sx,z+34+sz);
+                minH=Math.min(minH,ch);maxH=Math.max(maxH,ch);
+            }
+            if(maxH-minH>5)continue;
+            int key=i==7&&site.rank==6?9:i;
+            String tag="field"+(site.sky?"sky":"deep")+key;
+            String cmd="execute positioned "+x+" "+y+" "+z+" summon marker run function sol:conquest/start_"+tag;
+            if(isRetry)retries(l,site,1);
+            setBuiltPos(l,site,x,z);
+            status(l,site,1);
+            pendingBuilds.add(new PendingBuild(l.dimension().location(),site,x,z,y,l.getGameTime()));
+            l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withLevel(l).withSuppressedOutput(),cmd);
+            return;
+        }
+        // Only permanently skip this cell if all 9 candidate positions were loaded and invalid.
+        if(!sawUnloaded)status(l,site,3);
+    }
+
+    static void verifyBuilds(net.minecraft.server.MinecraftServer server){
+        if(pendingBuilds.isEmpty())return;
+        var it=pendingBuilds.iterator();
+        while(it.hasNext()){
+            PendingBuild pb=it.next();
+            ServerLevel l=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,pb.dim));
+            if(l==null){it.remove();continue;}
+            long age=l.getGameTime()-pb.startedAt;
+            if(age<80)continue;
+            boolean hasMarker=!l.getEntitiesOfClass(Marker.class,new AABB(pb.cx-64,pb.y-96,pb.cz-64,pb.cx+64,pb.y+128,pb.cz+64),
+                m->m.getTags().contains("sol_sealed")||m.getTags().contains("sol_core")).isEmpty();
+            if(hasMarker){
+                // Ensure entrance has 3 blocks of vertical air clearance.
+                for(int dy=0;dy<3;dy++){
+                    BlockPos bp=new BlockPos(pb.cx,pb.y+dy,pb.cz+34);
+                    var st=l.getBlockState(bp);
+                    if(!st.isAir()&&st.getDestroySpeed(l,bp)>=0&&st.getFluidState().isEmpty()&&l.getBlockEntity(bp)==null)
+                        l.setBlock(bp,Blocks.AIR.defaultBlockState(),3);
+                }
+                status(l,pb.site,2);
+                it.remove();
+            }else if(age>=200){
+                System.out.println("[Conquest] Build verification FAILED at "+pb.dim+" ("+pb.cx+","+pb.y+","+pb.cz+") — marked status=4 for retry.");
+                status(l,pb.site,4);
+                it.remove();
             }
         }
-        // Existing generated structures get precedence over a new conquest district.
-        // Inspect only loaded neighbors; never generate/ticket extra chunks for this check.
-        for(int cx=(x-150)>>4;cx<=(x+150)>>4;cx++)for(int cz=(z-150)>>4;cz<=(z+150)>>4;cz++){
-            var c=l.getChunkSource().getChunkNow(cx,cz);
-            if(c!=null&&(!c.getAllStarts().isEmpty()&&c.getAllStarts().values().stream().anyMatch(st->st.isValid())
-                    ||c.getAllReferences().values().stream().anyMatch(set->!set.isEmpty()))){
-                status(l,site,3);return;
-            }
-        }
-        int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z+34);
-        if(y<24||y>198||!l.getFluidState(new BlockPos(x,y-1,z+34)).isEmpty()){status(l,site,3);return;}
-        int key=i==7&&site.rank==6?9:i;
-        String tag="field"+(site.sky?"sky":"deep")+key;
-        String cmd="execute positioned "+x+" "+y+" "+z+" summon marker run function sol:conquest/start_"+tag;
-        status(l,site,1);
-        l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withLevel(l).withSuppressedOutput(),cmd);
     }
 
     static final String[] ranged={"blaze","bogged","skeleton","breeze","pillager","stray","cataclysm:deepling_angler","skeleton"};
@@ -290,6 +422,7 @@ public final class Conquest {
     static void tick(ServerTickEvent.Post e){
         var server=e.getServer();
         if(server.getTickCount()%10!=0)return;
+        verifyBuilds(server);
         bars.entrySet().removeIf(entry->{
             var mob=server.overworld().getEntity(entry.getKey());
             var bar=entry.getValue();
@@ -406,8 +539,18 @@ public final class Conquest {
         "Vệ Binh Lửa Tàn","Kẻ Quên Bình Minh","Kẻ Gác Triều Đen","Cổ Tượng Giữ Rễ"};
     static final String[] tells={"Nhảy qua sóng chuông","Tới đèn ở hai van","Tránh đường húc","Rời vệt tro",
         "Vào cung trống sáng màu","Tới gần đèn ấm","Tránh tâm xoáy","Đứng trên lõi rễ sáng"};
-    static final ParticleOptions[] particles={ParticleTypes.CRIT,ParticleTypes.WITCH,ParticleTypes.CLOUD,ParticleTypes.FLAME,
-        ParticleTypes.WAX_ON,ParticleTypes.SNOWFLAKE,ParticleTypes.SPLASH,ParticleTypes.HAPPY_VILLAGER};
+    static ParticleOptions particle(int i){
+        return switch(i){
+            case 0 -> ParticleTypes.CRIT;
+            case 1 -> ParticleTypes.WITCH;
+            case 2 -> ParticleTypes.CLOUD;
+            case 3 -> ParticleTypes.FLAME;
+            case 4 -> ParticleTypes.WAX_ON;
+            case 5 -> ParticleTypes.SNOWFLAKE;
+            case 6 -> ParticleTypes.SPLASH;
+            default -> ParticleTypes.HAPPY_VILLAGER;
+        };
+    }
     static final Map<UUID,ServerBossEvent> bars=new HashMap<>();
     static int index(Entity mob){
         for(int i=0;i<8;i++)if(mob.getTags().contains("warden"+i))return i;
@@ -445,7 +588,7 @@ public final class Conquest {
         if(phase!=d.getInt("phase")){
             bar.setName(Component.literal(titles[i]+" • "+phase));
             d.putInt("phase",phase);
-            l.sendParticles(particles[i],m.getX(),m.getY()+1,m.getZ(),35,1,.6,1,.12);
+            l.sendParticles(particle(i),m.getX(),m.getY()+1,m.getZ(),35,1,.6,1,.12);
             if(phase>1 && (i==1||i==7))summon(l,BlockPos.containing(center).offset(-4,0,0),ground[i],players.getFirst(),1);
         }
         if(d.getInt("stun")>0){d.putInt("stun",d.getInt("stun")-1);return;}
@@ -468,7 +611,7 @@ public final class Conquest {
             Vec3 v=i==2||i==3?from.add(dir.scale(j*.65)):i==1||i==5||i==7?center.add(j%2==0?6:-6,.3,0):
                 center.add(6*Math.cos(a),.3,6*Math.sin(a));
             boolean safe=i==4&&inGap(v.x-center.x,v.z-center.z,gap);
-            l.sendParticles(safe?ParticleTypes.END_ROD:particles[i],v.x,v.y,v.z,1,.12,.2,.12,.01);
+            l.sendParticles(safe?ParticleTypes.END_ROD:particle(i),v.x,v.y,v.z,1,.12,.2,.12,.01);
         }
         if(clock<period)return;
         if(i==2){

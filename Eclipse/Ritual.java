@@ -85,10 +85,10 @@ final class Ritual {
     }
     static boolean friendly(ServerPlayer attacker,ServerPlayer target){
         if(attacker==null||attacker==target)return false;
-        var api=dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
-        if(!api.isManagerLoaded())return false;
-        var team=api.getManager().getTeamForPlayer(target).orElse(null);
-        return team!=null&&PartyProtection.blocks(attacker.getUUID(),target.getUUID(),team.getMembers());
+        if(SolParty.blocksFriendlyFire(attacker,target))return true;
+        if(net.neoforged.fml.ModList.get().isLoaded("ftbteams"))
+            return PartyProtection.blocks(attacker.getUUID(),target.getUUID(),FtbCompat.membersOf(target));
+        return false;
     }
     private static boolean installed;
     static void install(){
@@ -261,12 +261,11 @@ final class Ritual {
         if(d.getBoolean("in"+p.getUUID())&&p.distanceToSqr(m)<=96*96)d.putBoolean("hit"+p.getUUID(),true);
     }
     static boolean teammateAtStep(ServerPlayer player,int step,BlockPos center){
-        var api=dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
-        if(!api.isManagerLoaded())return false;
-        var team=api.getManager().getTeamForPlayer(player).orElse(null);
-        if(team==null)return false;
+        java.util.Set<UUID> members=new java.util.HashSet<>(SolParty.membersOf(player));
+        if(net.neoforged.fml.ModList.get().isLoaded("ftbteams"))members.addAll(FtbCompat.membersOf(player));
+        if(members.isEmpty())return false;
         for(var q:player.serverLevel().players())
-            if(q!=player&&Threat.active(q)&&team.getMembers().contains(q.getUUID())
+            if(q!=player&&Threat.active(q)&&members.contains(q.getUUID())
                     &&stage(q)==step&&q.blockPosition().closerThan(center,64))return true;
         return false;
     }

@@ -18,6 +18,7 @@ public class SolCloneEntity extends PathfinderMob {
     float chainMul=1.0f;
     enum Mode {ATTACK,FLANK,ORBIT,DECOY,SPIRIT}
     UUID ownerUuid;
+    LivingEntity formationTarget;int formationEnd;
     String power;
     Mode mode=Mode.ATTACK;
     int cloneSlot,ttlTicks,guard,anchorTicks;
@@ -73,13 +74,13 @@ public class SolCloneEntity extends PathfinderMob {
             l.sendParticles(ParticleTypes.SNOWFLAKE,getX(),getY()+.9,getZ(),14,.4,.6,.4,.1);
             if(owner() instanceof ServerPlayer p&&(burst||mode==Mode.DECOY)){
                 boolean giant=giantCooldown>0;
-                double blastR=giant?14.0:(3.0*chainMul);
+                double blastR=giant?12.0:(3.0*chainMul);
                 if(burst)TempTerrainManager.crater(p,position(),giant?8:3,giant?3:2,giant?240:140,TempTerrainManager.CraterStyle.SCORCHED);
                 if(giant&&burst){
                     l.playSound(null,blockPosition(),net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM,net.minecraft.sounds.SoundSource.PLAYERS,1.8f,0.52f);
                     l.sendParticles(ParticleTypes.EXPLOSION_EMITTER,getX(),getY()+3.0,getZ(),6,3.0,2.0,3.0,0.05);
                 }
-                for(var e:l.getEntitiesOfClass(Mob.class,getBoundingBox().inflate(blastR),v->MagicDamage.aggressive(v)&&!isAlliedTo(v)&&distanceToSqr(v)<=blastR*blastR)){
+                for(var e:l.getEntitiesOfClass(Mob.class,getBoundingBox().inflate(blastR),v->MagicDamage.aggressive(v)&&!isAlliedTo(v)&&!MagicDamage.isAlly(p,v)&&distanceToSqr(v)<=blastR*blastR)){
                     double dist=distanceTo(e);
                     float falloff=(giant&&dist>8.0)?(float)(1.0-0.4*((dist-8.0)/Math.max(1.0,blastR-8.0))):1.0f;
                     float baseDmg=giant?MagicDamage.skillBase(p,5):MagicDamage.skillBase(p,1);
@@ -124,7 +125,7 @@ public class SolCloneEntity extends PathfinderMob {
             setPos(stationed?anchor:flurry?p.getEyePosition().add(p.getLookAngle().scale(3.2)).add(0,-.5,0):followPoint(p.position(),p.getYRot()));
             if(stationed&&tickCount%10==1){
                 var enemy=level().getEntitiesOfClass(Mob.class,getBoundingBox().inflate(2.5,3,2.5),
-                    e->MagicDamage.aggressive(e)&&e.isAlive()&&!isAlliedTo(e)&&hasLineOfSight(e))
+                    e->MagicDamage.aggressive(e)&&e.isAlive()&&!isAlliedTo(e)&&!MagicDamage.isAlly(p,e)&&hasLineOfSight(e))
                     .stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
                 if(enemy!=null){
                     getLookControl().setLookAt(enemy,40,40);strike();
@@ -139,28 +140,32 @@ public class SolCloneEntity extends PathfinderMob {
             getEntityData().set(FORM,stationed?(impact>0?5:2):flurry?8:impact>0?6:0);
             return;
         }
-        if(tickCount%4!=1)return;
-        var enemies=level().getEntitiesOfClass(Mob.class,getBoundingBox().inflate(giantCooldown>0?28:10),e->MagicDamage.aggressive(e)&&e.isAlive()&&!isAlliedTo(e));
-        for(var e:enemies)if(distanceToSqr(e)<(giantCooldown>0?784:64)&&e.getMaxHealth()<150&&e.hasLineOfSight(this))e.setTarget(this);
+        if(formationTarget==null?tickCount%4!=1:(formationEnd-tickCount)%4!=0)return;
+        var enemies=level().getEntitiesOfClass(Mob.class,getBoundingBox().inflate(giantCooldown>0?28:10),e->MagicDamage.aggressive(e)&&e.isAlive()&&!isAlliedTo(e)&&!MagicDamage.isAlly(p,e));
+        for(var e:enemies)if(distanceToSqr(e)<(giantCooldown>0?784:64)&&!MagicDamage.boss(e)&&e.getMaxHealth()<150&&e.hasLineOfSight(this))e.setTarget(this);
         if(mode==Mode.DECOY){getNavigation().stop();return;}
         LivingEntity target=p.getLastHurtMob();
         if(p.tickCount-p.getLastHurtMobTimestamp()>160)target=null;
-        if(target==null||!target.isAlive()||isAlliedTo(target)||target instanceof net.minecraft.world.entity.player.Player||distanceToSqr(target)>144)
+        if(target==null||MagicDamage.isAlly(p,target)||!target.isAlive()||isAlliedTo(target)||target instanceof net.minecraft.world.entity.player.Player||distanceToSqr(target)>144)
             target=enemies.stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if(formationTarget!=null){
+            if(tickCount>=formationEnd||!formationTarget.isAlive()||formationTarget.level()!=level()||!NaturalPowersServer.validTarget(p,formationTarget))formationTarget=null;
+            else target=formationTarget;
+        }
         double a=cloneSlot*Math.PI/3+tickCount*.02;
         Vec3 goal=target!=null?target.position():p.position();
-        if(drainsMana&&mode==Mode.ATTACK&&giantCooldown==0&&!SolPlayerMagic.drainSustained(p,0.09f)){vanish(false);return;}
         {
-            if(target==null||mode!=Mode.ATTACK&&tickCount<20)goal=goal.add(Math.cos(a)*2.85,0,Math.sin(a)*2.85);
+            if(target==null||formationTarget==null&&mode!=Mode.ATTACK&&tickCount<20)goal=goal.add(Math.cos(a)*2.85,0,Math.sin(a)*2.85);
             if(goal.distanceToSqr(position())>1)getNavigation().moveTo(goal.x,goal.y,goal.z,1.23);
         }
         if(target!=null){
             getLookControl().setLookAt(target,40,40);
-            if(distanceToSqr(target)<5&&hasLineOfSight(target)&&tickCount%16==1){
+            if(distanceToSqr(target)<5&&hasLineOfSight(target)&&(formationTarget==null?tickCount%16==1:(formationEnd-tickCount)%16==0)){
                 impact=11;
                 swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                 if(Training.hurt(target,p.damageSources().indirectMagic(this,p),3f*SolPlayerMagic.abilityPower(p))){
 
+                    SolPassives.cloneHit(p);
                     SolMagicNet.hit(p,target);
                 }
             }

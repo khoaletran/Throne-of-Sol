@@ -18,7 +18,7 @@ public final class SolMagicNet {
         double rpgXpNext,
         float abilityPower,int mastery,
         boolean infiniteMana,
-        int cd0, int cd1, int cd2, int cd3, int cd4, int masteryXp
+        int cd0, int cd1, int cd2, int cd3, int cd4, int masteryXp, int icons
     ) implements CustomPacketPayload {
         public static final Type<MagicStatePayload> ID = new Type<>(ResourceLocation.parse("solrpg:magic_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, MagicStatePayload> CODEC = StreamCodec.of(
@@ -36,7 +36,7 @@ public final class SolMagicNet {
                 buf.writeVarInt(p.cd1);
                 buf.writeVarInt(p.cd2);
                 buf.writeVarInt(p.cd3);
-                buf.writeVarInt(p.cd4);buf.writeByte(p.masteryXp);
+                buf.writeVarInt(p.cd4);buf.writeByte(p.masteryXp);buf.writeVarInt(p.icons);
             },
             buf -> new MagicStatePayload(
                 buf.readUtf(64),
@@ -48,7 +48,7 @@ public final class SolMagicNet {
                 buf.readDouble(),
                 buf.readFloat(),buf.readVarInt(),
                 buf.readBoolean(),
-                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),buf.readUnsignedByte()
+                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),buf.readUnsignedByte(),buf.readVarInt()
             )
         );
         public Type<MagicStatePayload> type() { return ID; }
@@ -366,6 +366,13 @@ public final class SolMagicNet {
         public Type<Wing> type(){return ID;}
     }
 
+    public record MarkFx(int caster,int target,int kind,int count,int ticks) implements CustomPacketPayload {
+        static final Type<MarkFx> ID=new Type<>(ResourceLocation.parse("solrpg:mark_fx"));
+        static final StreamCodec<RegistryFriendlyByteBuf,MarkFx> CODEC=StreamCodec.of(
+            (b,m)->{b.writeVarInt(m.caster);b.writeVarInt(m.target);b.writeByte(m.kind);b.writeByte(m.count);b.writeVarInt(m.ticks);},
+            b->new MarkFx(b.readVarInt(),b.readVarInt(),b.readByte(),b.readByte(),b.readVarInt()));
+        public Type<MarkFx> type(){return ID;}
+    }
     public record Motion(int caster,String power,int slot,int victim) implements CustomPacketPayload {
         static final Type<Motion> ID=new Type<>(ResourceLocation.parse("solrpg:motion"));
         static final StreamCodec<RegistryFriendlyByteBuf,Motion> CODEC=StreamCodec.of(
@@ -380,11 +387,12 @@ public final class SolMagicNet {
 
     public static void register(PayloadRegistrar reg) {
         reg.playToServer(Wing.ID,Wing.CODEC,(msg,ctx)->BeastPowersServer.wing((ServerPlayer)ctx.player(),msg.mode()));
+        reg.playToClient(MarkFx.ID,MarkFx.CODEC,(msg,ctx)->MarkRenderer.accept(msg));
         reg.playToClient(Motion.ID,Motion.CODEC,(msg,ctx)->{
             if(msg.slot()>0&&BeastPowersServer.POWER_IDS.contains(msg.power())) BeastModel.action(msg);
             SpellMotion.accept(msg);
         });
-        reg.versioned("5").playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
+        reg.versioned("6").playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
         reg.playToClient(MagicFailPayload.ID, MagicFailPayload.CODEC, (msg, ctx) -> SolMagicClientState.onFail(msg.message()));
         reg.playToServer(MagicSlotPayload.ID, MagicSlotPayload.CODEC, (msg, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) SolPlayerMagic.setActiveSlot(sp, msg.slot());

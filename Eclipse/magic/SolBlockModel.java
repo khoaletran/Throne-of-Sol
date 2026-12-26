@@ -34,6 +34,31 @@ public final class SolBlockModel {
     static final class Track { float[][] rotation,position,scale; }
     static final class Clip { boolean loop; float ticks; Track[] tracks; }
 
+    // Joint order in the supplied Roc and Nemea rigs. One cycle returns to its first pose.
+    private static void addGait(BakedMesh mesh,boolean bird){
+        if(mesh.bones==null||mesh.bones.length!=(bird?32:28)||mesh.clips==null)return;
+        Clip clip=new Clip();clip.loop=true;clip.ticks=bird?14:9;
+        clip.tracks=new Track[mesh.bones.length];
+        int[] legs=bird?new int[]{17,28}:new int[]{14,21,17,24};
+        for(int i=0;i<=16;i++){
+            float time=i*clip.ticks/16;
+            double phase=i*Math.PI/8;
+            if(i==0){clip.tracks[1]=new Track();clip.tracks[1].position=new float[17][];}
+            clip.tracks[1].position[i]=new float[]{time,0,(float)((bird?1.1:2.8)*(1-Math.cos(phase*2))),0};
+            for(int j=0;j<legs.length;j++){
+                double a=phase+(bird?j*Math.PI:(j%2)*.85+(j>=2?Math.PI:0));
+                float swing=(float)Math.cos(a)*(bird?22:34), bend=(float)Math.max(0,Math.sin(a))*(bird?35:48);
+                int base=legs[j],foot=bird||j<2?2:3;
+                for(int b=0;b<=foot;b++){
+                    if(i==0){clip.tracks[base+b]=new Track();clip.tracks[base+b].rotation=new float[17][];}
+                    float x=b==0?swing:b==1?bend:b==foot?-swing-bend:0;
+                    clip.tracks[base+b].rotation[i]=new float[]{time,x,0,0};
+                }
+            }
+        }
+        mesh.clips.put(bird?"walk_talon":"run_gallop",clip);
+    }
+
     private static float sample(float[][] frames,float tick,int axis,float fallback){
         if(frames==null||frames.length==0)return fallback;
         float[] a=frames[0];
@@ -110,6 +135,7 @@ public final class SolBlockModel {
             if (is != null) {
                 mesh = GSON.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), BakedMesh.class);
                 if (mesh != null) {
+                    if(name.equals("roc")||name.equals("nemea"))addGait(mesh,name.equals("roc"));
                     String texture=name.equals("viem_de_animate")?"viem_de":name;
                     mesh.atlas = ResourceLocation.parse("solrpg:textures/solmagic/models/" + texture + "_atlas.png");
                     try (InputStream em = SolBlockModel.class.getResourceAsStream("/assets/solrpg/textures/solmagic/models/" + texture + "_emissive.png")) {

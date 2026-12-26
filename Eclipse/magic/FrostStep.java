@@ -32,10 +32,14 @@ final class FrostStep {
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev)->active.clear());
     }
     static void off(ServerPlayer p){
-        if(active.remove(p)!=null)p.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SPEED);
+        if(active.remove(p)!=null){
+            p.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SPEED);
+            if(SolPlayerMagic.getPowerId(p).equals("sol_bang"))SolPlayerMagic.startCooldown(p,2,60);
+        }
     }
     static boolean toggle(ServerPlayer p){
         if(active.containsKey(p)){off(p);p.displayClientMessage(Component.literal("§7Băng Bộ • TẮT"),true);return true;}
+        if(SolPlayerMagic.cooldownLeft(p,2)>0){SolPlayerMagic.fail(p,"Băng Bộ đang hồi.");return false;}
         if(!SolPlayerMagic.isInfiniteMana(p)&&SolPlayerMagic.getMana(p)<.1f){SolPlayerMagic.fail(p,"Không đủ Mana");return false;}
         var state=new FrostStep();
         state.last=p.position();
@@ -47,13 +51,14 @@ final class FrostStep {
         state.tick(p);
         return true;
     }
+    int moving;
     void tick(ServerPlayer p){
         if(!p.isAlive()||p.isSpectator()||!SolPlayerMagic.getPowerId(p).equals("sol_bang")){off(p);return;}
         double step=p.position().subtract(last).horizontalDistance();
         last=p.position();
         if(p.isPassenger()||p.getAbilities().flying||p.isFallFlying()||p.isSwimming()||(!p.onGround()&&!p.isInWater()))return;
-        if(step>.001 && step<1.6){
-            if(!SolPlayerMagic.drainSustained(p,.1f)){off(p);SolPlayerMagic.fail(p,"Băng Bộ đã tắt • Hết Mana");return;}
+        if(step>.02 && step<1.6){
+            if(!SolPlayerMagic.drainSustained(p,.1f+Math.min(.35f,(moving++/100)*.025f))){off(p);SolPlayerMagic.fail(p,"Băng Bộ đã tắt • Hết Mana");return;}
             distance+=step;
             if(distance>=20){distance-=20;Training.move(p);}
         }

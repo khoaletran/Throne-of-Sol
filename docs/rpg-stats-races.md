@@ -58,3 +58,14 @@ Campaign116 lưu sol_earth_progress riêng cho thế giới. Số phiếu cần 
 - Server ghi nhận sát thương thực. Mỗi mục tiêu một nhịp trong 20 tick, tối đa 5 XP hit trong 20 tick. Hạ mục tiêu thay XP hit cuối. Giữ mốc quái 5, thú hợp lệ 2, boss 40, Hộ Vệ 80 và keeper 150. Loại nguồn spawner, trứng, lệnh và thú có chủ khỏi Mastery, giữ ngoại lệ thực thể chiến dịch.
 - Mỗi boss lưu UUID người đóng góp trong 1.200 tick từ lần đóng góp gần nhất. Khi boss chết, mỗi người còn kết nối nhận đủ XP RPG theo quy tắc chiến dịch. Mastery yêu cầu đúng năng lực đã tham chiến. Hồi đủ 4 HP bị mất trong giao tranh hoặc giảm đủ 4 sát thương từ quái cho 2 XP, nghỉ 40 tick. Giải hiệu ứng thật cho 1 XP. Không chia pool, không xét đứng gần. Boss hồi đầy hoặc bị loại khỏi thế giới sẽ mất danh sách.
 - Di chuyển tối đa 6 XP trong 1.200 tick, không cộng lại tại điểm cách mốc cũ dưới 5 khối. Bay, dạng lớn và Băng Bộ cần 20 khối, dịch chuyển ít nhất 6 khối, Hỏa Bộ và Thiểm Bộ ít nhất 3 khối trong 10 tick.
+
+## Cân bằng chống farm tự nhiên (không dùng trần theo chương)
+
+- **Giữ nguyên đường cong Mastery V2** (`Mastery.cost`, tổng 2.155 XP, không trừ cấp/chiêu save cũ).
+- **Mastery XP theo bậc quái (`Mastery.zoneKillBase` / `masteryFactor`):** Quái thường cho XP gốc theo vùng (Hạ Giới `3`, Thủy `4`, Kim `6`, Hỏa `8`, Mộc `11`, Thổ `14`, Thiên Vương `18`, Hải Vương `22`, Trái Đất/End `26`, Mặt Trời `32`). Nhân hệ số theo `delta = mastery - mobTier` (`<= -5`: `×1.25`, `<= 2`: `×1.0`, `3..4`: `×0.5`, `5..6`: `×0.2`, `>= 7`: `0`). Boss/Hộ Vệ không giảm dưới `×0.5`.
+- **Giới hạn farm lặp (`Training.java`):** Cộng dồn phần lẻ chính xác (`xpFrac`), mỗi quái thường tối đa `2` lần XP hit (boss `12` lần), XP di chuyển/bay chỉ cấp khi `mastery < 8`.
+- **XP RPG quái (`CampaignXp.mob`):** Siết giảm dần theo `delta = level - floor` (`<= -6`: `×1.25`, `<= -3`: `×1.1`, `<= 2`: `×1.0`, `3..4`: `×0.6`, `5..6`: `×0.25`, `7..8`: `×0.1`, `>= 9`: `0`). Boss chương, Hộ Vệ, Mini-boss và FTB Quests giữ nguyên 100% XP thưởng.
+
+### Chuyển dữ liệu năng lực standalone party 22 bộ
+
+Lần nạp người chơi còn giữ Từ Cực, Dị Chất, Luật Ấn hoặc Dời Nợ tạo bản sao cạnh tệp sol_magic/<UUID>.nbt với đuôi .pre22 trước khi lưu thay đổi. Giữ retiredPower, Mastery của từng ID, XP và cấp RPG. Bỏ trang bị bộ cũ, xếp Ấn Chuyển Mệnh vào hàng chờ để chọn lại từ danh sách hoạt động. Không sửa dữ liệu party hay sol-landscape-v1. Quá trình này chỉ xảy ra lúc người chơi nạp dữ liệu trong thế giới đó.

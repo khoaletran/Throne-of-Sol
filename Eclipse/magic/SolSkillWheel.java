@@ -101,7 +101,7 @@ public final class SolSkillWheel {
         for (int step = 1; step <= n; step++) {
             int idx = (cur + step) % n;
             int req = sol.magic.SolMagicClient.display(power,idx).unlockLevel();
-            if (req == 0 || lv >= req) {
+            if (!SkillIcons.beastLock(SolMagicClient.display(power,idx))&&(req == 0 || lv >= req)) {
                 if (idx != cur) {
                     SolMagicClientState.selectSlot(idx);
                     m.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4f, 0.45f));
@@ -184,7 +184,7 @@ public final class SolSkillWheel {
                 if (i >= 0 && i < count) {
                     var sk = sol.magic.SolMagicClient.display(power,i);
                     boolean unlocked = sk.unlockLevel() == 0 || SolMagicClientState.mastery >= sk.unlockLevel();
-                    if (unlocked && i != SolMagicClientState.activeSlot()) {
+                    if (unlocked && !SkillIcons.beastLock(sk) && i != SolMagicClientState.activeSlot()) {
                         SolMagicClientState.selectSlot(i);
                         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.35f, 0.5f));
                     }
@@ -220,11 +220,11 @@ public final class SolSkillWheel {
                 int size=i==focus?12:10;
                 disc(g,x,y,size,i==focus?GOLD:i==cur?power.themeColor()|0xff000000:BRASS);
                 disc(g,x,y,size-2,DARK);
-                g.blit(ResourceLocation.parse(skill.icon()),x-8,y-8,0f,0f,16,16,16,16);
+                g.blit(SkillIcons.texture(skill),x-8,y-8,0f,0f,16,16,16,16);
                 int cd=SolMagicClientState.cooldownLeft(i);
-                if(lv<skill.unlockLevel() || cd>0){
+                if(SkillIcons.beastLock(skill)||lv<skill.unlockLevel() || cd>0&&!SkillIcons.freeAction(skill)){
                     disc(g,x,y,11,0xce100d16);
-                    g.drawCenteredString(font,lv<skill.unlockLevel()?"T"+skill.unlockLevel():""+((cd+19)/20),x,y-4,IVORY);
+                    g.drawCenteredString(font,SkillIcons.beastLock(skill)?"Thú":lv<skill.unlockLevel()?"T"+skill.unlockLevel():""+((cd+19)/20),x,y-4,IVORY);
                 }
                 g.drawCenteredString(font,""+(i+1),x+8,y-12,i==cur?GOLD:IVORY);
             }

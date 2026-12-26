@@ -99,6 +99,13 @@ public final class Finds  {
         if(ns.equals("solhab")&&p.startsWith("cache/"))return switch(p.substring(p.lastIndexOf('/')+1)){
             case "chief"->6;case "secret","elite"->5;case "guard"->4;case "explore"->3;
             case "workshop","study","store"->2;default->1;};
+        if(ns.equals("sol")&&p.contains("expedition/")){
+            if(p.matches(".*(shiraz_palace|volcano|heavenly_challenger).*"))return 6;
+            if(p.matches(".*(castle_ruin|keep_kayra|monastery|jungle/[^/]+$).*"))return 5;
+            if(p.matches(".*(abandoned_temple|illager_fort|large_tower|stray_fort|undead_pirate_ship|foundry|creeping_crypt).*"))return 4;
+            if(p.matches(".*(badlands_miner_outpost|shrine_tower|shrine_combat_tier_5).*"))return 3;
+            return 2;
+        }
         if(p.contains("mechanic_house"))return 2;
         if(p.startsWith("village/")||p.contains("/village/")||p.contains("village_"))
             return p.matches(".*(smith|forge|armorer|expert|temple|workshop).*")?2:1;

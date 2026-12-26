@@ -129,6 +129,7 @@ public class Sol {
         Finds.register(bus);
         WorldRules.install();
         Campaign116.install();
+        SolParty.install();
         if (net.neoforged.fml.ModList.get().isLoaded("waystones") && net.neoforged.fml.ModList.get().isLoaded("balm")) {
             Routes.install();
         }
@@ -206,6 +207,7 @@ public class Sol {
                     return 1;
                 }))));
             sol.magic.SolMagicBootstrap.registerCommands(d);
+            SolParty.registerCommands(d);
             d.register(
                 net.minecraft.commands.Commands.literal("solxp")
                     .requires(src -> src.hasPermission(2))
@@ -670,6 +672,20 @@ public class Sol {
         if(gained>0&&(key!=null||amount>=40))p.displayClientMessage(Component.literal("§e✦ +"+Math.round(gained)+" RPG EXP"),true);
     }
 
+    public static int mobZone(net.minecraft.world.entity.Mob m){
+        String dim=m.level().dimension().location().toString();
+        int zone=Conquest.realms.indexOf(dim);
+        if(dim.equals("sol:nhat"))return 8;
+        if(zone==7)return Campaign116.earth(m)-1;
+        if(dim.equals("minecraft:the_end"))return 7;
+        return zone;
+    }
+    public static int mobTier(net.minecraft.world.entity.Mob m){
+        String dim=m.level().dimension().location().toString();
+        int zone=mobZone(m);
+        if(dim.equals("minecraft:overworld"))return Campaign116.floor(zone+1);
+        return zone<0?1:CampaignXp.FLOOR[Math.clamp(zone,0,8)];
+    }
     public static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
         if(!ready(p))return;
         var tags=m.getTags();
@@ -698,16 +714,11 @@ public class Sol {
             return;
         }
         String dim=m.level().dimension().location().toString();
-        int zone=Conquest.realms.indexOf(dim);
-        if(dim.equals("sol:nhat"))zone=8;
-        else if(zone==7){
-            zone=Campaign116.earth(m)-1;
-        }
-        else if(dim.equals("minecraft:the_end"))zone=7;
+        int zone=mobZone(m);
         int grade=m.getMaxHealth()>=100||tags.contains("sol_chief")||sol.magic.MagicDamage.nativeBoss(m)?3:
             m.getMaxHealth()>=50||tags.contains("sol_raider")||tags.contains("sol_elite")?2:
             m.getMaxHealth()>=30||tags.contains("sol_force")?1:0;
-        int level=dim.equals("minecraft:overworld")?Campaign116.floor(zone+1):zone<0?1:CampaignXp.FLOOR[zone];
+        int level=mobTier(m);
         if(dim.equals("minecraft:overworld")&&Campaign116.elite(m,zone+1))grade=Math.min(3,grade+1);
         boolean spawner=source==1;
         reward(p,null,CampaignXp.mob(zone,grade,SolPlayerMagic.getLevel(p)-level,spawner));
@@ -1010,13 +1021,15 @@ public class Sol {
     }
     final Map<ServerPlayer,Integer> teamView=new WeakHashMap<>();
     void team(ServerPlayer p){
-        if (net.neoforged.fml.ModList.get().isLoaded("ftbteams")) {
-            FtbCompat.sendTeam(p);
-        }
+        SolParty.sendState(p);
     }
     void train(ServerPlayer p,String raw){
         if(raw.equals("team")){
             if(teamView.getOrDefault(p,0)<=p.tickCount+60){teamView.put(p,p.tickCount+100);team(p);}
+            return;
+        }
+        if(raw.startsWith("party:")){
+            SolParty.handleUiAction(p,raw);
             return;
         }
         if(!p.isAlive())return;
@@ -1161,7 +1174,7 @@ final class CampaignXp {
         {18,36,90,225},{24,48,120,300},{30,60,150,375},{36,72,180,450},{45,90,225,560},{55,110,275,690}};
     static double human(int tier){return switch(tier){case 1->1.05;case 2->1.08;case 3->1.10;default->1;};}
     static double mob(int zone,int grade,int delta,boolean spawner){
-        double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=5?.8:delta<=10?.5:delta<=15?.25:.1;
+        double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=4?.6:delta<=6?.25:delta<=8?.1:0;
         return MOB[zone+1][grade]*factor*(spawner?.3:1);
     }
     static int story(String id){

@@ -2,6 +2,7 @@ package sol.magic;
 
 public final class SolMagicClientState {
     private static String powerId = "";
+    static int icons;
     private static int activeSlot = 0;
     private static float mana = 100f;
     private static float manaMax = 100f;
@@ -17,6 +18,7 @@ public final class SolMagicClientState {
 
     public static void apply(SolMagicNet.MagicStatePayload s) {
         powerId = s.powerId() == null ? "" : s.powerId();
+        icons=s.icons();
         activeSlot = Math.clamp(s.activeSlot(), 0, 4);
         mana = s.mana();
         manaMax = Math.max(1f, s.manaMax());
@@ -45,7 +47,7 @@ public final class SolMagicClientState {
     }
 
     public static void reset() {
-        mastery=masteryXp=0;
+        icons=mastery=masteryXp=0;
         powerId = "";
         activeSlot = 0;
         mana = 100f;
@@ -65,7 +67,7 @@ public final class SolMagicClientState {
     public static void selectSlot(int slot) {
         var power=currentPower();
         if(power==null||slot<0||slot>=power.skills().size()||slot==activeSlot)return;
-        if(SolMagicClient.display(power,slot).unlockLevel()>mastery)return;
+        if(SkillIcons.beastLock(power.skills().get(slot))||SolMagicClient.display(power,slot).unlockLevel()>mastery)return;
         // The selection packet precedes any cast in this tick, even on a remote server.
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(new SolMagicNet.MagicSlotPayload(slot));
         activeSlot=slot;

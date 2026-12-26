@@ -55,6 +55,7 @@ public class Panel extends Screen {
     static final int W=476,H=300;
     static final Map<UUID,int[]> forms=new HashMap<>();
     static String[] team={};
+    boolean inviteView;
     int tab,inspectTier,skill=-1,page,epoch=-1;
     int[] draft=new int[Sol.slots.length];
     float zoom,rotation=-16;
@@ -235,7 +236,7 @@ public class Panel extends Screen {
         for(int i=0;i<tabs.length;i++){
             int j=i;
             button(158+51*i,11,50,18,tabs[i],i==tab,true,()->{
-                tab=j;shaderOpen=fxOpen=false;confirm=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
+                tab=j;shaderOpen=fxOpen=false;confirm=false;inviteView=false;inspectTier=0;if(j==4)send("team");rebuildWidgets();
             });
         }
         btn(49,165,60,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
@@ -293,10 +294,71 @@ public class Panel extends Screen {
                 btn(347,134,110,hideArmor?"Hiện giáp":"Ẩn giáp",true,()->{hideArmor=!hideArmor;rebuildWidgets();});
             }
         }else{
-            page=Math.clamp(page,0,Math.max(0,(team.length-3)/6));
-            btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
-            btn(219,266,25,">",team.length>8+page*6,()->{page++;rebuildWidgets();});
-            btn(297,266,165,"Quản lý • FTB Teams",net.neoforged.fml.ModList.get().isLoaded("ftbteams"),()->{onClose();if(net.neoforged.fml.ModList.get().isLoaded("ftbteams"))FtbCompat.openTeamsGui();});
+            if(team.length<5){
+                btn(260,120,100,"Tạo Tổ Đội",true,()->send("party:create"));
+                return;
+            }
+            boolean inParty=team[1].equals("party");
+            String leaderId=team[3];
+            boolean isLeader=minecraft.player!=null&&leaderId.equals(minecraft.player.getUUID().toString());
+            boolean ff=team[4].equals("1");
+            if(!inParty){
+                inviteView=false;
+                java.util.List<String[]> invites=new java.util.ArrayList<>();
+                for(int i=5;i<team.length;i++)if(team[i].startsWith("I,"))invites.add(team[i].split(",",-1));
+                btn(250,74,120,"Tạo Tổ Đội",true,()->send("party:create"));
+                page=Math.clamp(page,0,Math.max(0,(invites.size()-1)/4));
+                for(int i=0;i<4&&i+page*4<invites.size();i++){
+                    String[] inv=invites.get(i+page*4);
+                    if(inv.length<4)continue;
+                    int y=118+32*i;
+                    String pid=inv[1];
+                    button(336,y+5,58,19,"Nhận",true,true,()->send("party:accept:"+pid));
+                    button(398,y+5,58,19,"Từ chối",false,true,()->send("party:decline:"+pid));
+                }
+                btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
+                btn(219,266,25,">",(page+1)*4<invites.size(),()->{page++;rebuildWidgets();});
+            }else{
+                java.util.List<String[]> members=new java.util.ArrayList<>();
+                java.util.List<String[]> online=new java.util.ArrayList<>();
+                for(int i=5;i<team.length;i++){
+                    if(team[i].startsWith("M,"))members.add(team[i].split(",",-1));
+                    else if(team[i].startsWith("O,"))online.add(team[i].split(",",-1));
+                }
+                if(inviteView){
+                    page=Math.clamp(page,0,Math.max(0,(online.size()-1)/5));
+                    for(int i=0;i<5&&i+page*5<online.size();i++){
+                        String[] o=online.get(i+page*5);
+                        if(o.length<3)continue;
+                        int y=66+32*i;
+                        String tid=o[1];
+                        button(390,y+5,64,19,"Mời",true,true,()->send("party:invite:"+tid));
+                    }
+                    btn(160,266,25,"<",page>0,()->{page--;rebuildWidgets();});
+                    btn(219,266,25,">",(page+1)*5<online.size(),()->{page++;rebuildWidgets();});
+                    btn(370,266,90,"Quay lại",true,()->{inviteView=false;page=0;rebuildWidgets();});
+                }else{
+                    page=Math.clamp(page,0,Math.max(0,(members.size()-1)/5));
+                    for(int i=0;i<5&&i+page*5<members.size();i++){
+                        String[] m=members.get(i+page*5);
+                        if(m.length<8)continue;
+                        int y=64+32*i;
+                        String mid=m[1];
+                        if(isLeader&&!mid.equals(leaderId)){
+                            button(415,y+5,40,19,"Kick",false,true,()->send("party:kick:"+mid));
+                        }
+                    }
+                    btn(160,266,24,"<",page>0,()->{page--;rebuildWidgets();});
+                    btn(210,266,24,">",(page+1)*5<members.size(),()->{page++;rebuildWidgets();});
+                    button(240,266,54,20,"Mời",false,true,()->{inviteView=true;page=0;rebuildWidgets();});
+                    if(isLeader){
+                        button(298,266,80,20,ff?"PvP: Bật":"PvP: Tắt",ff,true,()->send("party:ff"));
+                        button(382,266,79,20,"Giải tán",false,true,()->send("party:disband"));
+                    }else{
+                        button(372,266,89,20,"Rời đội",false,true,()->send("party:leave"));
+                    }
+                }
+            }
         }
     }
     public void tick(){
@@ -566,9 +628,9 @@ public class Panel extends Screen {
         g.drawWordWrap(font,Component.literal("Nội tại: "+pass.name()+" — "+pass.description()),162,54,298,PALE);
         for(int i=0;i<Math.min(5,power.skills().size());i++){
             var a=sol.magic.SolMagicClient.display(power,i);
-            boolean locked=SolMagicClientState.mastery<a.unlockLevel();
+            boolean locked=sol.magic.SkillIcons.beastLock(a)||SolMagicClientState.mastery<a.unlockLevel();
             if(locked)EclipseHud.glyph(g,169,94+29*i,MUTED,28,34,34,127,119,119,127);
-            else g.blit(net.minecraft.resources.ResourceLocation.parse(a.icon()),165,90+29*i,0f,0f,16,16,16,16);
+            else g.blit(sol.magic.SkillIcons.texture(a),165,90+29*i,0f,0f,16,16,16,16);
             if(i==SolMagicClientState.activeSlot())gem(g,208,98+i*29,GOLD);
         }
         if(skill<0||skill>=power.skills().size())return;
@@ -606,22 +668,78 @@ public class Panel extends Screen {
         center(g,310,265,state[20]>0?"Đang giao tranh • Tạm khóa thay đổi":"Viền xanh ngọc đánh dấu nội tại đang dùng",JADE);
     }
     void party(GuiGraphics g){
-        if(team.length<2){label(g,164,52,"Đang tải tổ đội…",MUTED);return;}
-        line(g,42,font.plainSubstrByWidth(team[1],175)+"   •   "+(team.length-2)+" thành viên");
-        for(int i=0;i<6&&i+2+page*6<team.length;i++){
-            String[] row=team[i+2+page*6].split(",");
+        if(team.length<5){label(g,164,52,"Đang tải tổ đội…",MUTED);return;}
+        boolean inParty=team[1].equals("party");
+        String leaderId=team[3];
+        if(!inParty){
+            line(g,42,"TỔ ĐỘI SOL   •   Chưa có đội");
+            center(g,310,60,"Tạo tổ đội để bảo vệ đồng đội & đi boss chung",MUTED);
+            java.util.List<String[]> invites=new java.util.ArrayList<>();
+            for(int i=5;i<team.length;i++)if(team[i].startsWith("I,"))invites.add(team[i].split(",",-1));
+            line(g,102,"Lời mời đang chờ ("+invites.size()+")");
+            if(invites.isEmpty()){
+                center(g,310,160,"Chưa có lời mời nào.",MUTED);
+            }else{
+                for(int i=0;i<4&&i+page*4<invites.size();i++){
+                    String[] inv=invites.get(i+page*4);
+                    if(inv.length<4)continue;
+                    int y=118+32*i;
+                    cut(g,160,y,301,29,0xff151313);
+                    label(g,168,y+5,font.plainSubstrByWidth(inv[2],160),GOLD);
+                    label(g,168,y+16,"Từ: "+inv[3],MUTED);
+                }
+            }
+            center(g,202,271,""+(page+1),GOLD);
+            return;
+        }
+        java.util.List<String[]> members=new java.util.ArrayList<>();
+        java.util.List<String[]> online=new java.util.ArrayList<>();
+        for(int i=5;i<team.length;i++){
+            if(team[i].startsWith("M,"))members.add(team[i].split(",",-1));
+            else if(team[i].startsWith("O,"))online.add(team[i].split(",",-1));
+        }
+        if(inviteView){
+            line(g,42,"MỜI NGƯỜI CHƠI   •   "+online.size()+" online");
+            if(online.isEmpty()){
+                center(g,310,145,"Không có người chơi tự do nào đang online.",MUTED);
+            }else{
+                for(int i=0;i<5&&i+page*5<online.size();i++){
+                    String[] o=online.get(i+page*5);
+                    if(o.length<3)continue;
+                    int y=66+32*i;
+                    cut(g,160,y,301,29,0xff151313);
+                    try{
+                        var info=minecraft.getConnection().getPlayerInfo(UUID.fromString(o[1]));
+                        if(info!=null)net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g,info.getSkin(),165,y+5,19);
+                    }catch(IllegalArgumentException ignored){}
+                    label(g,191,y+10,o[2],PALE);
+                }
+            }
+            center(g,202,271,""+(page+1),GOLD);
+            return;
+        }
+        boolean isLeader=minecraft.player!=null&&leaderId.equals(minecraft.player.getUUID().toString());
+        line(g,42,font.plainSubstrByWidth(team[2],175)+"   •   "+members.size()+"/8");
+        for(int i=0;i<5&&i+page*5<members.size();i++){
+            String[] row=members.get(i+page*5);
+            if(row.length<8)continue;
             int y=64+32*i;
             cut(g,160,y,301,29,0xff151313);
-            var info=minecraft.getConnection().getPlayerInfo(UUID.fromString(row[0]));
-            if(info!=null)net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g,info.getSkin(),165,y+5,19);
-            label(g,191,y+5,row[1],PALE);
-            if(row.length==6){
-                label(g,191,y+16,"Cấp "+row[2]+"   "+names[Integer.parseInt(row[3])],MUTED);
-                right(g,453,y+5,row[4]+"/"+row[5]+" HP",JADE);
-                bar(g,337,y+17,116,Double.parseDouble(row[4])/Math.max(1,Double.parseDouble(row[5])),0,0xff51ae72);
-            }else right(g,453,y+9,"Ngoại tuyến",MUTED);
+            try{
+                var info=minecraft.getConnection().getPlayerInfo(UUID.fromString(row[1]));
+                if(info!=null)net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g,info.getSkin(),165,y+5,19);
+            }catch(IllegalArgumentException ignored){}
+            boolean lead=row[1].equals(leaderId);
+            label(g,191,y+5,(lead?"★ ":"")+row[2],lead?GOLD:PALE);
+            if(row[3].equals("1")){
+                int raceIdx=Math.clamp(Integer.parseInt(row[5]),0,names.length-1);
+                label(g,191,y+16,"Cấp "+row[4]+"   "+names[raceIdx],MUTED);
+                int maxX=isLeader&&!lead?409:453;
+                right(g,maxX,y+5,row[6]+"/"+row[7]+" HP",JADE);
+                bar(g,maxX-96,y+17,96,Double.parseDouble(row[6])/Math.max(1,Double.parseDouble(row[7])),0,0xff51ae72);
+            }else right(g,isLeader&&!lead?409:453,y+9,"Ngoại tuyến",MUTED);
         }
-        center(g,202,271,""+(page+1),GOLD);
+        center(g,197,271,""+(page+1),GOLD);
     }
     int ux(double a){return (int)((a-left)/zoom);}
     int uy(double b){return (int)((b-top)/zoom);}

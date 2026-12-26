@@ -76,27 +76,29 @@ final class EclipseHud {
   for(int i=0;i<count;i++,y+=28){
    var a=sol.magic.SolMagicClient.display(power,i);
    int reqLv=a.unlockLevel();
-   boolean active=i==sel,locked=reqLv>0&&SolMagicClientState.mastery<reqLv;
+   boolean active=i==sel,locked=sol.magic.SkillIcons.beastLock(a)||reqLv>0&&SolMagicClientState.mastery<reqLv;
    boolean enough=SolMagicClientState.infiniteMana()||SolMagicClientState.mana()>=a.manaCost();
    int cd=SolMagicClientState.cooldownLeft(i),rim=active?GOLD:BRASS;
    cut(g,6,y,26,26,DARK);cut(g,7,y+1,24,24,rim);cut(g,8,y+2,22,22,0xff30261f);
    box(g,10,y+4,18,18,DARK);
    if(locked){
     glyph(g,15,y+6,0xffc2ac86,28,34,34,127,119,119,127);
-    g.drawCenteredString(f,""+reqLv,19,y+15,0xffc5ad89);
+    g.drawCenteredString(f,sol.magic.SkillIcons.beastLock(a)&&SolMagicClientState.mastery>=reqLv?"Thú":""+reqLv,19,y+15,0xffc5ad89);
    }else{
-    g.blit(ResourceLocation.parse(a.icon()),11,y+5,0f,0f,16,16,16,16);
-    if(cd>0){
+    g.blit(sol.magic.SkillIcons.texture(a),11,y+5,0f,0f,16,16,16,16);
+    boolean free=sol.magic.SkillIcons.freeAction(a);
+    if(sol.magic.SkillIcons.recast(i))g.drawString(f,"2",22,y+13,0xffffde61);
+    if(!free&&cd>0){
      box(g,11,y+5,16,16,0xb8100e15);
      g.drawCenteredString(f,""+((cd+19)/20),19,y+9,IVORY);
-    }else if(!enough)box(g,11,y+5,16,16,tick%16<8?0xa422438d:0x9021233b);
+    }else if(!free&&!enough)box(g,11,y+5,16,16,tick%16<8?0xa422438d:0x9021233b);
    }
    if(active)glyph(g,1,y+10,GOLD,64,96,112,120,112,96,64);
    String key=Integer.toString(i+1);
    cut(g,30,y+7,f.width(key)+6,12,DARK);g.drawString(f,key,33,y+9,rim);
    if(active&&tick<showUntil){
     String name=a.name();
-    String note=locked?"Cấp "+reqLv:(active?"[C]  ":"")+"◆ "+(int)a.manaCost();
+    String note=sol.magic.SkillIcons.beastLock(a)?"Cần hóa thú":locked?"Cấp "+reqLv:sol.magic.SkillIcons.recast(i)?"[C] Kích hoạt lần hai":(active?"[C]  ":"")+"◆ "+(int)a.manaCost();
     int x=39+f.width(key);
     cut(g,x,y+2,Math.max(f.width(name),f.width(note))+10,22,0xe5151214);
     g.drawString(f,name,x+5,y+4,rim);g.drawString(f,note,x+5,y+14,0xffadd8ff);

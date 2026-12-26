@@ -237,7 +237,9 @@ final class SkillLayers {
                 double radius=SupernaturalPowersServer.silkRadius(d.rHit(),t),h=SupernaturalPowersServer.silkHeight(radius,t);
                 for(int i=0;i<particles*4;i++){
                     double q=(t*.024+i*.618)%1*Math.PI*.5;
-                    star(b.add(radial(i*Math.PI/6).scale(radius*Math.cos(q))).add(0,h*Math.sin(q),0),.34,0xffcced,.87);
+                    Vec3 axis=radial(i*Math.PI/6);
+                    double dy=SupernaturalPowersServer.silkFloor(net.minecraft.client.Minecraft.getInstance().level,b,b.x+axis.x*radius,b.z+axis.z*radius)-b.y;
+                    star(b.add(axis.scale(radius*Math.cos(q))).add(0,dy+(h-dy)*Math.sin(q),0),.34,0xffcced,.87);
                 }
             }
             case "goi_linh","che_chu"->funnel(b,k.equals("goi_linh")?1.35:r,2,true);

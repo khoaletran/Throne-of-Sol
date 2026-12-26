@@ -64,7 +64,7 @@ public final class SolMagicRegistry {
         String name=i==1?"Xả Hơi Đốt":i==2?"Cự Dậm Địa Chấn":"Bá Quốc Tối Thượng";
         String desc=i==1?"Hất quái và đạn quanh chân, đốt nhẹ.":i==2?"Dậm nứt đất bán kính 12 khối. Hố khép sau 8 giây.":"Giữ đủ lực để phóng sóng đường kính 7 khối, tầm tối đa 44 khối. Đất đá khép sau 8 giây.";
         return new SkillSpec(s.id(),s.slug(),i,name,s.unlockLevel(),s.impactRange(),s.visualRange(),desc,desc,
-            i==1?28:i==2?40:64,i==1?120:i==2?160:240,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
+            i==1?28:i==2?40:64,i==1?240:i==2?360:560,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),"solrpg:textures/solmagic/icons/sol_"+(i==1?"xa_hoi_dot":i==2?"cu_dam_dia_chan":"ba_quoc_toi_thuong")+".png",i==1?"TAP":"CHARGE",s.baseDamage(),s.chargeTicks());
     }
 
     static SkillSpec swordVariant(SkillSpec s,boolean great){
@@ -75,8 +75,9 @@ public final class SolMagicRegistry {
             (i==1?"Cường hóa 8 giây, 3 đòn đánh trúng tiếp theo thêm 15% sát thương.":i==2?"Lướt chém trên đường tới điểm an toàn.":"Một vết chém dọc bay về trước, sát thương chuẩn.");
         String mode=great&&i==1?"TOGGLE":great&&i==3?"CHARGE":"TAP";
         float mana=great&&i==1?0:s.manaCost();
+        int cd=i==1?(great?120:180):i==2?(great?280:220):(great?420:560);
         return new SkillSpec(s.id(),s.slug(),i,name,s.unlockLevel(),i==2?"Cận chiến / lướt":i==3?"16 block":"Bản thân",
-              s.visualRange(),desc,desc,mana,s.cooldownTicks(),s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),s.icon(),mode,s.baseDamage(),great&&i==3?32:s.chargeTicks());
+              s.visualRange(),desc,desc,mana,cd,s.status(),s.texturePrimary(),s.textureSecondary(),s.textureExtras(),s.icon(),mode,s.baseDamage(),great&&i==3?32:s.chargeTicks());
     }
 
     public record PowerSpec(

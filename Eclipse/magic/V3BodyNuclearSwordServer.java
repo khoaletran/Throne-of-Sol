@@ -113,8 +113,9 @@ public final class V3BodyNuclearSwordServer {
         ServerLevel lvl = ns.reactorLevel;
         ns.reactorTicks = 0;
         ns.reactorLevel = null;
+        SolPlayerMagic.startCooldown(p, 1, 200);
         boolean trained=false;
-        float base = (boosted ? 34f : 24f) * ns.reactorAP * heatMul(ns);
+        float base = MagicDamage.baseDamage(p, 2) * (boosted ? 1.5f : 1.0f) * ns.reactorAP * heatMul(ns);
         TempTerrainManager.crater(p, pos, 6, 2, 160, TempTerrainManager.CraterStyle.SCORCHED);
         for (LivingEntity e : MagicDamage.targets(lvl, new AABB(pos, pos).inflate(10.0), ev -> NaturalPowersServer.validTarget(p, ev))) {
             if (MagicDamage.nearest(e,pos).distanceToSqr(pos) > 100.0) continue;
@@ -129,8 +130,9 @@ public final class V3BodyNuclearSwordServer {
     }
     private static void releaseVent(ServerPlayer p, NuclearState ns, float ap) {
         Vec3 origin = p.position().add(0, 1.0, 0);
-        float dmg = (18f + ns.shellAbsorbed * 1.2f) * ap * heatMul(ns);
+        float dmg = Math.min(30f, MagicDamage.baseDamage(p, 3) + ns.shellAbsorbed * 0.85f) * ap * heatMul(ns);
         ns.shellTicks = 0; ns.shellAbsorbCap = 0f; ns.shellAbsorbed = 0f; ns.heat = 0f;
+        SolPlayerMagic.startCooldown(p, 2, 240);
         damageRadius(p.serverLevel(), p, origin, 8.0, dmg, 1.35);
         p.level().playSound(null, p.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
         emitVfx(p, "sol_hat_nhan", 2, 1, origin, origin, new Vec3(0, 1, 0), 8.0f, 8.5f, 18, "vent");
@@ -206,15 +208,15 @@ public final class V3BodyNuclearSwordServer {
         return s <= 1.01 ? 1.0 : s < 2.5 ? 1.0 + (s - 1.0) * 0.55 : 2.0;
     }
     private static void stats(ServerPlayer p,boolean active,boolean giant){
-        for(var attr:List.of(Attributes.ARMOR,Attributes.ARMOR_TOUGHNESS,Attributes.ENTITY_INTERACTION_RANGE)){
+        float ratio=p.getHealth()/p.getMaxHealth();
+        for(var attr:List.of(Attributes.MAX_HEALTH,Attributes.ENTITY_INTERACTION_RANGE)){
             var a=p.getAttribute(attr);
             if(a==null)continue;
             a.removeModifier(GIANT_REACH);a.removeModifier(MOD_CU_THE_SCALE);
-            if(!active)continue;
-            boolean reach=attr==Attributes.ENTITY_INTERACTION_RANGE;
-            if(reach||!giant)a.addTransientModifier(new AttributeModifier(giant?GIANT_REACH:MOD_CU_THE_SCALE,
-                reach?(giant?3:1.5):.20,reach?AttributeModifier.Operation.ADD_VALUE:AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            if(active)a.addTransientModifier(new AttributeModifier(giant?GIANT_REACH:MOD_CU_THE_SCALE,
+                attr==Attributes.MAX_HEALTH?(giant?.50:.20):(giant?.60:.25),AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
+        if(p.isAlive())p.setHealth(p.getMaxHealth()*ratio);
     }
     public static void install() {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent ev) -> {
@@ -227,11 +229,11 @@ public final class V3BodyNuclearSwordServer {
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p){
                 var b=BODY.get(p.getUUID());
-                if(b!=null)e.setAmount(e.getAmount()*(b.rollTicks>0?.6f:1f)*(b.giantUlt?.7f:1f));
+                if(b!=null)e.setAmount(e.getAmount()*(b.rollTicks>0?.6f:1f)*(b.active?(b.giantUlt?.8f:.9f):1f));
             }
             if(e.getSource().getDirectEntity() instanceof ServerPlayer p&&e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)){
                 var b=BODY.get(p.getUUID());
-                if(b!=null&&b.active)e.setAmount(e.getAmount()*(b.giantUlt?1.85f:1.35f));
+                if(b!=null&&b.active)e.setAmount(e.getAmount()*(b.giantUlt?1.35f:1.15f));
                 if(SolItems.kiemHonBlade(p.getMainHandItem())){
                     var ks=SWORD.get(p.getUUID());
                     if(ks!=null&&(ks.riding||ks.animationTicks>0)){e.setCanceled(true);return;}
@@ -296,7 +298,11 @@ public final class V3BodyNuclearSwordServer {
                 if(ks!=null&&ks.buffTicks>0&&ks.buffHits>0&&ks.animationTicks==0&&ks.buffLastHitTick!=owner.tickCount){
                     ks.buffLastHitTick=owner.tickCount;ks.buffHits--;
                     Vec3 hit=ev.getEntity().position().add(0,ev.getEntity().getBbHeight()*.5,0);
-                    emitVfx(owner,"sol_kiem_linh",1,1,hit,hit.add(owner.getLookAngle()),owner.getLookAngle(),1,1,10,"katana_echo");
+                    float echoPitch=1.35f+(3-ks.buffHits)*0.12f;
+                    owner.level().playSound(null,ev.getEntity().blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,0.65f,echoPitch);
+                    owner.level().playSound(null,ev.getEntity().blockPosition(),SoundEvents.PLAYER_ATTACK_CRIT,SoundSource.PLAYERS,0.5f,1.45f);
+                    emitVfx(owner,"sol_kiem_linh",1,1,hit,hit.add(owner.getLookAngle()),owner.getLookAngle(),1,1,12,"katana_echo_"+(3-ks.buffHits));
+                    if(ks.buffHits<=0){ks.buffTicks=0;SolPlayerMagic.startCooldown(owner,1,180);}
                 }
             }
             if (!(ev.getEntity() instanceof ServerPlayer p)) return;
@@ -338,6 +344,7 @@ public final class V3BodyNuclearSwordServer {
             ns.shellTicks = 0;
             ns.quangaDelay = 0;
             ns.quangaPhase = 0;
+            NUC.remove(id);
         }
         SwordState ss = SWORD.remove(id);
         if(ss!=null){
@@ -413,7 +420,7 @@ public final class V3BodyNuclearSwordServer {
                     var mob=MagicDamage.targets(p.level(),new AABB(at,at).inflate(2.5 * rScale),
                         m->m instanceof net.minecraft.world.entity.Mob&&NaturalPowersServer.validTarget(p,m)&&p.hasLineOfSight(m)).stream().min(java.util.Comparator.comparingDouble(m->MagicDamage.nearest(m,at).distanceToSqr(at))).orElse(null);
                     if(mob==null||SolPlayerMagic.cooldownLeft(p,slot)>0||!SolPlayerMagic.trySpendMana(p,skill.manaCost()))yield false;
-                    SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks());
+                    SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks()+(bs.active&&!bs.giantUlt?20:0));
                     if(!MagicDamage.boss(mob)&&p.level().noCollision(mob,mob.getBoundingBox().move(at.subtract(mob.position()))))mob.teleportTo(at.x,at.y,at.z);
                     var center=MagicDamage.boss(mob)?MagicDamage.nearest(mob,at).getCenter():mob.position();
                     double slamR = 8;
@@ -444,7 +451,7 @@ public final class V3BodyNuclearSwordServer {
                     yield false;
                 }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
-                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
+                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks() + (bs.active && !bs.giantUlt ? 20 : 0));
                 Vec3 start=p.getEyePosition().add(0,-.45,0),aim=p.getLookAngle().normalize();
                 for(var target:MagicDamage.targets(p.level(),new AABB(start,start.add(aim.scale(4))).inflate(2.6),
                         v->NaturalPowersServer.validTarget(p,v)&&p.hasLineOfSight(v))){
@@ -468,13 +475,13 @@ public final class V3BodyNuclearSwordServer {
                     yield false;
                 }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
-                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
+                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks() + (bs.active && !bs.giantUlt ? 20 : 0));
                 Vec3 flat = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
                 if (flat.lengthSqr() < 1e-4) flat = new Vec3(0, 0, 1);
                 double rScale = rangeScale(bs);
                 float dScale = dmgScale(bs);
                 bs.rollDir = flat.normalize();
-                bs.rollTicks=16;bs.rushDamage=18f*dScale*ChargeSystem.factor()*SolPlayerMagic.abilityPower(p);bs.speed=((12+ChargeSystem.tier())*rScale)/16.;
+                bs.rollTicks=16;bs.rushDamage=18f*dScale*ChargeSystem.factor()*SolPlayerMagic.abilityPower(p);bs.speed=((4+12*ChargeSystem.progress)*rScale)/16.;
                 bs.rollHit.clear();
                 p.level().playSound(null, p.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 0.9f, 0.6f);
                 emitVfx(p, "sol_cu_the", 2, 1, p.position(), p.position().add(bs.rollDir.scale(16*bs.speed)), bs.rollDir, (float)(1.5*rScale), (float)(2.6*rScale), 18, "roll");
@@ -482,7 +489,7 @@ public final class V3BodyNuclearSwordServer {
             }
             case 3 -> {
                 if(SolPlayerMagic.cooldownLeft(p,slot)>0||!SolPlayerMagic.trySpendMana(p,skill.manaCost()))yield false;
-                SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks());
+                SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks()+(bs.active&&!bs.giantUlt?40:0));
                 wave(p,bs);yield true;
             }
             case 4 -> { // Lv28 Đại Hình (~8 blocks tall, direct cast, ~1s startup, 7s duration)
@@ -506,7 +513,7 @@ public final class V3BodyNuclearSwordServer {
                 bs.startupTicks = 20; // 1.0s startup
                 bs.durationTicks = 0; // unlimited while burning mana/s
                 bs.rollTicks=0;
-                for(int i=1;i<=3;i++)SolPlayerMagic.startCooldown(p,i,0);
+
                 stats(p,true,true);
                 p.level().playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.6f, 0.55f);
                 emitVfx(p, "sol_cu_the", 4, 0, p.position(), p.position(), p.getLookAngle(), 6.5f, 8.0f, 36, "giant_charge");
@@ -576,38 +583,22 @@ public final class V3BodyNuclearSwordServer {
         if (kb != null) {
             kb.removeModifier(MOD_CU_THE_KB);
             if (scale > 1.1) {
-                kb.addTransientModifier(new AttributeModifier(MOD_CU_THE_KB, .6, AttributeModifier.Operation.ADD_VALUE));
+                kb.addTransientModifier(new AttributeModifier(MOD_CU_THE_KB, giant?.8:.3, AttributeModifier.Operation.ADD_VALUE));
             }
         }
         AttributeInstance spd = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (spd != null) {
             spd.removeModifier(MOD_CU_THE_SLOW);
-            if (giant) {
-                spd.addTransientModifier(new AttributeModifier(MOD_CU_THE_SLOW, -0.30, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            } else if (scale > 1.05) {
-                spd.addTransientModifier(new AttributeModifier(MOD_CU_THE_SLOW, -0.12, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
-        }
-        AttributeInstance aspd = p.getAttribute(Attributes.ATTACK_SPEED);
-        if (aspd != null) {
-            aspd.removeModifier(MOD_CU_THE_ASPD);
-            if (giant) {
-                aspd.addTransientModifier(new AttributeModifier(MOD_CU_THE_ASPD, -0.40, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            } else if (scale > 1.05) {
-                aspd.addTransientModifier(new AttributeModifier(MOD_CU_THE_ASPD, -0.20, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
+            if(giant)spd.addTransientModifier(new AttributeModifier(MOD_CU_THE_SLOW,-.15,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 
     private static void revertScale(ServerPlayer p, BodyState bs) {
         if (bs.active) {
             if (bs.giantUlt) {
-                shock(p, false);
-                TempTerrainManager.crater(p, p.position(), 4.5, 2, 140, TempTerrainManager.CraterStyle.STONE);
-                p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0f, 0.7f);
-                emitVfx(p, "sol_cu_the", 4, 1, p.position(), p.position(), new Vec3(0, 1, 0), 6.0f, 7.5f, 20, "giant_open");
+                p.level().playSound(null, p.blockPosition(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.9f, 0.65f);
             }
-            SolPlayerMagic.startCooldown(p, bs.giantUlt ? 4 : 0, bs.giantUlt ? 600 : 160);
+            SolPlayerMagic.startCooldown(p, bs.giantUlt ? 4 : 0, bs.giantUlt ? 1100 : 320);
         }
         stats(p,false,false);
         bs.active = false;
@@ -670,7 +661,6 @@ public final class V3BodyNuclearSwordServer {
                 if (pos == null) yield false;
                 pos = pos.add(0, 1.2, 0);
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
-                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 ns.reactorPos = pos; ns.reactorLevel = p.serverLevel(); ns.reactorTicks = 160; ns.reactorAP = ap;
                 addHeat(p, ns, 20f);
                 p.level().playSound(null, BlockPos.containing(pos), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9f, 1.1f);
@@ -684,7 +674,6 @@ public final class V3BodyNuclearSwordServer {
                 }
                 if (SolPlayerMagic.cooldownLeft(p, slot) > 0) { SolPlayerMagic.fail(p, "Chiêu đang hồi."); yield false; }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
-                SolPlayerMagic.startCooldown(p, slot, skill.cooldownTicks());
                 ns.shellTicks = 80; ns.shellAbsorbed = 0f; ns.shellAbsorbCap = 18f * ap;
                 p.level().playSound(null, p.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 0.85f, 1.35f);
                 emitVfx(p, "sol_hat_nhan", 2, 0, p.position().add(0, 1.0, 0), p.position(), p.getLookAngle(), 1.5f, 1.8f, 80, "shell");
@@ -756,6 +745,24 @@ public final class V3BodyNuclearSwordServer {
         st.set(DataComponents.CUSTOM_NAME,Component.literal((ss.great?"Đại Kiếm":"Katana")+" · Cấp "+tier));
         return st;
     }
+    static int iconState(ServerPlayer p,String power){
+        if(power.equals("sol_cu_the"))return giant(p)?16:enlarged(p)?1:bodyFollowUp(p,1)?2:0;
+        if(power.equals("sol_hat_nhan")){
+            var n=NUC.get(p.getUUID());
+            return n==null?0:(n.shellTicks>0?4:0)|(n.reactorTicks>0&&n.reactorLevel==p.level()?2:0);
+        }
+        int index=findBound(p);
+        if(index<0)return 0;
+        var ss=SWORD.get(p.getUUID());
+        boolean great=SolItems.kiemHonGreat(p.getInventory().getItem(index));
+        int state=1|(great?SkillIcons.GREAT:0);
+        if(ss==null||!isBoundSword(p.getMainHandItem(),p.getUUID(),""))return state;
+        if(ss.riding)return state|2;
+        if(!great&&ss.buffTicks>0&&ss.buffHits>0)return state|SkillIcons.BUFF;
+        if(great&&ss.comboWait>0&&ss.comboLock<=0&&ss.comboStep>0&&ss.comboStep<3)
+            return state|(ss.comboStep==1?SkillIcons.SECOND:SkillIcons.THIRD);
+        return state;
+    }
     public static int comboBeat(ServerPlayer p){var ss=SWORD.get(p.getUUID());return ss==null?0:ss.comboStep;}
     private static void finishCombo(ServerPlayer p,SwordState ss){
         if(ss.comboStep>0){SolPlayerMagic.startCooldown(p,2,Math.max(20,ss.comboCooldown));}
@@ -777,7 +784,8 @@ public final class V3BodyNuclearSwordServer {
         p.getAbilities().setFlyingSpeed(ss.priorFlySpeed);p.onUpdateAbilities();
         p.fallDistance=0;
         if(p.isAlive()&&!p.getAbilities().flying)p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
-        SolPlayerMagic.startCooldown(p,1,80);
+        p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,0.55f,0.75f);
+        SolPlayerMagic.startCooldown(p,1,120);
         emitVfx(p,"sol_kiem_linh",1,3,p.position(),p.position(),Vec3.ZERO,0,0,1,"cancel");
     }
     static boolean castKiemLinh(ServerPlayer p, SolMagicRegistry.SkillSpec skill,int slot,boolean shift){
@@ -786,9 +794,12 @@ public final class V3BodyNuclearSwordServer {
             if(SolPlayerMagic.cooldownLeft(p,0)>0)return false;
             int existing=findBound(p);
             if(existing>=0&&SolItems.kiemHonGreat(p.getInventory().getItem(existing))==shift){
+                boolean wasGreat=SolItems.kiemHonGreat(p.getInventory().getItem(existing));
                 stopRide(p,ss);finishCombo(p,ss);ss.buffTicks=ss.buffHits=0;ss.heartWindupTicks=0;
                 if(ss.arrayWindupTicks>0||ss.arrayWaveTicks>0){ss.arrayWindupTicks=ss.arrayWaveTicks=0;emitVfx(p,"sol_kiem_linh",4,3,p.position(),p.position(),Vec3.ZERO,0,0,1,"cancel");}
-                removeOwned(p);ss.loc=SwordLoc.NONE;SolPlayerMagic.startCooldown(p,0,20);return true;
+                removeOwned(p);ss.loc=SwordLoc.NONE;SolPlayerMagic.startCooldown(p,0,20);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_BREAK,SoundSource.PLAYERS,0.5f,wasGreat?0.85f:1.3f);
+                return true;
             }
             int dest=existing>=0?existing:p.getMainHandItem().isEmpty()?p.getInventory().selected:p.getInventory().getFreeSlot();
             if(dest<0){SolPlayerMagic.fail(p,"Cần một ô trống để triệu hồi kiếm.");return false;}
@@ -798,7 +809,15 @@ public final class V3BodyNuclearSwordServer {
             removeOwned(p);ss.great=shift;ss.swordId=UUID.randomUUID().toString();ss.loc=SwordLoc.IN_HAND;
             p.getInventory().setItem(dest,makeBoundSword(p,ss));
             SolPlayerMagic.startCooldown(p,0,skill.cooldownTicks());
-            emitVfx(p,"sol_kiem_linh",0,1,p.position().add(0,1,0),p.position(),p.getLookAngle(),0,1.5f,16,"summon");
+            if(ss.great){
+                p.level().playSound(null,p.blockPosition(),SoundEvents.ANVIL_PLACE,SoundSource.PLAYERS,0.55f,0.72f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,0.65f,0.75f);
+                emitVfx(p,"sol_kiem_linh",0,1,p.position().add(0,1,0),p.position(),p.getLookAngle(),0,1.8f,18,"summon_great");
+            }else{
+                p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,0.7f,1.45f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.6f,1.6f);
+                emitVfx(p,"sol_kiem_linh",0,1,p.position().add(0,1,0),p.position(),p.getLookAngle(),0,1.5f,16,"summon_katana");
+            }
             return true;
         }
         if(!isBoundSword(p.getMainHandItem(),p.getUUID(),"")){SolPlayerMagic.fail(p,"Cần cầm kiếm đã triệu hồi.");return false;}
@@ -815,6 +834,8 @@ public final class V3BodyNuclearSwordServer {
             ss.riding=true;ss.level=p.serverLevel();ss.buffTicks=ss.buffHits=0;setRideTag(p,true);
             p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.getAbilities().setFlyingSpeed(.075f);p.onUpdateAbilities();
             p.setDeltaMovement(0,.18,0);p.hurtMarked=true;
+            p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,0.8f,0.95f);
+            p.level().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT,SoundSource.PLAYERS,0.55f,1.15f);
             emitVfx(p,"sol_kiem_linh",1,1,p.position(),p.position(),dir,0,1,14,"sword_ride");
             return true;
         }
@@ -833,7 +854,17 @@ public final class V3BodyNuclearSwordServer {
                     if(beat==3&&!MagicDamage.boss(e)){e.push(0,.32,0);e.hurtMarked=true;}
                 }
             }
-            emitVfx(p,"sol_kiem_linh",2,1,from,end,dir,beat==3?3.4f:beat==2?5f:1.2f,beat==3?3.4f:beat==2?5f:1.2f,12,"great_combo_"+beat);
+            if(beat==1){
+                p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1.0f,0.78f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THROW.value(),SoundSource.PLAYERS,0.7f,0.85f);
+            }else if(beat==2){
+                p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1.1f,0.92f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,0.8f,0.9f);
+            }else{
+                p.level().playSound(null,BlockPos.containing(end),SoundEvents.ANVIL_LAND,SoundSource.PLAYERS,0.9f,0.68f);
+                p.level().playSound(null,BlockPos.containing(end),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,0.75f,0.72f);
+            }
+            emitVfx(p,"sol_kiem_linh",2,1,from,end,dir,beat==3?3.4f:beat==2?5f:1.2f,beat==3?3.4f:beat==2?5f:1.2f,beat==3?18:14,"great_combo_"+beat);
             if(beat==3){SolPlayerMagic.startCooldown(p,2,ss.comboCooldown);ss.comboWait=1;}
             return true;
         }
@@ -841,12 +872,19 @@ public final class V3BodyNuclearSwordServer {
         if(slot==2&&(dest==null||dest.distanceToSqr(p.position())<.01))return false;
         Vec3 ground=slot==4?NaturalPowersServer.groundPoint(p,22):null;
         if(slot==4&&ground==null)return false;
+        if(slot==1&&!ss.great&&ss.buffTicks>0&&ss.buffHits>0)return false;
         if(!SolPlayerMagic.trySpendMana(p,skill.manaCost()))return false;
-        SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks());
-        if(slot==1){ss.buffTicks=160;ss.buffHits=3;ss.buffLastHitTick=-1;emitVfx(p,"sol_kiem_linh",1,0,p.position(),p.position(),dir,0,1,12,"katana_focus");}
+        if(slot!=1)SolPlayerMagic.startCooldown(p,slot,skill.cooldownTicks());
+        if(slot==1){
+            ss.buffTicks=120;ss.buffHits=3;ss.buffLastHitTick=-1;
+            p.level().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_RESONATE,SoundSource.PLAYERS,0.8f,1.55f);
+            p.level().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.6f,1.65f);
+            emitVfx(p,"sol_kiem_linh",1,0,p.position(),p.position(),dir,0,1,16,"katana_focus");
+        }
         if(slot==2){
             Vec3 from=p.position().add(0,.9,0),end=dest.add(0,.9,0);
             ss.animationTicks=24;slash(p,from,end,2,ap);p.teleportTo(dest.x,dest.y,dest.z);
+            p.level().playSound(null,BlockPos.containing(dest),SoundEvents.PLAYER_ATTACK_CRIT,SoundSource.PLAYERS,0.75f,1.6f);
         }
         if(slot==3){
             ss.animationTicks=30;
@@ -856,15 +894,22 @@ public final class V3BodyNuclearSwordServer {
                     if(!p.hasLineOfSight(e)||MagicDamage.contact(e,from,end,3.0)==null)continue;
                     if(MagicDamage.hit(p,e,skill.baseDamage()*ap,4)){SolMagicNet.hit(p,e);if(!MagicDamage.boss(e)){e.push(dir.x*.8,.15,dir.z*.8);e.hurtMarked=true;}}
                 }
+                p.level().playSound(null,p.blockPosition(),SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS,1.15f,0.65f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1.1f,0.68f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.ANVIL_PLACE,SoundSource.PLAYERS,0.55f,0.75f);
                 emitVfx(p,"sol_kiem_linh",3,1,from,end,dir,3,3,24,"great_wave");
             }else{
                 ss.heartWindupTicks=10;ss.heartAP=ap;ss.heartDir=dir;ss.heartLevel=p.serverLevel();
                 Vec3 from=p.getEyePosition(),end=raycastStop(p.serverLevel(),p,from,from.add(dir.scale(16)));
+                p.level().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.8f,1.3f);
+                p.level().playSound(null,p.blockPosition(),SoundEvents.END_PORTAL_FRAME_FILL,SoundSource.PLAYERS,0.6f,1.65f);
                 emitVfx(p,"sol_kiem_linh",3,0,from,end,dir,1.2f,1.2f,10,"katana_draw");
             }
         }
         if(slot==4){
             ss.swordAP=ap;ss.arrayCenter=ground;ss.arrayLevel=p.serverLevel();ss.arrayWindupTicks=40;ss.ultimateDamage=new MagicDamage();ss.shockHit.clear();
+            p.level().playSound(null,BlockPos.containing(ground),SoundEvents.BEACON_ACTIVATE,SoundSource.PLAYERS,1.2f,0.62f);
+            p.level().playSound(null,BlockPos.containing(ground),SoundEvents.BELL_RESONATE,SoundSource.PLAYERS,1.0f,0.58f);
             emitVfx(p,"sol_kiem_linh",4,0,ground,ground,new Vec3(0,1,0),14,14,40,"descent");
         }
         return true;
@@ -914,7 +959,7 @@ public final class V3BodyNuclearSwordServer {
                     p.displayClientMessage(Component.literal("§e[Cự Thể] Không gian thu hẹp — tự thu nhỏ an toàn."), true);
                     return;
                 }
-                if (!SolPlayerMagic.drainSustained(p, bs.giantUlt ? 0.375f : 0.15f)) {
+                if (!SolPlayerMagic.drainSustained(p, bs.giantUlt ? 0.45f : 0.15f)) {
                     String formName = bs.giantUlt ? "Đại Hình" : "Cự Hóa";
                     revertScale(p, bs);
                     p.displayClientMessage(Component.literal("§7[Cự Thể] Hết Mana — thu khỏi " + formName + "."), true);
@@ -973,7 +1018,7 @@ public final class V3BodyNuclearSwordServer {
             }
             double speed = bs.speed;
             AABB path=p.getBoundingBox().expandTowards(bs.rollDir.scale(speed)).deflate(.0001);
-            TempTerrainManager.rush(p,path);
+
             if (p.serverLevel().getBlockCollisions(p,path).iterator().hasNext()) {
                 bs.rollTicks = 0;
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 1, false, false));
@@ -986,6 +1031,7 @@ public final class V3BodyNuclearSwordServer {
                     if (!NaturalPowersServer.validTarget(p,e) || bs.rollHit.contains(e.getUUID())) continue;
                     bs.rollHit.add(e.getUUID());
                     MagicDamage.hit(p,e,bs.rushDamage);
+                    if(MagicDamage.boss(e)){bs.rollTicks=0;p.setDeltaMovement(Vec3.ZERO);break;}
                     e.push(bs.rollDir.x * 0.55, 0.25, bs.rollDir.z * 0.55);
                     e.hurtMarked = true;
                     SolMagicNet.hit(p, e);
@@ -1118,7 +1164,7 @@ public final class V3BodyNuclearSwordServer {
             if(ss.comboStep==3){ss.comboStep=0;ss.comboDamage=null;ss.comboLock=0;}
             else finishCombo(p,ss);
         }
-        if(ss.buffTicks>0&&--ss.buffTicks<=0)ss.buffHits=0;
+        if(ss.buffTicks>0&&--ss.buffTicks<=0){ss.buffHits=0;SolPlayerMagic.startCooldown(p,1,180);}
         if(ss.riding){
             if(ss.level!=p.serverLevel()||!SolItems.kiemHonGreat(p.getMainHandItem())||!isBoundSword(p.getMainHandItem(),p.getUUID(),"")||!SolPlayerMagic.drainFlight(p)){
                 stopRide(p,ss);
@@ -1133,12 +1179,16 @@ public final class V3BodyNuclearSwordServer {
             Vec3 dir=ss.heartDir,start=p.getEyePosition(),end=raycastStop(p.serverLevel(),p,start,start.add(dir.scale(16)));
             var source=new DamageSource(p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
                .getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,ResourceLocation.parse("solrpg:heart_cut"))),p,p);
+            float hb=MagicDamage.baseDamage(p,4)*0.92f;
             for(var e:MagicDamage.targets(p.serverLevel(),new AABB(start,end).inflate(1.2,4.0,1.2),ev->NaturalPowersServer.validTarget(p,ev))){
                 if(!p.hasLineOfSight(e)||MagicDamage.boxes(e).stream().noneMatch(b->b.inflate(1.2,4.0,1.2).clip(start,end).isPresent()||b.inflate(1.2,4.0,1.2).contains(start)))continue;
                 int prev=e.invulnerableTime;e.invulnerableTime=0;
-                if(Training.hurt(e,source,MagicDamage.cap(e,24f*ss.heartAP,4,24f))){SolMagicNet.hit(p,e);}
+                if(Training.hurt(e,source,MagicDamage.cap(e,hb*ss.heartAP,4,hb))){SolMagicNet.hit(p,e);}
                 else e.invulnerableTime=prev;
             }
+            p.level().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THUNDER.value(),SoundSource.PLAYERS,0.75f,1.7f);
+            p.level().playSound(null,p.blockPosition(),SoundEvents.GLASS_BREAK,SoundSource.PLAYERS,0.6f,1.6f);
+            p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1.0f,1.55f);
             emitVfx(p,"sol_kiem_linh",3,1,start,end,dir,1.2f,1.2f,24,"heart_slash");
         }
         if(ss.arrayWindupTicks>0&&--ss.arrayWindupTicks==0&&ss.arrayLevel==p.serverLevel()){
@@ -1149,6 +1199,7 @@ public final class V3BodyNuclearSwordServer {
             }
             ss.arrayWaveTicks=12;
             ss.arrayLevel.playSound(null,BlockPos.containing(ss.arrayCenter),SoundEvents.ANVIL_LAND,SoundSource.PLAYERS,2,.52f);
+            ss.arrayLevel.playSound(null,BlockPos.containing(ss.arrayCenter),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.4f,0.62f);
             emitVfx(p,"sol_kiem_linh",4,1,ss.arrayCenter,ss.arrayCenter,new Vec3(0,1,0),14,14,30,"giant_impact");
         }
         if(ss.arrayWaveTicks>0&&ss.arrayLevel==p.serverLevel()){
@@ -1164,12 +1215,16 @@ public final class V3BodyNuclearSwordServer {
         }
     }
     private static void slash(ServerPlayer p,Vec3 a,Vec3 b,int slot,float ap){
-        emitVfx(p,"sol_kiem_linh",slot,1,a,b,b.subtract(a).normalize(),1,2,12,"edge");
+        if(slot==2){
+            p.level().playSound(null,BlockPos.containing(a),SoundEvents.TRIDENT_THROW.value(),SoundSource.PLAYERS,0.85f,1.5f);
+            p.level().playSound(null,BlockPos.containing(a),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,0.9f,1.4f);
+        }
+        emitVfx(p,"sol_kiem_linh",slot,1,a,b,b.subtract(a).normalize(),1,2,14,"edge");
         for(var e:MagicDamage.targets(p.level(),new AABB(a,b).inflate(1),e->NaturalPowersServer.validTarget(p,e))){
             if(MagicDamage.contact(e,a,b,.85)==null)continue;
             var source=slot==3?new net.minecraft.world.damagesource.DamageSource(p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.DAMAGE_TYPE,ResourceLocation.parse("solrpg:heart_cut"))),p,p):p.damageSources().indirectMagic(p,p);
-            float amount=slot==3?Math.min(14f,MagicDamage.boss(e)?.12f*e.getMaxHealth():14f):(slot==1?13f/3:18f)*ap;
+            float amount=slot==3?Math.min(14f,MagicDamage.boss(e)?.12f*e.getMaxHealth():14f):(slot==1?13f/3:MagicDamage.baseDamage(p,3))*ap;
             if(Training.hurt(e,source,MagicDamage.cap(e,amount))){SolMagicNet.hit(p,e);}
         }
     }

@@ -17,11 +17,14 @@ import org.joml.Matrix4f;
 final class SolLayers {
     static final ResourceLocation MAP=ResourceLocation.parse("solrpg:textures/solmagic/sol_layers.png");
     static final Vec3 Y=new Vec3(0,1,0);
-    final VertexConsumer out;
+    final MultiBufferSource buf;
     final Matrix4f mat;
     final Vec3 eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     SolLayers(MultiBufferSource buf,Matrix4f matrix){
-        out=buf.getBuffer(RenderType.entityTranslucentEmissive(MAP));mat=matrix;
+        this.buf=buf;mat=matrix;
+    }
+    private VertexConsumer out(){
+        return buf.getBuffer(RenderType.entityTranslucentEmissive(MAP));
     }
     static ResourceLocation texture(String slug,boolean trail){
         return ResourceLocation.parse("solrpg:textures/solmagic/schools/"+slug+(trail?"_trail":"")+".png");
@@ -54,13 +57,17 @@ final class SolLayers {
                 .setUv((float)h,top?0:1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0,1,0);
         }
     }
-    void point(Vec3 p,int k,double u,double v,int rgb,double alpha){
-        out.addVertex(mat,(float)p.x,(float)p.y,(float)p.z).setColor((rgb&0xffffff)|((int)(255*Math.clamp(alpha,0,1))<<24))
+    private void point(VertexConsumer vc,Vec3 p,int k,double u,double v,int rgb,double alpha){
+        vc.addVertex(mat,(float)p.x,(float)p.y,(float)p.z).setColor((rgb&0xffffff)|((int)(255*Math.clamp(alpha,0,1))<<24))
             .setUv((float)((k%4+.005+.99*u)*.25),(float)((k/4+.005+.99*v)*.5))
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0,1,0);
     }
+    void point(Vec3 p,int k,double u,double v,int rgb,double alpha){
+        point(out(),p,k,u,v,rgb,alpha);
+    }
     void quad(int k,Vec3 a,Vec3 b,Vec3 c,Vec3 d,int tint,double alpha){
-        point(a,k,0,1,tint,alpha);point(b,k,1,1,tint,alpha);point(c,k,1,0,tint,alpha);point(d,k,0,0,tint,alpha);
+        VertexConsumer vc=out();
+        point(vc,a,k,0,1,tint,alpha);point(vc,b,k,1,1,tint,alpha);point(vc,c,k,1,0,tint,alpha);point(vc,d,k,0,0,tint,alpha);
     }
     void disk(Vec3 c,double r,double angle,int k,int color,double opacity){
         // Separate coplanar rotating shells to prevent depth precision seams.
@@ -84,6 +91,7 @@ final class SolLayers {
         }
     }
     void strip(List<Vec3> path,double half,int rgb,double alpha,boolean taper){
+        VertexConsumer vc=out();
         Vec3 last=null;int n=path.size()-1;
         for(int i=0;i<=n;i++){
             Vec3 p=path.get(i);
@@ -95,8 +103,8 @@ final class SolLayers {
             if(i>0){
                 Vec3 a=path.get(i-1);double f=(i-1.)/n;
                 double before=taper?Math.min(1,Math.sin(f*Math.PI)*4):1;
-                point(a.subtract(last),1,f,0,rgb,alpha*before);point(p.subtract(m),1,q,0,rgb,alpha*fade);
-                point(p.add(m),1,q,1,rgb,alpha*fade);point(a.add(last),1,f,1,rgb,alpha*before);
+                point(vc,a.subtract(last),1,f,0,rgb,alpha*before);point(vc,p.subtract(m),1,q,0,rgb,alpha*fade);
+                point(vc,p.add(m),1,q,1,rgb,alpha*fade);point(vc,a.add(last),1,f,1,rgb,alpha*before);
             }
             last=m;
         }

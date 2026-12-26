@@ -79,7 +79,7 @@ public final class GravityServer {
             }
             p.onUpdateAbilities();
             p.setPose(net.minecraft.world.entity.Pose.STANDING);
-            SolPlayerMagic.startCooldown(p, 2, 80);
+            SolPlayerMagic.startCooldown(p, 2, 120);
             p.fallDistance=0;
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
         }
@@ -103,6 +103,7 @@ public final class GravityServer {
             new SolMagicNet.GravityVfxPayload(castId, (byte) skillIndex, pos.x, pos.y, pos.z, (float) startY, rHit, rVis, dur, level.getRandom().nextLong()));
     }
 
+    static boolean airborne(ServerPlayer p){return platforms.containsKey(p.getUUID());}
     public static boolean activate(ServerPlayer p, SolMagicRegistry.SkillSpec spec, int slot) {
         if(slot==2&&platforms.containsKey(p.getUUID())){land(p);return true;}
         if (SolPlayerMagic.cooldownLeft(p, slot) > 0) return false;

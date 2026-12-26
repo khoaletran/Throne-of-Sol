@@ -43,6 +43,7 @@ abstract class BladeItem {
             ps.translate(left?-.07:.07,-.25,-.23);
             ps.mulPose(Axis.YP.rotationDegrees(left?90f:-90f));
             ps.mulPose(Axis.ZP.rotationDegrees(left?20f:-20f));
+            if(!great&&!saya)ps.mulPose(Axis.YP.rotationDegrees(180f));
             scale=.90f;
         }else{
             // Vanilla and Epic Fight both use THIRD_PERSON_* here; use their
@@ -50,6 +51,7 @@ abstract class BladeItem {
             ps.translate(0,-.18,.08);
             ps.mulPose(Axis.YP.rotationDegrees(left?90f:-90f));
             ps.mulPose(Axis.ZP.rotationDegrees(left?-10f:10f));
+            if(!great&&!saya)ps.mulPose(Axis.YP.rotationDegrees(180f));
             scale=1.15f;
         }
         sol.magic.SolBlockModel.render(id,ps,buf,scale,0f,0f,0f,1.0f,light,false);

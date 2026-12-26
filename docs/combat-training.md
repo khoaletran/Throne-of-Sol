@@ -229,3 +229,29 @@ Chiêu chọn mặt đất dùng groundPoint chiếu xuống từ hitbox mục t
 ## 1.1.10 RC4 · Kiếm Hồn và bay
 
 Đại kiếm C1–C3 và kiếm giáng dùng bốn model V5 hai mặt. Giữ nguyên hitbox, tầm đánh và kích thước boss. Ngự Kiếm, Bước Nhẹ, Thiên Võng, Phong Bộ và Màn Quang dùng chung chi phí bay 3 mana/giây, tăng 2 mỗi 100 tick, xóa mệt sau 200 tick trên đất. Roc dùng cơ chế riêng. Xem quy tắc nhận XP trong rpg-stats-races.md.
+
+## SOL Magic • Sáu model Bò Sữa ngày 26/12/2026
+
+SkillMarks giữ dấu riêng theo người tung, mục tiêu và loại hiệu ứng. MarkFx gửi thay đổi cho client gần đó. MarkRenderer dùng clip spawn, loop và impact, giới hạn 96 lượt dựng mỗi khung hình. Hủy và hết hạn thông thường không phát hiệu ứng đánh trúng. Thông số sau là mốc thử cân bằng.
+
+| Chiêu | Model | Hành vi |
+|---|---|---|
+| Hỏa Đạn | dau_than_hong | Dấu tồn tại 5 giây. Hỏa Quyền, Hỏa Cầu hoặc đợt chính Nhật Viêm kích nổ thêm sát thương trên mục tiêu. |
+| Điện Châm | dau_tinh_dien | Lôi Giáng tiêu dấu trong 5 giây, phóng một nhánh sang địch gần nhất trong 5 khối nếu có. |
+| Hàn Phong | bang_nut_bam | Tích tối đa 3 tầng trong luồng lạnh. Băng Toái phá dấu ở nhịp vỡ nếu còn trong hạn 4 giây. |
+| Đoạt Ảnh | dot_day_bong | Ngắm trong 16 khối, chọn một địch gần điểm ngắm. Dây tồn tại 5 giây, gây sát thương khi vượt 18 khối. |
+| Đoạt Tuổi | vach_no_thoi_gian | Sau 5 giây kết toán sát thương. Mỗi tick có đòn gây sát thương của mục tiêu tính một tầng, tối đa 5 tầng, mỗi tầng +20%. Đòn hụt chưa tính. |
+| Kim Thân | giap_bom_kim | Giữ ID sol_uy_gam của Nemea S2. Giáp 4 giây, giảm 25% ở dạng người và 55% ở dạng thú, thay thế mức giảm nền trong thời gian hiệu lực. |
+
+Bản standalone party 22 bộ thay thế registry 26 bộ, 127 ô trong profile test. Model mới bake bằng pack_v2_assets.bake_bbmodel và được kiểm tra riêng với verify_skill_assets.py.
+
+## Bản standalone party • 22 bộ và 110 ô
+
+- Giữ ID và vị trí 107 ô đang mở. Các ID cũ như bong_moi, uy_gam và xe_moi vẫn là khóa lưu trữ. Tên hiển thị, nội tại và mô tả lấy từ Eclipse/resources/data/solrpg/solmagic/registry.json. Trảm Giới giữ nguyên. S5 Địa Mạch mở và khép vết nứt theo chu kỳ 15 tick.
+- SolCasts quản lý năm cửa sổ bấm lại của Hỏa Cầu, Mắt Xoáy, Rễ Neo, Áp Trọng và Ảnh Trả. Thiên Lôi trả về mưa sét trong 5 giây, Triều Đảo dựng cột nước hất tung, Đảo Trọng tự hất rồi đẩy, Thập Lục Thần Giáo hội tụ ba nhịp có thiêu đốt. Thiểm Bộ quét đoạn lướt ngay và giữ vệt điện 12 tick, chỉ trúng mỗi mục tiêu một lần.
+- Hạt Gai bay từ mắt theo hướng ngắm. Trúng trực tiếp dùng 60% ngân sách sát thương. Hạt nằm tại điểm rơi và nảy mầm sau 160 tick hoặc sớm khi có chiêu Mộc tác động. Mỗi mục tiêu chịu tối đa một ngân sách. Rễ Neo trói tại điểm đặt, lần hai tính hướng từ rễ đến điểm ngắm mới và dò nền từng bước.
+- Thiên La dùng độ cao mặt va chạm tại từng chân lưới trong phạm vi 8 khối lên và 24 khối xuống so với tâm. Máy chủ xét va chạm theo cùng đáy và đỉnh với hình lưới.
+- Bóng Trói chỉ kéo quái thường. Đòn trói, kéo, đập và khiêu khích phải xét boss và đồng minh trước. Tia Sớm và Xuyên Quang kiểm tra mặt gương của Màn Quang. Một mục tiêu trúng tối đa một lần qua đường phản xạ. Đạn Tơ nối các điểm bắn. Tam Ảnh ưu tiên phân thân đã có. Liên Hoàn Linh Quyền đánh từ vị trí đóng quân nếu đã đặt Linh Trận.
+- Thú dùng S4 để bật và thu dạng, không hồi miễn phí hay đặt lại hồi chiêu S1–S3, S5. S5 Thôn Nhật, Kim Sư Chấn Thế, Thiên Bằng Ngự Bão yêu cầu dạng thú và Mastery 34. Roc giữ nhảy để vỗ cánh, thả để lượn và giữ cúi để bổ nhanh. Mốc thử dùng 55 mana, hồi cơ bản 520 tick. Sói và sư tử tốn 6 mana/giây, đại bàng 8 mana/giây cả khi bay và đậu. Hoàn dạng trên không hỗ trợ rơi chậm tối đa 5 giây.
+- Cự Hóa và Đại Hình duy trì 3 và 9 mana/giây. Thay đổi tỷ lệ máu tối đa theo dạng giữ phần trăm máu hiện có. S3 thường giữ để chọn độ dài, thả để lao và hãm trước vật cản. Đòn thường của hai dạng tăng 15% và 35%. Giữ hai pha Kiếm Hồn S5 với 60% và 40% ngân sách, có giới hạn riêng theo mục tiêu.
+- Để kiểm tra riêng JAR standalone dùng Eclipse/magic/verify_standalone22.py và verify_skill_assets.py. Bộ verify_magic.py đời RC4 vẫn giả định 127 ô và toàn bộ asset của modpack.

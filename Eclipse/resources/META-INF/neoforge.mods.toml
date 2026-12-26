@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="solrpg"
+version="0.9.0"
+displayName="Thái Dương • Nhật thực"
+[[dependencies.solrpg]]
+modId="epicfight"
+type="optional"
+versionRange="[21.17.3.1,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.solrpg]]
+modId="efweaponscompat"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.solrpg]]
+modId="simplyswords"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[mixins]]
+config="solhub.mixins.json"

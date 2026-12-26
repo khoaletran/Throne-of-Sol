@@ -18,9 +18,11 @@ public final class SolMagicBootstrap {
     public static void init(IEventBus modBus) {
         SolMagicRegistry.load();
         ChargeSystem.install();
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> SkillMarks.clearAll());
         NeoForge.EVENT_BUS.addListener(Training::damage);
         TempTerrainManager.install();
         Companions.register(modBus);
+        SolPassives.install();
         NearDeathAwakening.install();
         FateSealServer.install();
         GravityServer.install();
@@ -28,7 +30,7 @@ public final class SolMagicBootstrap {
         SupernaturalPowersServer.install();
         BeastPowersServer.install();
         V3BodyNuclearSwordServer.install();
-        V3MagnetMatLawDebtServer.install();
+
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post ev) -> {
             ChargeSystem.tick(ev.getServer());
             SolPlayerMagic.serverTick(ev.getServer());
@@ -38,7 +40,7 @@ public final class SolMagicBootstrap {
             SupernaturalPowersServer.serverTick(ev.getServer());
             BeastPowersServer.serverTick(ev.getServer());
             V3BodyNuclearSwordServer.serverTick(ev.getServer());
-            V3MagnetMatLawDebtServer.serverTick(ev.getServer());
+
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone ev) -> {
             if (ev.getEntity() instanceof ServerPlayer newP && ev.getOriginal() instanceof ServerPlayer oldP) {
@@ -162,6 +164,7 @@ public final class SolMagicBootstrap {
                         ServerPlayer p = ctx.getSource().getPlayerOrException();
                         ChargeSystem.cancel(p);
                         Companions.clear(p);
+                        FrostStep.off(p);BeastPowersServer.revert(p);
                         NaturalPowersServer.cancelPlayer(p);
                         SupernaturalPowersServer.cancelPlayer(p);
                         GravityServer.cancelPlayer(p);

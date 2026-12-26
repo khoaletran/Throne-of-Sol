@@ -124,3 +124,17 @@ Khi Iris đang dùng shader, hiệu ứng thế giới vẽ ở AFTER_ENTITIES v
 
 ### Thánh Vật trong K
 Tab Chủng tộc hiển thị hai thành phần ghép và món tạo ra. Chế được ngay khi chọn tộc. Nút Tiến hóa chỉ khả dụng khi đủ cả tiến trình, cấp RPG, Thánh Vật phù hợp và ở ngoài giao tranh. Đã bỏ nút nhận lại và thao tác 42 trên máy chủ.
+
+## SOL Magic • Icon theo trạng thái chiêu (26/12/2026)
+
+- EclipseHud và SolSkillWheel.WheelScreen cùng gọi SkillIcons.texture. MagicStatePayload phiên bản 6 gửi trạng thái từ server. Client và server phải dùng cùng bản. Năm bit thấp biểu diễn ô đang hoạt động, các cờ khác phân biệt Đại Kiếm, Kiếm Tâm, nhịp 2/3 và giới hạn phân thân. Đổi ảnh không xóa hồi chiêu. Chỉ bỏ lớp che khi thực sự có thao tác miễn phí.
+- Gói 21 PNG đồng màu dùng hậu tố _on và _2/_3. Ghép theo thao tác, ưu tiên trước V1.6. Chỉ Đại Kiếm có ba nhịp S3. Katana giữ một nhát. Nghịch Thời và Hư Hành chỉ đổi hình S3. Giữ icon gốc cho hành động chưa có trạng thái server.
+- Hai gói cung cấp 88 đường dẫn PNG riêng. Không phải tất cả đều là biến thể được bật. Khi thêm chiêu, kiểm cả lúc hủy, hết thời gian, đổi bộ, đổi chiều và chết. Kiểm tài nguyên bằng python -X utf8 Eclipse/magic/verify_skill_assets.py SOL-110-Bo-Sua/solrpg.jar với ba ZIP nguồn trong Downloads.
+
+### Bản 22 bộ trong profile test
+
+SkillIcons dùng thêm bit 10–14 cho năm trạng thái bấm lần hai do SolCasts xác nhận. Ảnh riêng mang hậu tố _recast.png, kèm số 2 trên HUD. Ba ảnh chiêu cuối của thú theo ID mới. Mười một PNG này là pixel art bổ sung cho bản thử. Không đặt lại cooldown khi chuyển icon. Vòng chọn, HUD và bảng nhân vật cùng kiểm tra dạng thú trước khi mở ô S5. Khi về người từ S5, server trả con trỏ về S1.
+
+### Điều chỉnh hiệu ứng bản test 22 bộ
+
+Roc dùng walk_talon khi bước và Nemea dùng run_gallop khi chạy nước rút. Hai vòng hoạt ảnh được dựng trên xương model khi tải. Thiên La chiếu chân từng sợi xuống mặt đất. Cự Kiếm Giáng Lâm dùng cùng tỷ lệ kiếm khi rơi và khi cắm xuống. Ba lần đánh cường hóa Kiếm Tâm có góc chém lần lượt 38°, −38° và 86°. Hạt Gai chuyển từ đạn thành hạt nằm trên đất có vòng thu nhỏ, sau đó bung gai.

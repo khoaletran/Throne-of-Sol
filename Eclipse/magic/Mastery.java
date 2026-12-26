@@ -31,6 +31,44 @@ public final class Mastery {
         }
         return reward;
     }
+    public static int zoneTier(int zone){
+        return switch(zone){
+            case 0 -> 3;
+            case 1 -> 7;
+            case 2 -> 12;
+            case 3 -> 17;
+            case 4 -> 23;
+            case 5 -> 29;
+            case 6 -> 35;
+            case 7 -> 41;
+            case 8 -> 50;
+            default -> 1;
+        };
+    }
+    public static int zoneKillBase(int zone){
+        return switch(zone){
+            case 0 -> 4;
+            case 1 -> 6;
+            case 2 -> 8;
+            case 3 -> 11;
+            case 4 -> 14;
+            case 5 -> 18;
+            case 6 -> 22;
+            case 7 -> 26;
+            case 8 -> 32;
+            default -> 3;
+        };
+    }
+    public static double masteryFactor(int masteryLevel,int mobTier,boolean boss){
+        int delta=masteryLevel-mobTier;
+        if(boss)return delta<=-5?1.25:delta<=2?1.0:delta<=6?0.75:0.5;
+        return delta<=-5?1.25:delta<=2?1.0:delta<=4?0.5:delta<=6?0.2:0.0;
+    }
+    public static double scaledKillXpExact(int baseXp,int zone,int mobTier,int masteryLevel,boolean boss){
+        if(baseXp<=0)return 0.0;
+        int adjusted=(!boss&&baseXp==5)?zoneKillBase(zone):baseXp;
+        return adjusted*masteryFactor(masteryLevel,mobTier,boss);
+    }
     public static String training(String slug){
         return switch(slug){
             case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "Đi 20 khối +1 XP • tối đa 6 XP/phút";

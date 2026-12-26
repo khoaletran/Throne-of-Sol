@@ -136,11 +136,8 @@ public final class MagicDamage {
         if (e.isAlliedTo(caster) || caster.isAlliedTo(e)) return true;
         if (e instanceof ServerPlayer other) {
             if (!caster.server.isPvpAllowed()) return true;
-            var api = dev.ftb.mods.ftbteams.api.FTBTeamsAPI.api();
-            if (api.isManagerLoaded()) {
-                var team = api.getManager().getTeamForPlayer(other).orElse(null);
-                if (team != null && team.getMembers().contains(caster.getUUID())) return true;
-            }
+            if (sol.SolParty.blocksFriendlyFire(caster, other)) return true;
+            if (net.neoforged.fml.ModList.get().isLoaded("ftbteams") && sol.FtbCompat.sameTeam(caster, other)) return true;
         }
         if (e instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID() != null) {
             if (caster.getUUID().equals(own.getOwnerUUID())) return true;

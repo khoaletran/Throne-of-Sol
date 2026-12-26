@@ -49,11 +49,11 @@ public final class NaturalPowersRenderer {
             this.shape = ps.skills().get(d.skillIndex()-1).slug();
             if(shape.equals("hoi_tu")||shape.equals("man_quang"))life=d.durationTicks();
             if(shape.equals("giu_chot")||shape.equals("luoi_to"))life=4;
-            if(shape.equals("hat_gai"))life=d.durationTicks()+18;
+            if(shape.equals("hat_gai")||shape.equals("re_neo")||BeastPowersServer.POWER_IDS.contains(d.powerId())&&d.skillIndex()==5)life=d.durationTicks();
             if(placement==SolMagicRegistry.Placement.ANCHOR||placement==SolMagicRegistry.Placement.BEAM||shape.equals("dau_gio")||shape.equals("tre_nhip")||shape.equals("keo_chi")||shape.equals("dan_cheo")||shape.equals("tam_diem_lien_tram"))life=d.durationTicks();
             if(shape.equals("bam_dat")||shape.equals("ghep_canh"))life=d.durationTicks();
             if(shape.equals("dem_trang"))life=180;
-            if(shape.equals("thien_la"))life=240;
+            if(shape.equals("thien_la"))life=200;
             if(shape.equals("nhip_kep")||shape.equals("rung_thuc")||shape.equals("nhat_thuc"))life=160;
             if(shape.equals("dia_thanh"))life=120;
             this.color = ps != null ? ps.themeColor() : 0xFFE6A0;
@@ -65,6 +65,10 @@ public final class NaturalPowersRenderer {
     public static void addCast(SolMagicNet.NaturalVfxPayload msg) {
         var power=SolMagicRegistry.power(msg.powerId());
         if(power==null || msg.skillIndex()<1 || msg.skillIndex()>power.skills().size()) return;
+        if(msg.powerId().equals("sol_moc")&&msg.skillIndex()==1){
+            ACTIVE.removeIf(x->x.shape.equals("hat_gai")&&x.d.caster()==msg.caster()&&x.d.castId()==msg.castId());
+            if(msg.durationTicks()<=1)return;
+        }
         if(ACTIVE.size()>=40)ACTIVE.remove(0);
         if(msg.powerId().equals("sol_bang")&&msg.skillIndex()==4&&msg.ox()==msg.tx()&&msg.oz()==msg.tz()){
             ACTIVE.add(new ActiveFx(msg));
@@ -83,12 +87,14 @@ public final class NaturalPowersRenderer {
         ACTIVE.add(new ActiveFx(msg));
     }
 
-    static void reset(){ ACTIVE.clear(); }
+    static void reset(){ MarkRenderer.clear();ACTIVE.clear(); }
 
     public static void clientTick() {
+        MarkRenderer.tick();
         ACTIVE.removeIf(fx -> {
             var d=fx.d;
             int age=++fx.age;
+            if(fx.shape.equals("hat_gai"))return age>fx.life;
             if(fx.shape.equals("hop_linh")||fx.shape.equals("bam_dat"))return age>d.durationTicks();
             if(fx.shape.equals("keo_chi") && d.durationTicks()==80){
                 var level=Minecraft.getInstance().level;
@@ -179,13 +185,14 @@ public final class NaturalPowersRenderer {
     }
 
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
-        if (ACTIVE.isEmpty()) return;
+        if (ACTIVE.isEmpty()&&MarkRenderer.empty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
 
 
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
+        MarkRenderer.render(ps,buf,cam,partialTick);
 
 
         for (ActiveFx fx : ACTIVE) {
@@ -226,6 +233,24 @@ public final class NaturalPowersRenderer {
             }
             if(fx.shape.equals("hop_linh"))continue;
             var scene=new MagicScene(ps,buf,Math.min(1,(1-u)*5),t,fx.life);
+            if(fx.shape.equals("hat_gai")){
+                if(d.durationTicks()==48){
+                    double step=Math.min(9,t);
+                    Vec3 velocity=tgt.subtract(o);
+                    var seed=o.add(velocity.scale(step)).add(0,-.0112*step*(step-1)-Math.max(0,t-9)*1.96,0);
+                    scene.model("hat_gai_moc_3d",seed,1.2,fx.yaw,t*10);
+                }else if(d.durationTicks()==160){
+                    scene.model("hat_gai_moc_3d",tgt.add(0,.16+.035*Math.sin(t*.16),0),1.2,t*.6f,0);
+                    scene.ring(tgt.add(0,.045,0),.22+.65*(1-u),false);
+                }else{
+                    for(int j=0;j<7;j++){
+                        Vec3 tip=tgt.add(MagicScene.radial(j*2.4).scale(j*.39));
+                        scene.grounded("choi_gai_cam_dat",tip,2.4*MagicScene.unit(t/10.0),j*51);
+                    }
+                    scene.ring(tgt.add(0,.09,0),3*MagicScene.unit(t/8),false);
+                }
+                continue;
+            }
             scene.natural(fx.shape,d,o,tgt,fwd,t,u,fx.yaw);
             if(fx.shape.equals("quay_ve")||fx.shape.equals("thiem_bo")||fx.shape.equals("nhay_buoc")||fx.shape.equals("dot_kich_khe"))
                 SpellMotion.projections(ps,buf,d,o,tgt,fwd,t,u);

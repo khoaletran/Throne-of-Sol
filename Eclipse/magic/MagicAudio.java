@@ -23,7 +23,7 @@ final class MagicAudio {
         var level = Minecraft.getInstance().level;
         var spec = SolMagicRegistry.power(power);
         if (level == null || spec == null || slot < 1 || slot > spec.skills().size()) return;
-        var key = ResourceLocation.parse("solrpg:magic."+spec.skills().get(slot-1).id());
+        var key = ResourceLocation.parse("solrpg:magic."+spec.skills().get(slot==5&&BeastPowersServer.POWER_IDS.contains(power)?3:slot-1).id());
         level.playLocalSound(x,y,z,SoundEvent.createVariableRangeEvent(key),
             SoundSource.PLAYERS,slot == 5 ? .72f : .46f,1,false);
     }

@@ -47,6 +47,7 @@ public final class BeastPowersServer {
     private static final class Form {
         long lastHit,wingTick;
         int hits,wing,dive;
+        boolean mayFly,wasFlying;
         double startY;
         float diveDamage;
         final Map<Integer,Long> ram=new HashMap<>();
@@ -57,6 +58,7 @@ public final class BeastPowersServer {
         final UUID casterId;
         final ServerLevel level;
         final float dmg;
+        boolean dive;
         final MobEffectInstance eff;
         final Set<UUID> hit = new HashSet<>();
         int ticksLeft;
@@ -81,19 +83,27 @@ public final class BeastPowersServer {
     record Quarry(UUID target,long expiry){}
     private static final Map<UUID,Quarry> hunt=new HashMap<>();
     public static void install() {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{SolCasts.reset();SolPassives.reset();});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre e)->{
-            if(e.getEntity() instanceof ServerPlayer victim&&isTransformed(victim,"sol_nemea")){
-                Training.defend(victim,e.getSource().getEntity(),e.getNewDamage()*.4f);
-                e.setNewDamage(e.getNewDamage()*.6f);
+            if(e.getEntity() instanceof ServerPlayer victim&&SkillMarks.armored(victim)){
+                float reduction=isTransformed(victim,"sol_nemea")?.55f:.25f;
+                Training.defend(victim,e.getSource().getEntity(),e.getNewDamage()*reduction);
+                e.setNewDamage(e.getNewDamage()*(1-reduction));
+            }else if(e.getEntity() instanceof ServerPlayer victim&&isTransformed(victim,"sol_nemea")){
+                Training.defend(victim,e.getSource().getEntity(),e.getNewDamage()*.15f);
+                e.setNewDamage(e.getNewDamage()*.85f);
             }
             if(!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                 ||!(e.getSource().getDirectEntity() instanceof ServerPlayer p)||!hasActiveForm(p)||e.getEntity()==p)return;
             var f=forms.get(p.getUUID());
             var power=FORM_POWER.get(p.getUUID());
+            var prey=hunt.get(p.getUUID());
+            boolean marked=prey!=null&&prey.target.equals(e.getEntity().getUUID())&&prey.expiry>p.level().getGameTime();
+            e.setNewDamage(e.getNewDamage()*("sol_fenrir".equals(power)?(marked?1.32f:1.2f):1.1f));
             if(f.hits>0&&f.lastHit==p.tickCount)return;
             if(power.equals("sol_nemea")&&p.tickCount-f.lastHit>45)f.hits=0;
             f.lastHit=p.tickCount;
-            int clip=5+(f.hits++%2);
+            int clip=8+(f.hits++%2);
             int fx=1;
             Vec3 from=p.getEyePosition(),to=e.getEntity().getBoundingBox().getCenter(),dir=CutSpaceServer.horizontalForward(p);
             if(power.equals("sol_fenrir")){
@@ -111,8 +121,8 @@ public final class BeastPowersServer {
             if(e.getEntity() instanceof ServerPlayer p&&isTransformed(p,"sol_roc"))e.setDamageMultiplier(0);
         });
         NeoForge.EVENT_BUS.addListener((LivingKnockBackEvent ev)->{
-            if(ev.getEntity() instanceof ServerPlayer p&&isTransformed(p,"sol_nemea"))ev.setCanceled(true);
-            else if(ev.getEntity() instanceof ServerPlayer p&&p.onGround()&&"sol_nemea".equals(SolPlayerMagic.getPowerId(p)))ev.setStrength(ev.getStrength()*.85f);
+            if(ev.getEntity() instanceof ServerPlayer p&&isTransformed(p,"sol_nemea")&&SkillMarks.armored(p))ev.setCanceled(true);
+            else if(ev.getEntity() instanceof ServerPlayer p&&"sol_roc".equals(SolPlayerMagic.getPowerId(p)))ev.setStrength(ev.getStrength()*.85f);
         });
     }
 
@@ -122,7 +132,20 @@ public final class BeastPowersServer {
     public static void revert(ServerPlayer p) {
         UUID id = p.getUUID();
         hunt.remove(id);
-        if(forms.remove(id)!=null){
+        DASHES.removeIf(d->d.casterId.equals(id));
+        var previous=forms.remove(id);
+        if(previous!=null){
+            SolCasts.clear(p);
+
+            if("sol_roc".equals(FORM_POWER.get(id))){
+                p.getAbilities().mayfly=previous.mayFly||p.isCreative()||p.isSpectator();
+                p.getAbilities().flying=previous.wasFlying&&p.getAbilities().mayfly;p.onUpdateAbilities();
+                if(p.isAlive()&&!p.onGround())p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,100,0,true,false));
+            }
+            float hp=p.getHealth()/p.getMaxHealth();
+            bonus(p,Attributes.MAX_HEALTH,0,true);bonus(p,Attributes.ATTACK_SPEED,0,true);
+            if(p.isAlive())p.setHealth(p.getMaxHealth()*hp);
+            if(SolPlayerMagic.selected(p)==4)SolPlayerMagic.setActiveSlot(p,0);
             for(var attr:List.of(Attributes.MOVEMENT_SPEED,Attributes.JUMP_STRENGTH,Attributes.STEP_HEIGHT,Attributes.KNOCKBACK_RESISTANCE))bonus(p,attr,0,false);
             int cd="sol_fenrir".equals(FORM_POWER.get(id))?360:400;
             SolPlayerMagic.startCooldown(p,3,cd);
@@ -159,7 +182,7 @@ public final class BeastPowersServer {
         AABB box = new AABB(o.x - range, o.y - range, o.z - range, o.x + range, o.y + range, o.z + range);
         for (LivingEntity le : MagicDamage.targets(lvl, box, e -> validTarget(p, e))) {
             Vec3 to=MagicDamage.cone(le,o,dir,range,cosMin);
-            if(to==null)continue;
+            if(to==null||!p.hasLineOfSight(le))continue;
             float scale=ChargeSystem.factor()*SolPlayerMagic.abilityPower(p);
             if("sol_fenrir".equals(SolPlayerMagic.getPowerId(p))){
                 if(eff!=null&&eff.getEffect()==MobEffects.GLOWING){
@@ -167,13 +190,15 @@ public final class BeastPowersServer {
                     p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,120,0));
                 }
                 var marked=hunt.get(p.getUUID());
-                if(halfAngleDeg==45&&marked!=null&&marked.expiry>lvl.getGameTime()&&marked.target.equals(le.getUUID()))scale*=1.35f;
+                if(halfAngleDeg==45&&isTransformed(p,"sol_fenrir")&&marked!=null&&marked.expiry>lvl.getGameTime()&&marked.target.equals(le.getUUID()))scale*=1.35f;
             }
             if (MagicDamage.hit(p,le,dmg*scale)){
                 SolMagicNet.hit(p,le);
+                if(halfAngleDeg==45&&isTransformed(p,"sol_fenrir"))SolPassives.bleed(p,le);
+                if("sol_nemea".equals(SolPlayerMagic.getPowerId(p))&&isTransformed(p,"sol_nemea")&&!MagicDamage.boss(le))le.push(dir.x*.7,.2,dir.z*.7);
                 var quarry=hunt.get(p.getUUID());
                 if(halfAngleDeg==45&&quarry!=null&&quarry.expiry>lvl.getGameTime()&&quarry.target.equals(le.getUUID())&&Training.eligible(le)){
-                    hunt.remove(p.getUUID());Training.give(p,2);
+                    Training.hit(p,le,2);
                 }
             }
             if (eff != null) le.addEffect(new MobEffectInstance(eff));
@@ -194,6 +219,7 @@ public final class BeastPowersServer {
             return true;
         }
 
+        if(idx==5&&!isTransformed(p,powerId)){SolPlayerMagic.fail(p,"Cần hóa thú để dùng S5.");return false;}
         if (SolPlayerMagic.cooldownLeft(p, slot) > 0) return false;
         if (idx == 4) {
             float factor = switch (powerId) { case "sol_nemea" -> 1.24f; case "sol_roc" -> 1.14f; default -> 1.16f; };
@@ -204,12 +230,27 @@ public final class BeastPowersServer {
         }
         if (!SolPlayerMagic.consumeMana(p, spec.manaCost())) return false;
         if(idx==4)forms.put(p.getUUID(),new Form());
-        else SolPlayerMagic.startCooldown(p,slot,idx==2&&isTransformed(p,"sol_fenrir")?Math.round(spec.cooldownTicks()*.7f):spec.cooldownTicks());
+        else SolPlayerMagic.startCooldown(p,slot,spec.cooldownTicks());
 
         boolean beast = isTransformed(p, powerId);
         int id = NEXT_ID.getAndIncrement();
         long now = lvl.getGameTime();
 
+        if(idx==5){SolCasts.beast(p,powerId);return true;}
+        if(idx==4){
+            boolean wolf=powerId.equals("sol_fenrir"),lion=powerId.equals("sol_nemea");
+            float ratio=p.getHealth()/p.getMaxHealth();
+            bonus(p,Attributes.MAX_HEALTH,wolf?.1:lion?.25:.05,true);
+            p.setHealth(ratio*p.getMaxHealth());
+            bonus(p,Attributes.MOVEMENT_SPEED,wolf?.25:lion?0:.1,true);
+            if(wolf)bonus(p,Attributes.ATTACK_SPEED,.15,true);
+            if(lion)bonus(p,Attributes.KNOCKBACK_RESISTANCE,.4,false);
+            if(powerId.equals("sol_roc")){
+                var form=forms.get(p.getUUID());
+                form.mayFly=p.getAbilities().mayfly;form.wasFlying=p.getAbilities().flying;
+
+            }
+        }
         switch (powerId) {
             case "sol_fenrir" -> {
                 switch (idx) {
@@ -220,19 +261,16 @@ public final class BeastPowersServer {
                         lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WOLF_HOWL, SoundSource.PLAYERS, 0.7f, 1.3f);
                         broadcast(p, lvl, powerId, id, 1, chest, chest.add(aim.scale(r)), aim, 2f, beast ? 5.5f : 3f, 14);
                     }
-                    case 2 -> { // Vồ Sườn
-                        double dist = beast ? 16.0 : 9.0;
-                        p.setDeltaMovement(fwd.x * (beast ? 1.55 : 1.15)*ChargeSystem.factor(), 0.28, fwd.z * (beast ? 1.55 : 1.15)*ChargeSystem.factor()); p.hurtMarked = true;
-                        DASHES.add(new ActiveDash(p.getUUID(), lvl, (beast ? 18f : 13f) * ChargeSystem.factor() * SolPlayerMagic.abilityPower(p), null, 10));
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.WOLF_GROWL, SoundSource.PLAYERS, 0.9f, 1.1f);
-                        broadcast(p, lvl, powerId, id, 2, chest, chest.add(fwd.scale(dist)), fwd, beast ? 3.5f : 2f, beast ? 7f : 4f, 16);
+                    case 2 -> {
+                        double reach=beast?6.5:4;
+                        hitCone(p,lvl,chest,p.getLookAngle(),reach,45,beast?18:13,null);
+                        broadcast(p,lvl,powerId,id,2,chest,chest.add(fwd.scale(reach)),fwd,3,4,14);
                     }
-                    case 3 -> { // Xé Mồi
-                        double r = beast ? 6.5 : 4.0;
-                        Vec3 aim = p.getLookAngle().normalize();
-                        hitCone(p, lvl, chest, aim, r, 45, beast ? 25f : 18f, null);
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 0.9f);
-                        broadcast(p, lvl, powerId, id, 3, chest, chest.add(aim.scale(r)), aim, (float) r, beast ? 8f : (float) r + 1f, 14);
+                    case 3 -> {
+                        p.setDeltaMovement(fwd.scale(beast?1.7:1.1).add(0,beast?.45:.22,0));p.hurtMarked=true;
+                        DASHES.add(new ActiveDash(p.getUUID(),lvl,(beast?25:18)*SolPlayerMagic.abilityPower(p),
+                            beast?new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,26,7):null,beast?13:9));
+                        broadcast(p,lvl,powerId,id,3,chest,chest.add(fwd.scale(beast?16:9)),fwd,3,5,14);
                     }
                     case 4 -> { // Lang Hóa (NO arena damage on transform!)
                         FORM_POWER.put(p.getUUID(), powerId);
@@ -253,26 +291,23 @@ public final class BeastPowersServer {
                         lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0f, 0.6f);
                         broadcast(p, lvl, powerId, id, 1, chest, chest.add(aim.scale(r)), aim, (float) r, beast ? 8f : (float) r + 1f, 14);
                     }
-                    case 2 -> { // Uy Gầm
-                        double r = beast ? 22.0 : 12.0;
-                        Vec3 aim = p.getLookAngle().normalize();
-                        hitCone(p, lvl, chest, aim, r, 42.5, beast ? 18f : 12f, new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.1f, 0.75f);
-                        broadcast(p, lvl, powerId, id, 2, chest, chest.add(aim.scale(r)), aim, (float) r * 0.5f, beast ? 14f : (float) r * 0.6f, 18);
+                    case 2 -> {
+                        SkillMarks.apply(p,p,SkillMarks.ARMOR,80,0);
+                        lvl.playSound(null,chest.x,chest.y,chest.z,SoundEvents.ARMOR_EQUIP_GOLD.value(),SoundSource.PLAYERS,1f,.8f);
                     }
-                    case 3 -> { // Áp Đảo
-                        double d = beast ? 14.0 : 8.0;
-                        TempTerrainManager.crater(p,chest.add(fwd.scale(d)),beast ? 4.0 : 2.5,1,120,TempTerrainManager.CraterStyle.STONE);
-                        p.setDeltaMovement(fwd.x * (beast ? 1.35 : 0.95)*ChargeSystem.factor(), 0.42, fwd.z * (beast ? 1.35 : 0.95)*ChargeSystem.factor()); p.hurtMarked = true;
-                        DASHES.add(new ActiveDash(p.getUUID(), lvl, (beast ? 25f : 18f) * ChargeSystem.factor() * SolPlayerMagic.abilityPower(p), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), 10));
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.9f, 0.6f);
-                        broadcast(p, lvl, powerId, id, 3, chest, chest.add(fwd.scale(d)), fwd, beast ? 5.5f : 2.5f, beast ? 10f : 6f, 18);
+                    case 3 -> {
+                        float radius=beast?12:8;
+                        for(var e:MagicDamage.targets(lvl,p.getBoundingBox().inflate(radius),e->validTarget(p,e)&&p.distanceToSqr(e)<=radius*radius&&p.hasLineOfSight(e))){
+                            if(beast)MagicDamage.hit(p,e,20*SolPlayerMagic.abilityPower(p),3);
+                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,beast?22:45,beast&&!MagicDamage.boss(e)?6:1));
+                        }
+                        broadcast(p,lvl,powerId,id,2,chest,chest,fwd,radius,radius,20);
                     }
                     case 4 -> { // Sư Hóa
                         FORM_POWER.put(p.getUUID(), powerId);
                         
                         applyBeastScale(p, 0.24);
-                        bonus(p,Attributes.KNOCKBACK_RESISTANCE,1,false);
+
                         lvl.playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.1f, 0.6f);
                         broadcast(p, lvl, powerId, id, 4, p.position(), p.position(), fwd, 4f, 6f, 24);
                     }
@@ -280,15 +315,22 @@ public final class BeastPowersServer {
             }
             case "sol_roc" -> {
                 switch (idx) {
-                    case 1 -> { // Mắt Săn
-                        double r = beast ? 32.0 : 22.0;
-                        Vec3 aim = p.getLookAngle().normalize();
-                        hitCone(p, lvl, chest, aim, r, 20, beast ? 9f : 6f, new MobEffectInstance(MobEffects.GLOWING, 120, 0));
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PHANTOM_AMBIENT, SoundSource.PLAYERS, 0.8f, 1.4f);
-                        broadcast(p, lvl, powerId, id, 1, chest, chest.add(aim.scale(r)), aim, 2f, beast ? 6f : 3f, 14);
+                    case 1 -> {
+                        int side=beast?2:1;
+                        var seen=new HashSet<UUID>();
+                        for(int i=-side;i<=side;i++){
+                            var aim=p.getLookAngle().yRot(i*.18f);
+                            var end=chest.add(aim.scale((beast?32:22)*(i==0?1:.8)));
+                            end=lvl.clip(new net.minecraft.world.level.ClipContext(chest,end,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getLocation();
+                            for(var e:MagicDamage.targets(lvl,new AABB(chest,end).inflate(.55),e->validTarget(p,e))){
+                                if(MagicDamage.contact(e,chest,end,.45)!=null&&seen.add(e.getUUID()))
+                                    MagicDamage.hit(p,e,(beast?9:6)*SolPlayerMagic.abilityPower(p),1);
+                            }
+                            broadcast(p,lvl,powerId,id+i+side,1,chest,end,aim,.5f,1,i==0?9:13);
+                        }
                     }
                     case 2 -> { // Đón Gió
-                        p.setDeltaMovement(fwd.x * (beast ? 1.45 : 1.05), beast ? 0.78 : 0.56, fwd.z * (beast ? 1.45 : 1.05)); p.hurtMarked = true;
+                        p.setDeltaMovement(beast?p.getLookAngle().scale(1.7):fwd.scale(.9).add(0,.82,0)); p.hurtMarked = true;
                         p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, beast ? 80 : 40, 0, true, false));
                         DASHES.add(new ActiveDash(p.getUUID(), lvl, (beast ? 16f : 11f) * SolPlayerMagic.abilityPower(p), null, 8));
                         lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.9f, 1.25f);
@@ -296,15 +338,14 @@ public final class BeastPowersServer {
                     }
                     case 3 -> { // Bổ Xuống
                         if(beast){
-                            Form f=forms.get(p.getUUID());f.startY=p.getY();f.dive=60;f.diveDamage=25f*SolPlayerMagic.abilityPower(p);
-                            p.setDeltaMovement(fwd.x*.58,-1.7,fwd.z*.58);p.hurtMarked=true;
+                            Form f=forms.get(p.getUUID());f.startY=p.getY();f.dive=60;p.getAbilities().flying=false;p.onUpdateAbilities();f.diveDamage=25f*SolPlayerMagic.abilityPower(p);
+                            p.setDeltaMovement(fwd.x*.9,-1.7,fwd.z*.9);p.hurtMarked=true;
                             break;
                         }
-                        double d = 15.0;
-                        p.setDeltaMovement(fwd.x * 1.35, 0.12, fwd.z * 1.35); p.hurtMarked = true;
-                        DASHES.add(new ActiveDash(p.getUUID(), lvl, 18f * ChargeSystem.factor() * SolPlayerMagic.abilityPower(p), null, 10));
-                        lvl.playSound(null, chest.x, chest.y, chest.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, 1.2f);
-                        broadcast(p, lvl, powerId, id, 3, chest, chest.add(fwd.scale(d)), fwd, beast ? 3f : 2f, 5f, 16);
+                        var aim=p.getLookAngle();
+                        p.setDeltaMovement(aim.x*1.2,-.95,aim.z*1.2);p.hurtMarked=true;
+                        var dive=new ActiveDash(p.getUUID(),lvl,18f*SolPlayerMagic.abilityPower(p),null,35);dive.dive=true;DASHES.add(dive);
+                        broadcast(p,lvl,powerId,id,3,chest,chest.add(aim.scale(9)),fwd,3,5,16);
                     }
                     case 4 -> { // Ưng Hóa
                         FORM_POWER.put(p.getUUID(), powerId);
@@ -329,10 +370,22 @@ public final class BeastPowersServer {
                 ActiveDash d = dit.next();
                 ServerPlayer p = server.getPlayerList().getPlayer(d.casterId);
                 if (p == null || !p.isAlive() || p.serverLevel() != d.level) { dit.remove(); continue; }
+                if(d.dive){
+                    if(p.onGround()||p.isInWater()){
+                        for(var e:MagicDamage.targets(d.level,p.getBoundingBox().inflate(3),e->validTarget(p,e)&&p.distanceToSqr(e)<9)){
+                            MagicDamage.hit(p,e,d.dmg,3);
+                            if(!MagicDamage.boss(e))e.push(0,.32,0);
+                        }
+                        broadcast(p,d.level,"sol_roc",NEXT_ID.getAndIncrement(),3,p.position().add(0,2,0),p.position(),CutSpaceServer.horizontalForward(p),3,5,14);
+                        dit.remove();
+                    }else if(--d.ticksLeft<=0)dit.remove();
+                    continue;
+                }
                 for (LivingEntity le : MagicDamage.targets(d.level, p.getBoundingBox().inflate(1.6), e -> validTarget(p, e))) {
                     if (d.hit.add(le.getUUID())) {
                         if (MagicDamage.hit(p, le, d.dmg)) SolMagicNet.hit(p, le);
-                        if (d.eff != null) le.addEffect(new MobEffectInstance(d.eff));
+                        if(d.eff!=null&&!MagicDamage.boss(le))le.addEffect(new MobEffectInstance(d.eff));
+                        if(isTransformed(p,"sol_roc")&&!MagicDamage.boss(le))le.push(p.getLookAngle().x,.22,p.getLookAngle().z);
                     }
                 }
                 if (--d.ticksLeft <= 0) dit.remove();
@@ -342,9 +395,9 @@ public final class BeastPowersServer {
             Form f=forms.get(p.getUUID());
             if(f==null)continue;
             String key=FORM_POWER.get(p.getUUID());
-            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))||!SolPlayerMagic.drainSustained(p,key.equals("sol_roc")?.375f:key.equals("sol_fenrir")?.30f:.30f)){revert(p);continue;}
+            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))||!SolPlayerMagic.drainSustained(p,key.equals("sol_roc")?.4f:.30f)){revert(p);continue;}
             var dir=CutSpaceServer.horizontalForward(p);
-            if(key.equals("sol_fenrir"))bonus(p,Attributes.MOVEMENT_SPEED,p.isSprinting()?.65:0,true);
+
             if(key.equals("sol_nemea")&&p.isSprinting()){
                 f.ram.values().removeIf(t->t<=p.tickCount);
                 var area=p.getBoundingBox().move(dir.scale(1)).inflate(.55);
@@ -368,7 +421,7 @@ public final class BeastPowersServer {
                     broadcast(p,p.serverLevel(),key,NEXT_ID.getAndIncrement(),3,p.position().add(0,3,0),p.position(),dir,5,9,20);
                     continue;
                 }
-                p.setDeltaMovement(dir.x*.58,-1.7,dir.z*.58);
+                p.setDeltaMovement(dir.x*.9,-1.7,dir.z*.9);
             }else if(f.wing==1)p.setDeltaMovement(dir.x*.34,.52,dir.z*.34);
             else if(!p.onGround())p.setDeltaMovement(dir.scale(f.wing==2?1.12:.46).add(0,f.wing==2?-.2:-.09,0));
             else continue;

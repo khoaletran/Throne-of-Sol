@@ -187,7 +187,25 @@ final class Companions {
             return true;
         }
         if(clone){
-            int count=slot==3?3:1;
+            if(slot==3){
+                var aimed=NaturalPowersServer.projectilePoint(p,14);
+                var target=MagicDamage.targets(p.level(),new net.minecraft.world.phys.AABB(aimed,aimed).inflate(5),
+                    e->NaturalPowersServer.validTarget(p,e)&&p.hasLineOfSight(e)).stream()
+                    .min(java.util.Comparator.comparingDouble(e->e.position().distanceToSqr(aimed))).orElse(null);
+                var at=target==null?aimed:target.position();
+                var group=all.stream().filter(c->c.giantCooldown==0&&c.mode!=DECOY&&c.fuse<=0).limit(3).toList();
+                for(int i=0;i<3;i++){
+                    double angle=i*2*Math.PI/3;
+                    var v=at.add(Math.cos(angle)*1.95,0,Math.sin(angle)*1.95);
+                    var c=i<group.size()?group.get(i):spawn(p,FLANK,i,v,100);
+                    if(c==null)continue;
+                    if(p.level().noCollision(c,c.getBoundingBox().move(v.subtract(c.position()))))c.setPos(v);
+                    c.formationTarget=target;c.formationEnd=c.tickCount+80;
+                }
+                SupernaturalPowersServer.companionFx(p,slot,start,at);
+                return true;
+            }
+            int count=1;
             while(all.size()+count>6){
                 var oldest=all.stream().filter(c->c.giantCooldown==0).max(Comparator.comparingInt(c->c.tickCount)).orElseThrow();
                 all.remove(oldest);oldest.vanish(false);

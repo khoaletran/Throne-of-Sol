@@ -30,6 +30,17 @@ public final class MasteryTest {
             check(level,old/10);
             check(xp-Mastery.start(level),old%10*Mastery.cost(level)/10);
         }
+        // Natural mob-tier & delta scaling checks
+        if(Mastery.masteryFactor(0,7,false)!=1.25)throw new AssertionError("underlevel normal");
+        if(Mastery.masteryFactor(3,3,false)!=1.0)throw new AssertionError("on-tier normal");
+        if(Mastery.masteryFactor(7,3,false)!=0.5)throw new AssertionError("+4 normal");
+        if(Mastery.masteryFactor(9,3,false)!=0.2)throw new AssertionError("+6 normal");
+        if(Mastery.masteryFactor(10,3,false)!=0.0)throw new AssertionError("+7 normal zero");
+        if(Mastery.masteryFactor(20,3,true)!=0.5)throw new AssertionError("boss floor 0.5");
+        if(Math.abs(Mastery.scaledKillXpExact(5,0,3,3,false)-4.0)>1e-6)throw new AssertionError("mercury base");
+        if(Math.abs(Mastery.scaledKillXpExact(5,0,3,10,false)-0.0)>1e-6)throw new AssertionError("mercury farm stop");
+        if(Math.abs(Mastery.scaledKillXpExact(5,4,23,23,false)-14.0)>1e-6)throw new AssertionError("saturn base");
+        if(Math.abs(Mastery.scaledKillXpExact(150,0,3,20,true)-75.0)>1e-6)throw new AssertionError("keeper boss floor");
         System.out.println("MasteryTest passed");
     }
 }

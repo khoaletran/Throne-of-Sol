@@ -25,9 +25,9 @@ final class BeastModel {
         if(level==null)return;
         String key=m.power().substring(4);
         String clip=switch(key){
-            case "fenrir"->switch(m.slot()){case 2->"jump_leap";case 3->"attack_bite";case 5->"attack_claw_l";case 6->"attack_claw_r";default->"howl";};
-            case "nemea"->switch(m.slot()){case 1,5,6->"attack_swipe";case 3->"attack_slam";default->"roar";};
-            default->switch(m.slot()){case 3->"dive_bomb";case 5,6->"attack_talon";default->"wing_gust";};
+            case "fenrir"->switch(m.slot()){case 3,5->"jump_leap";case 2,8->"attack_claw_l";case 9->"attack_claw_r";default->"howl";};
+            case "nemea"->switch(m.slot()){case 1,8,9->"attack_swipe";case 5->"attack_slam";default->"roar";};
+            default->switch(m.slot()){case 3->"dive_bomb";case 8,9->"attack_talon";default->"wing_gust";};
         };
         var mesh=SolBlockModel.get(key);
         if(mesh!=null&&mesh.clips.containsKey(clip))
@@ -47,8 +47,8 @@ final class BeastModel {
             boolean moving=p.walkAnimation.speed(pt)>.04;
             String clip=switch(key){
                 case "fenrir"->!p.onGround()?"jump_leap":moving?"run_sprint":"idle";
-                case "nemea"->p.isSprinting()&&moving?"charge_ram":moving?"walk_heavy":"idle";
-                default->p.onGround()?"idle_perch":p.getDeltaMovement().y>.12?"fly_flap":"fly_glide";
+                case "nemea"->p.isSprinting()&&moving?"run_gallop":moving?"walk_heavy":"idle";
+                default->p.onGround()?(moving?"walk_talon":"idle_perch"):p.getDeltaMovement().y>.12?"fly_flap":"fly_glide";
             };
             var a=actions.get(p.getId());
             if(a!=null&&a.key.equals(key)){clip=a.clip;age=p.level().getGameTime()-a.start+pt;}

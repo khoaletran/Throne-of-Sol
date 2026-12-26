@@ -18,7 +18,7 @@ class Choice extends Screen {
   hp=numbers(f[3]);damage=numbers(f[4]);
   if(id==0&&host&&!(m.screen instanceof Choice))pending=true;
   if(id>0){pending=false;if(m.screen instanceof Choice c && !c.races)m.setScreen(null);}
-  if(m.player!=null&&(id!=selected||id==0&&!host))m.player.displayClientMessage(Component.literal(id==0?"Đợi chủ thế giới chọn độ khó • /astra":"Độ khó • "+WorldRules.names[id]),false);
+  if(m.player!=null&&(id!=selected||id==0&&!host))m.player.displayClientMessage(Component.literal(id==0?"Đợi chủ thế giới chọn độ khó":"Độ khó: "+WorldRules.names[id]),false);
   selected=id;
  }
  static String[] numbers(String s){

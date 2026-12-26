@@ -71,10 +71,10 @@ public final class Mastery {
     }
     public static String training(String slug){
         return switch(slug){
-            case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "Đi 20 khối +1 XP • tối đa 6 XP/phút";
-            case "chup_troi" -> "Đấm trúng +1 • Boss +3 • Bắt đạn địch +2";
-            case "nhay_buoc","dau_neo" -> "Dịch chuyển ít nhất 6 khối +1 XP";
-            default -> "Trúng quái +1 • Boss +3 • Hạ quái +5 XP";
+            case "cu_hoa","dai_hinh","truot_bang","phong_bo","buoc_nhe" -> "Đi 20 khối: +1 điểm (tối đa 6/phút)";
+            case "chup_troi" -> "Đấm trúng +1 • Boss +3 • Bắt đạn +2 điểm";
+            case "nhay_buoc","dau_neo" -> "Dịch chuyển từ 6 khối trở lên: +1 điểm";
+            default -> "Trúng quái +1 • Boss +3 • Hạ quái +5 điểm";
         };
     }
     public static int castXp(String slug){

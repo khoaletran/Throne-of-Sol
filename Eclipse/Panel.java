@@ -27,28 +27,28 @@ public class Panel extends Screen {
     };
     static final String[] archetypes = {
         "",
-        "Cảm hứng: Himmel / Aragorn • Ý chí Quang Miện",
-        "Cảm hứng: Flügel / Hawks • Chúa tể tầng gió",
-        "Cảm hứng: Gimli / Senshi • Phường đúc Bát Chung",
-        "Cảm hứng: Esdeath / Yuki-onna • Hàn băng cực dạ",
-        "Cảm hứng: Golem Cổ / Armored Titan • Pháo đài đá",
-        "Cảm hứng: Jinbe / Zora • Bá chủ vực thẳm",
-        "Cảm hứng: Frieren / Legolas • Tai dài & Ma đạo",
-        "Cảm hứng: Diablo / Rin • Hắc viêm & Hút máu",
-        "Cảm hứng: Veldora / Natsu • Long Nộ & Long Tức"
+        "Toàn diện & dễ làm quen • Lên cấp nhanh, bền bỉ khi nguy kịch",
+        "Cơ động trên không • Nhanh nhẹn, đánh nhanh, lợi thế khi né đòn",
+        "Thợ rèn hầm sâu • Giáp dày, kháng hất tung, phản đòn vững chắc",
+        "Lạnh giá & kiểm soát • Làm chậm kẻ địch, giáp bền nhưng sợ lửa",
+        "Pháo đài đá cổ • Thân hình lớn, máu và giáp rất cao, di chuyển chậm",
+        "Bậc thầy vùng nước • Bơi nhanh, thở dưới nước, mạnh hơn khi ướt",
+        "Pháp sư & cung thủ • Ma lực dồi dào, hồi ma lực nhanh, máu hơi mỏng",
+        "Hắc viêm & hút máu • Hồi máu theo đòn đánh, mạnh ban đêm, ngại nắng",
+        "Long tộc cận chiến • Máu và công rất cao, kháng lửa tốt, nhanh đói"
     };
     static final String[][] tierTitles = Sol.tierTitles;
     static final String[][] tierTraits = {
         {"", "", ""},
-        {"+15% XP vanilla, +5% XP RPG", "+2 HP, +1 Công, +8 Mana, +25% XP vanilla, +8% XP RPG", "+4 HP, +1.5 Công, +2 Giáp, +12 Mana, +35% XP vanilla, +10% XP RPG, Ý Chí Quang Miện (<30% HP)"},
-        {"-4 HP, +8% Tốc, Rơi chậm (Chịu hất +15%)", "-3 HP, +14% Tốc, +1 Công, +10% Tốc đánh, Nhảy cao", "-2 HP, +18% Tốc, +2 Công, +18% Tốc đánh, +20% Công trên không, Thuận Phong (Né)"},
-        {"Scale 0.85, +2 Giáp, Đào nhanh Y<56 (Tầm -0.6, Chậm 5%)", "Scale 0.85, +4 Giáp, +1.5 Công, +25% Kháng hất", "Scale 0.85, +6 Giáp, +2.5 Công, +40% Kháng hất, +15% Xuyên giáp, Bền Bỉ (Đỡ/Parry)"},
-        {"+2 Giáp, Kháng lạnh (Sợ lửa +35%)", "+4 Giáp, +10 Mana, Đánh làm chậm I (Sợ lửa +25%)", "+5 Giáp, +2 Toughness, +18 Mana, Đánh làm chậm II, Giáp Hàn Sương (Sợ lửa +20%)"},
-        {"Scale 1.06, +3 Giáp, +2 HP, +35% Kháng hất (Chậm 10%)", "Scale 1.12, +5 Giáp, +5 HP, +55% Kháng hất (Chậm 8%)", "Scale 1.18, +7 Giáp, +8 HP, +2 Toughness, +75% Kháng hất, Bức Tường Bazan (Đòn >=6)"},
-        {"Bơi nhanh, +2 HP (Khô cạn chậm 5%, Sợ lửa +20%)", "Bơi cực nhanh, Thở nước, +4 HP, +1.5 Công khi ướt", "Bá chủ biển sâu, +6 HP, +1.5 Công (+2.5 ướt), Hồi Triều (<40% HP)"},
-        {"Scale 1.02, +18 Mana, +12% Cung/Phép (-4 HP, -10% Cận chiến)", "Scale 1.04, +35 Mana, +20% Cung/Phép, +5% Tốc (-3 HP)", "Scale 1.05, +55 Mana, +28% Cung/Phép, +8% Tốc, Hồi Mana x1.5, Mạch Rừng Cổ"},
-        {"Hút máu 6%, Kháng lửa 25% (-2 HP, Nắng -2 Giáp)", "Hút máu 10%, Kháng lửa 45%, +1 Công, Đêm +10% Công (Nắng -1.5 Giáp)", "Hút máu 13%, Kháng lửa 65%, +2 Công, Đêm +15% Công, Khát Máu Nhật Thực (<40% HP)"},
-        {"Scale 1.03, +2 HP, +1 Công, Long Nộ +10% (Nhanh đói, Sợ băng +20%)", "Scale 1.07, +5 HP, +2 Công, Kháng lửa 50%, Long Nộ +18%", "Scale 1.12, +8 HP, +3 Công, +2 Giáp, Miễn lửa, Long Nộ +25%, Huyết Mạch Cổ Long"}
+        {"+15% kinh nghiệm thường, +5% kinh nghiệm cấp", "+2 Máu, +1 Công, +8 Ma lực, +25% kinh nghiệm thường, +8% kinh nghiệm cấp", "+4 Máu, +1.5 Công, +2 Giáp, +12 Ma lực, +35% kinh nghiệm thường, +10% kinh nghiệm cấp, Ý Chí Quang Miện (khi dưới 30% máu)"},
+        {"-4 Máu, +8% tốc chạy, rơi chậm (dễ bị hất +15%)", "-3 Máu, +14% tốc chạy, +1 Công, +10% tốc đánh, nhảy cao", "-2 Máu, +18% tốc chạy, +2 Công, +18% tốc đánh, +20% công trên không, Thuận Phong khi né đòn"},
+        {"Thân hình nhỏ, +2 Giáp, đào nhanh ở tầng sâu (tầm ngắn hơn, chậm 5%)", "Thân hình nhỏ, +4 Giáp, +1.5 Công, +25% kháng đẩy lùi", "Thân hình nhỏ, +6 Giáp, +2.5 Công, +40% kháng đẩy lùi, +15% xuyên giáp, Bền Bỉ khi đỡ đòn"},
+        {"+2 Giáp, kháng lạnh (nhận thêm 35% sát thương lửa)", "+4 Giáp, +10 Ma lực, đánh làm chậm I (sợ lửa +25%)", "+5 Giáp, +2 độ bền giáp, +18 Ma lực, đánh làm chậm II, Giáp Hàn Sương (sợ lửa +20%)"},
+        {"Thân hình lớn vừa, +3 Giáp, +2 Máu, +35% kháng đẩy lùi (chậm 10%)", "Thân hình lớn, +5 Giáp, +5 Máu, +55% kháng đẩy lùi (chậm 8%)", "Thân hình khổng lồ, +7 Giáp, +8 Máu, +2 độ bền giáp, +75% kháng đẩy lùi, Bức Tường Bazan"},
+        {"Bơi nhanh, +2 Máu (trên cạn chậm 5%, sợ lửa +20%)", "Bơi cực nhanh, thở dưới nước, +4 Máu, +1.5 Công khi ướt", "Thống lĩnh biển sâu, +6 Máu, +1.5 Công (+2.5 khi ướt), Hồi Triều (khi dưới 40% máu)"},
+        {"Hơi cao, +18 Ma lực, +12% sát thương cung/phép (-4 Máu, -10% cận chiến)", "Cao hơn, +35 Ma lực, +20% cung/phép, +5% tốc chạy (-3 Máu)", "Dáng thanh thoát, +55 Ma lực, +28% cung/phép, +8% tốc chạy, hồi ma lực ×1.5, Mạch Rừng Cổ"},
+        {"Hút máu 6%, kháng lửa 25% (-2 Máu, ra nắng -2 Giáp)", "Hút máu 10%, kháng lửa 45%, +1 Công, ban đêm +10% công (ra nắng -1.5 Giáp)", "Hút máu 13%, kháng lửa 65%, +2 Công, ban đêm +15% công, Khát Máu Nhật Thực (khi dưới 40% máu)"},
+        {"Hơi lớn, +2 Máu, +1 Công, Long Nộ +10% (nhanh đói, sợ băng +20%)", "Lớn mạnh, +5 Máu, +2 Công, kháng lửa 50%, Long Nộ +18%", "Uy nghiêm, +8 Máu, +3 Công, +2 Giáp, miễn lửa, Long Nộ +25%, Huyết Mạch Cổ Long"}
     };
     static KeyMapping key;
     static boolean compact, cameraInit;
@@ -596,13 +596,13 @@ public class Panel extends Screen {
     }
     void skills(GuiGraphics g){
         var power=SolMagicClientState.currentPower();
-        if(power==null){center(g,310,140,"Chưa trang bị năng lực SOL (/solmagic give)",MUTED);return;}
+        if(power==null){center(g,310,140,"Chưa thức tỉnh năng lực (vượt qua cận tử hoặc dùng Ấn Chuyển Mệnh)",MUTED);return;}
         String headTitle=power.name()+(power.title()!=null&&!power.title().isEmpty()?" · "+power.title():"")+" • Cấp "+SolMagicClientState.rpgLevel();
         line(g,39,font.plainSubstrByWidth(headTitle,282));
         int mastery=SolMagicClientState.mastery, need=sol.magic.Mastery.cost(mastery), xp=SolMagicClientState.masteryXp;
         int progress=mastery>=50?10:xp*10/need;
-        label(g,163,233,"Mastery  "+mastery+"/50",GOLD);
-        label(g,369,233,mastery>=50?"Tối đa":xp+" / "+need+" XP",JADE);
+        label(g,163,233,"Thông thạo  "+mastery+"/50",GOLD);
+        label(g,358,233,mastery>=50?"Tối đa":xp+" / "+need+" điểm",JADE);
         for(int i=0;i<10;i++){
             int x=163+i*30;
             g.fill(x,247,x+27,255,LINE);
@@ -628,16 +628,16 @@ public class Panel extends Screen {
         int skip=Math.min(Math.max(0,lines.size()-7),scroll);
         for(int i=skip;i<Math.min(lines.size(),skip+7);i++)g.drawString(font,lines.get(i),220,107+(i-skip)*10,PALE);
         if(lines.size()>7)label(g,445,171,"↕",GOLD);
-        label(g,220,181,"Tiêu hao   "+a.manaCost()+(a.slug().equals("goi_linh")?" Mana/s":" Mana"),JADE);
+        label(g,220,181,"Tiêu hao: "+num(a.manaCost())+(a.slug().equals("goi_linh")?" Ma lực/giây":" Ma lực"),JADE);
         int cooldown=sol.magic.SolPlayerMagic.cooldownTicks(a.cooldownTicks(),mastery-power.skills().get(skill).unlockLevel());
-        label(g,220,197,"CD   "+num(cooldown/20d)+"s    •    Mastery "+a.unlockLevel(),MUTED);
-        label(g,220,214,a.slug().equals("che_chu")?"C đặt/thu linh  •  Shift + C tới linh":switch(a.castMode()){
-            case "CHARGE" -> "Giữ C tụ lực  •  Thả để tung chiêu";
-            case "CHANNEL" -> "Giữ C duy trì  •  Thả để dừng";
-            case "DRAG" -> "Giữ C, kéo tâm ngắm rồi thả";
-            case "TOGGLE" -> "Nhấn C bật hoặc tắt";
-            case "CHANGE" -> "Nhấn C chuyển trạng thái";
-            default -> "Nhấn C  •  Thi triển ngay";
+        label(g,220,197,"Hồi chiêu: "+num(cooldown/20d)+"s  •  Mở ở Thông thạo "+a.unlockLevel(),MUTED);
+        label(g,220,214,a.slug().equals("che_chu")?"C: đặt/gọi linh  •  Shift+C: dịch chuyển tới linh":switch(a.castMode()){
+            case "CHARGE" -> "Giữ C tụ lực rồi thả để tung chiêu";
+            case "CHANNEL" -> "Giữ C duy trì, thả để dừng";
+            case "DRAG" -> "Giữ C kéo tâm ngắm rồi thả";
+            case "TOGGLE" -> "Nhấn C để bật hoặc tắt";
+            case "CHANGE" -> "Nhấn C để đổi trạng thái";
+            default -> "Nhấn C để thi triển ngay";
         },GOLD);
     }
     void passive(GuiGraphics g){

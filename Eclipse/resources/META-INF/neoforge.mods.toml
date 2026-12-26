@@ -1,10 +1,32 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="All Rights Reserved"
+
 [[mods]]
 modId="solrpg"
 version="0.9.0"
 displayName="Thái Dương • Nhật thực"
+authors="Throne of Sol Team"
+description='''
+Mod nhập vai hành động thuần Việt cho Minecraft 1.21.1 (NeoForge).
+Bao gồm 9 tộc có 3 cấp tiến hóa, 22 bộ năng lực (110 chiêu thức) với hệ thống Thông thạo, bảng chỉ số nhân vật, bánh xe chọn chiêu và tổ đội riêng.
+Chơi được độc lập hoặc kết hợp cùng Epic Fight, Simply Swords và bộ modpack Hồ Sơ Tro Tàn.
+'''
+
+[[dependencies.solrpg]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.solrpg]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
+
 [[dependencies.solrpg]]
 modId="epicfight"
 type="optional"

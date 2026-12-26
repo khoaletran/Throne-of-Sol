@@ -233,7 +233,7 @@ public final class SolSkillWheel {
             String mode=switch(sk.castMode()){case "CHARGE"->"Tụ";case "CHANNEL"->"Giữ";case "DRAG"->"Kéo";case "CHANGE"->"Đổi";case "TOGGLE"->"Bật/tắt";default->"Nhấn";};
             var baseSk = power.skills().get(Math.clamp(focus,0,count-1));
             int effCd = SolPlayerMagic.cooldownTicks(sk.cooldownTicks(), Math.max(0, lv - baseSk.unlockLevel()));
-            String info=lv<sk.unlockLevel()?"Thông Thạo "+sk.unlockLevel():mode+" · "+(int)sk.manaCost()+" MP  /  "+(effCd/20f)+"s";
+            String info=lv<sk.unlockLevel()?"Cần Thông thạo "+sk.unlockLevel():mode+" · "+(int)sk.manaCost()+" Ma lực · "+(effCd/20f)+"s";
             int y=cy+outer+7;
             int half=Math.max(font.width(sk.name()),font.width(info))/2+5;
             g.fill(cx-half,y-3,cx+half,y+20,0xc5090811);

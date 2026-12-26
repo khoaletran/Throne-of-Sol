@@ -18,7 +18,7 @@
       "passive": {
         "id": "sol_passive_hoa",
         "name": "Dư Hỏa",
-        "description": "Kỹ năng đánh trúng địch đang cháy gây thêm sát thương nhỏ.",
+        "description": "Chiêu lửa đánh trúng kẻ địch đang cháy sẽ gây thêm một chút sát thương.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -28,10 +28,10 @@
           "slot": 0,
           "name": "Hỏa Đạn",
           "unlockLevel": 0,
-          "impactRange": "14 tầm, đạn Ø 0,6",
+          "impactRange": "Tầm 14 khối",
           "visualRange": "",
-          "effect": "Bắn đốm lửa ghi dấu than hồng trong 5 giây. Chiêu lửa khác trúng dấu sẽ kích nổ nhỏ.",
-          "mechanics": "Bắn đốm lửa ghi dấu than hồng trong 5 giây. Chiêu lửa khác trúng dấu sẽ kích nổ nhỏ.",
+          "effect": "Bắn đốm lửa và gắn dấu than hồng trong 5 giây. Dùng chiêu lửa khác trúng mục tiêu có dấu sẽ kích một vụ nổ nhỏ.",
+          "mechanics": "Bắn đốm lửa và gắn dấu than hồng trong 5 giây. Dùng chiêu lửa khác trúng mục tiêu có dấu sẽ kích một vụ nổ nhỏ.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -43,7 +43,7 @@
           "chargeHint": "Bắn đốm lửa ghi dấu than hồng trong 5 giây. Chiêu lửa khác trúng dấu sẽ kích nổ nhỏ.",
           "soundHint": "Xẹt lửa → Bụp cháy → Xì khói.",
           "baseDamage": 5.5,
-          "description": "Bắn đốm lửa ghi dấu than hồng trong 5 giây. Chiêu lửa khác trúng dấu sẽ kích nổ nhỏ."
+          "description": "Bắn đốm lửa và gắn dấu than hồng trong 5 giây. Dùng chiêu lửa khác trúng mục tiêu có dấu sẽ kích một vụ nổ nhỏ."
         },
         {
           "id": "sol_hoa_quyen",
@@ -51,10 +51,10 @@
           "slot": 1,
           "name": "Hỏa Quyền",
           "unlockLevel": 5,
-          "impactRange": "Đường nứt 10",
+          "impactRange": "Đường dài 10 khối",
           "visualRange": "",
-          "effect": "Gồng lửa vào nắm đấm rồi tung quyền. Cú đấm tạo vết nứt lửa chạy dọc mặt đất.",
-          "mechanics": "Gồng lửa vào nắm đấm rồi tung quyền. Cú đấm tạo vết nứt lửa chạy dọc mặt đất.",
+          "effect": "Gồng lửa vào nắm đấm rồi tung quyền, tạo một đường nứt lửa chạy thẳng trên mặt đất và đốt cháy kẻ địch trúng đòn.",
+          "mechanics": "Gồng lửa vào nắm đấm rồi tung quyền, tạo một đường nứt lửa chạy thẳng trên mặt đất và đốt cháy kẻ địch trúng đòn.",
           "manaCost": 30,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -66,7 +66,7 @@
           "chargeHint": "Gồng lửa vào nắm đấm rồi tung quyền. Cú đấm tạo vết nứt lửa chạy dọc mặt đất.",
           "soundHint": "Hú gió nóng → Nện trầm nổ lửa → Rào rạt than.",
           "baseDamage": 13,
-          "description": "Gồng lửa vào nắm đấm rồi tung quyền. Cú đấm tạo vết nứt lửa chạy dọc mặt đất."
+          "description": "Gồng lửa vào nắm đấm rồi tung quyền, tạo một đường nứt lửa chạy thẳng trên mặt đất và đốt cháy kẻ địch trúng đòn."
         },
         {
           "id": "sol_hoa_bo",
@@ -74,10 +74,10 @@
           "slot": 2,
           "name": "Hỏa Bộ",
           "unlockLevel": 10,
-          "impactRange": "Lao 8; đuôi nhìn tối đa 11",
+          "impactRange": "Lướt 8 khối",
           "visualRange": "",
-          "effect": "Lướt nhanh 7m về trước, để lại dải tường lửa mảnh 3D cao 1.2b dưới chân trong 3s đốt kẻ đuổi theo.",
-          "mechanics": "Lướt nhanh 7m về trước, để lại dải tường lửa mảnh 3D cao 1.2b dưới chân trong 3s đốt kẻ đuổi theo.",
+          "effect": "Lướt nhanh về phía trước và để lại dải tường lửa thấp dưới chân trong 3 giây để thiêu đốt kẻ đuổi theo.",
+          "mechanics": "Lướt nhanh về phía trước và để lại dải tường lửa thấp dưới chân trong 3 giây để thiêu đốt kẻ đuổi theo.",
           "manaCost": 38,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -88,7 +88,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Phực cháy → Rít gió → Lửa liếm nền.",
-          "baseDamage": 15
+          "baseDamage": 15,
+          "description": "Lướt nhanh về phía trước và để lại dải tường lửa thấp dưới chân trong 3 giây để thiêu đốt kẻ đuổi theo."
         },
         {
           "id": "sol_hoa_cau",
@@ -96,10 +97,10 @@
           "slot": 3,
           "name": "Hỏa Cầu",
           "unlockLevel": 17,
-          "impactRange": "Bán kính 5",
+          "impactRange": "Bán kính 5 khối",
           "visualRange": "",
-          "effect": "Đặt quả cầu lửa lơ lửng ở điểm ngắm. Bấm lần hai để kích nổ sớm; nếu không, quả cầu tự nổ khi hết thời gian.",
-          "mechanics": "Đặt quả cầu lửa lơ lửng ở điểm ngắm. Bấm lần hai để kích nổ sớm; nếu không, quả cầu tự nổ khi hết thời gian.",
+          "effect": "Thả một quả cầu lửa lơ lửng tại điểm ngắm. Bấm lại để kích nổ sớm, hoặc để cầu tự nổ khi hết thời gian.",
+          "mechanics": "Thả một quả cầu lửa lơ lửng tại điểm ngắm. Bấm lại để kích nổ sớm, hoặc để cầu tự nổ khi hết thời gian.",
           "manaCost": 58,
           "cooldownTicks": 500,
           "status": "COMPLETE",
@@ -111,7 +112,7 @@
           "chargeHint": "Đặt quả cầu lửa lơ lửng ở điểm ngắm. Bấm lần hai để kích nổ sớm; nếu không, quả cầu tự nổ khi hết thời gian.",
           "soundHint": "Ù nhiệt sâu dần → Nổ ầm → Rơi tàn hồng.",
           "baseDamage": 30,
-          "description": "Đặt quả cầu lửa lơ lửng ở điểm ngắm. Bấm lần hai để kích nổ sớm; nếu không, quả cầu tự nổ khi hết thời gian."
+          "description": "Thả một quả cầu lửa lơ lửng tại điểm ngắm. Bấm lại để kích nổ sớm, hoặc để cầu tự nổ khi hết thời gian."
         },
         {
           "id": "sol_nhat_viem",
@@ -119,10 +120,10 @@
           "slot": 4,
           "name": "Nhật Viêm",
           "unlockLevel": 24,
-          "impactRange": "Tầm 24, lõi R18 + 7 cột lửa",
+          "impactRange": "Tầm 24 khối, bán kính 18 khối",
           "visualRange": "Ø 52",
-          "effect": "Tụ mặt trời phía trên đầu. Khi thả, mặt trời lao xuống điểm ngắm, phát nổ và gây bốn nhịp thiêu đốt.",
-          "mechanics": "Tụ mặt trời phía trên đầu. Khi thả, mặt trời lao xuống điểm ngắm, phát nổ và gây bốn nhịp thiêu đốt.",
+          "effect": "Giữ để tụ mặt trời trên đầu rồi thả xuống điểm ngắm. Vụ nổ chính gây sát thương lớn kèm 4 nhịp thiêu đốt xung quanh.",
+          "mechanics": "Giữ để tụ mặt trời trên đầu rồi thả xuống điểm ngắm. Vụ nổ chính gây sát thương lớn kèm 4 nhịp thiêu đốt xung quanh.",
           "manaCost": 130,
           "cooldownTicks": 1840,
           "status": "COMPLETE",
@@ -134,7 +135,8 @@
           "chargeHint": "Giữ tối đa 2 giây để mặt trời lớn dần.",
           "soundHint": "Chuông nhiệt trầm → Đại bùng → Rừng tro rơi.",
           "baseDamage": 90,
-          "chargeTicks": 40
+          "chargeTicks": 40,
+          "description": "Giữ để tụ mặt trời trên đầu rồi thả xuống điểm ngắm. Vụ nổ chính gây sát thương lớn kèm 4 nhịp thiêu đốt xung quanh."
         }
       ],
       "title": "Ngọn Lửa Bất Diệt"
@@ -148,7 +150,7 @@
       "passive": {
         "id": "sol_passive_loi",
         "name": "Tích Điện",
-        "description": "Di chuyển và đánh trúng địch tích điện, đủ mức phóng sét phụ.",
+        "description": "Di chuyển và đánh trúng kẻ địch giúp tích điện; khi đầy sẽ phóng thêm tia sét phụ.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -158,10 +160,10 @@
           "slot": 0,
           "name": "Điện Châm",
           "unlockLevel": 0,
-          "impactRange": "Tia dài 16, rộng 0,45",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Gắn dấu Tĩnh Điện trong 5 giây. Lôi Giáng kích dấu và phóng sét phụ.",
-          "mechanics": "Gắn dấu Tĩnh Điện trong 5 giây. Lôi Giáng kích dấu và phóng sét phụ.",
+          "effect": "Phóng kim điện gắn dấu Tĩnh Điện trong 5 giây. Dùng Lôi Giáng trúng mục tiêu mang dấu sẽ kích nổ thêm sét phụ.",
+          "mechanics": "Phóng kim điện gắn dấu Tĩnh Điện trong 5 giây. Dùng Lôi Giáng trúng mục tiêu mang dấu sẽ kích nổ thêm sét phụ.",
           "manaCost": 19,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -173,7 +175,7 @@
           "chargeHint": "Gắn dấu Tĩnh Điện trong 5 giây. Lôi Giáng kích dấu và phóng sét phụ.",
           "soundHint": "Tách điện → Bụp sét ngắn → Rè tĩnh điện.",
           "baseDamage": 5.5,
-          "description": "Gắn dấu Tĩnh Điện trong 5 giây. Lôi Giáng kích dấu và phóng sét phụ."
+          "description": "Phóng kim điện gắn dấu Tĩnh Điện trong 5 giây. Dùng Lôi Giáng trúng mục tiêu mang dấu sẽ kích nổ thêm sét phụ."
         },
         {
           "id": "sol_loi_giang",
@@ -181,10 +183,10 @@
           "slot": 1,
           "name": "Lôi Giáng",
           "unlockLevel": 4,
-          "impactRange": "Chọn điểm tối đa 22; giáng Ø 5",
+          "impactRange": "Tầm 22 khối, rộng 5 khối",
           "visualRange": "",
-          "effect": "Đặt dấu sét tại điểm ngắm, sau một khoảng trễ ngắn sét mới giáng xuống. Có thể phối hợp với S1.",
-          "mechanics": "Đặt dấu sét tại điểm ngắm, sau một khoảng trễ ngắn sét mới giáng xuống. Có thể phối hợp với S1.",
+          "effect": "Đánh dấu điểm ngắm rồi giáng tia sét sau một thoáng trễ. Kết hợp tốt với Điện Châm để lan sát thương.",
+          "mechanics": "Đánh dấu điểm ngắm rồi giáng tia sét sau một thoáng trễ. Kết hợp tốt với Điện Châm để lan sát thương.",
           "manaCost": 30,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -196,7 +198,7 @@
           "chargeHint": "Đặt dấu sét tại điểm ngắm, sau một khoảng trễ ngắn sét mới giáng xuống. Có thể phối hợp với S1.",
           "soundHint": "Rè điện → Sấm gầm → Ù tai ngắn.",
           "baseDamage": 13,
-          "description": "Đặt dấu sét tại điểm ngắm, sau một khoảng trễ ngắn sét mới giáng xuống. Có thể phối hợp với S1."
+          "description": "Đánh dấu điểm ngắm rồi giáng tia sét sau một thoáng trễ. Kết hợp tốt với Điện Châm để lan sát thương."
         },
         {
           "id": "sol_thiem_bo",
@@ -204,10 +206,10 @@
           "slot": 2,
           "name": "Thiểm Bộ",
           "unlockLevel": 11,
-          "impactRange": "Lướt 9; không có đường điện gây hit",
+          "impactRange": "Lướt 9 khối",
           "visualRange": "",
-          "effect": "Lướt chớp 8m để lại vệt tia điện zig-zag 3D tồn tại 0.6s gây sát thương kẻ cắt ngang.",
-          "mechanics": "Lướt chớp 8m để lại vệt tia điện zig-zag 3D tồn tại 0.6s gây sát thương kẻ cắt ngang.",
+          "effect": "Lướt chớp về phía trước, để lại vệt điện giật tồn tại 0,6 giây gây sát thương cho kẻ địch chạm phải.",
+          "mechanics": "Lướt chớp về phía trước, để lại vệt điện giật tồn tại 0,6 giây gây sát thương cho kẻ địch chạm phải.",
           "manaCost": 36,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -218,7 +220,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Vút chớp → Tách → Rè tan.",
-          "baseDamage": 14
+          "baseDamage": 14,
+          "description": "Lướt chớp về phía trước, để lại vệt điện giật tồn tại 0,6 giây gây sát thương cho kẻ địch chạm phải."
         },
         {
           "id": "sol_lien_loi",
@@ -226,10 +229,10 @@
           "slot": 3,
           "name": "Liên Lôi",
           "unlockLevel": 19,
-          "impactRange": "Khởi đầu 18; mỗi nhảy 8, tối đa 2 nhảy",
+          "impactRange": "Nhảy chuỗi 10 khối",
           "visualRange": "",
-          "effect": "Sét nhảy chuỗi qua mục tiêu (Mốc I: 3 mục tiêu / Mốc II: 5 / Mốc III: 7 mục tiêu trong 10m), mỗi nhịp vẽ nhánh sét nối thật giữa 2 mob.",
-          "mechanics": "Sét nhảy chuỗi qua mục tiêu (Mốc I: 3 mục tiêu / Mốc II: 5 / Mốc III: 7 mục tiêu trong 10m), mỗi nhịp vẽ nhánh sét nối thật giữa 2 mob.",
+          "effect": "Giữ tụ lực để phóng sét chuyền qua nhiều kẻ địch đứng gần nhau. Tụ càng lâu, sét càng nhảy xa và nhiều mục tiêu.",
+          "mechanics": "Giữ tụ lực để phóng sét chuyền qua nhiều kẻ địch đứng gần nhau. Tụ càng lâu, sét càng nhảy xa và nhiều mục tiêu.",
           "manaCost": 56,
           "cooldownTicks": 460,
           "status": "COMPLETE",
@@ -241,7 +244,8 @@
           "chargeHint": "Giữ 0.4–1.6s: roi sét zig-zag nhảy lách tách giữa hai bàn tay đang kéo rộng dần.",
           "soundHint": "Tích điện → Liên thanh tách-tách → Tắt lụi.",
           "baseDamage": 28,
-          "chargeTicks": 24
+          "chargeTicks": 24,
+          "description": "Giữ tụ lực để phóng sét chuyền qua nhiều kẻ địch đứng gần nhau. Tụ càng lâu, sét càng nhảy xa và nhiều mục tiêu."
         },
         {
           "id": "sol_thien_loi",
@@ -249,10 +253,10 @@
           "slot": 4,
           "name": "Thiên Lôi",
           "unlockLevel": 27,
-          "impactRange": "5 cột sét Ø 7, đánh theo nhịp",
+          "impactRange": "Mưa sét quanh tâm",
           "visualRange": "Ø 64",
-          "effect": "Sấm đánh liên tục 5s: trút mưa 14–22 tia sét zig-zag đa nhánh đánh dồn dập xuống vùng quanh tâm; mục tiêu đứng trong nước hoặc trời mưa bị dẫn điện nhảy sét gấp đôi tầm.",
-          "mechanics": "Sấm đánh liên tục 5s: trút mưa 14–22 tia sét zig-zag đa nhánh đánh dồn dập xuống vùng quanh tâm; mục tiêu đứng trong nước hoặc trời mưa bị dẫn điện nhảy sét gấp đôi tầm.",
+          "effect": "Gọi cơn mưa sét dồn dập trong 5 giây quanh điểm ngắm. Mục tiêu đứng dưới nước hoặc trời mưa sẽ bị dẫn điện xa hơn.",
+          "mechanics": "Gọi cơn mưa sét dồn dập trong 5 giây quanh điểm ngắm. Mục tiêu đứng dưới nước hoặc trời mưa sẽ bị dẫn điện xa hơn.",
           "manaCost": 110,
           "cooldownTicks": 1360,
           "status": "COMPLETE",
@@ -265,7 +269,7 @@
           "soundHint": "Gầm mây xa → Loạt sấm rền liên hồi → Mưa tĩnh điện.",
           "baseDamage": 62,
           "chargeTicks": 22,
-          "description": "Sấm đánh liên tục 5s: trút mưa 14–22 tia sét zig-zag đa nhánh đánh dồn dập xuống vùng quanh tâm; mục tiêu đứng trong nước hoặc trời mưa bị dẫn điện nhảy sét gấp đôi tầm."
+          "description": "Gọi cơn mưa sét dồn dập trong 5 giây quanh điểm ngắm. Mục tiêu đứng dưới nước hoặc trời mưa sẽ bị dẫn điện xa hơn."
         }
       ],
       "title": "Thiên Uy Giáng Thế"
@@ -279,7 +283,7 @@
       "passive": {
         "id": "sol_passive_thuy",
         "name": "Thủy Tức",
-        "description": "Thở dưới nước và di chuyển dưới nước nhanh hơn.",
+        "description": "Thở và bơi nhanh hơn khi ở dưới nước.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -289,10 +293,10 @@
           "slot": 0,
           "name": "Roi Triều",
           "unlockLevel": 0,
-          "impactRange": "Roi vươn 9, mép quất rộng 4",
+          "impactRange": "Tầm 9 khối",
           "visualRange": "",
-          "effect": "Quất ngang để đánh nhiều mục tiêu hoặc quất dọc để đánh xa hơn, tùy hướng ngắm.",
-          "mechanics": "Quất ngang để đánh nhiều mục tiêu hoặc quất dọc để đánh xa hơn, tùy hướng ngắm.",
+          "effect": "Quất roi nước theo hướng ngắm: quất ngang để đánh rộng nhiều mục tiêu, quất dọc để đánh xa hơn.",
+          "mechanics": "Quất roi nước theo hướng ngắm: quất ngang để đánh rộng nhiều mục tiêu, quất dọc để đánh xa hơn.",
           "manaCost": 18,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -304,7 +308,7 @@
           "chargeHint": "Quất ngang để đánh nhiều mục tiêu hoặc quất dọc để đánh xa hơn, tùy hướng ngắm.",
           "soundHint": "Xối nước → Quất bộp → Giọt rơi.",
           "baseDamage": 5.0,
-          "description": "Quất ngang để đánh nhiều mục tiêu hoặc quất dọc để đánh xa hơn, tùy hướng ngắm."
+          "description": "Quất roi nước theo hướng ngắm: quất ngang để đánh rộng nhiều mục tiêu, quất dọc để đánh xa hơn."
         },
         {
           "id": "sol_hoi_luu",
@@ -312,10 +316,10 @@
           "slot": 1,
           "name": "Hồi Lưu",
           "unlockLevel": 4,
-          "impactRange": "Luồng dài 12, rộng 6",
+          "impactRange": "Dài 12 khối, rộng 6 khối",
           "visualRange": "",
-          "effect": "Đặt xoáy nước 3D phẳng nhiều vòng tại điểm ngắm kéo gom quái nhẹ về tâm (R4 → R6 theo Mastery).",
-          "mechanics": "Đặt xoáy nước 3D phẳng nhiều vòng tại điểm ngắm kéo gom quái nhẹ về tâm (R4 → R6 theo Mastery).",
+          "effect": "Tạo xoáy nước phẳng tại điểm ngắm để kéo gom kẻ địch lại gần tâm.",
+          "mechanics": "Tạo xoáy nước phẳng tại điểm ngắm để kéo gom kẻ địch lại gần tâm.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -326,7 +330,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Ục nước xoay → Hút xoáy → Sóng lặng.",
-          "baseDamage": 11
+          "baseDamage": 11,
+          "description": "Tạo xoáy nước phẳng tại điểm ngắm để kéo gom kẻ địch lại gần tâm."
         },
         {
           "id": "sol_mang_nuoc",
@@ -334,10 +339,10 @@
           "slot": 2,
           "name": "Màng Nước",
           "unlockLevel": 9,
-          "impactRange": "Chọn đồng đội trong 12; màng ôm Ø 2,6",
+          "impactRange": "Bật / tắt quanh thân",
           "visualRange": "",
-          "effect": "Bọc vòm nước water_still xoay quanh thân: giảm 35% sát thương đạn + dập lửa tức thì.",
-          "mechanics": "Bọc vòm nước water_still xoay quanh thân: giảm 35% sát thương đạn + dập lửa tức thì.",
+          "effect": "Khoác lớp màng nước quanh người để giảm sát thương nhận vào. Có thể bật hoặc tắt bất kỳ lúc nào.",
+          "mechanics": "Khoác lớp màng nước quanh người để giảm sát thương nhận vào. Có thể bật hoặc tắt bất kỳ lúc nào.",
           "manaCost": 34,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -348,7 +353,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (kéo dài 10s).",
           "soundHint": "Nước dâng → Óng ánh → Vỡ bọt.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Khoác lớp màng nước quanh người để giảm sát thương nhận vào. Có thể bật hoặc tắt bất kỳ lúc nào."
         },
         {
           "id": "sol_trieu_dao",
@@ -356,10 +362,10 @@
           "slot": 3,
           "name": "Triều Đảo",
           "unlockLevel": 16,
-          "impactRange": "Làn gom dài 18, rộng 10",
+          "impactRange": "Bán kính 5 khối",
           "visualRange": "",
-          "effect": "Phụt cột xoáy nước 3D cao 6–10b hất tung quái lên trời kèm vòng bọt sóng bung rộng.",
-          "mechanics": "Phụt cột xoáy nước 3D cao 6–10b hất tung quái lên trời kèm vòng bọt sóng bung rộng.",
+          "effect": "Giữ tụ lực rồi phụt cột xoáy nước từ mặt đất, hất tung kẻ địch lên cao kèm vòng sóng lan rộng.",
+          "mechanics": "Giữ tụ lực rồi phụt cột xoáy nước từ mặt đất, hất tung kẻ địch lên cao kèm vòng sóng lan rộng.",
           "manaCost": 54,
           "cooldownTicks": 420,
           "status": "COMPLETE",
@@ -372,7 +378,7 @@
           "soundHint": "Ù lòng đất → Ào phun trào → Rơi mưa.",
           "baseDamage": 25,
           "chargeTicks": 22,
-          "description": "Phụt cột xoáy nước 3D cao 6–10b hất tung quái lên trời kèm vòng bọt sóng bung rộng."
+          "description": "Giữ tụ lực rồi phụt cột xoáy nước từ mặt đất, hất tung kẻ địch lên cao kèm vòng sóng lan rộng."
         },
         {
           "id": "sol_song_rut",
@@ -380,10 +386,10 @@
           "slot": 4,
           "name": "Sóng Rút",
           "unlockLevel": 23,
-          "impactRange": "Mặt sóng quét rộng 32, đi 48",
+          "impactRange": "Rộng 32 khối",
           "visualRange": "56 × 38",
-          "effect": "Gọi 2 sóng thần khổng lồ tiến từ xa (26 block mỗi bên) ập vào tâm đứng thi triển cố định.",
-          "mechanics": "2 sóng thần đổ ập từ hai phía về phía bản thân/tâm, va chạm dữ dội nghiền nát, hất tung toàn bộ địch ở giữa & dập tắt lửa thật (bản thân miễn bị cuốn).",
+          "effect": "Triệu hồi hai cơn sóng thần từ hai bên lao vào giữa. Kẻ địch bị kẹp ở tâm chịu sát thương lớn và tắt lửa.",
+          "mechanics": "Triệu hồi hai cơn sóng thần từ hai bên lao vào giữa. Kẻ địch bị kẹp ở tâm chịu sát thương lớn và tắt lửa.",
           "manaCost": 105,
           "cooldownTicks": 1280,
           "status": "COMPLETE",
@@ -395,7 +401,8 @@
           "chargeHint": "Nhịp hoành tráng 2.4s: mặt nước sủi bọt hai bên trái/phải dâng cao thành 2 bức tường sóng thần khổng lồ (phong cách Râu Trắng).",
           "soundHint": "Biển gầm đôi → Đổ ập va chạm → Bọt trắng tung.",
           "baseDamage": 62,
-          "chargeTicks": 24
+          "chargeTicks": 24,
+          "description": "Triệu hồi hai cơn sóng thần từ hai bên lao vào giữa. Kẻ địch bị kẹp ở tâm chịu sát thương lớn và tắt lửa."
         }
       ],
       "title": "Tiếng Gọi Vực Sâu"
@@ -409,7 +416,7 @@
       "passive": {
         "id": "sol_passive_bong_toi",
         "name": "Bóng Đêm",
-        "description": "Giảm khoảng cách quái phát hiện trong vùng ánh sáng thấp.",
+        "description": "Giảm tầm phát hiện của quái vật khi đứng ở nơi ánh sáng yếu.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -419,10 +426,10 @@
           "slot": 0,
           "name": "Mực Đêm",
           "unlockLevel": 0,
-          "impactRange": "Ném tối đa 15; mực phủ Ø 5",
+          "impactRange": "Tầm 15 khối, rộng 5 khối",
           "visualRange": "",
-          "effect": "Tạo vũng bóng tối nhỏ tại điểm ngắm làm mob lún nhẹ & chậm + rút sát thương ngắn.",
-          "mechanics": "Tạo vũng bóng tối nhỏ tại điểm ngắm làm mob lún nhẹ & chậm + rút sát thương ngắn.",
+          "effect": "Ném vũng mực bóng tối xuống điểm ngắm, làm kẻ địch lún nhẹ, chậm lại và mất máu ngắn.",
+          "mechanics": "Ném vũng mực bóng tối xuống điểm ngắm, làm kẻ địch lún nhẹ, chậm lại và mất máu ngắn.",
           "manaCost": 18,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -433,7 +440,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút khí → Lún ẩm → Khẽ rít.",
-          "baseDamage": 5.0
+          "baseDamage": 5.0,
+          "description": "Ném vũng mực bóng tối xuống điểm ngắm, làm kẻ địch lún nhẹ, chậm lại và mất máu ngắn."
         },
         {
           "id": "sol_bong_moi",
@@ -441,10 +449,10 @@
           "slot": 1,
           "name": "Bóng Trói",
           "unlockLevel": 6,
-          "impactRange": "Bán kính 5",
+          "impactRange": "Bán kính 5 khối",
           "visualRange": "",
-          "effect": "Đặt vùng bóng tối trên đất. Khi địch bước vào, hai bàn tay bóng tối trồi lên kéo và ghim địch xuống, gây sát thương.",
-          "mechanics": "Đặt vùng bóng tối trên đất. Khi địch bước vào, hai bàn tay bóng tối trồi lên kéo và ghim địch xuống, gây sát thương.",
+          "effect": "Đặt vùng bóng tối trên đất. Khi kẻ địch bước vào, hai bàn tay bóng sẽ trồi lên giữ chân và gây sát thương.",
+          "mechanics": "Đặt vùng bóng tối trên đất. Khi kẻ địch bước vào, hai bàn tay bóng sẽ trồi lên giữ chân và gây sát thương.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -456,7 +464,7 @@
           "chargeHint": "Đặt vùng bóng tối trên đất. Khi địch bước vào, hai bàn tay bóng tối trồi lên kéo và ghim địch xuống, gây sát thương.",
           "soundHint": "Lục bục tối → Hút sập → Tan.",
           "baseDamage": 12,
-          "description": "Đặt vùng bóng tối trên đất. Khi địch bước vào, hai bàn tay bóng tối trồi lên kéo và ghim địch xuống, gây sát thương."
+          "description": "Đặt vùng bóng tối trên đất. Khi kẻ địch bước vào, hai bàn tay bóng sẽ trồi lên giữ chân và gây sát thương."
         },
         {
           "id": "sol_lan_bong",
@@ -464,10 +472,10 @@
           "slot": 2,
           "name": "Lẩn Bóng",
           "unlockLevel": 13,
-          "impactRange": "Ẩn bước tối đa 10; không hit",
+          "impactRange": "Bật / tắt (3 giây)",
           "visualRange": "",
-          "effect": "Chìm nửa thân xuống bóng tối trên sàn: tăng tốc chạy, giảm 40% sát thương nhận & trượt qua quái nhỏ.",
-          "mechanics": "Chìm nửa thân xuống bóng tối trên sàn: tăng tốc chạy, giảm 40% sát thương nhận & trượt qua quái nhỏ.",
+          "effect": "Chìm nửa thân xuống bóng để chạy nhanh hơn, giảm 40% sát thương nhận vào và lướt xuyên qua quái nhỏ.",
+          "mechanics": "Chìm nửa thân xuống bóng để chạy nhanh hơn, giảm 40% sát thương nhận vào và lướt xuyên qua quái nhỏ.",
           "manaCost": 34,
           "cooldownTicks": 160,
           "status": "COMPLETE",
@@ -478,7 +486,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (10s hoặc hết Mana).",
           "soundHint": "Chìm ẩm → Rít tối → Trồi lên.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Chìm nửa thân xuống bóng để chạy nhanh hơn, giảm 40% sát thương nhận vào và lướt xuyên qua quái nhỏ."
         },
         {
           "id": "sol_doat_anh",
@@ -486,10 +495,10 @@
           "slot": 3,
           "name": "Đoạt Ảnh",
           "unlockLevel": 21,
-          "impactRange": "Ngắm 16 khối, đứt dây ngoài 18 khối",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Nối bóng với một địch trong 5 giây. Kéo giãn quá 18 khối để dây đứt và gây sát thương.",
-          "mechanics": "Nối bóng với một địch trong 5 giây. Kéo giãn quá 18 khối để dây đứt và gây sát thương.",
+          "effect": "Nối sợi bóng với một kẻ địch trong 5 giây. Kéo ra xa hơn 18 khối để sợi bóng đứt và gây sát thương mạnh.",
+          "mechanics": "Nối sợi bóng với một kẻ địch trong 5 giây. Kéo ra xa hơn 18 khối để sợi bóng đứt và gây sát thương mạnh.",
           "manaCost": 54,
           "cooldownTicks": 420,
           "status": "COMPLETE",
@@ -501,7 +510,7 @@
           "chargeHint": "Nối bóng với một địch trong 5 giây. Kéo giãn quá 18 khối để dây đứt và gây sát thương.",
           "soundHint": "Rì rầm trầm → Kéo sập → Co rút.",
           "baseDamage": 25,
-          "description": "Nối bóng với một địch trong 5 giây. Kéo giãn quá 18 khối để dây đứt và gây sát thương."
+          "description": "Nối sợi bóng với một kẻ địch trong 5 giây. Kéo ra xa hơn 18 khối để sợi bóng đứt và gây sát thương mạnh."
         },
         {
           "id": "sol_nhat_thuc",
@@ -509,10 +518,10 @@
           "slot": 4,
           "name": "Nhật Thực",
           "unlockLevel": 29,
-          "impactRange": "Đầm lầy R16, 8s",
+          "impactRange": "Bán kính 16 khối",
           "visualRange": "Ø 64",
-          "effect": "Vùng Lún Bóng 8s: mọi sinh vật địch bên trong bị lún dần xuống đất & nhận sát thương liên tục mỗi 0.5s (boss chỉ lún chậm mạnh, không khóa phase).",
-          "mechanics": "Đầm lầy bóng tối 8s: kéo lún thật (tụt Y + Slowness III, boss Slowness I) + mù + rút máu đều tổng 56 DMG.",
+          "effect": "Tạo vùng đầm lầy bóng tối trong 8 giây. Kẻ địch bên trong bị mù, lún chậm và mất máu đều mỗi nửa giây.",
+          "mechanics": "Tạo vùng đầm lầy bóng tối trong 8 giây. Kẻ địch bên trong bị mù, lún chậm và mất máu đều mỗi nửa giây.",
           "manaCost": 105,
           "cooldownTicks": 1320,
           "status": "COMPLETE",
@@ -524,7 +533,8 @@
           "chargeHint": "Nhịp hoành tráng 2.5s (lấy người dùng làm tâm cố định): thảm sculk / đầm lầy đen lan rộng R15 quanh chân caster.",
           "soundHint": "Chuông tối → Đầm lầy rền → Lặng dần.",
           "baseDamage": 56,
-          "chargeTicks": 20
+          "chargeTicks": 20,
+          "description": "Tạo vùng đầm lầy bóng tối trong 8 giây. Kẻ địch bên trong bị mù, lún chậm và mất máu đều mỗi nửa giây."
         }
       ],
       "title": "Kẻ Nuốt Mặt Trời"
@@ -538,7 +548,7 @@
       "passive": {
         "id": "sol_passive_anh_sang",
         "name": "Ân Quang",
-        "description": "Hồi máu hoặc bảo vệ đồng đội tạo lá chắn nhỏ cho bản thân.",
+        "description": "Khi hồi máu hoặc bảo vệ đồng đội, bản thân nhận thêm một lớp lá chắn nhỏ.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -548,10 +558,10 @@
           "slot": 0,
           "name": "Tia Sớm",
           "unlockLevel": 0,
-          "impactRange": "Tia dài 18, rộng 0,45",
+          "impactRange": "Tầm 18 khối",
           "visualRange": "",
-          "effect": "Giữ tia sáng bắn nhanh, nhưng khi bắn vào gương của S4, tia sáng sẽ phản xạ theo hướng khác.",
-          "mechanics": "Giữ tia sáng bắn nhanh, nhưng khi bắn vào gương của S4, tia sáng sẽ phản xạ theo hướng khác.",
+          "effect": "Bắn tia sáng nhanh theo đường thẳng. Nếu bắn trúng gương từ Màn Quang, tia sẽ đổi hướng và tiếp tục gây sát thương.",
+          "mechanics": "Bắn tia sáng nhanh theo đường thẳng. Nếu bắn trúng gương từ Màn Quang, tia sẽ đổi hướng và tiếp tục gây sát thương.",
           "manaCost": 19,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -563,7 +573,7 @@
           "chargeHint": "Giữ tia sáng bắn nhanh, nhưng khi bắn vào gương của S4, tia sáng sẽ phản xạ theo hướng khác.",
           "soundHint": "Chime ngắn → Vút → Lấp lánh.",
           "baseDamage": 5.5,
-          "description": "Giữ tia sáng bắn nhanh, nhưng khi bắn vào gương của S4, tia sáng sẽ phản xạ theo hướng khác."
+          "description": "Bắn tia sáng nhanh theo đường thẳng. Nếu bắn trúng gương từ Màn Quang, tia sẽ đổi hướng và tiếp tục gây sát thương."
         },
         {
           "id": "sol_tach_quang",
@@ -571,10 +581,10 @@
           "slot": 1,
           "name": "Tách Quang",
           "unlockLevel": 4,
-          "impactRange": "Tầm 16 khối, tách tia trong 6 khối",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Lăng kính tại điểm ngắm phân tia sang 2, 3 hoặc 4 địch gần nhất theo mức tụ. Gương đang hoạt động trong 16 khối thêm một tia. Mỗi địch chỉ trúng một lần.",
-          "mechanics": "Lăng kính tại điểm ngắm phân tia sang 2, 3 hoặc 4 địch gần nhất theo mức tụ. Gương đang hoạt động trong 16 khối thêm một tia. Mỗi địch chỉ trúng một lần.",
+          "effect": "Đặt lăng kính tại điểm ngắm để tách tia sang 2, 3 hoặc 4 kẻ địch gần nhất tùy mức tụ lực. Có gương gần đó sẽ thêm 1 tia.",
+          "mechanics": "Đặt lăng kính tại điểm ngắm để tách tia sang 2, 3 hoặc 4 kẻ địch gần nhất tùy mức tụ lực. Có gương gần đó sẽ thêm 1 tia.",
           "manaCost": 30,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -586,7 +596,8 @@
           "chargeHint": "Giữ để tăng số mục tiêu, thả để tách tia.",
           "soundHint": "Kính ngân → Tách chùm → Rung chuông.",
           "baseDamage": 13,
-          "chargeTicks": 18
+          "chargeTicks": 18,
+          "description": "Đặt lăng kính tại điểm ngắm để tách tia sang 2, 3 hoặc 4 kẻ địch gần nhất tùy mức tụ lực. Có gương gần đó sẽ thêm 1 tia."
         },
         {
           "id": "sol_xuyen_quang",
@@ -594,10 +605,10 @@
           "slot": 2,
           "name": "Xuyên Quang",
           "unlockLevel": 9,
-          "impactRange": "Tia xuyên dài 25, rộng 0,8",
+          "impactRange": "Dài 25 khối",
           "visualRange": "",
-          "effect": "Thương ánh sáng có thể găm xuống đất trong thời gian ngắn, khi chạm gương sẽ tách thành hai tia xuyên theo hai hướng.",
-          "mechanics": "Thương ánh sáng có thể găm xuống đất trong thời gian ngắn, khi chạm gương sẽ tách thành hai tia xuyên theo hai hướng.",
+          "effect": "Phóng thương ánh sáng xuyên thẳng. Nếu chạm gương, thương sẽ tách làm hai tia xuyên theo hai hướng.",
+          "mechanics": "Phóng thương ánh sáng xuyên thẳng. Nếu chạm gương, thương sẽ tách làm hai tia xuyên theo hai hướng.",
           "manaCost": 40,
           "cooldownTicks": 260,
           "status": "COMPLETE",
@@ -610,7 +621,7 @@
           "soundHint": "Vút sáng → Xuyên giòn → Vọng.",
           "baseDamage": 18,
           "chargeTicks": 20,
-          "description": "Thương ánh sáng có thể găm xuống đất trong thời gian ngắn, khi chạm gương sẽ tách thành hai tia xuyên theo hai hướng."
+          "description": "Phóng thương ánh sáng xuyên thẳng. Nếu chạm gương, thương sẽ tách làm hai tia xuyên theo hai hướng."
         },
         {
           "id": "sol_man_quang",
@@ -618,10 +629,10 @@
           "slot": 3,
           "name": "Màn Quang",
           "unlockLevel": 17,
-          "impactRange": "Tầm 48 khối, bán kính 5 khối",
+          "impactRange": "Tầm 48 khối, rộng 5 khối",
           "visualRange": "",
-          "effect": "Giữ C để bay lên và gọi 10 quang kiếm trong 2,5 giây. Mỗi kiếm khóa điểm ngắm lúc phóng và gây 1/10 sát thương trong bán kính 5 khối. Thả C để dựng gương tại vùng vừa ngắm.",
-          "mechanics": "Giữ C để bay lên và gọi 10 quang kiếm trong 2,5 giây. Mỗi kiếm khóa điểm ngắm lúc phóng và gây 1/10 sát thương trong bán kính 5 khối. Thả C để dựng gương tại vùng vừa ngắm.",
+          "effect": "Giữ để bay lên và gọi 10 kiếm ánh sáng giáng xuống tâm ngắm. Thả ra sẽ dựng lại một chiếc gương phản tia.",
+          "mechanics": "Giữ để bay lên và gọi 10 kiếm ánh sáng giáng xuống tâm ngắm. Thả ra sẽ dựng lại một chiếc gương phản tia.",
           "manaCost": 60,
           "cooldownTicks": 500,
           "status": "COMPLETE",
@@ -632,7 +643,8 @@
           "castMode": "CHANNEL",
           "chargeHint": "Giữ C và rê tâm ngắm để dẫn mưa kiếm.",
           "soundHint": "Vút sáng → Mưa quang liên thanh → Vọng.",
-          "baseDamage": 28
+          "baseDamage": 28,
+          "description": "Giữ để bay lên và gọi 10 kiếm ánh sáng giáng xuống tâm ngắm. Thả ra sẽ dựng lại một chiếc gương phản tia."
         },
         {
           "id": "sol_hoi_tu",
@@ -640,10 +652,10 @@
           "slot": 4,
           "name": "Hội Tụ",
           "unlockLevel": 25,
-          "impactRange": "Tầm 44 khối, bán kính 5 khối",
+          "impactRange": "Tầm 44 khối, rộng 5 khối",
           "visualRange": "Cột sáng cao 24 khối",
-          "effect": "Ba vòng hào quang hội tụ trên trời rồi giáng cột sáng xuống vùng ngắm. Thanh tẩy độc, yếu và chậm cho đồng minh trong cột.",
-          "mechanics": "Thả chiêu để khóa vùng. Cột sáng giáng thẳng xuống, gây 6 nhịp sát thương và làm mục tiêu phát sáng.",
+          "effect": "Giữ tụ lực để giáng cột sáng từ trên trời gây 6 nhịp sát thương. Đồng đội trong cột được giải độc, chậm và yếu.",
+          "mechanics": "Giữ tụ lực để giáng cột sáng từ trên trời gây 6 nhịp sát thương. Đồng đội trong cột được giải độc, chậm và yếu.",
           "manaCost": 115,
           "cooldownTicks": 1520,
           "status": "COMPLETE",
@@ -655,7 +667,8 @@
           "chargeHint": "Giữ C để thu ba vòng hào quang trên trời, thả để giáng cột sáng.",
           "soundHint": "Ngân cao → Gầm quang → Hồi âm.",
           "baseDamage": 72,
-          "chargeTicks": 32
+          "chargeTicks": 32,
+          "description": "Giữ tụ lực để giáng cột sáng từ trên trời gây 6 nhịp sát thương. Đồng đội trong cột được giải độc, chậm và yếu."
         }
       ],
       "title": "Di Sản Của Sol"
@@ -669,7 +682,7 @@
       "passive": {
         "id": "sol_passive_bang",
         "name": "Hàn Khí",
-        "description": "Đánh địch bị làm chậm bằng băng sẽ kéo dài nhẹ hiệu ứng.",
+        "description": "Dùng chiêu băng trúng kẻ địch đang bị chậm sẽ kéo dài nhẹ thời gian làm chậm.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -679,10 +692,10 @@
           "slot": 0,
           "name": "Mảnh Sương",
           "unlockLevel": 0,
-          "impactRange": "Ném 15; mảnh rộng 0,65",
+          "impactRange": "Tầm 15 khối",
           "visualRange": "",
-          "effect": "Phóng quạt 3 mảnh băng blue_ice 3D sắc cạnh xoay bay nhanh.",
-          "mechanics": "Phóng quạt 3 mảnh băng blue_ice 3D sắc cạnh xoay bay nhanh.",
+          "effect": "Phóng 3 mảnh băng hình quạt bay nhanh về phía trước gây sát thương và làm chậm nhẹ.",
+          "mechanics": "Phóng 3 mảnh băng hình quạt bay nhanh về phía trước gây sát thương và làm chậm nhẹ.",
           "manaCost": 18,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -693,7 +706,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Kết tinh → Vút → Lanh canh.",
-          "baseDamage": 5.0
+          "baseDamage": 5.0,
+          "description": "Phóng 3 mảnh băng hình quạt bay nhanh về phía trước gây sát thương và làm chậm nhẹ."
         },
         {
           "id": "sol_han_phong",
@@ -701,10 +715,10 @@
           "slot": 1,
           "name": "Hàn Phong",
           "unlockLevel": 6,
-          "impactRange": "Nón dài 11 khối, mở khoảng 43°",
+          "impactRange": "Nón dài 11 khối",
           "visualRange": "",
-          "effect": "Duy trì luồng lạnh, tích tối đa 3 tầng băng trên địch. Dùng Băng Toái trong 4 giây để phá băng.",
-          "mechanics": "Duy trì luồng lạnh, tích tối đa 3 tầng băng trên địch. Dùng Băng Toái trong 4 giây để phá băng.",
+          "effect": "Giữ để thổi luồng khí lạnh tích tối đa 3 tầng băng lên kẻ địch. Dùng Băng Toái trong 4 giây để kích vỡ băng.",
+          "mechanics": "Giữ để thổi luồng khí lạnh tích tối đa 3 tầng băng lên kẻ địch. Dùng Băng Toái trong 4 giây để kích vỡ băng.",
           "manaCost": 30,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -716,7 +730,7 @@
           "chargeHint": "Duy trì luồng lạnh, tích tối đa 3 tầng băng trên địch. Dùng Băng Toái trong 4 giây để phá băng.",
           "soundHint": "Gió rít → Lách tách đóng băng → Lắng.",
           "baseDamage": 12,
-          "description": "Duy trì luồng lạnh, tích tối đa 3 tầng băng trên địch. Dùng Băng Toái trong 4 giây để phá băng."
+          "description": "Giữ để thổi luồng khí lạnh tích tối đa 3 tầng băng lên kẻ địch. Dùng Băng Toái trong 4 giây để kích vỡ băng."
         },
         {
           "id": "sol_truot_bang",
@@ -724,10 +738,10 @@
           "slot": 2,
           "name": "Băng Bộ",
           "unlockLevel": 10,
-          "impactRange": "Bán kính 2,5 khối",
+          "impactRange": "Bật / tắt",
           "visualRange": "",
-          "effect": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển.",
-          "mechanics": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển.",
+          "effect": "Đi bộ trên đất hoặc mặt nước sẽ tự tạo băng trơn trong 6 giây và tăng 20% tốc chạy. Tốn 2 Ma lực mỗi giây khi di chuyển.",
+          "mechanics": "Đi bộ trên đất hoặc mặt nước sẽ tự tạo băng trơn trong 6 giây và tăng 20% tốc chạy. Tốn 2 Ma lực mỗi giây khi di chuyển.",
           "manaCost": 0,
           "cooldownTicks": 60,
           "status": "COMPLETE",
@@ -739,7 +753,7 @@
           "chargeHint": "Nhấn một lần để bật, nhấn lại để tắt.",
           "soundHint": "Tinh thể băng dưới chân",
           "baseDamage": 0,
-          "description": "Bấm để bật hoặc tắt. Đi bộ tạo băng trên đất và mặt nước trong 6 giây. Tăng tốc 20%, tốn 2 Mana mỗi giây di chuyển."
+          "description": "Đi bộ trên đất hoặc mặt nước sẽ tự tạo băng trơn trong 6 giây và tăng 20% tốc chạy. Tốn 2 Ma lực mỗi giây khi di chuyển."
         },
         {
           "id": "sol_bang_toai",
@@ -747,10 +761,10 @@
           "slot": 3,
           "name": "Băng Toái",
           "unlockLevel": 18,
-          "impactRange": "Tầm 20 khối, bán kính 5 khối",
+          "impactRange": "Tầm 20 khối, rộng 5 khối",
           "visualRange": "",
-          "effect": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm. Phá thêm lớp băng từ Hàn Phong.",
-          "mechanics": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm. Phá thêm lớp băng từ Hàn Phong.",
+          "effect": "Đóng băng kẻ địch tại điểm ngắm gây 30% sát thương ngay; sau 1,4 giây băng vỡ gây nốt 70% và phá thêm tầng băng.",
+          "mechanics": "Đóng băng kẻ địch tại điểm ngắm gây 30% sát thương ngay; sau 1,4 giây băng vỡ gây nốt 70% và phá thêm tầng băng.",
           "manaCost": 54,
           "cooldownTicks": 480,
           "status": "COMPLETE",
@@ -762,7 +776,7 @@
           "chargeHint": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm. Phá thêm lớp băng từ Hàn Phong.",
           "soundHint": "Kết tinh keng → Nứt rạn → Vỡ ầm.",
           "baseDamage": 28,
-          "description": "Đóng băng kẻ địch trong bán kính 5 khối tại điểm ngắm. Gây 30% sát thương ngay, sau 1,4 giây băng vỡ gây 70% còn lại trong vùng. Boss bị làm chậm. Phá thêm lớp băng từ Hàn Phong."
+          "description": "Đóng băng kẻ địch tại điểm ngắm gây 30% sát thương ngay; sau 1,4 giây băng vỡ gây nốt 70% và phá thêm tầng băng."
         },
         {
           "id": "sol_dem_trang",
@@ -770,10 +784,10 @@
           "slot": 4,
           "name": "Đêm Trắng",
           "unlockLevel": 27,
-          "impactRange": "Đóng băng R16, 9s",
+          "impactRange": "Bán kính 16 khối",
           "visualRange": "Ø 56",
-          "effect": "Tác động môi trường thật (8–10s): đóng băng mặt đất tròn R15 quanh người, mọc các cột gai băng 3D nhiều block, đóng băng mọi sinh vật trong vùng (bọc khối ice tạm + giữ chân/làm chậm mạnh; boss không bị khóa phase), và caster được tăng tốc trượt băng trên sân nhà. Tự tan hoàn nguyên sau 8–10s.",
-          "mechanics": "Tác động môi trường thật (8–10s): đóng băng mặt đất tròn R15 quanh người, mọc các cột gai băng 3D nhiều block, đóng băng mọi sinh vật trong vùng (bọc khối ice tạm + giữ chân/làm chậm mạnh; boss không bị khóa phase), và caster được tăng tốc trượt băng trên sân nhà. Tự tan hoàn nguyên sau 8–10s.",
+          "effect": "Phủ băng mặt đất xung quanh trong 9 giây và dựng nhiều cột băng. Kẻ địch bị đóng băng hoặc chậm nặng, đất tự tan khi hết giờ.",
+          "mechanics": "Phủ băng mặt đất xung quanh trong 9 giây và dựng nhiều cột băng. Kẻ địch bị đóng băng hoặc chậm nặng, đất tự tan khi hết giờ.",
           "manaCost": 110,
           "cooldownTicks": 1360,
           "status": "COMPLETE",
@@ -785,7 +799,8 @@
           "chargeHint": "Nhịp hoành tráng 2.4s (lấy nhân vật làm tâm): sàn băng packed_ice/blue_ice/snow lan tròn R15 trong 0.9s → 6 mũi giáo băng lục giác trồi lơ lửng thành vương miện → 0.2s tĩnh lặng rồi đóng băng đồng loạt.",
           "soundHint": "Gió rít cao → Lặng → Rầm đóng băng đồng loạt.",
           "baseDamage": 50,
-          "chargeTicks": 24
+          "chargeTicks": 24,
+          "description": "Phủ băng mặt đất xung quanh trong 9 giây và dựng nhiều cột băng. Kẻ địch bị đóng băng hoặc chậm nặng, đất tự tan khi hết giờ."
         }
       ],
       "title": "Mùa Đông Vĩnh Cửu"
@@ -799,7 +814,7 @@
       "passive": {
         "id": "sol_passive_gio",
         "name": "Thuận Phong",
-        "description": "Giảm sát thương rơi và tăng tốc nhẹ sau khi dùng chiêu di chuyển.",
+        "description": "Giảm sát thương khi rơi và tăng nhẹ tốc độ chạy sau khi dùng chiêu di chuyển.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -809,10 +824,10 @@
           "slot": 0,
           "name": "Lưỡi Gió",
           "unlockLevel": 0,
-          "impactRange": "Lưỡi dài hành trình 17, quét rộng 4",
+          "impactRange": "Tầm 17 khối",
           "visualRange": "",
-          "effect": "Chém lưỡi liềm gió cong 3D sắc bay xoay nhanh về trước.",
-          "mechanics": "Chém lưỡi liềm gió cong 3D sắc bay xoay nhanh về trước.",
+          "effect": "Chém ra một lưỡi gió cong sắc bén bay nhanh xuyên thẳng về phía trước.",
+          "mechanics": "Chém ra một lưỡi gió cong sắc bén bay nhanh xuyên thẳng về phía trước.",
           "manaCost": 18,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -823,7 +838,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Xé gió → Vút → Tan.",
-          "baseDamage": 5.0
+          "baseDamage": 5.0,
+          "description": "Chém ra một lưỡi gió cong sắc bén bay nhanh xuyên thẳng về phía trước."
         },
         {
           "id": "sol_doi_luong",
@@ -831,10 +847,10 @@
           "slot": 1,
           "name": "Đổi Luồng",
           "unlockLevel": 4,
-          "impactRange": "Vùng gạt trước mặt 6 × 5",
+          "impactRange": "Rộng 6 khối phía trước",
           "visualRange": "",
-          "effect": "Quạt sóng khí 3D bán cầu bẻ hướng projectile đơn giản + đẩy bật quái áp sát.",
-          "mechanics": "Quạt sóng khí 3D bán cầu bẻ hướng projectile đơn giản + đẩy bật quái áp sát.",
+          "effect": "Tung quạt sóng khí để bẻ hướng đạn bay của địch và đẩy bật kẻ áp sát.",
+          "mechanics": "Tung quạt sóng khí để bẻ hướng đạn bay của địch và đẩy bật kẻ áp sát.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -845,7 +861,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút vào → Bung khí → Hết.",
-          "baseDamage": 11
+          "baseDamage": 11,
+          "description": "Tung quạt sóng khí để bẻ hướng đạn bay của địch và đẩy bật kẻ áp sát."
         },
         {
           "id": "sol_phong_bo",
@@ -853,10 +870,10 @@
           "slot": 2,
           "name": "Phong Bộ",
           "unlockLevel": 8,
-          "impactRange": "Lướt ngang 11; không hit",
+          "impactRange": "Lướt ngang 11 khối",
           "visualRange": "",
-          "effect": "Luồng gió nâng dưới chân & hai vai, miễn sát thương rơi khi đang giữ hoặc vừa hạ cánh.",
-          "mechanics": "Luồng gió nâng dưới chân & hai vai, miễn sát thương rơi khi đang giữ hoặc vừa hạ cánh.",
+          "effect": "Giữ để nâng người bằng luồng gió và lướt đi trên không. Miễn sát thương rơi khi đang giữ và lúc vừa chạm đất.",
+          "mechanics": "Giữ để nâng người bằng luồng gió và lướt đi trên không. Miễn sát thương rơi khi đang giữ và lúc vừa chạm đất.",
           "manaCost": 18,
           "cooldownTicks": 110,
           "status": "COMPLETE",
@@ -867,7 +884,8 @@
           "castMode": "CHANNEL",
           "chargeHint": "Giữ C để BAY liên tục trên không (hao Mana/giây, thả ra hạ cánh êm).",
           "soundHint": "Vụt gió → Bay rít → Đáp êm.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Giữ để nâng người bằng luồng gió và lướt đi trên không. Miễn sát thương rơi khi đang giữ và lúc vừa chạm đất."
         },
         {
           "id": "sol_mat_xoay",
@@ -875,10 +893,10 @@
           "slot": 3,
           "name": "Mắt Xoáy",
           "unlockLevel": 15,
-          "impactRange": "Bán kính 9",
+          "impactRange": "Bán kính 9 khối",
           "visualRange": "",
-          "effect": "Tạo một vùng xoáy gió tại điểm ngắm. Tái kích hoạt để luồng gió mạnh bùng ra theo hướng chọn, đẩy các mục tiêu trong vùng đi cùng chiều.",
-          "mechanics": "Tạo một vùng xoáy gió tại điểm ngắm. Tái kích hoạt để luồng gió mạnh bùng ra theo hướng chọn, đẩy các mục tiêu trong vùng đi cùng chiều.",
+          "effect": "Tạo vùng gió xoáy tại điểm ngắm. Bấm lần hai để bung luồng gió mạnh đẩy tất cả kẻ địch trong vùng theo hướng bạn nhìn.",
+          "mechanics": "Tạo vùng gió xoáy tại điểm ngắm. Bấm lần hai để bung luồng gió mạnh đẩy tất cả kẻ địch trong vùng theo hướng bạn nhìn.",
           "manaCost": 52,
           "cooldownTicks": 400,
           "status": "COMPLETE",
@@ -890,7 +908,7 @@
           "chargeHint": "Tạo một vùng xoáy gió tại điểm ngắm. Tái kích hoạt để luồng gió mạnh bùng ra theo hướng chọn, đẩy các mục tiêu trong vùng đi cùng chiều.",
           "soundHint": "Rít gió → Lốc gào → Lắng.",
           "baseDamage": 24,
-          "description": "Tạo một vùng xoáy gió tại điểm ngắm. Tái kích hoạt để luồng gió mạnh bùng ra theo hướng chọn, đẩy các mục tiêu trong vùng đi cùng chiều."
+          "description": "Tạo vùng gió xoáy tại điểm ngắm. Bấm lần hai để bung luồng gió mạnh đẩy tất cả kẻ địch trong vùng theo hướng bạn nhìn."
         },
         {
           "id": "sol_bao_cheo",
@@ -898,10 +916,10 @@
           "slot": 4,
           "name": "Bão Chéo",
           "unlockLevel": 23,
-          "impactRange": "Bán kính cơ bản 15 khối",
+          "impactRange": "Bán kính 15 khối",
           "visualRange": "54 × 40",
-          "effect": "Sáu nhịp cách nhau một giây. Hút, xoay, nâng, siết rồi hất văng. Năm nhịp đầu mỗi nhịp 14%, nhịp cuối 30%. Boss chỉ nhận sát thương.",
-          "mechanics": "Sáu nhịp cách nhau một giây. Hút, xoay, nâng, siết rồi hất văng. Năm nhịp đầu mỗi nhịp 14%, nhịp cuối 30%. Boss chỉ nhận sát thương.",
+          "effect": "Tạo cơn bão 6 nhịp liên tiếp trong 6 giây: hút vào, xoay vòng, nâng lên, siết chặt rồi hất văng kẻ địch.",
+          "mechanics": "Tạo cơn bão 6 nhịp liên tiếp trong 6 giây: hút vào, xoay vòng, nâng lên, siết chặt rồi hất văng kẻ địch.",
           "manaCost": 100,
           "cooldownTicks": 1120,
           "status": "COMPLETE",
@@ -913,7 +931,8 @@
           "chargeHint": "Nhịp hoành tráng 2.0s: khóa tâm tại vị trí caster lúc tung (KHÔNG đi theo người chơi).",
           "soundHint": "Hút bão → Bão gào xoáy tròn → Tan bụi.",
           "baseDamage": 50,
-          "chargeTicks": 20
+          "chargeTicks": 20,
+          "description": "Tạo cơn bão 6 nhịp liên tiếp trong 6 giây: hút vào, xoay vòng, nâng lên, siết chặt rồi hất văng kẻ địch."
         }
       ],
       "title": "Hơi Thở Bão Tố"
@@ -927,7 +946,7 @@
       "passive": {
         "id": "sol_passive_moc",
         "name": "Sinh Mệnh",
-        "description": "Hồi phục đồng đội cũng hồi một phần nhỏ máu cho bản thân.",
+        "description": "Mỗi khi hồi máu cho đồng đội, bản thân cũng được hồi theo một lượng nhỏ.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -937,10 +956,10 @@
           "slot": 0,
           "name": "Hạt Gai",
           "unlockLevel": 0,
-          "impactRange": "Tầm 13",
+          "impactRange": "Tầm 13 khối",
           "visualRange": "",
-          "effect": "Bắn một hạt gai gây sát thương, để lại hạt tại điểm rơi. Hạt nảy mầm sau 8 giây hoặc sớm hơn khi chiêu Mộc tác động, gây sát thương và hồi máu đồng minh.",
-          "mechanics": "Bắn một hạt gai gây sát thương, để lại hạt tại điểm rơi. Hạt nảy mầm sau 8 giây hoặc sớm hơn khi chiêu Mộc tác động, gây sát thương và hồi máu đồng minh.",
+          "effect": "Bắn hạt gai gây sát thương rồi cắm lại nơi rơi. Hạt tự nảy mầm sau 8 giây (hoặc sớm hơn nếu có chiêu Mộc chạm vào), đánh địch và hồi máu đồng minh.",
+          "mechanics": "Bắn hạt gai gây sát thương rồi cắm lại nơi rơi. Hạt tự nảy mầm sau 8 giây (hoặc sớm hơn nếu có chiêu Mộc chạm vào), đánh địch và hồi máu đồng minh.",
           "manaCost": 18,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -952,7 +971,7 @@
           "chargeHint": "Bắn một hạt gai gây sát thương, để lại hạt tại điểm rơi. Hạt nảy mầm sau 8 giây hoặc sớm hơn khi chiêu Mộc tác động, gây sát thương và hồi máu đồng minh.",
           "soundHint": "Lách tách → Bụp → Rào rạt.",
           "baseDamage": 5.0,
-          "description": "Bắn một hạt gai gây sát thương, để lại hạt tại điểm rơi. Hạt nảy mầm sau 8 giây hoặc sớm hơn khi chiêu Mộc tác động, gây sát thương và hồi máu đồng minh."
+          "description": "Bắn hạt gai gây sát thương rồi cắm lại nơi rơi. Hạt tự nảy mầm sau 8 giây (hoặc sớm hơn nếu có chiêu Mộc chạm vào), đánh địch và hồi máu đồng minh."
         },
         {
           "id": "sol_re_neo",
@@ -960,10 +979,10 @@
           "slot": 1,
           "name": "Rễ Neo",
           "unlockLevel": 5,
-          "impactRange": "Rễ dài 14",
+          "impactRange": "Dài 14 khối",
           "visualRange": "",
-          "effect": "Trói mục tiêu tại điểm ngắm. Bấm lại để rễ bò từ điểm neo về phía tâm ngắm mới.",
-          "mechanics": "Trói mục tiêu tại điểm ngắm. Bấm lại để rễ bò từ điểm neo về phía tâm ngắm mới.",
+          "effect": "Trói kẻ địch tại điểm ngắm bằng rễ cây. Bấm lần hai để rễ bò tiếp từ điểm cũ tới hướng ngắm mới.",
+          "mechanics": "Trói kẻ địch tại điểm ngắm bằng rễ cây. Bấm lần hai để rễ bò tiếp từ điểm cũ tới hướng ngắm mới.",
           "manaCost": 28,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -975,7 +994,7 @@
           "chargeHint": "Trói mục tiêu tại điểm ngắm. Bấm lại để rễ bò từ điểm neo về phía tâm ngắm mới.",
           "soundHint": "Rắc rễ → Quấn chặt → Thì thào lá.",
           "baseDamage": 11,
-          "description": "Trói mục tiêu tại điểm ngắm. Bấm lại để rễ bò từ điểm neo về phía tâm ngắm mới."
+          "description": "Trói kẻ địch tại điểm ngắm bằng rễ cây. Bấm lần hai để rễ bò tiếp từ điểm cũ tới hướng ngắm mới."
         },
         {
           "id": "sol_vo_go",
@@ -983,10 +1002,10 @@
           "slot": 2,
           "name": "Vỏ Gỗ",
           "unlockLevel": 10,
-          "impactRange": "Chọn đồng đội 12; vỏ ôm Ø 3",
+          "impactRange": "Bật / tắt quanh thân",
           "visualRange": "",
-          "effect": "Bọc mảng vỏ gỗ quanh vai (+giáp nhẹ + hồi nhẹ HP theo từng nhịp lá xoay).",
-          "mechanics": "Bọc mảng vỏ gỗ quanh vai (+giáp nhẹ + hồi nhẹ HP theo từng nhịp lá xoay).",
+          "effect": "Khoác lớp giáp vỏ gỗ quanh người giúp tăng nhẹ phòng thủ và tự hồi máu đều đặn.",
+          "mechanics": "Khoác lớp giáp vỏ gỗ quanh người giúp tăng nhẹ phòng thủ và tự hồi máu đều đặn.",
           "manaCost": 34,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -997,7 +1016,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (10s).",
           "soundHint": "Gỗ khớp → Êm dịu → Rụng lá.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Khoác lớp giáp vỏ gỗ quanh người giúp tăng nhẹ phòng thủ và tự hồi máu đều đặn."
         },
         {
           "id": "sol_ghep_canh",
@@ -1005,10 +1025,10 @@
           "slot": 3,
           "name": "Gai Đoạt Mệnh",
           "unlockLevel": 18,
-          "impactRange": "Tầm 12 khối, bán kính 5",
+          "impactRange": "Tầm 12 khối, rộng 5 khối",
           "visualRange": "",
-          "effect": "Rễ gai kéo địch hai nhịp. Gai đâm 20%, khép vào tâm 50% và bật lên 30%. Đòn khép hồi 18% máu gây mất, tối đa 4 HP. Boss miễn kéo.",
-          "mechanics": "Rễ gai kéo địch hai nhịp. Gai đâm 20%, khép vào tâm 50% và bật lên 30%. Đòn khép hồi 18% máu gây mất, tối đa 4 HP. Boss miễn kéo.",
+          "effect": "Gọi rễ gai đâm lên rồi kéo kẻ địch khép vào tâm, sau đó bật tung. Hồi lại 18% máu đã gây ra (tối đa 4 máu).",
+          "mechanics": "Gọi rễ gai đâm lên rồi kéo kẻ địch khép vào tâm, sau đó bật tung. Hồi lại 18% máu đã gây ra (tối đa 4 máu).",
           "manaCost": 52,
           "cooldownTicks": 420,
           "status": "COMPLETE",
@@ -1020,7 +1040,8 @@
           "chargeHint": "Giữ 0.4–1.5s: nhành gai dài vươn lớn dần trên cẳng tay phải.",
           "soundHint": "Cót két → Quất vụt → Va lá.",
           "baseDamage": 24,
-          "chargeTicks": 20
+          "chargeTicks": 20,
+          "description": "Gọi rễ gai đâm lên rồi kéo kẻ địch khép vào tâm, sau đó bật tung. Hồi lại 18% máu đã gây ra (tối đa 4 máu)."
         },
         {
           "id": "sol_rung_thuc",
@@ -1028,10 +1049,10 @@
           "slot": 4,
           "name": "Rừng Thức",
           "unlockLevel": 26,
-          "impactRange": "Thảm rừng R15, 8s",
+          "impactRange": "Bán kính 15 khối",
           "visualRange": "Ø 52",
-          "effect": "Vùng 2 tác dụng (Vừa Đánh Địch Vừa Hồi Máu, 8s): kẻ địch bước vào thảm cỏ bị rễ cây oak_log & gai trồi lên trói chân + gây sát thương theo nhịp; đồng thời caster và đồng đội đứng trên thảm cỏ được hồi HP liên tục theo từng nhịp lá sáng + xóa độc nhẹ. Tự hoàn nguyên sàn sau 8s.",
-          "mechanics": "Vùng 2 tác dụng 8s: trói chân & rút máu địch (tổng 30 DMG) đồng thời hồi +2.5 HP mỗi 0.8s & giải Độc/Suy Yếu cho chủ và đồng đội.",
+          "effect": "Phủ thảm cỏ và rễ gai trong 8 giây: trói và rút máu kẻ địch, đồng thời hồi máu liên tục và xóa độc cho bạn cùng đồng đội.",
+          "mechanics": "Phủ thảm cỏ và rễ gai trong 8 giây: trói và rút máu kẻ địch, đồng thời hồi máu liên tục và xóa độc cho bạn cùng đồng đội.",
           "manaCost": 100,
           "cooldownTicks": 1240,
           "status": "COMPLETE",
@@ -1043,7 +1064,8 @@
           "chargeHint": "Nhịp hoành tráng 2.4s: thảm cỏ & rêu xanh (grass_block + moss_block + hoa flowering_azalea) trải rộng dần từ chân caster ra vòng tròn R15 trong 0.9s → trụ cây non & tán oak_leaves vươn cao dần (1.5s).",
           "soundHint": "Rầm đất → Hoa lá bung nở → Gió rừng êm dịu.",
           "baseDamage": 42,
-          "chargeTicks": 20
+          "chargeTicks": 20,
+          "description": "Phủ thảm cỏ và rễ gai trong 8 giây: trói và rút máu kẻ địch, đồng thời hồi máu liên tục và xóa độc cho bạn cùng đồng đội."
         }
       ],
       "title": "Cội Nguồn Sinh Mệnh"
@@ -1057,7 +1079,7 @@
       "passive": {
         "id": "sol_passive_thach",
         "name": "Vững Chãi",
-        "description": "Đứng trên mặt đất tăng nhẹ kháng đẩy lùi.",
+        "description": "Đứng trên mặt đất giúp tăng khả năng chống bị đẩy lùi.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1067,10 +1089,10 @@
           "slot": 0,
           "name": "Thạch Quyền",
           "unlockLevel": 0,
-          "impactRange": "Cú nện quạt dài 4, rộng 5",
+          "impactRange": "Quạt dài 4, rộng 5 khối",
           "visualRange": "",
-          "effect": "Đấm găng đá bắn tung mảnh cobblestone hình nón ngắn.",
-          "mechanics": "Đấm găng đá bắn tung mảnh cobblestone hình nón ngắn.",
+          "effect": "Đấm mạnh bằng nắm đấm đá, bắn mảnh đá hình nón ra phía trước gây sát thương và đẩy lùi.",
+          "mechanics": "Đấm mạnh bằng nắm đấm đá, bắn mảnh đá hình nón ra phía trước gây sát thương và đẩy lùi.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1081,7 +1103,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Đá cạ → Nện → Vụn rơi.",
-          "baseDamage": 5.5
+          "baseDamage": 5.5,
+          "description": "Đấm mạnh bằng nắm đấm đá, bắn mảnh đá hình nón ra phía trước gây sát thương và đẩy lùi."
         },
         {
           "id": "sol_tru_bazan",
@@ -1089,10 +1112,10 @@
           "slot": 1,
           "name": "Trụ Bazan",
           "unlockLevel": 5,
-          "impactRange": "Đặt trong 14; trụ rộng 2,5, cao 5",
+          "impactRange": "Tầm 14 khối",
           "visualRange": "",
-          "effect": "Đẩy trụ đá deepslate xiên hất tung mob đứng gần điểm ngắm.",
-          "mechanics": "Đẩy trụ đá deepslate xiên hất tung mob đứng gần điểm ngắm.",
+          "effect": "Đẩy một trụ đá bazan xiên từ mặt đất lên để hất tung kẻ địch đứng quanh điểm ngắm.",
+          "mechanics": "Đẩy một trụ đá bazan xiên từ mặt đất lên để hất tung kẻ địch đứng quanh điểm ngắm.",
           "manaCost": 30,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -1103,7 +1126,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Rung nền → Rầm trồi → Đá lăn.",
-          "baseDamage": 13
+          "baseDamage": 13,
+          "description": "Đẩy một trụ đá bazan xiên từ mặt đất lên để hất tung kẻ địch đứng quanh điểm ngắm."
         },
         {
           "id": "sol_bam_dat",
@@ -1113,8 +1137,8 @@
           "unlockLevel": 9,
           "impactRange": "Bán kính 4–6 khối",
           "visualRange": "",
-          "effect": "Giáp tích tối đa 20 sát thương nhận vào. Bấm lại hoặc đợi hết giáp để phát ba vòng địa chấn. Tích càng nhiều, sóng càng mạnh và lan càng xa. Vòng cuối hất tung quái thường.",
-          "mechanics": "Giáp tích tối đa 20 sát thương nhận vào. Bấm lại hoặc đợi hết giáp để phát ba vòng địa chấn. Tích càng nhiều, sóng càng mạnh và lan càng xa. Vòng cuối hất tung quái thường.",
+          "effect": "Bật giáp đá tích tối đa 20 sát thương nhận vào. Bấm lại hoặc chờ giáp hết sẽ tung 3 vòng sóng địa chấn theo lượng đã tích.",
+          "mechanics": "Bật giáp đá tích tối đa 20 sát thương nhận vào. Bấm lại hoặc chờ giáp hết sẽ tung 3 vòng sóng địa chấn theo lượng đã tích.",
           "manaCost": 34,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -1125,7 +1149,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (10s).",
           "soundHint": "Dậm chắc → Keng trầm → Tan.",
-          "baseDamage": 18
+          "baseDamage": 18,
+          "description": "Bật giáp đá tích tối đa 20 sát thương nhận vào. Bấm lại hoặc chờ giáp hết sẽ tung 3 vòng sóng địa chấn theo lượng đã tích."
         },
         {
           "id": "sol_doi_chan",
@@ -1133,10 +1158,10 @@
           "slot": 3,
           "name": "Dội Chấn",
           "unlockLevel": 16,
-          "impactRange": "Đường nứt 16",
+          "impactRange": "Đường dài 16 khối",
           "visualRange": "",
-          "effect": "Dậm mạnh tạo một đường nứt lớn về phía trước. Các khối đá lần lượt trồi lên dọc đường nứt, hất địch sang hai bên.",
-          "mechanics": "Dậm mạnh tạo một đường nứt lớn về phía trước. Các khối đá lần lượt trồi lên dọc đường nứt, hất địch sang hai bên.",
+          "effect": "Dậm mạnh tạo đường nứt dài chạy thẳng phía trước; từng khối đá trồi lên hất văng kẻ địch sang hai bên.",
+          "mechanics": "Dậm mạnh tạo đường nứt dài chạy thẳng phía trước; từng khối đá trồi lên hất văng kẻ địch sang hai bên.",
           "manaCost": 56,
           "cooldownTicks": 460,
           "status": "COMPLETE",
@@ -1148,7 +1173,7 @@
           "chargeHint": "Dậm mạnh tạo một đường nứt lớn về phía trước. Các khối đá lần lượt trồi lên dọc đường nứt, hất địch sang hai bên.",
           "soundHint": "Rơi nặng → Oành → Đất rung.",
           "baseDamage": 27,
-          "description": "Dậm mạnh tạo một đường nứt lớn về phía trước. Các khối đá lần lượt trồi lên dọc đường nứt, hất địch sang hai bên."
+          "description": "Dậm mạnh tạo đường nứt dài chạy thẳng phía trước; từng khối đá trồi lên hất văng kẻ địch sang hai bên."
         },
         {
           "id": "sol_dia_thanh",
@@ -1156,10 +1181,10 @@
           "slot": 4,
           "name": "Địa Thành",
           "unlockLevel": 24,
-          "impactRange": "Nhịp chấn nối giữa các trụ trong vùng Ø 44",
+          "impactRange": "Bán kính 16 khối",
           "visualRange": "Ø 56",
-          "effect": "Tạo 1 cột đá deepslate thật nâng bản thân vọt lên cao (5–8b), sau đó tạo ĐỘNG ĐẤT LIÊN TỤC 6s gây sát thương lớn + hiệu ứng vết nứt NÉT ĐỨT lan khắp khu vực R16 (tự hoàn nguyên cột đá khi hết giờ).",
-          "mechanics": "Dựng cột đá 3x3 nâng bản thân lên +6 khối rồi gây động đất liên tục 6s khắp vùng R16 (tổng 60 DMG + khe nứt nét đứt, tự hoàn nguyên).",
+          "effect": "Dựng cột đá nâng bản thân lên cao rồi gây động đất liên tục 6 giây khắp khu vực. Cột đá tự biến mất khi hết chiêu.",
+          "mechanics": "Dựng cột đá nâng bản thân lên cao rồi gây động đất liên tục 6 giây khắp khu vực. Cột đá tự biến mất khi hết chiêu.",
           "manaCost": 115,
           "cooldownTicks": 1440,
           "status": "COMPLETE",
@@ -1171,7 +1196,8 @@
           "chargeHint": "Nhịp hoành tráng 2.4s (lấy người dùng làm tâm cố định).",
           "soundHint": "Rền đá → Nâng cột → Động đất liên hoàn.",
           "baseDamage": 64,
-          "chargeTicks": 24
+          "chargeTicks": 24,
+          "description": "Dựng cột đá nâng bản thân lên cao rồi gây động đất liên tục 6 giây khắp khu vực. Cột đá tự biến mất khi hết chiêu."
         }
       ],
       "title": "Trái Tim Đại Địa"
@@ -1185,7 +1211,7 @@
       "passive": {
         "id": "sol_passive_cat_khong_gian",
         "name": "Vết Rách Nông",
-        "description": "nếu chính Vết Rạch trúng một mục tiêu mới đầy máu, đòn đó +8% sát thương phép. Không lặp theo mục tiêu trong cùng giao tranh và không cộng vào từng nét của Đoạn Giới.",
+        "description": "Nếu Vết Rạch trúng kẻ địch chưa bị thương (đầy máu), đòn đó gây thêm 8% sát thương phép.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1195,10 +1221,10 @@
           "slot": 0,
           "name": "Vết Rạch",
           "unlockLevel": 0,
-          "impactRange": "Tầm ngắm và độ dài tối đa 18 khối",
+          "impactRange": "Dài tối đa 18 khối",
           "visualRange": "Chỉ bạc nối A và B",
-          "effect": "Chém dọc A → B và rạch đất đá trong 8 giây.",
-          "mechanics": "Mỗi mục tiêu trúng một lần. Đất đá trên đoạn cắt tự khép sau 8 giây.",
+          "effect": "Giữ và kéo chuột từ điểm đầu tới điểm cuối để chém một vết rạch không gian. Mỗi kẻ địch trúng một lần, địa hình tự khép sau 8 giây.",
+          "mechanics": "Giữ và kéo chuột từ điểm đầu tới điểm cuối để chém một vết rạch không gian. Mỗi kẻ địch trúng một lần, địa hình tự khép sau 8 giây.",
           "manaCost": 20,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1211,7 +1237,8 @@
           "castMode": "DRAG",
           "chargeHint": "Giữ để đặt A, kéo tâm ngắm đến B rồi thả.",
           "soundHint": "Kẽ nứt → Xoẹt bén → Khô.",
-          "baseDamage": 6.0
+          "baseDamage": 6.0,
+          "description": "Giữ và kéo chuột từ điểm đầu tới điểm cuối để chém một vết rạch không gian. Mỗi kẻ địch trúng một lần, địa hình tự khép sau 8 giây."
         },
         {
           "id": "sol_phan_tuyen",
@@ -1219,10 +1246,10 @@
           "slot": 1,
           "name": "Phân Tuyến",
           "unlockLevel": 7,
-          "impactRange": "Tầm 18; mặt X thử 8 rộng × 4 cao",
+          "impactRange": "Tầm 18 khối",
           "visualRange": "Hai lưỡi đỏ và bạc giao thành chữ X",
-          "effect": "Phóng chữ X theo tâm ngắm, giao điểm chỉ gây sát thương một lần.",
-          "mechanics": "Phóng chữ X theo tâm ngắm, giao điểm chỉ gây sát thương một lần.",
+          "effect": "Giữ tụ lực rồi phóng nhát chém chữ X theo tâm ngắm. Kẻ đứng ngay giao điểm vẫn chỉ chịu sát thương một lần.",
+          "mechanics": "Giữ tụ lực rồi phóng nhát chém chữ X theo tâm ngắm. Kẻ đứng ngay giao điểm vẫn chỉ chịu sát thương một lần.",
           "manaCost": 30,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -1237,7 +1264,8 @@
           "chargeHint": "Giữ để tụ lực rồi thả để phóng chữ X.",
           "soundHint": "Rít căng → Xé toạc → Tĩnh.",
           "baseDamage": 13,
-          "chargeTicks": 22
+          "chargeTicks": 22,
+          "description": "Giữ tụ lực rồi phóng nhát chém chữ X theo tâm ngắm. Kẻ đứng ngay giao điểm vẫn chỉ chịu sát thương một lần."
         },
         {
           "id": "sol_khe_gay",
@@ -1245,10 +1273,10 @@
           "slot": 2,
           "name": "Khe Gãy",
           "unlockLevel": 14,
-          "impactRange": "Tầm 28; mặt tác động thử rộng 24–26",
+          "impactRange": "Tầm 28 khối",
           "visualRange": "Mặt cắt trắng bạc rộng 42 khối",
-          "effect": "Tụ sáng ở tay rồi phóng mặt cắt theo tâm ngắm, kéo theo sóng khí và mảnh vỡ.",
-          "mechanics": "Tụ sáng ở tay rồi phóng mặt cắt theo tâm ngắm, kéo theo sóng khí và mảnh vỡ.",
+          "effect": "Tụ sáng ở tay rồi phóng một mặt cắt ngang cực rộng kéo theo sóng khí và mảnh vỡ.",
+          "mechanics": "Tụ sáng ở tay rồi phóng một mặt cắt ngang cực rộng kéo theo sóng khí và mảnh vỡ.",
           "manaCost": 40,
           "cooldownTicks": 260,
           "status": "COMPLETE",
@@ -1263,7 +1291,8 @@
           "chargeHint": "Giữ để tụ lực, thả để xé ngang không gian.",
           "soundHint": "Khóa điểm A → Kéo căng tiếng rít → Xoẹt toạc khô giòn.",
           "baseDamage": 18,
-          "chargeTicks": 30
+          "chargeTicks": 30,
+          "description": "Tụ sáng ở tay rồi phóng một mặt cắt ngang cực rộng kéo theo sóng khí và mảnh vỡ."
         },
         {
           "id": "sol_luoi_ran",
@@ -1271,10 +1300,10 @@
           "slot": 3,
           "name": "Thiên La Trảm",
           "unlockLevel": 22,
-          "impactRange": "Tầm 24 khối, vùng đường kính 22 khối, 5–8 điểm",
+          "impactRange": "Tầm 24 khối, rộng 22 khối",
           "visualRange": "Lưới bạc đan chéo và siết lại",
-          "effect": "Các nhát chém đa hướng lần lượt đánh vào những điểm đã báo trong vùng. Mỗi mục tiêu trúng tối đa hai lần.",
-          "mechanics": "Các nhát chém đa hướng lần lượt đánh vào những điểm đã báo trong vùng. Mỗi mục tiêu trúng tối đa hai lần.",
+          "effect": "Đánh dấu 5–8 điểm trong vùng rồi chém đa hướng liên tiếp vào từng điểm. Mỗi mục tiêu trúng tối đa 2 lần.",
+          "mechanics": "Đánh dấu 5–8 điểm trong vùng rồi chém đa hướng liên tiếp vào từng điểm. Mỗi mục tiêu trúng tối đa 2 lần.",
           "manaCost": 60,
           "cooldownTicks": 560,
           "status": "COMPLETE",
@@ -1290,7 +1319,8 @@
           "chargeHint": "Ngắm vùng muốn khóa, giữ rồi thả để giăng lưới.",
           "soundHint": "Khóa vùng → Loạt xoẹt-xoẹt rơi dứt khoát → Rơi mảnh lạnh.",
           "baseDamage": 30,
-          "chargeTicks": 28
+          "chargeTicks": 28,
+          "description": "Đánh dấu 5–8 điểm trong vùng rồi chém đa hướng liên tiếp vào từng điểm. Mỗi mục tiêu trúng tối đa 2 lần."
         },
         {
           "id": "sol_doan_gioi",
@@ -1300,8 +1330,8 @@
           "unlockLevel": 30,
           "impactRange": "Bán kính 20 khối",
           "visualRange": "Bốn vết đỏ mở màn, lưới cắt đỏ bạc nhiều tầng",
-          "effect": "Mỗi vết chém chạm mục tiêu gây 1/18 sát thương, tối đa 18 lần trên mỗi mục tiêu. Rời vùng sẽ kết thúc chiêu.",
-          "mechanics": "Mỗi vết chém chạm mục tiêu gây 1/18 sát thương, tối đa 18 lần trên mỗi mục tiêu. Rời vùng sẽ kết thúc chiêu.",
+          "effect": "Mở lãnh địa vết cắt quanh người, mỗi vết chạm kẻ địch gây sát thương nhỏ (tối đa 18 lần). Rời khỏi vùng sẽ kết thúc chiêu.",
+          "mechanics": "Mở lãnh địa vết cắt quanh người, mỗi vết chạm kẻ địch gây sát thương nhỏ (tối đa 18 lần). Rời khỏi vùng sẽ kết thúc chiêu.",
           "manaCost": 120,
           "cooldownTicks": 1700,
           "status": "COMPLETE",
@@ -1319,7 +1349,8 @@
           "chargeHint": "Giữ để tụ lực, thả để mở vùng. Bấm lần nữa để thu hồi.",
           "soundHint": "Tim trầm nén → Lặng → Xé không gian.",
           "baseDamage": 70,
-          "chargeTicks": 30
+          "chargeTicks": 30,
+          "description": "Mở lãnh địa vết cắt quanh người, mỗi vết chạm kẻ địch gây sát thương nhỏ (tối đa 18 lần). Rời khỏi vùng sẽ kết thúc chiêu."
         }
       ],
       "title": "Kẻ Xé Rách Thực Tại"
@@ -1333,7 +1364,7 @@
       "passive": {
         "id": "sol_passive_trong_luc",
         "name": "Trọng Lực",
-        "description": "Giảm sát thương rơi và tăng kháng đẩy lùi trên mặt đất.",
+        "description": "Giảm sát thương rơi từ trên cao và tăng kháng đẩy lùi khi đứng trên đất.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1343,10 +1374,10 @@
           "slot": 0,
           "name": "Áp Trọng",
           "unlockLevel": 0,
-          "impactRange": "Bán kính 4",
+          "impactRange": "Bán kính 4 khối",
           "visualRange": "",
-          "effect": "Tạo vùng trọng lực nhỏ làm địch di chuyển nặng nề. Bấm lần hai để ép toàn bộ vùng xuống đất, gây sát thương.",
-          "mechanics": "Tạo vùng trọng lực nhỏ làm địch di chuyển nặng nề. Bấm lần hai để ép toàn bộ vùng xuống đất, gây sát thương.",
+          "effect": "Tạo vùng trọng lực làm chậm kẻ địch. Bấm lần hai để ép toàn bộ vùng sập xuống đất gây sát thương.",
+          "mechanics": "Tạo vùng trọng lực làm chậm kẻ địch. Bấm lần hai để ép toàn bộ vùng sập xuống đất gây sát thương.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1358,7 +1389,7 @@
           "chargeHint": "Tạo vùng trọng lực nhỏ làm địch di chuyển nặng nề. Bấm lần hai để ép toàn bộ vùng xuống đất, gây sát thương.",
           "soundHint": "Ù nặng → Nện trầm → Rạn.",
           "baseDamage": 5.5,
-          "description": "Tạo vùng trọng lực nhỏ làm địch di chuyển nặng nề. Bấm lần hai để ép toàn bộ vùng xuống đất, gây sát thương."
+          "description": "Tạo vùng trọng lực làm chậm kẻ địch. Bấm lần hai để ép toàn bộ vùng sập xuống đất gây sát thương."
         },
         {
           "id": "sol_keo_tam",
@@ -1366,10 +1397,10 @@
           "slot": 1,
           "name": "Kéo Tâm",
           "unlockLevel": 6,
-          "impactRange": "Chọn tâm 20; vùng hút Ø 14",
+          "impactRange": "Tầm 20 khối, rộng 14 khối",
           "visualRange": "",
-          "effect": "Mở vành đĩa phẳng xoáy ngang tại điểm ngắm giật gom mob về tâm (R5 → R9 theo Mastery).",
-          "mechanics": "Mở vành đĩa phẳng xoáy ngang tại điểm ngắm giật gom mob về tâm (R5 → R9 theo Mastery).",
+          "effect": "Mở vòng đĩa trọng lực tại điểm ngắm để kéo hút toàn bộ quái thường về giữa tâm.",
+          "mechanics": "Mở vòng đĩa trọng lực tại điểm ngắm để kéo hút toàn bộ quái thường về giữa tâm.",
           "manaCost": 30,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -1380,7 +1411,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút sâu → Bụp gom → Thả.",
-          "baseDamage": 12
+          "baseDamage": 12,
+          "description": "Mở vòng đĩa trọng lực tại điểm ngắm để kéo hút toàn bộ quái thường về giữa tâm."
         },
         {
           "id": "sol_buoc_nhe",
@@ -1388,10 +1420,10 @@
           "slot": 2,
           "name": "Bước Nhẹ",
           "unlockLevel": 11,
-          "impactRange": "Một bước nhảy; vệt nhìn dài tối đa 9",
+          "impactRange": "Bật / tắt bay lơ lửng",
           "visualRange": "",
-          "effect": "Tạo 1 bệ đất/đá thật lấy đúng chất liệu môi trường dưới chân (cỏ/đá/cát/tuyết) nâng bản thân bay lơ lửng.",
-          "mechanics": "Tạo 1 bệ đất/đá thật lấy đúng chất liệu môi trường dưới chân (cỏ/đá/cát/tuyết) nâng bản thân bay lơ lửng.",
+          "effect": "Tạo một bệ đá theo đúng chất liệu đất dưới chân để nâng người bay lơ lửng trên không.",
+          "mechanics": "Tạo một bệ đá theo đúng chất liệu đất dưới chân để nâng người bay lơ lửng trên không.",
           "manaCost": 24,
           "cooldownTicks": 120,
           "status": "COMPLETE",
@@ -1402,7 +1434,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Bật/tắt (hao Mana/s).",
           "soundHint": "Nâng đá → Lơ lửng → Hạ êm.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Tạo một bệ đá theo đúng chất liệu đất dưới chân để nâng người bay lơ lửng trên không."
         },
         {
           "id": "sol_dao_trong",
@@ -1410,10 +1443,10 @@
           "slot": 3,
           "name": "Đảo Trọng",
           "unlockLevel": 20,
-          "impactRange": "Đảo lực Ø 22",
+          "impactRange": "Đường kính 22 khối",
           "visualRange": "",
-          "effect": "Hất vọt mob trong vùng lên 5–8b rồi đảo chiều đập sập xuống sàn.",
-          "mechanics": "Hất vọt mob trong vùng lên 5–8b rồi đảo chiều đập sập xuống sàn.",
+          "effect": "Hất vọt quái thường trong vùng lên cao rồi đảo ngược trọng lực đập mạnh xuống mặt đất.",
+          "mechanics": "Hất vọt quái thường trong vùng lên cao rồi đảo ngược trọng lực đập mạnh xuống mặt đất.",
           "manaCost": 56,
           "cooldownTicks": 500,
           "status": "COMPLETE",
@@ -1425,7 +1458,7 @@
           "chargeHint": "Ra ngay.",
           "soundHint": "Nâng rền → Đảo chiều → Rầm.",
           "baseDamage": 26,
-          "description": "Hất vọt mob trong vùng lên 5–8b rồi đảo chiều đập sập xuống sàn."
+          "description": "Hất vọt quái thường trong vùng lên cao rồi đảo ngược trọng lực đập mạnh xuống mặt đất."
         },
         {
           "id": "sol_thien_thach_giang",
@@ -1435,8 +1468,8 @@
           "unlockLevel": 28,
           "impactRange": "Bán kính 10 / 14 / 18 khối",
           "visualRange": "Ø 72",
-          "effect": "Thả C để gọi thiên thạch từ trên trời xuống điểm ngắm. Tụ lực tăng bán kính nổ từ 10 lên 16 rồi 22 khối. Hố đá tự phục hồi.",
-          "mechanics": "Thả C để gọi thiên thạch từ trên trời xuống điểm ngắm. Tụ lực tăng bán kính nổ từ 10 lên 16 rồi 22 khối. Hố đá tự phục hồi.",
+          "effect": "Giữ tụ lực để gọi thiên thạch từ trên trời giáng xuống. Tụ càng lâu bán kính nổ và hố va chạm càng lớn; đất tự phục hồi.",
+          "mechanics": "Giữ tụ lực để gọi thiên thạch từ trên trời giáng xuống. Tụ càng lâu bán kính nổ và hố va chạm càng lớn; đất tự phục hồi.",
           "manaCost": 135,
           "cooldownTicks": 2000,
           "status": "COMPLETE",
@@ -1448,7 +1481,8 @@
           "chargeHint": "Giữ C để tăng tốc độ rơi và bán kính nổ.",
           "soundHint": "Rít trời siêu xa → Đại địa chấn → Tro rơi.",
           "baseDamage": 98,
-          "chargeTicks": 44
+          "chargeTicks": 44,
+          "description": "Giữ tụ lực để gọi thiên thạch từ trên trời giáng xuống. Tụ càng lâu bán kính nổ và hố va chạm càng lớn; đất tự phục hồi."
         }
       ],
       "title": "Sức Nặng Của Vì Sao"
@@ -1462,7 +1496,7 @@
       "passive": {
         "id": "sol_passive_khe_gio",
         "name": "Tiết Kiệm Thời Gian",
-        "description": "Dùng kỹ năng thành công giúp giảm nhẹ thời gian hồi một kỹ năng khác, có giới hạn.",
+        "description": "Mỗi khi dùng chiêu trúng đích sẽ giảm nhẹ thời gian hồi của một chiêu khác.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1474,8 +1508,8 @@
           "unlockLevel": 0,
           "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Đặt vùng thời gian tại tâm ngắm. Kẻ địch trong vùng bị chậm và chịu sát thương khi dấu vỡ sau 1,5 giây.",
-          "mechanics": "Đặt vùng thời gian tại tâm ngắm. Kẻ địch trong vùng bị chậm và chịu sát thương khi dấu vỡ sau 1,5 giây.",
+          "effect": "Đặt vòng thời gian tại điểm ngắm làm chậm kẻ địch; sau 1,5 giây vòng vỡ và gây sát thương.",
+          "mechanics": "Đặt vòng thời gian tại điểm ngắm làm chậm kẻ địch; sau 1,5 giây vòng vỡ và gây sát thương.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1486,7 +1520,8 @@
           "castMode": "TAP",
           "chargeHint": "Nhấn để đặt vùng cố định.",
           "soundHint": "Tích → Tắc → Ngân.",
-          "baseDamage": 5.5
+          "baseDamage": 5.5,
+          "description": "Đặt vòng thời gian tại điểm ngắm làm chậm kẻ địch; sau 1,5 giây vòng vỡ và gây sát thương."
         },
         {
           "id": "sol_tre_nhip",
@@ -1494,10 +1529,10 @@
           "slot": 1,
           "name": "Đoạt Tuổi",
           "unlockLevel": 6,
-          "impactRange": "Tầm 24 khối, bán kính 3",
+          "impactRange": "Tầm 24 khối, rộng 3 khối",
           "visualRange": "",
-          "effect": "Gắn nợ thời gian trong 5 giây. Mỗi đợt đánh trúng của địch tăng 20% sát thương kết toán, tối đa 5 tầng.",
-          "mechanics": "Gắn nợ thời gian trong 5 giây. Mỗi đợt đánh trúng của địch tăng 20% sát thương kết toán, tối đa 5 tầng.",
+          "effect": "Gắn nợ thời gian trong 5 giây. Mỗi lần bạn đánh trúng trong thời gian đó sẽ tăng thêm 20% sát thương kết toán (tối đa 5 tầng).",
+          "mechanics": "Gắn nợ thời gian trong 5 giây. Mỗi lần bạn đánh trúng trong thời gian đó sẽ tăng thêm 20% sát thương kết toán (tối đa 5 tầng).",
           "manaCost": 30,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -1510,7 +1545,7 @@
           "soundHint": "Vút ngọc → Khóa đạn → Tan.",
           "baseDamage": 13,
           "chargeTicks": 0,
-          "description": "Gắn nợ thời gian trong 5 giây. Mỗi đợt đánh trúng của địch tăng 20% sát thương kết toán, tối đa 5 tầng."
+          "description": "Gắn nợ thời gian trong 5 giây. Mỗi lần bạn đánh trúng trong thời gian đó sẽ tăng thêm 20% sát thương kết toán (tối đa 5 tầng)."
         },
         {
           "id": "sol_quay_ve",
@@ -1518,10 +1553,10 @@
           "slot": 2,
           "name": "Quay Về",
           "unlockLevel": 13,
-          "impactRange": "Quay lại tối đa 20; không hit",
+          "impactRange": "Quay lại tối đa 20 khối",
           "visualRange": "",
-          "effect": "Bấm 1 đặt mỏ neo thời gian (bóng mờ đứng lại); bấm 2 tua ngược về điểm neo & hồi nhẹ HP vừa mất trong 10s.",
-          "mechanics": "Đặt dấu lưu vị trí + HP trong 10s. Tái kích hoạt tua ngược về vị trí cũ & hồi 50% lượng HP đã mất. CD tính khi tua hoặc hết hạn.",
+          "effect": "Bấm lần đầu để lưu vị trí và lượng máu hiện tại trong 10 giây. Bấm lại để tua ngược về chỗ cũ và hồi 50% số máu đã mất.",
+          "mechanics": "Bấm lần đầu để lưu vị trí và lượng máu hiện tại trong 10 giây. Bấm lại để tua ngược về chỗ cũ và hồi 50% số máu đã mất.",
           "manaCost": 45,
           "cooldownTicks": 360,
           "status": "COMPLETE",
@@ -1532,7 +1567,8 @@
           "castMode": "CHANGE",
           "chargeHint": "GIỮ NGUYÊN. Pha 1 đặt neo / Pha 2 quay về.",
           "soundHint": "Khóa neo → Tua ngược → Khớp.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Bấm lần đầu để lưu vị trí và lượng máu hiện tại trong 10 giây. Bấm lại để tua ngược về chỗ cũ và hồi 50% số máu đã mất."
         },
         {
           "id": "sol_khoanh_ngung",
@@ -1540,10 +1576,10 @@
           "slot": 3,
           "name": "Cầm Tù Khoảnh Khắc",
           "unlockLevel": 21,
-          "impactRange": "Chọn tâm 20; vùng làm chậm đạn Ø 18",
+          "impactRange": "Đường kính 18 khối",
           "visualRange": "",
-          "effect": "Tăng tốc bản thân + đóng băng đạn bay xung quanh trong 5s (địch áp sát bị làm chậm mạnh, không khóa phase boss).",
-          "mechanics": "Dựng cầu ngưng đọng R9 trong 4.5s tại tâm ngắm: đóng băng quái & treo đạn bay giữa không trung. Mọi sát thương tích lại nổ dồn x1.35 khi vỡ cầu!",
+          "effect": "Tạo vùng ngưng đọng 4,5 giây giữ chặt quái thường và đóng băng đạn bay. Hết giờ sẽ phát nổ kèm 35% sát thương cộng dồn.",
+          "mechanics": "Tạo vùng ngưng đọng 4,5 giây giữ chặt quái thường và đóng băng đạn bay. Hết giờ sẽ phát nổ kèm 35% sát thương cộng dồn.",
           "manaCost": 56,
           "cooldownTicks": 560,
           "status": "COMPLETE",
@@ -1554,7 +1590,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Hút tiếng → Lặng 1 nhịp → Bung lại.",
-          "baseDamage": 26
+          "baseDamage": 26,
+          "description": "Tạo vùng ngưng đọng 4,5 giây giữ chặt quái thường và đóng băng đạn bay. Hết giờ sẽ phát nổ kèm 35% sát thương cộng dồn."
         },
         {
           "id": "sol_nhip_kep",
@@ -1562,10 +1599,10 @@
           "slot": 4,
           "name": "Đại Đồng Hồ Nghịch Chuyển",
           "unlockLevel": 30,
-          "impactRange": "Vùng R18, lặp 75% sát thương",
+          "impactRange": "Bán kính 18 khối",
           "visualRange": "Ø 58",
-          "effect": "Làm chậm cực mạnh địch & đạn, hồi nhẹ HP/CD cho bản thân & đồng đội, kết thúc lặp lại toàn bộ sát thương đã gây trong 5s.",
-          "mechanics": "Treo Đại Đồng Hồ Thiên Thể Ø42b trên trời 8s: làm chậm địch cực mạnh, đảo ngược đạn bay về phía địch, tăng tốc & x2 tốc hồi CD cho đồng đội, kết thúc vọng lại 100% sát thương!",
+          "effect": "Treo đồng hồ khổng lồ trong 8 giây: làm chậm địch, phản ngược đạn, tăng tốc cho đồng đội và vọng lại 75% sát thương khi hết giờ.",
+          "mechanics": "Treo đồng hồ khổng lồ trong 8 giây: làm chậm địch, phản ngược đạn, tăng tốc cho đồng đội và vọng lại 75% sát thương khi hết giờ.",
           "manaCost": 125,
           "cooldownTicks": 1760,
           "status": "COMPLETE",
@@ -1577,7 +1614,8 @@
           "chargeHint": "Nhịp hoành tráng 2.4s: đại vòng số La Mã xanh ngọc bung rộng trên bầu trời quanh người dùng.",
           "soundHint": "Chuông lớn → Tích tắc dồn → Hồi vang.",
           "baseDamage": 62,
-          "chargeTicks": 44
+          "chargeTicks": 44,
+          "description": "Treo đồng hồ khổng lồ trong 8 giây: làm chậm địch, phản ngược đạn, tăng tốc cho đồng đội và vọng lại 75% sát thương khi hết giờ."
         }
       ],
       "title": "Kẻ Nghịch Dòng Thời Gian"
@@ -1591,7 +1629,7 @@
       "passive": {
         "id": "sol_passive_dich_chuyen",
         "name": "Hư Ảnh",
-        "description": "Sau dịch chuyển, né một phần sát thương trong thời gian ngắn.",
+        "description": "Ngay sau khi dịch chuyển, bạn giảm được một phần sát thương nhận vào trong thời gian ngắn.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1601,10 +1639,10 @@
           "slot": 0,
           "name": "Nháy Bước",
           "unlockLevel": 0,
-          "impactRange": "Dịch tối đa 9; hai dấu Ø 2, không hit",
+          "impactRange": "Dịch chuyển 6–18 khối",
           "visualRange": "",
-          "effect": "Dịch chuyển tức thời theo hướng ngắm (6m → 18m theo Mastery) + +25% sát thương đòn kế tiếp trong 2s, không chui tường/lỗ trống.",
-          "mechanics": "Dịch chuyển tức thời theo hướng ngắm (6m → 18m theo Mastery) + +25% sát thương đòn kế tiếp trong 2s, không chui tường/lỗ trống.",
+          "effect": "Dịch chuyển tức thời theo hướng ngắm (xa hơn khi lên Thông thạo) và tăng 25% sát thương đòn kế tiếp trong 2 giây.",
+          "mechanics": "Dịch chuyển tức thời theo hướng ngắm (xa hơn khi lên Thông thạo) và tăng 25% sát thương đòn kế tiếp trong 2 giây.",
           "manaCost": 16,
           "cooldownTicks": 70,
           "status": "COMPLETE",
@@ -1615,7 +1653,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (TAP).",
           "soundHint": "Ngân lệch → Bụp → Khép khe.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Dịch chuyển tức thời theo hướng ngắm (xa hơn khi lên Thông thạo) và tăng 25% sát thương đòn kế tiếp trong 2 giây."
         },
         {
           "id": "sol_dot_kich_khe",
@@ -1623,10 +1662,10 @@
           "slot": 1,
           "name": "Đột Kích Khe",
           "unlockLevel": 5,
-          "impactRange": "Tới mục tiêu đã đánh dấu trong 16; chém quạt 5 × 4",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Biến ra sau lưng mục tiêu (≤18m), chém xuyên giáp + gài dấu nổ không gian trễ 0.8s.",
-          "mechanics": "Biến ra sau lưng mục tiêu (≤18m) chém 20 DMG + gài dấu nổ không gian trễ 0.8s thêm 12 DMG.",
+          "effect": "Biến ra sau lưng mục tiêu đã ngắm, chém mạnh và gắn dấu nổ không gian phát nổ sau 0,8 giây.",
+          "mechanics": "Biến ra sau lưng mục tiêu đã ngắm, chém mạnh và gắn dấu nổ không gian phát nổ sau 0,8 giây.",
           "manaCost": 36,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -1637,7 +1676,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Xé khe → Xoẹt → Bụp trễ.",
-          "baseDamage": 16
+          "baseDamage": 16,
+          "description": "Biến ra sau lưng mục tiêu đã ngắm, chém mạnh và gắn dấu nổ không gian phát nổ sau 0,8 giây."
         },
         {
           "id": "sol_dau_neo",
@@ -1645,10 +1685,10 @@
           "slot": 2,
           "name": "Dấu Neo",
           "unlockLevel": 12,
-          "impactRange": "Một neo tại chân, tồn tại 12 giây",
+          "impactRange": "Một neo tồn tại 12 giây",
           "visualRange": "",
-          "effect": "Nhấn lần đầu để đặt neo trên nền vững. Nhấn lại để trở về. Nếu vị trí bị chắn, có thể thử lại trước khi neo hết hạn.",
-          "mechanics": "Nhấn lần đầu để đặt neo trên nền vững. Nhấn lại để trở về. Nếu vị trí bị chắn, có thể thử lại trước khi neo hết hạn.",
+          "effect": "Bấm lần đầu để đặt neo tại chân trên nền vững. Bấm lần hai để lập tức dịch chuyển quay về điểm neo.",
+          "mechanics": "Bấm lần đầu để đặt neo tại chân trên nền vững. Bấm lần hai để lập tức dịch chuyển quay về điểm neo.",
           "manaCost": 24,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -1659,7 +1699,8 @@
           "castMode": "CHANGE",
           "chargeHint": "Hồi chiêu khi trở về hoặc hết hạn.",
           "soundHint": "Cắm pha lê → Vút nổ → Tan.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Bấm lần đầu để đặt neo tại chân trên nền vững. Bấm lần hai để lập tức dịch chuyển quay về điểm neo."
         },
         {
           "id": "sol_anh_tra",
@@ -1667,10 +1708,10 @@
           "slot": 3,
           "name": "Ảnh Trả",
           "unlockLevel": 20,
-          "impactRange": "Lướt 9",
+          "impactRange": "Lướt 9 khối",
           "visualRange": "",
-          "effect": "Lướt qua địch và để lại một hư ảnh tại vị trí xuất phát. Bấm lần hai, hư ảnh lao chém theo đường nối tới vị trí hiện tại của người chơi.",
-          "mechanics": "Lướt qua địch và để lại một hư ảnh tại vị trí xuất phát. Bấm lần hai, hư ảnh lao chém theo đường nối tới vị trí hiện tại của người chơi.",
+          "effect": "Lướt qua kẻ địch và để lại một bóng mờ tại chỗ cũ. Bấm lần hai để bóng mờ lao chém theo đường nối tới vị trí hiện tại của bạn.",
+          "mechanics": "Lướt qua kẻ địch và để lại một bóng mờ tại chỗ cũ. Bấm lần hai để bóng mờ lao chém theo đường nối tới vị trí hiện tại của bạn.",
           "manaCost": 52,
           "cooldownTicks": 400,
           "status": "COMPLETE",
@@ -1682,7 +1723,7 @@
           "chargeHint": "Lướt qua địch và để lại một hư ảnh tại vị trí xuất phát. Bấm lần hai, hư ảnh lao chém theo đường nối tới vị trí hiện tại của người chơi.",
           "soundHint": "Bụp lên → Rít ép rơi → Rầm đất.",
           "baseDamage": 26,
-          "description": "Lướt qua địch và để lại một hư ảnh tại vị trí xuất phát. Bấm lần hai, hư ảnh lao chém theo đường nối tới vị trí hiện tại của người chơi."
+          "description": "Lướt qua kẻ địch và để lại một bóng mờ tại chỗ cũ. Bấm lần hai để bóng mờ lao chém theo đường nối tới vị trí hiện tại của bạn."
         },
         {
           "id": "sol_tam_diem_lien_tram",
@@ -1690,10 +1731,10 @@
           "slot": 4,
           "name": "Tam Điểm Liên Trảm",
           "unlockLevel": 29,
-          "impactRange": "Hai đợt phát lại trong Ø 44; chỉ trúng đúng vệt đã đặt",
+          "impactRange": "Bán kính 6 khối quanh tâm",
           "visualRange": "Tam giác cạnh tối đa 44",
-          "effect": "Chớp liên hoàn 5 nhát cắt không gian cực tốc, kết thúc bằng 1 cú chém hạ đồng loạt sát thương cao rồi đáp an toàn.",
-          "mechanics": "Hạng Nhịp Nhanh (không cần gồng): chớp 5 nhát liên hoàn quanh tâm ngắm (R6), tổng 44 DMG + miễn sát thương thoáng qua 0.8s.",
+          "effect": "Chớp liên hoàn 5 nhát cắt tốc độ cao quanh mục tiêu ngắm và tạm giảm mạnh sát thương nhận vào trong thoáng chốc.",
+          "mechanics": "Chớp liên hoàn 5 nhát cắt tốc độ cao quanh mục tiêu ngắm và tạm giảm mạnh sát thương nhận vào trong thoáng chốc.",
           "manaCost": 95,
           "cooldownTicks": 760,
           "status": "COMPLETE",
@@ -1705,7 +1746,8 @@
           "chargeHint": "Giữ 0.5–1.5s: khóa tối đa 5 mục tiêu trong R16.",
           "soundHint": "Tích pha → Xoẹt ×5 → Đại trảm.",
           "baseDamage": 54,
-          "chargeTicks": 12
+          "chargeTicks": 12,
+          "description": "Chớp liên hoàn 5 nhát cắt tốc độ cao quanh mục tiêu ngắm và tạm giảm mạnh sát thương nhận vào trong thoáng chốc."
         }
       ],
       "title": "Kẻ Bước Qua Hư Không"
@@ -1719,7 +1761,7 @@
       "passive": {
         "id": "sol_passive_phan_than",
         "name": "Đồng Bộ",
-        "description": "Phân thân đánh trúng giúp chủ nhân hồi một lượng mana nhỏ, có giới hạn.",
+        "description": "Mỗi khi phân thân đánh trúng kẻ địch, chủ nhân được hồi một lượng nhỏ Ma lực.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1729,10 +1771,10 @@
           "slot": 0,
           "name": "Katsu!",
           "unlockLevel": 0,
-          "impactRange": "Bóng đi tối đa 12; không hit",
+          "impactRange": "Bật / tắt",
           "visualRange": "",
-          "effect": "Triệu hồi phân thân (tối đa 1 bản ban đầu, tăng theo Mastery lên tối đa 3). Tự phát nổ khi bị hạ.",
-          "mechanics": "Kích nổ dây chuyền toàn bộ phân thân (kể cả Phân Thân Khổng Lồ). Cộng hưởng +30% DMG/bán kính cho mỗi phân thân nổ gần nhau.",
+          "effect": "Triệu hồi phân thân (tối đa 1–3 bản tùy Thông thạo) biết tự đánh và thu hút quái vật thay bạn.",
+          "mechanics": "Triệu hồi phân thân (tối đa 1–3 bản tùy Thông thạo) biết tự đánh và thu hút quái vật thay bạn.",
           "manaCost": 18,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -1743,7 +1785,8 @@
           "castMode": "TAP",
           "chargeHint": "Mở sẵn từ Lv0.",
           "soundHint": "Chốt tay → Bùm-Bùm → Khói tan.",
-          "baseDamage": 7
+          "baseDamage": 7,
+          "description": "Triệu hồi phân thân (tối đa 1–3 bản tùy Thông thạo) biết tự đánh và thu hút quái vật thay bạn."
         },
         {
           "id": "sol_song_kich",
@@ -1751,10 +1794,10 @@
           "slot": 1,
           "name": "Dư Thân",
           "unlockLevel": 0,
-          "impactRange": "Chủ quét rộng 4; bản sao áp từ sườn trong 8",
+          "impactRange": "Rộng 4–8 khối",
           "visualRange": "",
-          "effect": "Phân thân có thể thu hút quái tấn công, giúp người chơi đánh lạc hướng và bố trí bẫy nổ.",
-          "mechanics": "Phân thân có thể thu hút quái tấn công, giúp người chơi đánh lạc hướng và bố trí bẫy nổ.",
+          "effect": "Ra lệnh các phân thân lao lên đánh cùng bạn theo hướng ngắm. Sát thương tăng thêm nếu có nhiều phân thân đang tồn tại.",
+          "mechanics": "Ra lệnh các phân thân lao lên đánh cùng bạn theo hướng ngắm. Sát thương tăng thêm nếu có nhiều phân thân đang tồn tại.",
           "manaCost": 18,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1766,7 +1809,7 @@
           "chargeHint": "Phân thân có thể thu hút quái tấn công, giúp người chơi đánh lạc hướng và bố trí bẫy nổ.",
           "soundHint": "Tách thân → Bước đôi → Tan.",
           "baseDamage": 0,
-          "description": "Phân thân có thể thu hút quái tấn công, giúp người chơi đánh lạc hướng và bố trí bẫy nổ."
+          "description": "Ra lệnh các phân thân lao lên đánh cùng bạn theo hướng ngắm. Sát thương tăng thêm nếu có nhiều phân thân đang tồn tại."
         },
         {
           "id": "sol_gia_the",
@@ -1774,10 +1817,10 @@
           "slot": 2,
           "name": "Giả Thế",
           "unlockLevel": 9,
-          "impactRange": "Lách 7; bóng mồi đứng tại gốc, không hit",
+          "impactRange": "Hoán đổi 7 khối",
           "visualRange": "",
-          "effect": "Đổi vị trí thật với phân thân gần nhất; phân thân ở vị trí cũ tự phát nổ nhẹ.",
-          "mechanics": "Đổi vị trí thật với phân thân gần nhất; phân thân ở vị trí cũ tự phát nổ nhẹ.",
+          "effect": "Đổi chỗ ngay lập tức với phân thân gần nhất; phân thân ở vị trí cũ sẽ phát nổ nhẹ.",
+          "mechanics": "Đổi chỗ ngay lập tức với phân thân gần nhất; phân thân ở vị trí cũ sẽ phát nổ nhẹ.",
           "manaCost": 34,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -1788,7 +1831,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay.",
           "soundHint": "Lệch ảnh → Bụp khói → Đổi.",
-          "baseDamage": 14
+          "baseDamage": 14,
+          "description": "Đổi chỗ ngay lập tức với phân thân gần nhất; phân thân ở vị trí cũ sẽ phát nổ nhẹ."
         },
         {
           "id": "sol_tam_anh",
@@ -1796,10 +1840,10 @@
           "slot": 3,
           "name": "Tam Ảnh",
           "unlockLevel": 17,
-          "impactRange": "Tam giác điểm gọi cạnh tối đa 18; mỗi nhát rộng 4",
+          "impactRange": "Tam giác tối đa 18 khối",
           "visualRange": "",
-          "effect": "Ra lệnh cho các phân thân dàn đội hình bao vây và phối hợp tấn công mục tiêu. Nếu thiếu phân thân, tạo thêm hư ảnh tạm thời để hoàn thành đội hình.",
-          "mechanics": "Ra lệnh cho các phân thân dàn đội hình bao vây và phối hợp tấn công mục tiêu. Nếu thiếu phân thân, tạo thêm hư ảnh tạm thời để hoàn thành đội hình.",
+          "effect": "Ra lệnh các phân thân dàn đội hình bao vây mục tiêu. Nếu thiếu bản sao, tự tạo thêm hư ảnh tạm thời.",
+          "mechanics": "Ra lệnh các phân thân dàn đội hình bao vây mục tiêu. Nếu thiếu bản sao, tự tạo thêm hư ảnh tạm thời.",
           "manaCost": 58,
           "cooldownTicks": 500,
           "status": "COMPLETE",
@@ -1811,7 +1855,7 @@
           "chargeHint": "Ra lệnh cho các phân thân dàn đội hình bao vây và phối hợp tấn công mục tiêu. Nếu thiếu phân thân, tạo thêm hư ảnh tạm thời để hoàn thành đội hình.",
           "soundHint": "Xoay ảnh → Hiện thân ×3 → Lao vào.",
           "baseDamage": 0,
-          "description": "Ra lệnh cho các phân thân dàn đội hình bao vây và phối hợp tấn công mục tiêu. Nếu thiếu phân thân, tạo thêm hư ảnh tạm thời để hoàn thành đội hình."
+          "description": "Ra lệnh các phân thân dàn đội hình bao vây mục tiêu. Nếu thiếu bản sao, tự tạo thêm hư ảnh tạm thời."
         },
         {
           "id": "sol_bach_anh",
@@ -1819,10 +1863,10 @@
           "slot": 4,
           "name": "Phân Thân Khổng Lồ",
           "unlockLevel": 25,
-          "impactRange": "Phân thân khổng lồ nổ R14",
+          "impactRange": "Nổ bán kính 14 khối",
           "visualRange": "Ø 62",
-          "effect": "Tạo 1 Phân Thân Khổng Lồ (~3.5–4b cao, máu cực trâu, thu hút aggro quái diện rộng, nổ siêu to R12 khi bị hạ hoặc kích nổ bằng Ô 1). CD chỉ bắt đầu đếm sau khi nó nổ/biến mất.",
-          "mechanics": "Tạo 1 Phân Thân Khổng Lồ (skin người chơi, cao đúng 6 ô, 180 HP, hút aggro R28). Khi bị hạ hoặc bấm Ô 1 sẽ nổ trong bán kính 28 khối (100 DMG) + hố cháy tạm R13.",
+          "effect": "Triệu hồi Phân Thân Khổng Lồ máu rất cao để hút quái diện rộng. Bấm lại để kích nổ dữ dội kèm hố cháy tạm.",
+          "mechanics": "Triệu hồi Phân Thân Khổng Lồ máu rất cao để hút quái diện rộng. Bấm lại để kích nổ dữ dội kèm hố cháy tạm.",
           "manaCost": 125,
           "cooldownTicks": 1680,
           "status": "COMPLETE",
@@ -1834,7 +1878,8 @@
           "chargeHint": "KHÔNG hồi chiêu khi phân thân còn sống.",
           "soundHint": "Gầm trầm → Khổng lồ hiện thân → Đại nổ.",
           "baseDamage": 88,
-          "chargeTicks": 30
+          "chargeTicks": 30,
+          "description": "Triệu hồi Phân Thân Khổng Lồ máu rất cao để hút quái diện rộng. Bấm lại để kích nổ dữ dội kèm hố cháy tạm."
         }
       ],
       "title": "Binh Đoàn Không Tên"
@@ -1848,7 +1893,7 @@
       "passive": {
         "id": "sol_passive_to_tuyen",
         "name": "Mắc Tơ",
-        "description": "Địch vừa thoát trói tơ sẽ bị làm chậm ngắn.",
+        "description": "Kẻ địch vừa thoát khỏi trói tơ sẽ bị làm chậm thêm một thoáng ngắn.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1858,10 +1903,10 @@
           "slot": 0,
           "name": "Ngũ Sắc Tuyến",
           "unlockLevel": 0,
-          "impactRange": "Sợi dài 16, rộng 0,35",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "",
-          "effect": "Bắn chùm đạn tơ sắc xuyên thẳng tốc độ cao (làm chậm ngắn).",
-          "mechanics": "Quất 5 lưỡi tơ sắc hình quạt 3D tầm 14m, gắn ấn Vướng Tơ 4s (+15% sát thương từ chiêu Tơ kế tiếp).",
+          "effect": "Bắn chùm 5 sợi tơ sắc hình quạt làm chậm kẻ địch và gắn ấn Vướng Tơ để chiêu tơ tiếp theo gây thêm sát thương.",
+          "mechanics": "Bắn chùm 5 sợi tơ sắc hình quạt làm chậm kẻ địch và gắn ấn Vướng Tơ để chiêu tơ tiếp theo gây thêm sát thương.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -1872,7 +1917,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (đạn tơ từ đầu ngón tay).",
           "soundHint": "Búng ngón → Xoẹt → Cắm.",
-          "baseDamage": 5.5
+          "baseDamage": 5.5,
+          "description": "Bắn chùm 5 sợi tơ sắc hình quạt làm chậm kẻ địch và gắn ấn Vướng Tơ để chiêu tơ tiếp theo gây thêm sát thương."
         },
         {
           "id": "sol_keo_chi",
@@ -1880,10 +1926,10 @@
           "slot": 1,
           "name": "Mây Tơ / Kéo Rối",
           "unlockLevel": 7,
-          "impactRange": "Tầm 17; kéo một mục tiêu",
+          "impactRange": "Tầm 17 khối",
           "visualRange": "",
-          "effect": "Bắn tơ bám trời/tường để đu bay trên không hoặc giật kéo kẻ địch về trước mặt.",
-          "mechanics": "Nhắm trời/tường để đu bay 2 nhịp trên mây. Nhắm quái để cắm chỉ Parasite (ép quái thường đánh nhau 3.5s); bấm lần 2 giật kéo về trước mặt gây 12 DMG.",
+          "effect": "Nhắm lên trời hoặc tường để đu bay trên không. Nhắm vào quái để gắn sợi chỉ điều khiển rồi bấm lần hai giật kéo lại gần.",
+          "mechanics": "Nhắm lên trời hoặc tường để đu bay trên không. Nhắm vào quái để gắn sợi chỉ điều khiển rồi bấm lần hai giật kéo lại gần.",
           "manaCost": 28,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -1894,7 +1940,8 @@
           "castMode": "CHANGE",
           "chargeHint": "Pha 1 bắn móc / Pha 2 đu hoặc giật.",
           "soundHint": "Căng dây → Đu vút → Phập.",
-          "baseDamage": 11
+          "baseDamage": 11,
+          "description": "Nhắm lên trời hoặc tường để đu bay trên không. Nhắm vào quái để gắn sợi chỉ điều khiển rồi bấm lần hai giật kéo lại gần."
         },
         {
           "id": "sol_luoi_to",
@@ -1902,10 +1949,10 @@
           "slot": 2,
           "name": "Đạn Tơ Liên Thanh",
           "unlockLevel": 11,
-          "impactRange": "Màn thấp rộng 13, sâu 5",
+          "impactRange": "Dài 26 khối",
           "visualRange": "",
-          "effect": "Vẫn bắn liên thanh, nhưng người chơi có thể rê tâm để dệt các đường tơ nối giữa những điểm đã bắn. Kẻ địch đi qua đường tơ sẽ bị làm chậm.",
-          "mechanics": "Vẫn bắn liên thanh, nhưng người chơi có thể rê tâm để dệt các đường tơ nối giữa những điểm đã bắn. Kẻ địch đi qua đường tơ sẽ bị làm chậm.",
+          "effect": "Giữ để bắn dây tơ liên thanh đồng thời rê tâm dệt lưới. Kẻ địch chạm phải các đường tơ sẽ bị chậm và nhận sát thương.",
+          "mechanics": "Giữ để bắn dây tơ liên thanh đồng thời rê tâm dệt lưới. Kẻ địch chạm phải các đường tơ sẽ bị chậm và nhận sát thương.",
           "manaCost": 38,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -1917,7 +1964,7 @@
           "chargeHint": "Vẫn bắn liên thanh, nhưng người chơi có thể rê tâm để dệt các đường tơ nối giữa những điểm đã bắn. Kẻ địch đi qua đường tơ sẽ bị làm chậm.",
           "soundHint": "Kéo tay → Xoẹt ×5 → Tan.",
           "baseDamage": 16,
-          "description": "Vẫn bắn liên thanh, nhưng người chơi có thể rê tâm để dệt các đường tơ nối giữa những điểm đã bắn. Kẻ địch đi qua đường tơ sẽ bị làm chậm."
+          "description": "Giữ để bắn dây tơ liên thanh đồng thời rê tâm dệt lưới. Kẻ địch chạm phải các đường tơ sẽ bị chậm và nhận sát thương."
         },
         {
           "id": "sol_dan_cheo",
@@ -1925,10 +1972,10 @@
           "slot": 3,
           "name": "Thập Lục Thần Giáo",
           "unlockLevel": 19,
-          "impactRange": "Tầm 26 khối, nổ trong 7 khối",
+          "impactRange": "Tầm 26 khối",
           "visualRange": "",
-          "effect": "Phóng 3 mũi Thần Giáo hội tụ vào vùng ngắm, tính sát thương theo từng mũi trúng và thiêu đốt 3s.",
-          "mechanics": "Các mũi giáo tơ hội tụ tại điểm ngắm, gây sát thương theo nhịp và thiêu đốt trong 3 giây.",
+          "effect": "Giữ tụ lực rồi phóng 3 mũi thần giáo tơ hội tụ vào điểm ngắm, gây sát thương theo từng mũi trúng và thiêu đốt 3 giây.",
+          "mechanics": "Giữ tụ lực rồi phóng 3 mũi thần giáo tơ hội tụ vào điểm ngắm, gây sát thương theo từng mũi trúng và thiêu đốt 3 giây.",
           "manaCost": 64,
           "cooldownTicks": 520,
           "status": "COMPLETE",
@@ -1941,7 +1988,7 @@
           "soundHint": "Căng đàn → Xoẹt dây → Rung.",
           "baseDamage": 33,
           "chargeTicks": 36,
-          "description": "Các mũi giáo tơ hội tụ tại điểm ngắm, gây sát thương theo nhịp và thiêu đốt trong 3 giây."
+          "description": "Giữ tụ lực rồi phóng 3 mũi thần giáo tơ hội tụ vào điểm ngắm, gây sát thương theo từng mũi trúng và thiêu đốt 3 giây."
         },
         {
           "id": "sol_thien_la",
@@ -1949,10 +1996,10 @@
           "slot": 4,
           "name": "Thiên La",
           "unlockLevel": 28,
-          "impactRange": "Lồng R16 thu về R4 trong 10s",
+          "impactRange": "Lồng rộng 16 khối",
           "visualRange": "Ø 64",
-          "effect": "Lồng tơ khép dần trong 12 giây. Chỉ kẻ địch chạm thành hoặc mái lồng mới bị thương, bị chậm và đẩy vào trong.",
-          "mechanics": "Lồng tơ khép dần trong 12 giây. Chỉ kẻ địch chạm thành hoặc mái lồng mới bị thương, bị chậm và đẩy vào trong.",
+          "effect": "Dựng lồng tơ khép dần về tâm trong 10 giây. Kẻ địch chạm vào thành hoặc mái lồng bị chậm, chịu sát thương và đẩy ngược vào trong.",
+          "mechanics": "Dựng lồng tơ khép dần về tâm trong 10 giây. Kẻ địch chạm vào thành hoặc mái lồng bị chậm, chịu sát thương và đẩy ngược vào trong.",
           "manaCost": 110,
           "cooldownTicks": 1360,
           "status": "COMPLETE",
@@ -1964,7 +2011,8 @@
           "chargeHint": "Giữ để tụ sức rồi thả.",
           "soundHint": "Rung lồng → Xoẹt hàng loạt → Lắng.",
           "baseDamage": 52,
-          "chargeTicks": 24
+          "chargeTicks": 24,
+          "description": "Dựng lồng tơ khép dần về tâm trong 10 giây. Kẻ địch chạm vào thành hoặc mái lồng bị chậm, chịu sát thương và đẩy ngược vào trong."
         }
       ],
       "title": "Kẻ Dệt Định Mệnh"
@@ -1978,7 +2026,7 @@
       "passive": {
         "id": "sol_passive_ho_linh",
         "name": "Cộng Hưởng",
-        "description": "Khi linh tướng ở gần chủ nhân, cả hai tăng nhẹ chống chịu.",
+        "description": "Khi Hộ Linh ở gần chủ nhân (trong 10 khối), cả hai tăng nhẹ khả năng chống chịu.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -1988,10 +2036,10 @@
           "slot": 0,
           "name": "Triệu Hồi Linh Tướng",
           "unlockLevel": 0,
-          "impactRange": "Xuất hiện trong 8; theo/chọn mục tiêu trong 14",
+          "impactRange": "Bật / tắt",
           "visualRange": "",
-          "effect": "Triệu hồi Hộ Linh thật bay cạnh vai tự đánh phụ; hết Mana hoặc bấm lại mới hủy Hộ Linh.",
-          "mechanics": "Gọi Hộ Linh to rõ (2.5 Mana/s) bay sau vai, tự chặn 1 đạn bay mỗi 4s & đấm phụ đồng bộ mỗi khi chủ cận chiến.",
+          "effect": "Triệu hồi Hộ Linh bay cạnh vai tự hỗ trợ chiến đấu và chặn đạn bay. Tốn 2,5 Ma lực mỗi giây, bấm lại để thu hồi.",
+          "mechanics": "Triệu hồi Hộ Linh bay cạnh vai tự hỗ trợ chiến đấu và chặn đạn bay. Tốn 2,5 Ma lực mỗi giây, bấm lại để thu hồi.",
           "manaCost": 16,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -2002,7 +2050,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Duy trì theo Mana/s (KHÔNG giới hạn thời gian).",
           "soundHint": "Ngân nước → Hiện thân → Reo nhẹ.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Triệu hồi Hộ Linh bay cạnh vai tự hỗ trợ chiến đấu và chặn đạn bay. Tốn 2,5 Ma lực mỗi giây, bấm lại để thu hồi."
         },
         {
           "id": "sol_giu_chot",
@@ -2010,10 +2059,10 @@
           "slot": 1,
           "name": "Liên Hoàn Linh Quyền",
           "unlockLevel": 5,
-          "impactRange": "Đặt chốt 16; ảnh hưởng Ø 8",
+          "impactRange": "Chốt 16 khối, rộng 8 khối",
           "visualRange": "",
-          "effect": "Hộ linh tung hai đợt liên quyền, kết thúc bằng một cú đấm lớn theo hướng người chơi chọn. Nếu đang giữ trận S3, hộ linh thi triển ngay tại vị trí giữ trận.",
-          "mechanics": "Hộ linh tung hai đợt liên quyền, kết thúc bằng một cú đấm lớn theo hướng người chơi chọn. Nếu đang giữ trận S3, hộ linh thi triển ngay tại vị trí giữ trận.",
+          "effect": "Giữ để Hộ Linh tung hai đợt liên quyền rồi kết thúc bằng một cú đấm lớn. Nếu đang đặt trận, chiêu nổ ngay tại vị trí Hộ Linh.",
+          "mechanics": "Giữ để Hộ Linh tung hai đợt liên quyền rồi kết thúc bằng một cú đấm lớn. Nếu đang đặt trận, chiêu nổ ngay tại vị trí Hộ Linh.",
           "manaCost": 44,
           "cooldownTicks": 260,
           "status": "COMPLETE",
@@ -2025,7 +2074,7 @@
           "chargeHint": "Hộ linh tung hai đợt liên quyền, kết thúc bằng một cú đấm lớn theo hướng người chơi chọn. Nếu đang giữ trận S3, hộ linh thi triển ngay tại vị trí giữ trận.",
           "soundHint": "Đóng ấn → Đẩy bật → Ngân.",
           "baseDamage": 16,
-          "description": "Hộ linh tung hai đợt liên quyền, kết thúc bằng một cú đấm lớn theo hướng người chơi chọn. Nếu đang giữ trận S3, hộ linh thi triển ngay tại vị trí giữ trận."
+          "description": "Giữ để Hộ Linh tung hai đợt liên quyền rồi kết thúc bằng một cú đấm lớn. Nếu đang đặt trận, chiêu nổ ngay tại vị trí Hộ Linh."
         },
         {
           "id": "sol_che_chu",
@@ -2033,10 +2082,10 @@
           "slot": 2,
           "name": "Linh Trận & Hoán Vị",
           "unlockLevel": 10,
-          "impactRange": "Đặt trong 16 khối, dịch chuyển trong 48 khối",
+          "impactRange": "Đặt 16 khối, về 48 khối",
           "visualRange": "",
-          "effect": "C đặt Hộ Linh giữ trận 10 giây, giảm 40% sát thương nhận trong bán kính 7 khối. Bấm C lần nữa gọi linh về bên bạn. Shift + C đưa bạn tới Hộ Linh. Cả hai dùng được khi đang hồi.",
-          "mechanics": "C đặt Hộ Linh giữ trận 10 giây, giảm 40% sát thương nhận trong bán kính 7 khối. Bấm C lần nữa gọi linh về bên bạn. Shift + C đưa bạn tới Hộ Linh. Cả hai dùng được khi đang hồi.",
+          "effect": "Nhấn C đặt Hộ Linh giữ trận 10 giây (giảm 40% sát thương vùng quanh). Bấm lại để gọi về; Shift+C để dịch chuyển tới chỗ linh.",
+          "mechanics": "Nhấn C đặt Hộ Linh giữ trận 10 giây (giảm 40% sát thương vùng quanh). Bấm lại để gọi về; Shift+C để dịch chuyển tới chỗ linh.",
           "manaCost": 34,
           "cooldownTicks": 300,
           "status": "COMPLETE",
@@ -2047,7 +2096,8 @@
           "castMode": "CHANGE",
           "chargeHint": "C đặt hoặc thu linh, Shift + C tới linh.",
           "soundHint": "Lướt tới → Keng chắn → Hồi.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Nhấn C đặt Hộ Linh giữ trận 10 giây (giảm 40% sát thương vùng quanh). Bấm lại để gọi về; Shift+C để dịch chuyển tới chỗ linh."
         },
         {
           "id": "sol_hoan_linh",
@@ -2055,10 +2105,10 @@
           "slot": 3,
           "name": "Linh Phá Trảm",
           "unlockLevel": 18,
-          "impactRange": "Đổi chỗ tối đa 24; không hit trên đường",
+          "impactRange": "Tia chém 16 khối",
           "visualRange": "",
-          "effect": "Đổi vị trí với Hộ Linh kèm sóng đẩy lùi tại cả hai điểm.",
-          "mechanics": "Tụ lực 1s vung Đại Kích Hộ Linh bổ dọc tâm ngắm 3D dài 16m; +35% sát thương kết liễu lên địch dưới 50% HP.",
+          "effect": "Giữ tụ lực rồi vung đại kích Hộ Linh bổ dọc phía trước. Gây thêm 35% sát thương lên mục tiêu còn dưới một nửa máu.",
+          "mechanics": "Giữ tụ lực rồi vung đại kích Hộ Linh bổ dọc phía trước. Gây thêm 35% sát thương lên mục tiêu còn dưới một nửa máu.",
           "manaCost": 58,
           "cooldownTicks": 520,
           "status": "COMPLETE",
@@ -2070,7 +2120,8 @@
           "chargeHint": "Ra ngay.",
           "soundHint": "Lệch sáng → Đổi → Vọng.",
           "baseDamage": 30,
-          "chargeTicks": 20
+          "chargeTicks": 20,
+          "description": "Giữ tụ lực rồi vung đại kích Hộ Linh bổ dọc phía trước. Gây thêm 35% sát thương lên mục tiêu còn dưới một nửa máu."
         },
         {
           "id": "sol_hop_linh",
@@ -2078,10 +2129,10 @@
           "slot": 4,
           "name": "Hợp Linh · Thần Giáp",
           "unlockLevel": 27,
-          "impactRange": "Ø 24 bảo hộ di động theo chủ; không phải vùng sát thương",
+          "impactRange": "Bật / tắt hợp thể",
           "visualRange": "Ø 54",
-          "effect": "Bật/tắt hợp thể với Hộ Linh (duy trì đến khi tắt hoặc hết Mana: 9.0/s).",
-          "mechanics": "TOGGLE · Đốt 9.0 Mana/s · Gắn Thần Giáp + 2 tay linh năng: +35% DMG, -40% sát thương nhận, miễn đẩy lùi & mọi đòn tay phóng sóng linh quang 10m!",
+          "effect": "Hợp thể cùng Hộ Linh: tăng 35% sát thương, giảm 40% sát thương nhận vào, miễn đẩy lùi và mọi đòn tay phóng sóng linh quang xa 10 khối.",
+          "mechanics": "Hợp thể cùng Hộ Linh: tăng 35% sát thương, giảm 40% sát thương nhận vào, miễn đẩy lùi và mọi đòn tay phóng sóng linh quang xa 10 khối.",
           "manaCost": 70,
           "cooldownTicks": 1100,
           "status": "COMPLETE",
@@ -2092,7 +2143,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Nhịp hoành tráng 2.0s: Hộ Linh bay xoáy siết dần vào ngực chủ nhân, bật hào quang prismarine quanh vai như hộ thần hợp thể.",
           "soundHint": "Hút quang → Ngân vang → Bền bỉ.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Hợp thể cùng Hộ Linh: tăng 35% sát thương, giảm 40% sát thương nhận vào, miễn đẩy lùi và mọi đòn tay phóng sóng linh quang xa 10 khối."
         }
       ],
       "title": "Thần Vệ Bất Diệt"
@@ -2106,7 +2158,7 @@
       "passive": {
         "id": "sol_passive_fenrir",
         "name": "Bản Năng Săn Mồi",
-        "description": "Tăng tốc khi truy đuổi địch thấp máu.",
+        "description": "Chạy nhanh hơn khi đang truy đuổi kẻ địch thấp máu.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2116,10 +2168,10 @@
           "slot": 0,
           "name": "Truy Dấu",
           "unlockLevel": 0,
-          "impactRange": "18 / 24 khối",
+          "impactRange": "Tầm 18 / 24 khối",
           "visualRange": "",
-          "effect": "Người — Đánh dấu con mồi, tăng tốc khi đuổi theo. Thú — Tăng phạm vi đánh dấu; đòn trúng con mồi gây thêm sát thương.",
-          "mechanics": "Người — Đánh dấu con mồi, tăng tốc khi đuổi theo. Thú — Tăng phạm vi đánh dấu; đòn trúng con mồi gây thêm sát thương.",
+          "effect": "Dạng người: đánh dấu con mồi và tăng tốc truy đuổi. Dạng sói: đánh dấu xa hơn, mọi đòn trúng con mồi gây thêm sát thương.",
+          "mechanics": "Dạng người: đánh dấu con mồi và tăng tốc truy đuổi. Dạng sói: đánh dấu xa hơn, mọi đòn trúng con mồi gây thêm sát thương.",
           "manaCost": 18,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -2131,7 +2183,7 @@
           "chargeHint": "Người — Đánh dấu con mồi, tăng tốc khi đuổi theo. Thú — Tăng phạm vi đánh dấu; đòn trúng con mồi gây thêm sát thương.",
           "soundHint": "Gầm thấp → Khóa mùi → Rít.",
           "baseDamage": 5.5,
-          "description": "Người — Đánh dấu con mồi, tăng tốc khi đuổi theo. Thú — Tăng phạm vi đánh dấu; đòn trúng con mồi gây thêm sát thương."
+          "description": "Dạng người: đánh dấu con mồi và tăng tốc truy đuổi. Dạng sói: đánh dấu xa hơn, mọi đòn trúng con mồi gây thêm sát thương."
         },
         {
           "id": "sol_vo_suon",
@@ -2139,10 +2191,10 @@
           "slot": 1,
           "name": "Lang Trảo",
           "unlockLevel": 6,
-          "impactRange": "4 / 6,5 khối",
+          "impactRange": "Rộng 4 / 6,5 khối",
           "visualRange": "",
-          "effect": "Người — Vung móng linh khí chém phía trước. Thú — Quét móng vuốt lớn hơn, gây chảy máu.",
-          "mechanics": "Người — Vung móng linh khí chém phía trước. Thú — Quét móng vuốt lớn hơn, gây chảy máu.",
+          "effect": "Dạng người: vung móng vuốt linh khí chém phía trước. Dạng sói: quét móng lớn hơn và gây chảy máu.",
+          "mechanics": "Dạng người: vung móng vuốt linh khí chém phía trước. Dạng sói: quét móng lớn hơn và gây chảy máu.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -2154,7 +2206,7 @@
           "chargeHint": "Người — Vung móng linh khí chém phía trước. Thú — Quét móng vuốt lớn hơn, gây chảy máu.",
           "soundHint": "Hít sâu → Lao vút → Xé băng.",
           "baseDamage": 13,
-          "description": "Người — Vung móng linh khí chém phía trước. Thú — Quét móng vuốt lớn hơn, gây chảy máu."
+          "description": "Dạng người: vung móng vuốt linh khí chém phía trước. Dạng sói: quét móng lớn hơn và gây chảy máu."
         },
         {
           "id": "sol_xe_moi",
@@ -2164,8 +2216,8 @@
           "unlockLevel": 14,
           "impactRange": "Vồ 9 / 16 khối",
           "visualRange": "",
-          "effect": "Người — Lao tới mục tiêu và chém. Thú — Nhảy vồ xa hơn, ghìm mục tiêu xuống đất (boss không ghim cứng).",
-          "mechanics": "Người — Lao tới mục tiêu và chém. Thú — Nhảy vồ xa hơn, ghìm mục tiêu xuống đất (boss không ghim cứng).",
+          "effect": "Dạng người: lao tới chém mục tiêu. Dạng sói: nhảy vồ xa hơn và ghìm chặt quái thường xuống đất.",
+          "mechanics": "Dạng người: lao tới chém mục tiêu. Dạng sói: nhảy vồ xa hơn và ghìm chặt quái thường xuống đất.",
           "manaCost": 42,
           "cooldownTicks": 260,
           "status": "COMPLETE",
@@ -2177,7 +2229,7 @@
           "chargeHint": "Người — Lao tới mục tiêu và chém. Thú — Nhảy vồ xa hơn, ghìm mục tiêu xuống đất (boss không ghim cứng).",
           "soundHint": "Nghiến → Xé → Vụn băng.",
           "baseDamage": 22,
-          "description": "Người — Lao tới mục tiêu và chém. Thú — Nhảy vồ xa hơn, ghìm mục tiêu xuống đất (boss không ghim cứng)."
+          "description": "Dạng người: lao tới chém mục tiêu. Dạng sói: nhảy vồ xa hơn và ghìm chặt quái thường xuống đất."
         },
         {
           "id": "sol_lang_hoa",
@@ -2185,10 +2237,10 @@
           "slot": 3,
           "name": "Lang Hóa",
           "unlockLevel": 25,
-          "impactRange": "Bật/tắt",
+          "impactRange": "Bật / tắt (6 Ma lực/giây)",
           "visualRange": "Hóa thú",
-          "effect": "Hóa sói, +10% máu, +20% đánh thường, +15% tốc đánh, +25% tốc chạy. 6 mana/s.",
-          "mechanics": "Hóa sói, +10% máu, +20% đánh thường, +15% tốc đánh, +25% tốc chạy. 6 mana/s.",
+          "effect": "Hóa sói Fenrir: +10% máu, +20% đòn thường, +15% tốc đánh và +25% tốc chạy. Mở khóa tuyệt kỹ Thôn Nhật.",
+          "mechanics": "Hóa sói Fenrir: +10% máu, +20% đòn thường, +15% tốc đánh và +25% tốc chạy. Mở khóa tuyệt kỹ Thôn Nhật.",
           "manaCost": 55,
           "cooldownTicks": 760,
           "status": "COMPLETE",
@@ -2199,7 +2251,7 @@
           "castMode": "TOGGLE",
           "chargeHint": "Hóa sói, +10% máu, +20% đánh thường, +15% tốc đánh, +25% tốc chạy. 6 mana/s.",
           "soundHint": "Hú dâng → Bùng tuyết → Gầm trầm.",
-          "description": "Hóa sói, +10% máu, +20% đánh thường, +15% tốc đánh, +25% tốc chạy. 6 mana/s.",
+          "description": "Hóa sói Fenrir: +10% máu, +20% đòn thường, +15% tốc đánh và +25% tốc chạy. Mở khóa tuyệt kỹ Thôn Nhật.",
           "baseDamage": 0
         },
         {
@@ -2210,8 +2262,8 @@
           "unlockLevel": 34,
           "impactRange": "Vồ 14 khối",
           "visualRange": "Dạng thú",
-          "effect": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ cực mạnh theo hướng ngắm.",
-          "mechanics": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ cực mạnh theo hướng ngắm.",
+          "effect": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
+          "mechanics": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
           "manaCost": 55,
           "cooldownTicks": 920,
           "status": "COMPLETE",
@@ -2222,7 +2274,7 @@
           "castMode": "TAP",
           "chargeHint": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ cực mạnh theo hướng ngắm.",
           "soundHint": "Dùng âm thanh hóa thú cùng bộ",
-          "description": "Người — Khóa. Thú — Gầm tạo vùng săn mồi, sau đó lao vồ cực mạnh theo hướng ngắm.",
+          "description": "Chỉ dùng được khi đang hóa sói. Gầm tạo vùng săn mồi quanh thân rồi lao vồ cực mạnh theo hướng ngắm.",
           "baseDamage": 65
         }
       ],
@@ -2237,7 +2289,7 @@
       "passive": {
         "id": "sol_passive_nemea",
         "name": "Bất Hoại",
-        "description": "Khi máu xuống dưới 25%, nhận lá chắn ngắn, có hồi chiêu riêng.",
+        "description": "Khi máu xuống dưới 25%, tự tạo một lớp lá chắn ngắn (có hồi chiêu riêng).",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2247,10 +2299,10 @@
           "slot": 0,
           "name": "Sư Quyền",
           "unlockLevel": 0,
-          "impactRange": "4 / 7,5 khối",
+          "impactRange": "Rộng 4 / 7,5 khối",
           "visualRange": "",
-          "effect": "Người — Đấm tạo sóng xung kích phía trước. Thú — Vung chân trước tạo sóng rộng hơn, đẩy lùi.",
-          "mechanics": "Người — Đấm tạo sóng xung kích phía trước. Thú — Vung chân trước tạo sóng rộng hơn, đẩy lùi.",
+          "effect": "Dạng người: đấm ra sóng xung kích phía trước. Dạng sư tử: vung chân trước tạo sóng rộng hơn và đẩy lùi mạnh.",
+          "mechanics": "Dạng người: đấm ra sóng xung kích phía trước. Dạng sư tử: vung chân trước tạo sóng rộng hơn và đẩy lùi mạnh.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -2262,7 +2314,7 @@
           "chargeHint": "Người — Đấm tạo sóng xung kích phía trước. Thú — Vung chân trước tạo sóng rộng hơn, đẩy lùi.",
           "soundHint": "Vút nặng → Nện → Tia lửa.",
           "baseDamage": 6.0,
-          "description": "Người — Đấm tạo sóng xung kích phía trước. Thú — Vung chân trước tạo sóng rộng hơn, đẩy lùi."
+          "description": "Dạng người: đấm ra sóng xung kích phía trước. Dạng sư tử: vung chân trước tạo sóng rộng hơn và đẩy lùi mạnh."
         },
         {
           "id": "sol_uy_gam",
@@ -2272,8 +2324,8 @@
           "unlockLevel": 7,
           "impactRange": "Bản thân",
           "visualRange": "",
-          "effect": "Người — Cường hóa cơ thể, giảm sát thương nhận trong vài giây. Thú — Lông hoàng kim hóa giáp; giảm sát thương mạnh hơn và kháng đẩy lùi. Không cần tái kích hoạt phản đòn.",
-          "mechanics": "Người — Cường hóa cơ thể, giảm sát thương nhận trong vài giây. Thú — Lông hoàng kim hóa giáp; giảm sát thương mạnh hơn và kháng đẩy lùi. Không cần tái kích hoạt phản đòn.",
+          "effect": "Dạng người: cường hóa thân thể giảm sát thương trong vài giây. Dạng sư tử: lông vàng hóa giáp, chống chịu tốt hơn và kháng đẩy lùi.",
+          "mechanics": "Dạng người: cường hóa thân thể giảm sát thương trong vài giây. Dạng sư tử: lông vàng hóa giáp, chống chịu tốt hơn và kháng đẩy lùi.",
           "manaCost": 30,
           "cooldownTicks": 210,
           "status": "COMPLETE",
@@ -2285,7 +2337,7 @@
           "chargeHint": "Người — Cường hóa cơ thể, giảm sát thương nhận trong vài giây. Thú — Lông hoàng kim hóa giáp; giảm sát thương mạnh hơn và kháng đẩy lùi. Không cần tái kích hoạt phản đòn.",
           "soundHint": "Hít sâu → Gầm vang → Rung.",
           "baseDamage": 0,
-          "description": "Người — Cường hóa cơ thể, giảm sát thương nhận trong vài giây. Thú — Lông hoàng kim hóa giáp; giảm sát thương mạnh hơn và kháng đẩy lùi. Không cần tái kích hoạt phản đòn."
+          "description": "Dạng người: cường hóa thân thể giảm sát thương trong vài giây. Dạng sư tử: lông vàng hóa giáp, chống chịu tốt hơn và kháng đẩy lùi."
         },
         {
           "id": "sol_ap_dao",
@@ -2293,10 +2345,10 @@
           "slot": 2,
           "name": "Uy Sư",
           "unlockLevel": 16,
-          "impactRange": "8 / 12 khối",
+          "impactRange": "Bán kính 8 / 12 khối",
           "visualRange": "",
-          "effect": "Người — Gầm tạo sóng lực làm chậm địch xung quanh. Thú — Gầm phạm vi lớn hơn, gây sát thương và choáng nhẹ quái thường.",
-          "mechanics": "Người — Gầm tạo sóng lực làm chậm địch xung quanh. Thú — Gầm phạm vi lớn hơn, gây sát thương và choáng nhẹ quái thường.",
+          "effect": "Dạng người: gầm làm chậm kẻ địch xung quanh. Dạng sư tử: gầm lớn hơn, gây sát thương và choáng nhẹ quái thường.",
+          "mechanics": "Dạng người: gầm làm chậm kẻ địch xung quanh. Dạng sư tử: gầm lớn hơn, gây sát thương và choáng nhẹ quái thường.",
           "manaCost": 42,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -2308,7 +2360,7 @@
           "chargeHint": "Người — Gầm tạo sóng lực làm chậm địch xung quanh. Thú — Gầm phạm vi lớn hơn, gây sát thương và choáng nhẹ quái thường.",
           "soundHint": "Vút lên → Oành đất → Vụn nóng.",
           "baseDamage": 20,
-          "description": "Người — Gầm tạo sóng lực làm chậm địch xung quanh. Thú — Gầm phạm vi lớn hơn, gây sát thương và choáng nhẹ quái thường."
+          "description": "Dạng người: gầm làm chậm kẻ địch xung quanh. Dạng sư tử: gầm lớn hơn, gây sát thương và choáng nhẹ quái thường."
         },
         {
           "id": "sol_su_hoa",
@@ -2316,10 +2368,10 @@
           "slot": 3,
           "name": "Sư Hóa",
           "unlockLevel": 27,
-          "impactRange": "Bật/tắt",
+          "impactRange": "Bật / tắt (6 Ma lực/giây)",
           "visualRange": "Hóa thú",
-          "effect": "Hóa sư tử, +25% máu, +10% đánh thường, giảm 15% sát thương, +40% kháng đẩy. 6 mana/s.",
-          "mechanics": "Hóa sư tử, +25% máu, +10% đánh thường, giảm 15% sát thương, +40% kháng đẩy. 6 mana/s.",
+          "effect": "Hóa sư tử Nemea: +25% máu, +10% đòn thường, giảm 15% sát thương nhận vào và +40% kháng đẩy. Mở khóa Kim Sư Chấn Thế.",
+          "mechanics": "Hóa sư tử Nemea: +25% máu, +10% đòn thường, giảm 15% sát thương nhận vào và +40% kháng đẩy. Mở khóa Kim Sư Chấn Thế.",
           "manaCost": 55,
           "cooldownTicks": 760,
           "status": "COMPLETE",
@@ -2330,7 +2382,7 @@
           "castMode": "TOGGLE",
           "chargeHint": "Hóa sư tử, +25% máu, +10% đánh thường, giảm 15% sát thương, +40% kháng đẩy. 6 mana/s.",
           "soundHint": "Gầm dồn → Bùng lửa → Uy nghiêm.",
-          "description": "Hóa sư tử, +25% máu, +10% đánh thường, giảm 15% sát thương, +40% kháng đẩy. 6 mana/s.",
+          "description": "Hóa sư tử Nemea: +25% máu, +10% đòn thường, giảm 15% sát thương nhận vào và +40% kháng đẩy. Mở khóa Kim Sư Chấn Thế.",
           "baseDamage": 0
         },
         {
@@ -2341,8 +2393,8 @@
           "unlockLevel": 34,
           "impactRange": "Bán kính 12 khối",
           "visualRange": "Dạng thú",
-          "effect": "Người — Khóa. Thú — Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn tỏa ra.",
-          "mechanics": "Người — Khóa. Thú — Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn tỏa ra.",
+          "effect": "Chỉ dùng được khi đang hóa sư tử. Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn lan rộng.",
+          "mechanics": "Chỉ dùng được khi đang hóa sư tử. Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn lan rộng.",
           "manaCost": 55,
           "cooldownTicks": 920,
           "status": "COMPLETE",
@@ -2353,7 +2405,7 @@
           "castMode": "TAP",
           "chargeHint": "Người — Khóa. Thú — Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn tỏa ra.",
           "soundHint": "Dùng âm thanh hóa thú cùng bộ",
-          "description": "Người — Khóa. Thú — Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn tỏa ra.",
+          "description": "Chỉ dùng được khi đang hóa sư tử. Dồn sức giáng hai chân xuống đất, tạo nhiều vòng địa chấn lan rộng.",
           "baseDamage": 65
         }
       ],
@@ -2368,7 +2420,7 @@
       "passive": {
         "id": "sol_passive_roc",
         "name": "Chúa Tể Bầu Trời",
-        "description": "Kháng đẩy lùi nhẹ và giảm sát thương rơi. Khi hóa thú, giữ nhảy để bay lên, thả để lượn, giữ cúi để lao nhanh.",
+        "description": "Giảm sát thương rơi và kháng đẩy lùi nhẹ. Khi hóa đại bàng: giữ Nhảy để bay lên, thả để lượn, giữ Cúi để lao nhanh.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2378,10 +2430,10 @@
           "slot": 0,
           "name": "Vũ Nhận",
           "unlockLevel": 0,
-          "impactRange": "22 / 32 khối",
+          "impactRange": "Tầm 22 / 32 khối",
           "visualRange": "",
-          "effect": "Người — Bắn 3 lông vũ hình quạt; mũi giữa nhanh/xa hơn. Thú — Bắn 5 lông, phạm vi rộng hơn và tầm xa hơn; không nhân damage shotgun lên một địch.",
-          "mechanics": "Người — Bắn 3 lông vũ hình quạt; mũi giữa nhanh/xa hơn. Thú — Bắn 5 lông, phạm vi rộng hơn và tầm xa hơn; không nhân damage shotgun lên một địch.",
+          "effect": "Dạng người: bắn 3 lông vũ hình quạt. Dạng đại bàng: bắn 5 lông vũ tầm xa hơn và phủ góc rộng hơn.",
+          "mechanics": "Dạng người: bắn 3 lông vũ hình quạt. Dạng đại bàng: bắn 5 lông vũ tầm xa hơn và phủ góc rộng hơn.",
           "manaCost": 18,
           "cooldownTicks": 90,
           "status": "COMPLETE",
@@ -2393,7 +2445,7 @@
           "chargeHint": "Người — Bắn 3 lông vũ hình quạt; mũi giữa nhanh/xa hơn. Thú — Bắn 5 lông, phạm vi rộng hơn và tầm xa hơn; không nhân damage shotgun lên một địch.",
           "soundHint": "Kêu ưng → Phóng → Cắm.",
           "baseDamage": 5.5,
-          "description": "Người — Bắn 3 lông vũ hình quạt; mũi giữa nhanh/xa hơn. Thú — Bắn 5 lông, phạm vi rộng hơn và tầm xa hơn; không nhân damage shotgun lên một địch."
+          "description": "Dạng người: bắn 3 lông vũ hình quạt. Dạng đại bàng: bắn 5 lông vũ tầm xa hơn và phủ góc rộng hơn."
         },
         {
           "id": "sol_don_gio",
@@ -2403,8 +2455,8 @@
           "unlockLevel": 8,
           "impactRange": "Theo hướng nhìn",
           "visualRange": "",
-          "effect": "Người — Bung cánh linh khí, bật lên không trung và lượn ngắn. Thú — Vỗ cánh lao nhanh theo hướng nhìn, luồng gió đẩy lùi địch.",
-          "mechanics": "Người — Bung cánh linh khí, bật lên không trung và lượn ngắn. Thú — Vỗ cánh lao nhanh theo hướng nhìn, luồng gió đẩy lùi địch.",
+          "effect": "Dạng người: bung cánh bật lên không trung rồi lượn ngắn. Dạng đại bàng: vỗ cánh lao nhanh, đẩy lùi kẻ địch xung quanh.",
+          "mechanics": "Dạng người: bung cánh bật lên không trung rồi lượn ngắn. Dạng đại bàng: vỗ cánh lao nhanh, đẩy lùi kẻ địch xung quanh.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -2416,7 +2468,7 @@
           "chargeHint": "Người — Bung cánh linh khí, bật lên không trung và lượn ngắn. Thú — Vỗ cánh lao nhanh theo hướng nhìn, luồng gió đẩy lùi địch.",
           "soundHint": "Vỗ cánh → Vút lên → Lắng.",
           "baseDamage": 12,
-          "description": "Người — Bung cánh linh khí, bật lên không trung và lượn ngắn. Thú — Vỗ cánh lao nhanh theo hướng nhìn, luồng gió đẩy lùi địch."
+          "description": "Dạng người: bung cánh bật lên không trung rồi lượn ngắn. Dạng đại bàng: vỗ cánh lao nhanh, đẩy lùi kẻ địch xung quanh."
         },
         {
           "id": "sol_bo_xuong",
@@ -2424,10 +2476,10 @@
           "slot": 2,
           "name": "Ưng Kích",
           "unlockLevel": 17,
-          "impactRange": "Bổ nhào",
+          "impactRange": "Bổ nhào theo hướng ngắm",
           "visualRange": "",
-          "effect": "Người — Lao bổ xuống điểm ngắm, tạo sóng gió va chạm. Thú — Lao bổ nhanh/xa hơn, nổ phong lôi diện rộng; bonus độ cao (nếu có) phải có trần.",
-          "mechanics": "Người — Lao bổ xuống điểm ngắm, tạo sóng gió va chạm. Thú — Lao bổ nhanh/xa hơn, nổ phong lôi diện rộng; bonus độ cao (nếu có) phải có trần.",
+          "effect": "Dạng người: bổ nhào tạo sóng gió va chạm. Dạng đại bàng: lao nhanh hơn và nổ phong lôi diện rộng.",
+          "mechanics": "Dạng người: bổ nhào tạo sóng gió va chạm. Dạng đại bàng: lao nhanh hơn và nổ phong lôi diện rộng.",
           "manaCost": 42,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -2439,7 +2491,7 @@
           "chargeHint": "Người — Lao bổ xuống điểm ngắm, tạo sóng gió va chạm. Thú — Lao bổ nhanh/xa hơn, nổ phong lôi diện rộng; bonus độ cao (nếu có) phải có trần.",
           "soundHint": "Rít cao → Đập bổ → Bung gió.",
           "baseDamage": 22,
-          "description": "Người — Lao bổ xuống điểm ngắm, tạo sóng gió va chạm. Thú — Lao bổ nhanh/xa hơn, nổ phong lôi diện rộng; bonus độ cao (nếu có) phải có trần."
+          "description": "Dạng người: bổ nhào tạo sóng gió va chạm. Dạng đại bàng: lao nhanh hơn và nổ phong lôi diện rộng."
         },
         {
           "id": "sol_ung_hoa",
@@ -2447,10 +2499,10 @@
           "slot": 3,
           "name": "Ưng Hóa",
           "unlockLevel": 30,
-          "impactRange": "Bật/tắt",
+          "impactRange": "Bật / tắt (8 Ma lực/giây)",
           "visualRange": "Hóa thú",
-          "effect": "Hóa đại bàng, +5% máu, +10% đánh thường và tốc chạy. Giữ nhảy để bay lên, thả để lượn, giữ cúi để lao nhanh. Duy trì 8 mana/s cả khi đậu.",
-          "mechanics": "Hóa đại bàng, +5% máu, +10% đánh thường và tốc chạy. Giữ nhảy để bay lên, thả để lượn, giữ cúi để lao nhanh. Duy trì 8 mana/s cả khi đậu.",
+          "effect": "Hóa đại bàng Roc: +5% máu, +10% đòn thường và tốc chạy, bay lượn tự do trên không. Mở khóa Thiên Bằng Ngự Bão.",
+          "mechanics": "Hóa đại bàng Roc: +5% máu, +10% đòn thường và tốc chạy, bay lượn tự do trên không. Mở khóa Thiên Bằng Ngự Bão.",
           "manaCost": 60,
           "cooldownTicks": 800,
           "status": "COMPLETE",
@@ -2461,7 +2513,7 @@
           "castMode": "TOGGLE",
           "chargeHint": "Hóa đại bàng, +5% máu, +10% đánh thường và tốc chạy. Giữ nhảy để bay lên, thả để lượn, giữ cúi để lao nhanh. Duy trì 8 mana/s cả khi đậu.",
           "soundHint": "Tiếng ưng → Bão cánh → Ngân.",
-          "description": "Hóa đại bàng, +5% máu, +10% đánh thường và tốc chạy. Giữ nhảy để bay lên, thả để lượn, giữ cúi để lao nhanh. Duy trì 8 mana/s cả khi đậu.",
+          "description": "Hóa đại bàng Roc: +5% máu, +10% đòn thường và tốc chạy, bay lượn tự do trên không. Mở khóa Thiên Bằng Ngự Bão.",
           "baseDamage": 0
         },
         {
@@ -2472,8 +2524,8 @@
           "unlockLevel": 34,
           "impactRange": "Bán kính 10 khối",
           "visualRange": "Dạng thú",
-          "effect": "Người — Khóa. Thú — Vỗ cánh triệu hồi bão lớn, cuốn địch rồi kết thúc bằng một đợt phong lôi.",
-          "mechanics": "Người — Khóa. Thú — Vỗ cánh triệu hồi bão lớn, cuốn địch rồi kết thúc bằng một đợt phong lôi.",
+          "effect": "Chỉ dùng được khi đang hóa đại bàng. Vỗ cánh gọi cơn bão lớn cuốn kẻ địch rồi giáng một đợt phong lôi kết liễu.",
+          "mechanics": "Chỉ dùng được khi đang hóa đại bàng. Vỗ cánh gọi cơn bão lớn cuốn kẻ địch rồi giáng một đợt phong lôi kết liễu.",
           "manaCost": 55,
           "cooldownTicks": 920,
           "status": "COMPLETE",
@@ -2484,7 +2536,7 @@
           "castMode": "TAP",
           "chargeHint": "Người — Khóa. Thú — Vỗ cánh triệu hồi bão lớn, cuốn địch rồi kết thúc bằng một đợt phong lôi.",
           "soundHint": "Dùng âm thanh hóa thú cùng bộ",
-          "description": "Người — Khóa. Thú — Vỗ cánh triệu hồi bão lớn, cuốn địch rồi kết thúc bằng một đợt phong lôi.",
+          "description": "Chỉ dùng được khi đang hóa đại bàng. Vỗ cánh gọi cơn bão lớn cuốn kẻ địch rồi giáng một đợt phong lôi kết liễu.",
           "baseDamage": 65
         }
       ],
@@ -2499,7 +2551,7 @@
       "passive": {
         "id": "sol_passive_cu_the",
         "name": "Uy Titan",
-        "description": "Khi hóa lớn, đánh thường có lực đẩy mạnh hơn và tăng nhẹ khả năng phá thế phòng thủ.",
+        "description": "Khi hóa lớn, đòn đánh thường đẩy lùi mạnh hơn và phá thế phòng thủ tốt hơn.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2509,10 +2561,10 @@
           "slot": 0,
           "name": "Cự Hóa",
           "unlockLevel": 0,
-          "impactRange": "Cự Hóa",
+          "impactRange": "Bật / tắt (3 Ma lực/giây)",
           "visualRange": "Cự Hóa",
-          "effect": "Cự Hóa, +20% máu, +15% đánh thường, giảm 10% sát thương, +25% tầm đánh, +30% kháng đẩy. 3 mana/s.",
-          "mechanics": "Cự Hóa, +20% máu, +15% đánh thường, giảm 10% sát thương, +25% tầm đánh, +30% kháng đẩy. 3 mana/s.",
+          "effect": "Phóng to vừa: +20% máu, +15% đòn thường, giảm 10% sát thương nhận vào, +25% tầm đánh và +30% kháng đẩy.",
+          "mechanics": "Phóng to vừa: +20% máu, +15% đòn thường, giảm 10% sát thương nhận vào, +25% tầm đánh và +30% kháng đẩy.",
           "manaCost": 30,
           "cooldownTicks": 320,
           "status": "COMPLETE",
@@ -2523,7 +2575,7 @@
           "castMode": "TAP",
           "chargeHint": "Cự Hóa, +20% máu, +15% đánh thường, giảm 10% sát thương, +25% tầm đánh, +30% kháng đẩy. 3 mana/s.",
           "soundHint": "Cự Hóa",
-          "description": "Cự Hóa, +20% máu, +15% đánh thường, giảm 10% sát thương, +25% tầm đánh, +30% kháng đẩy. 3 mana/s.",
+          "description": "Phóng to vừa: +20% máu, +15% đòn thường, giảm 10% sát thương nhận vào, +25% tầm đánh và +30% kháng đẩy.",
           "baseDamage": 0,
           "chargeTicks": 16
         },
@@ -2533,10 +2585,10 @@
           "slot": 1,
           "name": "Cự Quyền",
           "unlockLevel": 6,
-          "impactRange": "4 khối",
+          "impactRange": "Cận chiến 4 khối",
           "visualRange": "Chụp & Đập",
-          "effect": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
-          "mechanics": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
+          "effect": "Thường: đấm mạnh và có thể bắt, ném trả đạn bay. Khi Cự Hóa: đập đất gây sát thương lớn (ở Đại Hình đổi thành Xả Hơi Đốt).",
+          "mechanics": "Thường: đấm mạnh và có thể bắt, ném trả đạn bay. Khi Cự Hóa: đập đất gây sát thương lớn (ở Đại Hình đổi thành Xả Hơi Đốt).",
           "manaCost": 26,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -2547,7 +2599,7 @@
           "castMode": "TAP",
           "chargeHint": "Nhấn để đấm. Nhấn lại khi bắt được đạn để ném trả.",
           "soundHint": "Chụp & Đập",
-          "description": "Đấm trong 4 khối gây 12 sát thương, có thể bắt và ném trả đạn. Cự Hóa đập đất gây 28 sát thương. Boss không bị nhấc lên.",
+          "description": "Thường: đấm mạnh và có thể bắt, ném trả đạn bay. Khi Cự Hóa: đập đất gây sát thương lớn (ở Đại Hình đổi thành Xả Hơi Đốt).",
           "baseDamage": 12,
           "chargeTicks": 12
         },
@@ -2557,10 +2609,10 @@
           "slot": 2,
           "name": "Xung Phong Thiết Giáp",
           "unlockLevel": 12,
-          "impactRange": "Xung Phong Thiết Giáp",
+          "impactRange": "Lao xông phía trước",
           "visualRange": "Xung Phong Thiết Giáp",
-          "effect": "Giữ để chọn quãng lao, thả để xông tới. Dừng trước chướng ngại hoặc boss.",
-          "mechanics": "Giữ để chọn quãng lao, thả để xông tới. Dừng trước chướng ngại hoặc boss.",
+          "effect": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
+          "mechanics": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
           "manaCost": 36,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -2571,7 +2623,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ để chọn quãng lao, thả để xông tới. Dừng trước chướng ngại hoặc boss.",
           "soundHint": "Xung Phong Thiết Giáp",
-          "description": "Giữ để chọn quãng lao, thả để xông tới. Dừng trước chướng ngại hoặc boss.",
+          "description": "Giữ tụ lực để chọn quãng đường rồi lao thẳng húc kẻ địch. Tự dừng khi gặp vật cản cứng hoặc trùm (ở Đại Hình đổi thành Cự Dậm Địa Chấn).",
           "baseDamage": 18,
           "chargeTicks": 24
         },
@@ -2581,10 +2633,10 @@
           "slot": 3,
           "name": "Bá Quốc",
           "unlockLevel": 20,
-          "impactRange": "Bá Quốc",
+          "impactRange": "Xuyên thẳng phía trước",
           "visualRange": "Bá Quốc",
-          "effect": "Phóng sóng xuyên đất đá. Thân hình càng lớn, đường mở càng rộng. Địa hình tự khép sau 8 giây.",
-          "mechanics": "Phóng sóng xuyên đất đá. Thân hình càng lớn, đường mở càng rộng. Địa hình tự khép sau 8 giây.",
+          "effect": "Giữ tụ lực để phóng sóng xuyên đất đá; thân hình càng lớn sóng càng rộng. Đất tự khép sau 8 giây (ở Đại Hình đổi thành Bá Quốc Tối Thượng).",
+          "mechanics": "Giữ tụ lực để phóng sóng xuyên đất đá; thân hình càng lớn sóng càng rộng. Đất tự khép sau 8 giây (ở Đại Hình đổi thành Bá Quốc Tối Thượng).",
           "manaCost": 56,
           "cooldownTicks": 440,
           "status": "COMPLETE",
@@ -2595,7 +2647,7 @@
           "castMode": "CHARGE",
           "chargeHint": "Giữ đủ 1.6 giây ở dạng thường để tự tung. Phóng sóng xuyên đất đá. Thân hình càng lớn, đường mở càng rộng. Địa hình tự khép sau 8 giây.",
           "soundHint": "Bá Quốc",
-          "description": "Tụ lực phóng sóng dài 22–28 khối. Cự Hóa tăng 35% bề rộng và kéo dài thêm 2 giây.",
+          "description": "Giữ tụ lực để phóng sóng xuyên đất đá; thân hình càng lớn sóng càng rộng. Đất tự khép sau 8 giây (ở Đại Hình đổi thành Bá Quốc Tối Thượng).",
           "baseDamage": 30,
           "chargeTicks": 32
         },
@@ -2605,10 +2657,10 @@
           "slot": 4,
           "name": "Đại Hình",
           "unlockLevel": 28,
-          "impactRange": "Đại Hình",
+          "impactRange": "Bật / tắt (9 Ma lực/giây)",
           "visualRange": "Đại Hình",
-          "effect": "Đại Hình, +50% máu, +35% đánh thường, giảm 20% sát thương, +60% tầm đánh, +80% kháng đẩy, −15% tốc độ. 9 mana/s.",
-          "mechanics": "Đại Hình, +50% máu, +35% đánh thường, giảm 20% sát thương, +60% tầm đánh, +80% kháng đẩy, −15% tốc độ. 9 mana/s.",
+          "effect": "Phóng to khổng lồ: +50% máu, +35% đòn thường, giảm 20% sát thương nhận vào, +60% tầm đánh, +80% kháng đẩy và chậm 15%.",
+          "mechanics": "Phóng to khổng lồ: +50% máu, +35% đòn thường, giảm 20% sát thương nhận vào, +60% tầm đánh, +80% kháng đẩy và chậm 15%.",
           "manaCost": 75,
           "cooldownTicks": 1100,
           "status": "COMPLETE",
@@ -2619,7 +2671,7 @@
           "castMode": "TAP",
           "chargeHint": "Đại Hình, +50% máu, +35% đánh thường, giảm 20% sát thương, +60% tầm đánh, +80% kháng đẩy, −15% tốc độ. 9 mana/s.",
           "soundHint": "Đại Hình",
-          "description": "Đại Hình, +50% máu, +35% đánh thường, giảm 20% sát thương, +60% tầm đánh, +80% kháng đẩy, −15% tốc độ. 9 mana/s.",
+          "description": "Phóng to khổng lồ: +50% máu, +35% đòn thường, giảm 20% sát thương nhận vào, +60% tầm đánh, +80% kháng đẩy và chậm 15%.",
           "baseDamage": 0,
           "chargeTicks": 36
         }
@@ -2635,7 +2687,7 @@
       "passive": {
         "id": "sol_passive_hat_nhan",
         "name": "Phóng Xạ",
-        "description": "Địch nhiễm phóng xạ nhận thêm sát thương từ vụ nổ.",
+        "description": "Kẻ địch đang nhiễm phóng xạ sẽ chịu thêm sát thương từ các vụ nổ.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2645,10 +2697,10 @@
           "slot": 0,
           "name": "Tia Gamma",
           "unlockLevel": 0,
-          "impactRange": "Tầm 18 / bùng R2",
+          "impactRange": "Tầm 24 khối",
           "visualRange": "Lõi ngà + 3 hạt tro",
-          "effect": "Bắn thẳng tầm 18m; chạm mục tiêu/tường bật quầng R2 sắc gọn.",
-          "mechanics": "Bắn tia bức xạ hitscan 3D xuyên thẳng 24m, gắn ấn Nhiễm Xạ (+20% DMG nổ 5s). Bắn trúng Lò Phản Ứng kích nổ dây chuyền R10!",
+          "effect": "Bắn tia bức xạ xuyên thẳng, gắn dấu Nhiễm Xạ 5 giây (+20% sát thương nổ). Bắn trúng Lò Phản Ứng sẽ kích nổ ngay.",
+          "mechanics": "Bắn tia bức xạ xuyên thẳng, gắn dấu Nhiễm Xạ 5 giây (+20% sát thương nổ). Bắn trúng Lò Phản Ứng sẽ kích nổ ngay.",
           "manaCost": 19,
           "cooldownTicks": 100,
           "status": "COMPLETE",
@@ -2659,7 +2711,8 @@
           "castMode": "TAP",
           "chargeHint": "Ra ngay (đốm năng lượng gọn có vành lam đứt xoay).",
           "soundHint": "Xẹt nén → Bụp hạch → Tro tan.",
-          "baseDamage": 5.5
+          "baseDamage": 5.5,
+          "description": "Bắn tia bức xạ xuyên thẳng, gắn dấu Nhiễm Xạ 5 giây (+20% sát thương nổ). Bắn trúng Lò Phản Ứng sẽ kích nổ ngay."
         },
         {
           "id": "sol_vo_kim",
@@ -2667,10 +2720,10 @@
           "slot": 1,
           "name": "Lò Phản Ứng",
           "unlockLevel": 6,
-          "impactRange": "Quanh thân ~2s",
+          "impactRange": "Bán kính 6 khối",
           "visualRange": "Mảng kính tối rạn",
-          "effect": "Bọc mảng kính tối tinted_glass 3D quanh thân hấp thụ đòn tới giới hạn.",
-          "mechanics": "Thả lõi phản ứng 3D (8s) tỏa vòng phóng xạ R6 và hút đạn bay. Bấm lại hoặc bắn Tia Gamma vào lõi để kích nổ dây chuyền R10!",
+          "effect": "Thả lõi phản ứng tồn tại 8 giây, tỏa vòng phóng xạ và hút đạn bay. Bấm lại hoặc bắn Tia Gamma vào lõi để kích nổ lớn.",
+          "mechanics": "Thả lõi phản ứng tồn tại 8 giây, tỏa vòng phóng xạ và hút đạn bay. Bấm lại hoặc bắn Tia Gamma vào lõi để kích nổ lớn.",
           "manaCost": 36,
           "cooldownTicks": 200,
           "status": "COMPLETE",
@@ -2681,7 +2734,8 @@
           "castMode": "CHANGE",
           "chargeHint": "Bật/tắt (tăng lên 8s).",
           "soundHint": "Đóng kính → Keng nứt → Vụn rơi.",
-          "baseDamage": 13
+          "baseDamage": 13,
+          "description": "Thả lõi phản ứng tồn tại 8 giây, tỏa vòng phóng xạ và hút đạn bay. Bấm lại hoặc bắn Tia Gamma vào lõi để kích nổ lớn."
         },
         {
           "id": "sol_thoat_ap",
@@ -2689,10 +2743,10 @@
           "slot": 2,
           "name": "Vỏ Kìm & Xả Áp",
           "unlockLevel": 12,
-          "impactRange": "Quạt trước / lùi ≤3m",
+          "impactRange": "Bật / tắt quanh thân",
           "visualRange": "Hai dải khí & bụi quạt",
-          "effect": "Xả quạt áp lực 2 dải khí trước ngực + lùi an toàn ≤3m (không xuyên tường, không i-frame).",
-          "mechanics": "Bọc kính Vỏ Kìm 4s hấp thụ sát thương. Khi bấm lại hoặc hết 4s sẽ bung sóng Xả Áp 360° (dựa trên lượng hấp thụ + Nhiệt Lõi) & đưa nhiệt về 0%.",
+          "effect": "Bọc lớp vỏ chắn 4 giây hấp thụ sát thương. Khi bấm lại hoặc hết giờ sẽ xả sóng xung kích 360° theo lượng đã hấp thụ và đưa nhiệt về 0.",
+          "mechanics": "Bọc lớp vỏ chắn 4 giây hấp thụ sát thương. Khi bấm lại hoặc hết giờ sẽ xả sóng xung kích 360° theo lượng đã hấp thụ và đưa nhiệt về 0.",
           "manaCost": 34,
           "cooldownTicks": 240,
           "status": "COMPLETE",
@@ -2703,7 +2757,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "Ra ngay.",
           "soundHint": "Kéo khuỷu → Phụt khí → Đáp.",
-          "baseDamage": 16
+          "baseDamage": 16,
+          "description": "Bọc lớp vỏ chắn 4 giây hấp thụ sát thương. Khi bấm lại hoặc hết giờ sẽ xả sóng xung kích 360° theo lượng đã hấp thụ và đưa nhiệt về 0."
         },
         {
           "id": "sol_quang_xa",
@@ -2711,10 +2766,10 @@
           "slot": 3,
           "name": "Cột Phân Hạch",
           "unlockLevel": 20,
-          "impactRange": "Ngắm đất R6",
+          "impactRange": "Bán kính 9 khối",
           "visualRange": "Viền lam + 2 nhịp lõi",
-          "effect": "Bung 2 nhịp tách biệt cách 0.4s; tro ngoài mép không gây sát thương.",
-          "mechanics": "Tụ lực 1.4s giáng Cột Phân Hạch R9 cao 28 khối tại tâm ngắm, tạo hố cháy tạm + vùng phóng xạ rút máu liên tục.",
+          "effect": "Giữ tụ lực 1,4 giây rồi giáng cột phân hạch cao vút tại điểm ngắm, tạo hố cháy tạm và vùng phóng xạ rút máu liên tục.",
+          "mechanics": "Giữ tụ lực 1,4 giây rồi giáng cột phân hạch cao vút tại điểm ngắm, tạo hố cháy tạm và vùng phóng xạ rút máu liên tục.",
           "manaCost": 62,
           "cooldownTicks": 560,
           "status": "COMPLETE",
@@ -2726,7 +2781,8 @@
           "chargeHint": "Giữ 0.4–1.5s: hai vòng tròn mảnh đồng tâm nằm phẳng trên mặt đất thu hẹp và sáng dần tại điểm ngắm (R4 → R7).",
           "soundHint": "Ngân lạnh → Bung ×2 → Lặng.",
           "baseDamage": 32,
-          "chargeTicks": 28
+          "chargeTicks": 28,
+          "description": "Giữ tụ lực 1,4 giây rồi giáng cột phân hạch cao vút tại điểm ngắm, tạo hố cháy tạm và vùng phóng xạ rút máu liên tục."
         },
         {
           "id": "sol_tam_bao",
@@ -2734,10 +2790,10 @@
           "slot": 4,
           "name": "Tâm Bạo · Đại Nổ",
           "unlockLevel": 29,
-          "impactRange": "Lõi R14, sóng áp suất R28",
+          "impactRange": "Lõi 14 khối, sóng 28 khối",
           "visualRange": "Co hạt → lặng → sóng 360°",
-          "effect": "Tạo một vụ nổ quanh người. Lõi gây sát thương mạnh trong 22 khối, sóng áp suất lan tới 44 khối và hất văng kẻ địch. Hố sâu tối đa 5 khối tự phục hồi.",
-          "mechanics": "Tạo một vụ nổ quanh người. Lõi gây sát thương mạnh trong 22 khối, sóng áp suất lan tới 44 khối và hất văng kẻ địch. Hố sâu tối đa 5 khối tự phục hồi.",
+          "effect": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
+          "mechanics": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi.",
           "manaCost": 140,
           "cooldownTicks": 2160,
           "status": "COMPLETE",
@@ -2749,7 +2805,8 @@
           "chargeHint": "Nhịp hoành tráng 2.6s (khóa tâm tại chân caster): vòng viền báo R20 mảnh rõ + vòm nén hút hạt về ngực → 0.25s lặng tuyệt đối.",
           "soundHint": "Co hạt dâng → Lặng → Đại bùng.",
           "baseDamage": 100,
-          "chargeTicks": 52
+          "chargeTicks": 52,
+          "description": "Giữ tụ lực tạo vụ nổ lớn quanh người: lõi gây sát thương cực mạnh, sóng áp suất lan xa hất văng kẻ địch. Hố nổ tự phục hồi."
         }
       ],
       "title": "Mặt Trời Nhân Tạo"
@@ -2763,7 +2820,7 @@
       "passive": {
         "id": "sol_passive_kiem_linh",
         "name": "Kiếm Ý",
-        "description": "Đánh thường bằng Katana hoặc Đại Kiếm tích Kiếm Ý, đủ điểm cường hóa đòn đánh tiếp theo. này là đề xuất; không tự nhân đôi buff S2 Katana.",
+        "description": "Đánh thường bằng Katana hoặc Đại Kiếm để tích Kiếm Ý, đủ điểm sẽ cường hóa đòn đánh kế tiếp.",
         "status": "COMPLETE"
       },
       "skills": [
@@ -2773,10 +2830,10 @@
           "slot": 0,
           "name": "Khai Kiếm",
           "unlockLevel": 0,
-          "impactRange": "Tay trống / gọi về",
+          "impactRange": "Bật / tắt vũ khí",
           "visualRange": "Chuôi ghép lưỡi thép",
-          "effect": "C: Katana. Shift+C: Đại Kiếm. Bấm lại đúng dạng để thu kiếm; đổi dạng dùng chung hồi chiêu.",
-          "mechanics": "C: Katana. Shift+C: Đại Kiếm. Bấm lại đúng dạng để thu kiếm; đổi dạng dùng chung hồi chiêu.",
+          "effect": "Nhấn C để gọi hoặc thu Katana. Nhấn Shift+C để gọi hoặc thu Đại Kiếm. Đổi dạng dùng chung thời gian hồi.",
+          "mechanics": "Nhấn C để gọi hoặc thu Katana. Nhấn Shift+C để gọi hoặc thu Đại Kiếm. Đổi dạng dùng chung thời gian hồi.",
           "manaCost": 14,
           "cooldownTicks": 60,
           "status": "COMPLETE",
@@ -2787,7 +2844,8 @@
           "castMode": "TOGGLE",
           "chargeHint": "C: Katana. Shift+C: Đại Kiếm. Bấm lại đúng dạng để thu kiếm; đổi dạng dùng chung hồi chiêu.",
           "soundHint": "Kết thép → Keng chốt → Tan.",
-          "baseDamage": 0
+          "baseDamage": 0,
+          "description": "Nhấn C để gọi hoặc thu Katana. Nhấn Shift+C để gọi hoặc thu Đại Kiếm. Đổi dạng dùng chung thời gian hồi."
         },
         {
           "id": "sol_phi_kiem",
@@ -2795,10 +2853,10 @@
           "slot": 1,
           "name": "Kiếm Tâm / Ngự Kiếm",
           "unlockLevel": 5,
-          "impactRange": "Tầm 20 block",
+          "impactRange": "Theo dạng kiếm",
           "visualRange": "Vệt bạc mảnh",
-          "effect": "Katana: Kiếm Tâm, 8 giây, 3 đòn trúng thêm 15%. Đại Kiếm: Ngự Kiếm bật/tắt, hao mana tăng dần.",
-          "mechanics": "Katana: Kiếm Tâm, 8 giây, 3 đòn trúng thêm 15%. Đại Kiếm: Ngự Kiếm bật/tắt, hao mana tăng dần.",
+          "effect": "Katana (Kiếm Tâm): tăng 15% sát thương cho 3 đòn trúng tiếp theo trong 8 giây. Đại Kiếm (Ngự Kiếm): bật/tắt đứng trên kiếm bay.",
+          "mechanics": "Katana (Kiếm Tâm): tăng 15% sát thương cho 3 đòn trúng tiếp theo trong 8 giây. Đại Kiếm (Ngự Kiếm): bật/tắt đứng trên kiếm bay.",
           "manaCost": 28,
           "cooldownTicks": 180,
           "status": "COMPLETE",
@@ -2809,7 +2867,8 @@
           "castMode": "TAP",
           "chargeHint": "Katana: Kiếm Tâm, 8 giây, 3 đòn trúng thêm 15%. Đại Kiếm: Ngự Kiếm bật/tắt, hao mana tăng dần.",
           "soundHint": "Rút khí → Xoẹt ×3 → Vọng.",
-          "baseDamage": 13
+          "baseDamage": 13,
+          "description": "Katana (Kiếm Tâm): tăng 15% sát thương cho 3 đòn trúng tiếp theo trong 8 giây. Đại Kiếm (Ngự Kiếm): bật/tắt đứng trên kiếm bay."
         },
         {
           "id": "sol_buoc_theo_luoi",
@@ -2817,10 +2876,10 @@
           "slot": 2,
           "name": "Thiểm Trảm / Tam Trùng Trảm",
           "unlockLevel": 11,
-          "impactRange": "4m cầm / ≤8m về kiếm",
+          "impactRange": "Theo dạng kiếm",
           "visualRange": "Vệt bước thấp",
-          "effect": "Katana: Thiểm Trảm lướt chém. Đại Kiếm: Tam Trùng Trảm bấm 3 lần, bổ dọc, quét hình quạt, đập đất.",
-          "mechanics": "Katana: Thiểm Trảm lướt chém. Đại Kiếm: Tam Trùng Trảm bấm 3 lần, bổ dọc, quét hình quạt, đập đất.",
+          "effect": "Katana (Thiểm Trảm): lướt chém xuyên mục tiêu. Đại Kiếm (Tam Trùng Trảm): bấm 3 nhịp bổ dọc, quét ngang và đập đất.",
+          "mechanics": "Katana (Thiểm Trảm): lướt chém xuyên mục tiêu. Đại Kiếm (Tam Trùng Trảm): bấm 3 nhịp bổ dọc, quét ngang và đập đất.",
           "manaCost": 36,
           "cooldownTicks": 220,
           "status": "COMPLETE",
@@ -2831,7 +2890,8 @@
           "castMode": "TAP",
           "chargeHint": "Katana: Thiểm Trảm lướt chém. Đại Kiếm: Tam Trùng Trảm bấm 3 lần, bổ dọc, quét hình quạt, đập đất.",
           "soundHint": "Vút bước → Xoẹt xuyên → Keng.",
-          "baseDamage": 16
+          "baseDamage": 16,
+          "description": "Katana (Thiểm Trảm): lướt chém xuyên mục tiêu. Đại Kiếm (Tam Trùng Trảm): bấm 3 nhịp bổ dọc, quét ngang và đập đất."
         },
         {
           "id": "sol_kiem_do",
@@ -2839,10 +2899,10 @@
           "slot": 3,
           "name": "Trảm Trực Tâm / Bá Kiếm",
           "unlockLevel": 19,
-          "impactRange": "16 block xuyên thẳng",
+          "impactRange": "Tầm 16 khối",
           "visualRange": "1 vệt huyết trảm khổng lồ 9m",
-          "effect": "Katana: Trảm Trực Tâm, vết chém lớn dọc gây sát thương chuẩn. Đại Kiếm: Bá Kiếm tích lực, quét ngang đẩy lùi.",
-          "mechanics": "Katana: Trảm Trực Tâm, vết chém lớn dọc gây sát thương chuẩn. Đại Kiếm: Bá Kiếm tích lực, quét ngang đẩy lùi.",
+          "effect": "Katana (Trảm Trực Tâm): phóng vết chém dọc sát thương chuẩn xuyên giáp. Đại Kiếm (Bá Kiếm): tụ lực vung sóng ngang đẩy lùi.",
+          "mechanics": "Katana (Trảm Trực Tâm): phóng vết chém dọc sát thương chuẩn xuyên giáp. Đại Kiếm (Bá Kiếm): tụ lực vung sóng ngang đẩy lùi.",
           "manaCost": 50,
           "cooldownTicks": 560,
           "status": "COMPLETE",
@@ -2853,7 +2913,8 @@
           "castMode": "TAP",
           "chargeHint": "Katana: Trảm Trực Tâm, vết chém lớn dọc gây sát thương chuẩn. Đại Kiếm: Bá Kiếm tích lực, quét ngang đẩy lùi.",
           "soundHint": "Nín khí → Xoẹt khô sắc → Ngân lạnh.",
-          "baseDamage": 26
+          "baseDamage": 26,
+          "description": "Katana (Trảm Trực Tâm): phóng vết chém dọc sát thương chuẩn xuyên giáp. Đại Kiếm (Bá Kiếm): tụ lực vung sóng ngang đẩy lùi."
         },
         {
           "id": "sol_kiem_tran",
@@ -2863,8 +2924,8 @@
           "unlockLevel": 30,
           "impactRange": "Bán kính 14 khối",
           "visualRange": "3–4 làn kiếm ảnh",
-          "effect": "Đại kiếm 64 block cắm đất: 60% va chạm R6, 40% sóng xung kích lan đến R14.",
-          "mechanics": "Đại kiếm 64 block cắm đất: 60% va chạm R6, 40% sóng xung kích lan đến R14.",
+          "effect": "Triệu hồi thanh đại kiếm khổng lồ giáng thẳng từ trời xuống đất, gây va chạm mạnh ở tâm rồi bung sóng xung kích xung quanh.",
+          "mechanics": "Triệu hồi thanh đại kiếm khổng lồ giáng thẳng từ trời xuống đất, gây va chạm mạnh ở tâm rồi bung sóng xung kích xung quanh.",
           "manaCost": 125,
           "cooldownTicks": 1760,
           "status": "COMPLETE",
@@ -2876,7 +2937,8 @@
           "chargeHint": "Đại kiếm 64 block cắm đất: 60% va chạm R6, 40% sóng xung kích lan đến R14.",
           "soundHint": "Rít trời nặng → Rầm cắm đất → Vọng thép.",
           "baseDamage": 82,
-          "chargeTicks": 12
+          "chargeTicks": 12,
+          "description": "Triệu hồi thanh đại kiếm khổng lồ giáng thẳng từ trời xuống đất, gây va chạm mạnh ở tâm rồi bung sóng xung kích xung quanh."
         }
       ],
       "title": "Di Chí Kiếm Vương"

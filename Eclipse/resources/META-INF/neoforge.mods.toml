@@ -5,12 +5,13 @@ license="All Rights Reserved"
 [[mods]]
 modId="solrpg"
 version="0.9.0"
-displayName="Thái Dương • Nhật thực"
+displayName="Solborne"
+logoFile="logo.png"
 authors="Throne of Sol Team"
 description='''
-Mod nhập vai hành động thuần Việt cho Minecraft 1.21.1 (NeoForge).
-Bao gồm 9 tộc có 3 cấp tiến hóa, 22 bộ năng lực (110 chiêu thức) với hệ thống Thông thạo, bảng chỉ số nhân vật, bánh xe chọn chiêu và tổ đội riêng.
-Chơi được độc lập hoặc kết hợp cùng Epic Fight, Simply Swords và bộ modpack Hồ Sơ Tro Tàn.
+A standalone RPG, Bloodline, and Superpower mod for Minecraft 1.21.1 (NeoForge).
+Choose from 9 evolving races, unlock 1 of 22 unique powers (110 skills), train Mastery, manage your Character Menu (K), Skill Wheel (Tab), and built-in Party system (/solparty).
+Full English (en_us) and Vietnamese (vi_vn) localization included.
 '''
 
 [[dependencies.solrpg]]

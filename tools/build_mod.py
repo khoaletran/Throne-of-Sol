@@ -111,6 +111,7 @@ REQUIRED_ENTRIES = [
     *[f"data/sol/structure/court-{i}.nbt" for i in range(9)],
     "data/sol/structure/kael.nbt",
     *[f"assets/solrpg/textures/sky/cloud{i}.png" for i in range(1, 9)],
+    "logo.png",
     "META-INF/sol-build.txt",
 ]
 
@@ -323,7 +324,10 @@ def main() -> int:
                 ):
                     data[n] = kz.read(n)
 
-        # Mixins config & mods.toml
+        # Mixins config, mod logo & mods.toml
+        logo_path = ECLIPSE / "resources" / "logo.png"
+        if logo_path.exists():
+            data["logo.png"] = logo_path.read_bytes()
         data["solhub.mixins.json"] = (ECLIPSE / "solhub.mixins.json").read_bytes()
         data["META-INF/neoforge.mods.toml"] = (
             (ECLIPSE / "resources" / "META-INF" / "neoforge.mods.toml")

@@ -259,3 +259,9 @@ Bản standalone party 22 bộ thay thế registry 26 bộ, 127 ô trong profile
 ## Boss chiến dịch • nhánh sol-rituals
 
 20 rig dùng chung bộ khung va chạm Husk được chỉnh tỉ lệ, tắt AI, gắn sol_ritual_v2 và nhãn warden/keyboss/keeper. Chỉ thay lượt triệu hồi mới qua Ritual, giữ xử lý cũ cho thực thể tồn tại. BossCombat ghi mốc bắt đầu, khóa, va chạm, kết thúc theo gameTime. BossPattern tạo hình va chạm dùng chung hai phía. BossRenderer phát clip, decal và vật thể 3D từ BossArt. Tại Thổ, Trái Đất và Mặt Trời lần lượt đánh Anulus, Typhon, Aethon rồi gọi Chúa Tể, không làm lại nghi thức. Hình học, nhịp và pose mới cần thử với người chơi thật để cân bằng.
+
+### Model và chuyển động V11
+
+Hai gói nguồn của Bò Sữa cung cấp 318 clip nhân vật, 10 clip cho tượng và bệ. 91 chiêu dùng clip đúng tên trong nguồn. BossRenderer chọn chu kỳ chuyển động theo bộ xương. SolBlockModel.Motion chuyển tư thế trong 3 tick lúc ra chiêu và 5 tick khi đổi trạng thái thường, chia sẻ tư thế với điểm gắn VFX.
+
+Khi triệu hồi, BossCombat đếm người đủ điều kiện trong 64 khối. Hộ Vệ tăng 3 lần, kẻ giữ ấn 3,5 lần, Chúa Tể 4 lần so với thân cũ. Hệ số nhóm tăng đến 1,70 ở 8 người, giới hạn scale thân 16. Nếu không đủ chỗ, thử quanh bệ rồi hạ từng nấc đến kích thước cũ. Thân va chạm là một khối của Husk. Tầm chiêu và VFX tăng theo căn bậc hai của tỉ lệ thân thực tế để giữ lối né. Không đổi quy mô trong trận. Các boss đã lưu giữ kích thước cũ.

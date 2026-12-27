@@ -5,6 +5,26 @@ import static java.lang.Math.*;
 
 /** World-space footprints, common to warning mesh and server damage. Angles face +Z. */
 public final class BossPattern {
+    private static final double[] PARTY={1,1.15,1.27,1.38,1.47,1.55,1.63,1.70};
+    public static double body(double base,int count){
+        double multiple=base<2?3:base<3?3.5:4;
+        return min(16,base*multiple*PARTY[Math.clamp(count,1,8)-1]);
+    }
+    public static double reachScale(double body,double base){
+        return sqrt(max(1,body/base));
+    }
+    public static List<Region> expand(List<Region> regions,String spec,double x,double z,double tx,double tz,double scale){
+        if(scale==1)return regions;
+        boolean targeted=spec.startsWith("target:")||spec.startsWith("cluster:");
+        var result=new ArrayList<Region>(regions.size());
+        for(var r:regions){
+            boolean center=targeted&&!(spec.startsWith("cluster:")&&r.x==x&&r.z==z);
+            double ox=center?tx:x,oz=center?tz:z;
+            result.add(new Region(ox+(r.x-ox)*scale,oz+(r.z-oz)*scale,r.yaw,
+                r.reach*scale,r.width*scale,r.inner*scale,r.arc,r.delay));
+        }
+        return result;
+    }
     public record Region(double x,double z,double yaw,double reach,double width,double inner,double arc,int delay) {
         public boolean contains(double px,double pz){
             double dx=px-x,dz=pz-z;

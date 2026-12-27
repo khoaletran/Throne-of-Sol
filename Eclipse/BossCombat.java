@@ -44,14 +44,25 @@ final class BossCombat {
         var m=EntityType.HUSK.create(l);
         if(m==null)return;
         m.setInvisible(true);m.setNoAi(true);m.setPersistenceRequired();m.setCustomName(Component.literal(title));
-        m.getAttribute(Attributes.SCALE).setBaseValue(guard?1.85:mini?2.5:3.2);
-        m.refreshDimensions();
+        double base=guard?1.85:mini?2.5:3.2;
+        int count=0;
+        for(var q:l.players()){
+            if(!Threat.active(q)||Ritual.stage(q)!=Ritual.stage(p)||!q.blockPosition().closerThan(c,64))continue;
+            if(guard?q.getTags().contains("sol_clear"+i):
+                Courts.inCourt(q,i)&&BossRites.unlocked(q,i)&&model(q,i,false).equals(id))count++;
+        }
+        double desired=BossPattern.body(base,count);
         boolean placed=false;
-        for(int r=0;r<=7&&!placed;r++)for(int a=0;a<8&&!placed;a++)for(int dy:new int[]{0,1,-1,2}){
-            var b=c.offset((int)Math.round(r*Math.sin(a*Math.PI/4)),dy,(int)Math.round(r*Math.cos(a*Math.PI/4)));
-            if(l.getBlockState(b.below()).getCollisionShape(l,b.below()).isEmpty())continue;
-            m.moveTo(b.getX()+.5,b.getY(),b.getZ()+.5,0,0);
-            if(l.noCollision(m)){placed=true;break;}
+        // Try alternate floor positions before reducing size in a low or crowded room.
+        placement: for(double fit:new double[]{1,.88,.75,.6,.45,0}){
+            m.getAttribute(Attributes.SCALE).setBaseValue(Math.max(base,desired*fit));
+            m.refreshDimensions();
+            for(int r=0;r<=9;r++)for(int a=0;a<(r==0?1:8);a++)for(int dy:new int[]{0,1,-1,2}){
+                var b=c.offset((int)Math.round(r*Math.sin(a*Math.PI/4)),dy,(int)Math.round(r*Math.cos(a*Math.PI/4)));
+                if(l.getBlockState(b.below()).getCollisionShape(l,b.below()).isEmpty())continue;
+                m.moveTo(b.getX()+.5,b.getY(),b.getZ()+.5,0,0);
+                if(l.noCollision(m)){placed=true;break placement;}
+            }
         }
         if(!placed){Ritual.say(p,"Không đủ khoảng trống quanh tượng.");return;}
         m.addTag("sol_ritual_v2");m.addTag((guard?"warden":mini?"keyboss":"keeper")+i);
@@ -59,6 +70,7 @@ final class BossCombat {
         double hp=guard?Conquest.health[i]:new int[]{400,450,496,460,500,540,580,620,640}[i]*(mini?.72:1);
         m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);m.setHealth((float)hp);
         var d=persistent(m);
+        d.putDouble("rangeV11",BossPattern.reachScale(m.getScale(),base));
         d.putString("art",id);d.putDouble("cx",c.getX()+.5);d.putDouble("cy",c.getY());d.putDouble("cz",c.getZ()+.5);
         d.putLong("next",l.getGameTime()+42);
         if(!mini&&!guard&&minor(i)==null)for(var q:l.players())
@@ -84,11 +96,12 @@ final class BossCombat {
         var d=persistent(m);
         long now=l.getGameTime();
         String id=d.getString("art");
+        double range=Math.max(1,d.getDouble("rangeV11"));
         var players=l.players().stream().filter(p->Threat.active(p)&&d.getBoolean("in"+p.getUUID())
             &&Ritual.stage(p)==d.getInt("ritualStep")&&Courts.inside(m,p.position())&&p.distanceToSqr(m)<96*96).toList();
         if(players.isEmpty()){
             if(casts.containsKey(m.getUUID()))
-                sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),0,0,0,1));
+                sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),0,0,0,1,range));
             forget(m);
             if(!d.contains("emptyAt"))d.putLong("emptyAt",now);
             if(now-d.getLong("emptyAt")>200)m.discard();
@@ -108,18 +121,18 @@ final class BossCombat {
             double dx=target.getX()-m.getX(),dz=target.getZ()-m.getZ();
             double angle=Math.atan2(dx,dz);
             m.setYRot((float)-Math.toDegrees(angle));m.yBodyRot=m.getYRot();m.setYHeadRot(m.getYRot());
-            if(now<d.getLong("next")||Math.hypot(dx,dz)>4){
-                if(Math.hypot(dx,dz)>4&&now>d.getLong("solPeace")&&!id.equals("gaia")){
-                    m.move(MoverType.SELF,new Vec3(Math.sin(angle)*.15,0,Math.cos(angle)*.15));
+            if(now<d.getLong("next")||Math.hypot(dx,dz)>4*range){
+                if(Math.hypot(dx,dz)>4*range&&now>d.getLong("solPeace")&&!id.equals("gaia")){
+                    m.move(MoverType.SELF,new Vec3(Math.sin(angle)*.15*range,0,Math.cos(angle)*.15*range));
                     if(m.horizontalCollision&&m.onGround())m.setDeltaMovement(0,.42,0);
                 }
-                if(m.tickCount==1||m.tickCount%10==0)sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),angle,0,0,phase));
+                if(m.tickCount==1||m.tickCount%5==0)sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),angle,0,0,phase,range));
 
                 if(now<d.getLong("next"))return;
             }
             int count=Math.min(moves.length,(moves.length*phase+2)/3+1);
             int index=Math.floorMod(d.getInt("turn"),count);
-            if(Math.hypot(dx,dz)>12){
+            if(Math.hypot(dx,dz)>12*range){
                 for(int j=0;j<count;j++){
                     int k=(index+j)%count;
                     String area=moves[k].area();
@@ -136,7 +149,7 @@ final class BossCombat {
                     l.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING,m.getX(),m.getY()+2,m.getZ(),48,1,1,1,.18);
                 }
             }
-            cast=new Cast(m.getUUID(),id,now,index,m.getX(),m.getY(),m.getZ(),angle,target.getX(),target.getZ(),phase);
+            cast=new Cast(m.getUUID(),id,now,index,m.getX(),m.getY(),m.getZ(),angle,target.getX(),target.getZ(),phase,range);
             casts.put(m.getUUID(),cast);
         }
         var a=cast.move();long t=now-cast.start();
@@ -144,7 +157,7 @@ final class BossCombat {
             double desired=Math.atan2(target.getX()-cast.x(),target.getZ()-cast.z());
             double delta=Math.atan2(Math.sin(desired-cast.angle()),Math.cos(desired-cast.angle()));
             cast=new Cast(cast.uuid(),id,cast.start(),cast.index(),cast.x(),cast.y(),cast.z(),
-                cast.angle()+Math.clamp(delta,-.28,.28),target.getX(),target.getZ(),cast.phase());
+                cast.angle()+Math.clamp(delta,-.28,.28),target.getX(),target.getZ(),cast.phase(),range);
             casts.put(m.getUUID(),cast);
             sync(m,l,cast);
         }else if(t%10==0)sync(m,l,cast);
@@ -156,7 +169,7 @@ final class BossCombat {
                 if(!rushing&&t!=a.hit()+region.delay())continue;
                 if(rushing&&t>=a.hit()+8)continue;
                 for(var p:players){
-                    if(rushing&&Math.hypot(m.getX()-p.getX(),m.getZ()-p.getZ())>3.2)continue;
+                    if(rushing&&Math.hypot(m.getX()-p.getX(),m.getZ()-p.getZ())>3.2*range)continue;
                     String hit="touch_"+p.getUUID();
                     if(d.getLong(hit)==cast.start()||Math.abs(p.getY()-cast.y())>4||!region.contains(p.getX(),p.getZ()))continue;
                     d.putLong(hit,cast.start());
@@ -180,7 +193,7 @@ final class BossCombat {
         if(t>=a.end()+a.stagger()*(a.id().equals("rain")?5:2)){
             casts.remove(m.getUUID());d.putLong("next",now+32-5*phase);
             bar.setName(caption(m,id,""));
-            sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),cast.angle(),0,0,phase));
+            sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),cast.angle(),0,0,phase,range));
         }
     }
     static void sync(Mob m,ServerLevel l,Cast c){

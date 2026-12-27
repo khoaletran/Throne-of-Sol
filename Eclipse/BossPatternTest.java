@@ -34,6 +34,25 @@ public final class BossPatternTest {
             }
         }
         check(rigs.size()==20&&moves==91,"incomplete package");
+        for(double base:new double[]{1.85,2.5,3.2}){
+            double previous=0;
+            for(int n=1;n<=8;n++){
+                double size=BossPattern.body(base,n);
+                check(size>=base*3&&size>=previous&&size<=16,"party size");
+                previous=size;
+                double scale=BossPattern.reachScale(size,base);
+                for(var rig:rigs.entrySet())for(var move:rig.getValue().getAsJsonObject().getAsJsonArray("moves")){
+                    String spec=move.getAsJsonObject().get("area").getAsString();
+                    var raw=BossPattern.make(spec,0,0,1,10,16,6);
+                    var big=BossPattern.expand(raw,spec,0,0,10,16,scale);
+                    for(int j=0;j<raw.size();j++){
+                        var z=big.get(j);var orig=raw.get(j);
+                        check(z.reach()==orig.reach()*scale&&z.delay()==orig.delay()&&z.arc()==orig.arc(),spec);
+                        if(spec.startsWith("target:"))check(z.contains(10,16),spec);
+                    }
+                }
+            }
+        }
         var lanes=BossPattern.make("lanes:3:12:2:7",0,0,0,0,0,0);
         check(lanes.stream().noneMatch(z->z.contains(0,6)),"lane gap");
         var petals=BossPattern.make("petals:17:32:8:4",0,0,0,0,0,0);

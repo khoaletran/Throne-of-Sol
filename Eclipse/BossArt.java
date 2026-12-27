@@ -14,11 +14,11 @@ public final class BossArt {
     }
     public record Rig(Move[] moves,Map<String,Float> clips){}
     public record Cast(UUID uuid,String model,long start,int index,double x,double y,double z,double angle,
-                       double tx,double tz,int phase){
+                       double tx,double tz,int phase,double range){
         public Move move(){return rigs.get(model).moves[index];}
         public List<BossPattern.Region> zones(){
             var a=move();
-            return BossPattern.make(a.area,x,z,angle,tx,tz,a.stagger());
+            return BossPattern.expand(BossPattern.make(a.area,x,z,angle,tx,tz,a.stagger()),a.area,x,z,tx,tz,range);
         }
     }
     public record Evidence(double x,double y,double z,String item,boolean found,int flow,double direction){}

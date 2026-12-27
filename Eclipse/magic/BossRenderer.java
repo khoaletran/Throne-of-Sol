@@ -17,6 +17,15 @@ import static sol.BossArt.*;
 
 /** Visual data is transient and scoped to one level. Damage is never inferred from animation. */
 public final class BossRenderer {
+    private static final Map<UUID,SolBlockModel.Motion> motions=new HashMap<>();
+    private static final List<String> IDLE=List.of("rig_regal_idle","studio_guard_idle","rig_breath_watch",
+        "v7_1_ancient_tree_breath_cycle","v7_1_ethereal_hover_full","studio_ancient_idle","sol_hover_guard",
+        "sol_hover_dance","rig_hover_breath","studio_four_wing_cadence","motion_triple_threat","motion_lantern_guard",
+        "idle","idle_orbit","stance","still","defense","hover","sit_idle","swim","glide");
+    private static final List<String> WALK=List.of("sol_walk_quadruped","sol_flight_glide","v7_1_four_leg_walk_ik",
+        "studio_walk","v7_1_heavy_walk_cycle","royal_march","titan_stride","hover_patrol","rig_walk_four_beat",
+        "rig_astral_drift","motion_swim_glide","motion_crawl_forward","studio_lumber_walk","motion_root_crawl",
+        "rig_walk_grounded","studio_banked_soar","walk","walk_heavy","glide","swim","gallop");
     private static final Map<UUID,Cast> casts=new HashMap<>();
     private static final Map<UUID,List<Tile>> tiles=new HashMap<>();
     private static final Map<UUID,Vec3> sockets=new HashMap<>();
@@ -27,7 +36,7 @@ public final class BossRenderer {
     private static java.lang.ref.WeakReference<Object> world=new java.lang.ref.WeakReference<>(null);
     private static void checkWorld(){
         var level=Minecraft.getInstance().level;
-        if(level!=world.get()){world=new java.lang.ref.WeakReference<>(level);casts.clear();tiles.clear();sockets.clear();altar=null;marks=new Evidence[0];}
+        if(level!=world.get()){world=new java.lang.ref.WeakReference<>(level);casts.clear();motions.clear();tiles.clear();sockets.clear();altar=null;marks=new Evidence[0];}
     }
     public static void receive(String data){
         checkWorld();
@@ -63,7 +72,7 @@ public final class BossRenderer {
             float pt=partial,age=e.tickCount+pt;
             var clips=rigs.get(c.model()).clips();
             String pose=clips.keySet().iterator().next();
-            for(String key:List.of("idle","idle_orbit","stance","still","defense","hover","sit_idle","swim","glide")){
+            for(String key:IDLE){
                 if(clips.containsKey(key)){pose=key;break;}
             }
             float yaw=(float)Math.toDegrees(c.angle());
@@ -73,25 +82,30 @@ public final class BossRenderer {
             var pos=e.getPosition(pt);ps.translate(pos.x,pos.y,pos.z);
             if(e.deathTime>0){
                 for(String key:List.of("death","collapse","purification"))if(clips.containsKey(key))pose=key;
-                age=e.deathTime+pt;
-            }else if(e.tickCount<36){
+                age=(e.deathTime+pt)*clips.get(pose)/20;
+            }else if(e.tickCount<36&&c.index()<0){
                 for(String key:List.of("awaken","stand","leave_throne","rebirth"))if(clips.containsKey(key)){
                     pose=key;age=age/36*clips.get(key);break;
                 }
             }else if(c.index()>=0){
                 var a=c.move();pose=a.pose();
                 float time=e.level().getGameTime()-c.start()+pt;
-                float f=Math.clamp(time/a.hit(),0,1);
-                float strike=Math.clamp((time-a.hit()+5)/5,0,1);
-                age=a.length()*(.35f*f+.35f*strike+.30f*Math.clamp((time-a.hit())/(a.end()-a.hit()),0,1));
-                var socket=SolBlockModel.socket(mesh,pose,age,a.bone(),scale,yaw);
-                sockets.put(c.uuid(),e.getPosition(pt).add(socket));
+                // Keep the artist's timing through contact, fit only the recovery to the FX tail.
+                float contact=Math.min(a.hit(),a.length()*.9f);
+                age=time<a.hit()?contact*Math.max(0,time)/a.hit():
+                    contact+(a.length()-contact)*Math.clamp((time-a.hit())/(a.end()-a.hit()),0,1);
             }else if(e.hurtTime>0&&clips.containsKey("hurt")){
-                pose="hurt";age=10-e.hurtTime+pt;
+                pose="hurt";age=(10-e.hurtTime+pt)*clips.get(pose)/10;
             }else if(e.getPosition(1).distanceToSqr(e.getPosition(0))>.0001){
-                for(String k:List.of("walk","walk_heavy","glide","swim","hover","gallop"))if(clips.containsKey(k)){pose=k;break;}
+                for(String k:WALK)if(clips.containsKey(k)){pose=k;break;}
             }
-            SolBlockModel.renderClip(name,ps,buf,scale,yaw,0,0,1,LightTexture.FULL_BRIGHT,false,pose,age);
+            var motion=motions.computeIfAbsent(c.uuid(),k->new SolBlockModel.Motion(mesh.bones.length));
+            yaw=motion.update(mesh,pose,age,e.tickCount+pt,yaw,c.index()>=0);
+            if(c.index()>=0){
+                var socket=SolBlockModel.socket(mesh,pose,age,c.move().bone(),scale,yaw,motion);
+                sockets.put(c.uuid(),pos.add(socket));
+            }
+            SolBlockModel.renderClip(name,ps,buf,scale,yaw,0,0,1,LightTexture.FULL_BRIGHT,false,pose,age,motion);
             ps.popPose();
     }
     private record Tile(double x,double y,double z,float u,float v,float du,float dv,boolean border,int delay){}
@@ -159,7 +173,7 @@ public final class BossRenderer {
             else if(a.id().contains("meteor")||a.id().equals("rain")||a.id().equals("stone_fists"))pos=pos.add(0,Math.max(0,-f)*26,0);
             var mesh=SolBlockModel.get("boss/"+id);
             if(mesh!=null){
-                float scale=a.size()[1]/mesh.height;
+                float scale=a.size()[1]*(float)c.range()/mesh.height;
                 ps.translate(pos.x,pos.y-mesh.minY*scale,pos.z);
                 var action=mesh.clips.get("act");
                 SolBlockModel.renderClip("boss/"+id,ps,buf,scale,yaw,0,0,alpha,LightTexture.FULL_BRIGHT,true,"act",u*(action==null?18:action.ticks));
@@ -178,7 +192,7 @@ public final class BossRenderer {
                 if(!trail)yaw=(float)Math.toDegrees(Math.atan2(camera.x-pos.x,camera.z-pos.z));
                 ps.mulPose(Axis.YP.rotationDegrees(yaw+(trail?90:0)));
                 if(trail)ps.mulPose(Axis.ZP.rotationDegrees(a.kind().equals("S")?32-75*u:0));
-                float w=a.size()[0]*.5f,h=a.size()[1],y=trail?-h*.5f:0;
+                float w=a.size()[0]*.5f*(float)c.range(),h=a.size()[1]*(float)c.range(),y=trail?-h*.5f:0;
                 for(int pass=0;pass<(a.kind().equals("S")?2:1);pass++)
                     NaturalPowersRenderer.quad(buffer(buf,id+(pass==0?"":"_emissive")),ps.last().pose(),
                         -w,y,0,w,y,0,w,y+h,0,-w,y+h,0,trail?0:frame/8f,1,trail?1:(frame+1)/8f,0,1,1,1,alpha);
@@ -215,16 +229,16 @@ public final class BossRenderer {
             float f=a.waking()?Math.clamp((now-wake+pt)/90,0,1):0;
             ps.pushPose();ps.translate(a.x(),a.y(),a.z());
             float light=.38f+a.progress()*.005f;
-            floor(buffer(buf,a.model()+"_seal"),ps,0,.06,0,3+f,0,0,1,1,light);
-            if(f>0)floor(buffer(buf,"unseal"),ps,0,.09,0,3+f,0,0,1,1,f);
+            floor(buffer(buf,a.model()+"_seal"),ps,0,.06,0,4+f,0,0,1,1,light);
+            if(f>0)floor(buffer(buf,"unseal"),ps,0,.09,0,4+f,0,0,1,1,f);
             String base="boss/"+a.model()+"_altar";
             var altarMesh=SolBlockModel.get(base);
             if(altarMesh!=null){
                 String clip=altarMesh.clips.isEmpty()?"idle":altarMesh.clips.keySet().iterator().next();
-                SolBlockModel.renderClip(base,ps,buf,.65f,0,0,0,1,LightTexture.FULL_BRIGHT,false,clip,40*f);
-                ps.translate(0,altarMesh.height*.65+.35*f,0);
+                SolBlockModel.renderClip(base,ps,buf,1f,0,0,0,1,LightTexture.FULL_BRIGHT,false,clip,40*f);
+                ps.translate(0,altarMesh.height+.35*f,0);
             }
-            SolBlockModel.render("boss/"+a.model()+"_statue",ps,buf,.65f,0,0,0,1-f,LightTexture.FULL_BRIGHT,false);
+            SolBlockModel.render("boss/"+a.model()+"_statue",ps,buf,1f,0,0,0,1-f,LightTexture.FULL_BRIGHT,false);
             ps.popPose();
         }
         var active=new HashSet<UUID>();
@@ -240,7 +254,7 @@ public final class BossRenderer {
             for(var r:c.zones())impact(ps,buf,c,r,t,camera);
         }
         casts.entrySet().removeIf(e->!active.contains(e.getKey())&&now-e.getValue().start()>30);
-        tiles.keySet().retainAll(casts.keySet());sockets.keySet().retainAll(casts.keySet());
+        motions.keySet().retainAll(casts.keySet());tiles.keySet().retainAll(casts.keySet());sockets.keySet().retainAll(casts.keySet());
         buf.endBatch();ps.popPose();
     }
 }

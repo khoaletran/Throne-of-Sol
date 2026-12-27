@@ -71,9 +71,63 @@ public final class SolBlockModel {
         return a[axis];
     }
 
+    // Per-entity local transforms. Never mutate a shared mesh or resample the socket
+    // separately from the skinned geometry. Euler channels retain authored full spins.
+    static final class Motion {
+        private String current;
+        private float changed,heading,lastClock;
+        private final Track[] frame;
+        private final float[][] from;
+        Motion(int count){
+            frame=new Track[count];from=new float[count][9];
+            for(int i=0;i<count;i++){
+                Track t=frame[i]=new Track();
+                t.position=new float[1][4];t.rotation=new float[1][4];t.scale=new float[1][4];
+            }
+        }
+        private static void mix(float[] dst,float[][] keys,float time,float[] start,int offset,float f){
+            for(int j=1;j<=3;j++){
+                float v=sample(keys,time,j,offset==6?1:0);
+                if(f<1){
+                    float delta=start[offset+j-1]-v;
+                    if(offset==3)delta=net.minecraft.util.Mth.wrapDegrees(delta);
+                    v+=delta*(1-f);
+                }
+                dst[j]=v;
+            }
+        }
+        float update(BakedMesh mesh,String name,float age,float clock,float yaw,boolean attacking){
+            var clip=mesh.clips.get(name);
+            float time=clip.loop?age%clip.ticks:Math.min(age,clip.ticks);
+            if(!name.equals(current)){
+                changed=current==null?clock-6:clock;
+                if(current==null)heading=yaw;
+                current=name;
+                for(int i=0;i<frame.length;i++){
+                    var t=frame[i];
+                    System.arraycopy(t.position[0],1,from[i],0,3);
+                    System.arraycopy(t.rotation[0],1,from[i],3,3);
+                    System.arraycopy(t.scale[0],1,from[i],6,3);
+                }
+            }
+            float f=Math.clamp((clock-changed)/(attacking?3:5),0,1);
+            f=f*f*(3-2*f);
+            for(int i=0;i<frame.length;i++){
+                var src=clip.tracks[i];var dst=frame[i];
+                mix(dst.position[0],src.position,time,from[i],0,f);
+                mix(dst.rotation[0],src.rotation,time,from[i],3,f);
+                mix(dst.scale[0],src.scale,time,from[i],6,f);
+            }
+            float turn=Math.max(0,clock-lastClock)*(attacking?40:16);
+            heading+=Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw-heading),-turn,turn);
+            lastClock=clock;
+            return heading;
+        }
+    }
+
     // Both render passes share the same evaluated transforms. Root placement belongs
     // to the cast trajectory so authored motion never displaces the hit point.
-    private static PoseStack.Pose[] animate(BakedMesh mesh,PoseStack stack,String action,float age){
+    private static PoseStack.Pose[] animate(BakedMesh mesh,PoseStack stack,String action,float age,Motion motion){
         if(mesh.clips==null)return null;
         Clip clip=mesh.clips.get(action);
         if(clip==null)clip=mesh.clips.get("loop");
@@ -87,14 +141,14 @@ public final class SolBlockModel {
             var b=mesh.bones[i];
             var parent=b.parent<0?stack.last():poses[b.parent];
             if(clip.tracks==null||i>=clip.tracks.length||clip.tracks[i]==null){poses[i]=parent;continue;}
-            var track=clip.tracks[i];
+            var track=motion==null?clip.tracks[i]:motion.frame[i];
             if(track.rotation==null&&track.position==null&&track.scale==null){poses[i]=parent;continue;}
             stack.pushPose();
             var pose=stack.last();
             pose.pose().set(parent.pose());pose.normal().set(parent.normal());
             var p=b.pivot;
             stack.translate(p[0],p[1],p[2]);
-            if(b.parent>=0||isBeastClip){
+            if(motion!=null||b.parent>=0||isBeastClip){
                 var move=track.position;
                 if(move!=null)stack.translate(sample(move,t,1,0)/16,sample(move,t,2,0)/16,sample(move,t,3,0)/16);
             }
@@ -113,11 +167,11 @@ public final class SolBlockModel {
         return poses;
     }
 
-    static Vec3 socket(BakedMesh mesh,String clip,float age,int bone,float scale,float yaw){
+    static Vec3 socket(BakedMesh mesh,String clip,float age,int bone,float scale,float yaw,Motion motion){
         var stack=new PoseStack();
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.scale(scale,scale,scale);
-        var poses=animate(mesh,stack,clip,age);
+        var poses=animate(mesh,stack,clip,age,motion);
         var pivot=mesh.bones[bone].pivot;
         var tip=mesh.tips.computeIfAbsent(bone,k->{
             float[] result=pivot;double best=0;
@@ -195,6 +249,10 @@ public final class SolBlockModel {
 
     static void renderClip(String name,PoseStack ps,MultiBufferSource buf,float scale,float yawDeg,float pitchDeg,
                            float rollDeg,float alpha,int packedLight,boolean translucent,String action,float age){
+        renderClip(name,ps,buf,scale,yawDeg,pitchDeg,rollDeg,alpha,packedLight,translucent,action,age,null);
+    }
+    static void renderClip(String name,PoseStack ps,MultiBufferSource buf,float scale,float yawDeg,float pitchDeg,
+                           float rollDeg,float alpha,int packedLight,boolean translucent,String action,float age,Motion motion){
         BakedMesh mesh = get(name);
         if (scale<=.001f||mesh == null || mesh.quads == null || mesh.quads.length == 0 || alpha <= 0.02f) return;
 
@@ -208,7 +266,7 @@ public final class SolBlockModel {
         if (scale != 1f) ps.scale(scale, scale, scale);
 
         PoseStack.Pose pose = ps.last();
-        var poses=animate(mesh,ps,action,age);
+        var poses=animate(mesh,ps,action,age,motion);
         RenderType baseType = ((translucent && !shaders()) || aByte < 250)
             ? RenderType.entityTranslucent(mesh.atlas)
             : RenderType.entityCutoutNoCull(mesh.atlas);

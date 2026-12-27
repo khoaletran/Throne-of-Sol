@@ -65,6 +65,10 @@ final class BossCombat {
             if(Ritual.stage(q)==Ritual.stage(p)&&Courts.inCourt(q,i)&&BossRites.unlocked(q,i))q.addTag("seal"+i);
         l.addFreshEntity(m);
     }
+    // Preserve the literal display name for clients without the campaign HUD.
+    static Component caption(Mob m,String id,String skill){
+        return m.getName().copy().withStyle(style->style.withInsertion("solboss|"+id+"|"+skill));
+    }
     static final Map<UUID,ServerBossEvent> bars=new HashMap<>();
     static final Map<UUID,Cast> casts=new HashMap<>();
     static void forget(Entity e){
@@ -91,7 +95,7 @@ final class BossCombat {
             return;
         }
         d.remove("emptyAt");
-        var bar=bars.computeIfAbsent(m.getUUID(),k->new ServerBossEvent(m.getName(),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS));
+        var bar=bars.computeIfAbsent(m.getUUID(),k->new ServerBossEvent(caption(m,id,""),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS));
         for(var q:List.copyOf(bar.getPlayers()))if(!players.contains(q))bar.removePlayer(q);
         players.forEach(bar::addPlayer);
         float hp=m.getHealth()/m.getMaxHealth();
@@ -144,7 +148,7 @@ final class BossCombat {
             casts.put(m.getUUID(),cast);
             sync(m,l,cast);
         }else if(t%10==0)sync(m,l,cast);
-        bar.setName(Component.literal(m.getName().getString()+"  ·  "+cast.phase()+"  ·  "+a.label()));
+        bar.setName(caption(m,id,a.label()));
         if(t==a.hit()&&a.support())m.heal(m.getMaxHealth()*.035f);
         boolean rushing=Set.of("charge","dash","glide","gallop").contains(a.id());
         if(t>=a.hit()&&!a.support()){
@@ -175,7 +179,7 @@ final class BossCombat {
         }
         if(t>=a.end()+a.stagger()*(a.id().equals("rain")?5:2)){
             casts.remove(m.getUUID());d.putLong("next",now+32-5*phase);
-            bar.setName(m.getName());
+            bar.setName(caption(m,id,""));
             sync(m,l,new Cast(m.getUUID(),id,now,-1,m.getX(),m.getY(),m.getZ(),cast.angle(),0,0,phase));
         }
     }

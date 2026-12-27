@@ -81,6 +81,7 @@ public class Panel extends Screen {
         NeoForge.EVENT_BUS.addListener(Panel::client);
         NeoForge.EVENT_BUS.addListener(Panel::hide);
         NeoForge.EVENT_BUS.addListener(Panel::hud);
+        NeoForge.EVENT_BUS.addListener(BossHud::draw);
         NeoForge.EVENT_BUS.addListener(NpcScreen::project);
         LocalWeather.install();
     }

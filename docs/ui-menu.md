@@ -142,3 +142,9 @@ Roc dùng walk_talon khi bước và Nemea dùng run_gallop khi chạy nước r
 ## Nghi thức • sol-rituals
 
 K → Cài đặt → Nhật ký khám phá gửi mục tiêu và số dấu tích vào trò chuyện. Khi xuất hiện, Hộ Vệ, Kẻ Giữ Ấn và Chúa Tể có tiêu đề riêng. Cảnh báo sàn dùng hình học chung với phía server.
+
+## Thanh máu boss chiến dịch
+
+BossHud nhận sự kiện BossEventProgress từ NeoForge. BossCombat gắn mã model và tên chiêu vào style của tên boss. Chỉ thay giao diện khi mã trùng một trong 20 mẫu. Những boss khác tiếp tục dùng thanh máu của chúng. Máy chủ và máy khách cần cùng bản mod để hiện đầy đủ.
+
+Huy hiệu lấy từ textures/boss/<model>_seal.png. Mỗi mẫu có màu máu, ánh sáng và màu viền riêng. Giai đoạn I, II, III đổi tại 66% và 33% máu. Dòng tên chiêu hiện trong thời gian thi triển. Bố cục chừa khoảng cho EclipseHud bên trái và minimap mặc định bên phải. Khi thêm boss, cập nhật bảng màu trong Eclipse/BossHud.java và kiểm tra cả giao diện thu gọn.

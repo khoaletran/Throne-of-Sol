@@ -15,7 +15,7 @@
 | Mục tiêu | Đường dẫn | Commit | SHA-256 | Ghi chú |
 |---|---|---|---|---|
 | **Live CurseForge (KHÔNG ĐỤNG)** | `C:\Users\Hi\curseforge\minecraft\Instances\Throne Of Sol\mods\solrpg.jar` | `1c860d2` | `0e956a3f20b5f8368e8a03332b8e29e95bd20a74c0310d0715172f5de2e89e6b` | Bản co-op đang chơi với bạn — cấm ghi đè khi chưa có lệnh trực tiếp |
-| **Test JAR (staging & dist)** | dist/solrpg-TEST-standalone-party.jar | agent/codex/sol-rituals | 2af5df5df643478bf0e44d0f8971afff9ca5ad7e40771d7d7a8f3de17ad56ea3 | 118 sources, 4/4 PASS. Chưa triển khai sang CurseForge. |
+| **Test JAR (staging & dist)** | dist/solrpg-TEST-standalone-party.jar | agent/codex/sol-rituals | 094cf7f4c11b33fc5a629127aeda28d5a03923e15e289813eb36a2d62fe4eee7 | 119 sources, 4/4 PASS. HUD Typhon và Gaia đã thử ở 720×480. Chưa triển khai sang CurseForge. |
 | **Test JAR (CurseForge `test`)** | `C:\Users\Hi\curseforge\minecraft\Instances\test\mods\solrpg-TEST-standalone-party.jar` | `5a84a8c` + VI copy | `5a2d092f9d3c958b21c4e3eaf05438c394a5a5df7cab9432d3976b` | Chép từ `dist/` bằng cờ `--deploy-test` |
 
 ## 3. Handoff / Chờ merge

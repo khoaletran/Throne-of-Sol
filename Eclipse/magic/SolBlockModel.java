@@ -113,7 +113,27 @@ public final class SolBlockModel {
         return poses;
     }
 
+    static Vec3 socket(BakedMesh mesh,String clip,float age,int bone,float scale,float yaw){
+        var stack=new PoseStack();
+        stack.mulPose(Axis.YP.rotationDegrees(yaw));
+        stack.scale(scale,scale,scale);
+        var poses=animate(mesh,stack,clip,age);
+        var pivot=mesh.bones[bone].pivot;
+        var tip=mesh.tips.computeIfAbsent(bone,k->{
+            float[] result=pivot;double best=0;
+            for(var q:mesh.quads)if(q.bone==k)for(var point:q.p){
+                double length=0;
+                for(int i=0;i<3;i++)length+=Math.pow(point[i]-pivot[i],2);
+                if(length>best){best=length;result=point;}
+            }
+            return result;
+        });
+        var point=new org.joml.Vector3f(tip);
+        (poses==null?stack.last():poses[bone]).pose().transformPosition(point);
+        return new Vec3(point.x,point.y,point.z);
+    }
     public static final class BakedMesh {
+        final Map<Integer,float[]> tips=new HashMap<>();
         Bone[] bones;
         Map<String,Clip> clips;
         public float minY;

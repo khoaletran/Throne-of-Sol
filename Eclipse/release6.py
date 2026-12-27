@@ -43,9 +43,10 @@ def edit_pack(z):
   data=json.loads(z.read(n));i=int(Path(n).name[3])-1
   for q in data['quests']:
    adv=q['tasks'][0].get('advancement')
-   if adv==('sol:q81' if i==8 else f'sol:q{i*10+9}'):
-    old=[t for t in q.get('description',[]) if not any(a in t for a in ['Sau Giếng','Chết trong điện','Đài Thiêu Nhật','Sau khi tới ngai','✦ '])]
-    q['description']=[names[i],('Hạ quân canh tại ba bệ trong sân chính. Khi đèn sáng, vận hành cơ quan.' if i<8 else 'Tìm bốn Vọng âm ngay trong Cõi Mặt Trời. Nhập ngược chuỗi tại ba bệ Z 58.'),clues[i],*old,'Hồi sinh gần cổng. Chỉ khi cả đội gục mới phải giải lại.']
+   if adv and adv.startswith('sol:'):
+    import runpy
+    copy=runpy.run_path(str(root.parent/'tools/ritual_overlay.py'))['quest_text']().get(adv[4:])
+    if copy:q['title'],q['description']=copy
   edits[n]=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
  # Preserve old batch numbers for mid-build saves. Each sub-batch runs once.
  put('victory7','\n'.join(l for l in read('victory7').splitlines() if 'begin/p8' not in l))

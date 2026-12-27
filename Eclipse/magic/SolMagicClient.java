@@ -47,6 +47,7 @@ public final class SolMagicClient {
     }
 
     public static void install(IEventBus modBus) {
+        BossRenderer.install();
         SpellMotion.install();
         SolVfxEngine.install();
         CompanionRenderer.register(modBus);
@@ -97,6 +98,7 @@ public final class SolMagicClient {
                 SkillLayers.beginFrame();
                 SolLayers.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
                 ChargeFx.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
+                BossRenderer.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
                 SpellMotion.render(ev.getPoseStack(),ev.getCamera().getPosition(),pt);
                 CutSpaceRenderer.render(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
                 GravityRenderer.render(ev.getPoseStack(), ev.getCamera().getPosition(), pt);

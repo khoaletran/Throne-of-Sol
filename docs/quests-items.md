@@ -77,3 +77,7 @@ Phẩm chất SOL có sáu mức Thường, Tinh xảo, Hiếm, Sử thi, Huyề
 ## 1.1.9
 
 Phẩm chất và danh mục 128 món giữ nguyên. Chỉ thay phân phối ở rương khám phá. Không thêm trang bị vào quà tân thủ hoặc thay đổi phần thưởng FTB Quests. Xem world-conquest.md cho bảng cơ hội.
+
+## Nghi thức • sol-rituals
+
+tools/ritual_overlay.py giữ khóa nhiệm vụ, phụ thuộc và thưởng, đổi văn bản FTB và hàm gợi ý cho datapack chiến dịch có sẵn. Gói riêng cho profile thử dùng định dạng lang/en_us.snbt tách khỏi chapters. Mỗi dấu tích là chứng cứ tại chỗ, không xóa thư Miên, trang bị hoặc di vật của người chơi. Không dùng ba console cũ để mở ấn.

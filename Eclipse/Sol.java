@@ -1035,6 +1035,10 @@ public class Sol {
         SolParty.sendState(p);
     }
     void train(ServerPlayer p,String raw){
+        if(raw.equals("ritual")){
+            if(ready(p)&&p.getScoreboard().getObjective("td")!=null)Ritual.book(p);
+            return;
+        }
         if(raw.equals("team")){
             if(teamView.getOrDefault(p,0)<=p.tickCount+60){teamView.put(p,p.tickCount+100);team(p);}
             return;

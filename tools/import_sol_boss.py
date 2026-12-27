@@ -1,5 +1,5 @@
 """Rebuild Sol's campaign art and skill definitions from the two supplied archives."""
-import csv, hashlib, json, sys, zipfile
+import copy, csv, hashlib, json, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,11 +52,72 @@ def bake(name, raw):
     model=json.loads(raw)
     mesh=bake_bbmodel(model)
     assert mesh['quads'] and len(mesh['clips'])==len(model.get('animations',[])), name
+    # The CSV is a flat inventory, while bake_bbmodel numbers joints in depth-first order.
+    groups={g['uuid']:g for g in model.get('groups',[])}
+    tree=[]
+    def visit(nodes):
+        for node in nodes:
+            if isinstance(node,str):continue
+            tree.append(groups.get(node['uuid'],node))
+            visit(node.get('children',[]))
+    visit(model.get('outliner',[]))
+    assert len(tree)==len(mesh['bones'])
+    for j,node in enumerate(tree):
+        mesh['bones'][j]['name']=node['name']
+        rest=node.get('rotation',[0,0,0])
+        if not any(rest):continue
+        # Generic Blockbench keyframes are offsets from the authored rest pose.
+        if not mesh['clips']:
+            mesh['clips']['loop']=dict(loop=True,ticks=20,tracks=[{} for _ in tree])
+        for clip in mesh['clips'].values():
+            rotation=clip['tracks'][j].setdefault('rotation',[[0,0,0,0]])
+            for point in rotation:
+                for axis in range(3):point[axis+1]+=rest[axis]
     write(MODELS/(name+'.json'),mesh)
     return mesh
 
 def rows(z,n):
     return list(csv.DictReader(z.read(n).decode('utf-8-sig').splitlines()))
+
+def variant(mesh,bones,key,base,anchor,seconds):
+    """Retarget the closest authored motion, preserving child offsets and rest pose."""
+    clip=copy.deepcopy(mesh['clips'][base])
+    duration=round(seconds*20)
+    for track in clip['tracks']:
+        for channel in track.values():
+            for point in channel:point[0]*=duration/clip['ticks']
+    clip.update(ticks=duration,loop=False)
+    # Local secondary motion: crouch, weight shift, release, overshoot and settle.
+    vertical=key in {'cleave','vertical','judgment','meteor','rain','thorn','geyser'}
+    rushing=key in {'dash','charge','beam','fork'}
+    sweeping=key in {'silk','spear_arc','wave','fire_ring','planet','quills','vortex'}
+    side=-1 if key in {'silk','wave','orbs','frost','planet','brand'} else 1
+    root=next((bones.index(b) for b in ['chest','torso','body','trunk_upper','float'] if b in bones),1)
+    def layer(index,channel,delta):
+        frames=clip['tracks'][index].get(channel,[])
+        def sample(t,axis):
+            if not frames:return 0.
+            if t<=frames[0][0]:return frames[0][axis]
+            for a,b in zip(frames,frames[1:]):
+                if t<=b[0]:return a[axis]+(b[axis]-a[axis])*(t-a[0])/max(.0001,b[0]-a[0])
+            return frames[-1][axis]
+        envelope=[(0,0),(.18,.25),(.42,1),(.57,.75),(.7,-.58),(.81,-.28),(1,0)]
+        times=sorted({p[0] for p in frames}|{t*duration for t,_ in envelope})
+        result=[]
+        for t in times:
+            w=0
+            for (a,u),(b,v) in zip(envelope,envelope[1:]):
+                if a<=t/duration<=b:
+                    f=(t/duration-a)/(b-a)
+                    w=u+(v-u)*f*f*(3-2*f)
+                    break
+            result.append([t,*[sample(t,k+1)+w*amount for k,amount in enumerate(delta)]])
+        clip['tracks'][index][channel]=result
+    layer(root,'rotation',(-14 if vertical else 9 if rushing else -5,side*(25 if sweeping else 7),side*4))
+    layer(root,'position',(side*(2 if sweeping else 0),-2.5 if rushing else 1,-3 if rushing else 0))
+    if anchor!=root:
+        layer(anchor,'rotation',(-24 if vertical else 5,side*(18 if sweeping else 9),side*(4 if rushing else 11)))
+    mesh['clips'][key]=clip
 
 def main():
     for folder in (MODELS,SKINS,FX):
@@ -83,18 +144,24 @@ def main():
                 (SKINS/(name+'_'+k+'.png')).write_bytes(z.read(row[k]))
             if row['kind']!='entity':continue
             bones=[r['bone'] for r in rows(z,next(n for n in z.namelist() if n.endswith('/'+name+'-RIG.csv')))]
-            assert len(bones)==len(mesh['bones'])
+            ordered=[b['name'] for b in mesh['bones']]
+            assert sorted(bones)==sorted(ordered) and len(set(ordered))==len(ordered)
+            bones=ordered
             clips=mesh['clips']
             moves=[]
             for cue,area in zip([c for c in cues if c['boss']==name],patterns[name].split(),strict=True):
                 key=cue['body_clip'].split('.')[-1]
-                pose=key if key in clips else variants[key]
+                if key not in clips:
+                    variant(mesh,bones,key,variants[key],bones.index(cue['reference_bone']),
+                            max(.65,min(1.55,cue['tick_first_contact']/38)))
+                pose=key
                 fx=cue['impact_asset']
-                moves.append(dict(id=key,pose=pose,length=clips[pose]['ticks'],bone=bones.index(cue['reference_bone']),
+                moves.append(dict(id=key,pose=pose,length=clips[pose]['ticks'],bone=bones.index(cue['reference_bone']),anchor=cue['reference_bone'],
                     area=area,label=cue['skill_name'],kind=cue['impact_type'],size=list(map(float,sizes[fx].split('×'))),
                     lock=cue['tick_lock'],hit=cue['tick_first_contact'],end=cue['tick_stop_fx'],support=cue['support_only']))
                 assert (FX/(cue['warn_asset']+'.png')).exists()
                 assert (MODELS/(fx+'.json') if cue['impact_type']=='M' else FX/(fx+'.png')).exists()
+            write(MODELS/(name+".json"),mesh)
             catalog[name]=dict(moves=moves,clips={k:v['ticks'] for k,v in clips.items()})
     assert len(catalog)==20 and sum(len(x['moves']) for x in catalog.values())==91
     write(OUT/'boss_moves.json',catalog)

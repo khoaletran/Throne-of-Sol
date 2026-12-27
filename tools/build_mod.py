@@ -66,6 +66,7 @@ STRIP_CLASS_PREFIXES = (
 )
 
 UNIT_TESTS = [
+    ("sol.BossPatternTest", ECLIPSE / "BossPatternTest.java"),
     ("sol.magic.MasteryTest", ECLIPSE / "MasteryTest.java"),
     ("sol.CampaignXpTest", ECLIPSE / "CampaignXpTest.java"),
     ("sol.ConquestWorldgenTest", ECLIPSE / "ConquestWorldgenTest.java"),

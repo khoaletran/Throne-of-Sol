@@ -548,10 +548,15 @@ planets = [
 
 PLANET_SLUGS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'earth']
 CURIO_SLUGS = ['black_mirror', 'cloud_filter', 'bone_armor', 'storm_coil', 'ring_garden', 'frost_needle', 'abyss_lamp', 'moss_orrery']
+from pathlib import Path
+import runpy
+ritual_copy = runpy.run_path(str(Path(__file__).resolve().parent.parent / "tools/ritual_overlay.py"))['quest_text']()
 for p in planets:
     i = p['idx'] - 1
     b = 10 * i
     slug = PLANET_SLUGS[i]
+    for step, part in [(4,'q_a2'), (8,'q_b3'), (9,'q_b4'), (10,'q_b5')]:
+        p[part] = (*ritual_copy[f'q{b+step}'], *p[part][2:])
     qlist = [
         mk_quest(f'q{b+3}', p['q_a1'][0], p['q_a1'][1], f'solrpg:seal_{slug}', 0.0, 0.0, p['q_a1'][3], deps=(p['prev_adv'],)),
         mk_quest(f'q{b+4}', p['q_a2'][0], p['q_a2'][1], f'solrpg:key_{slug}', 2.0, 0.0, p['q_a2'][3], deps=(f'q{b+3}',)),
@@ -588,12 +593,7 @@ write_chapter(
             deps=('q80',), shape='rsquare'
         ),
         mk_quest(
-            'q81', 'Ngai Mặt Trời • Tiếng chuông thứ tám',
-            [
-                'Hạ Umvuthi • Hóa Thân Dẫn Đường, chạm lại bệ và đánh bại Ignis • Sol-Aureon, Vua Nhật Thực.',
-                'Lời dặn của Kael: hạ Umvuthi mở ấn trước, sau đó giữ cự ly khi Ignis tụ lửa vào tâm ngai.',
-                'Đánh bại Ngài để tám chiếc chuông đồng loạt ngân vang — trả lại bình minh tự do cho cả tám cõi!'
-            ],
+            'q81', *ritual_copy['q81'],
             'solrpg:free_dawn', 3.5, 0.0,
             [('solrpg:free_dawn', 1), ('nether_star', 1), ('mowziesmobs:sol_visage', 1)],
             deps=('enter_sun',), shape='hexagon'

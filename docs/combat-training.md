@@ -255,3 +255,7 @@ Bản standalone party 22 bộ thay thế registry 26 bộ, 127 ô trong profile
 - Thú dùng S4 để bật và thu dạng, không hồi miễn phí hay đặt lại hồi chiêu S1–S3, S5. S5 Thôn Nhật, Kim Sư Chấn Thế, Thiên Bằng Ngự Bão yêu cầu dạng thú và Mastery 34. Roc giữ nhảy để vỗ cánh, thả để lượn và giữ cúi để bổ nhanh. Mốc thử dùng 55 mana, hồi cơ bản 520 tick. Sói và sư tử tốn 6 mana/giây, đại bàng 8 mana/giây cả khi bay và đậu. Hoàn dạng trên không hỗ trợ rơi chậm tối đa 5 giây.
 - Cự Hóa và Đại Hình duy trì 3 và 9 mana/giây. Thay đổi tỷ lệ máu tối đa theo dạng giữ phần trăm máu hiện có. S3 thường giữ để chọn độ dài, thả để lao và hãm trước vật cản. Đòn thường của hai dạng tăng 15% và 35%. Giữ hai pha Kiếm Hồn S5 với 60% và 40% ngân sách, có giới hạn riêng theo mục tiêu.
 - Để kiểm tra riêng JAR standalone dùng Eclipse/magic/verify_standalone22.py và verify_skill_assets.py. Bộ verify_magic.py đời RC4 vẫn giả định 127 ô và toàn bộ asset của modpack.
+
+## Boss chiến dịch • nhánh sol-rituals
+
+20 rig dùng chung bộ khung va chạm Husk được chỉnh tỉ lệ, tắt AI, gắn sol_ritual_v2 và nhãn warden/keyboss/keeper. Chỉ thay lượt triệu hồi mới qua Ritual, giữ xử lý cũ cho thực thể tồn tại. BossCombat ghi mốc bắt đầu, khóa, va chạm, kết thúc theo gameTime. BossPattern tạo hình va chạm dùng chung hai phía. BossRenderer phát clip, decal và vật thể 3D từ BossArt. Tại Thổ, Trái Đất và Mặt Trời lần lượt đánh Anulus, Typhon, Aethon rồi gọi Chúa Tể, không làm lại nghi thức. Hình học, nhịp và pose mới cần thử với người chơi thật để cân bằng.

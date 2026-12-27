@@ -120,3 +120,7 @@ Dùng gói 1.1.7 và classpath của 1.1.6. Chạy python -X utf8 Eclipse/releas
 ## 1.1.9
 
 Chạy python -X utf8 Eclipse/release119.py dùng bản 1.1.8 và classpath v116. JAR dùng ChestRoll sau bước sinh loot và bỏ bộ chỉnh loot expedition_gear cũ để không quay hai lần. Sau kiểm thử chạy python -X utf8 Eclipse/release119.py package. Từ 1.1.8 có thể cập nhật bằng cách thay solrpg.jar ở cả hai phía.
+
+## Nhánh agent/codex/sol-rituals
+
+Tài nguyên đã chuyển đổi nằm trong Eclipse/resources. Khi cập nhật hai ZIP nguồn ở art/sol-boss, chạy `python -B -X utf8 tools/import_sol_boss.py`. Biên dịch bằng `python tools/build_mod.py`. Với bản chiến dịch dùng Paxi, chạy `python -X utf8 tools/ritual_overlay.py "<thư mục config của bản chiến dịch>"` để tạo dist/SOL-Rituals-campaign-overlay.zip. Script đọc chương và bản dịch hiện hữu, chỉ ghi gói trong dist. Dùng overlay cùng JAR trên bản sao đúng profile, không tự chép vào live. Đây là nâng cấp cho chiến dịch có sẵn, JAR độc lập không chứa đủ map, FTB hay hàm datapack.

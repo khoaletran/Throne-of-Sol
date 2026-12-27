@@ -123,9 +123,10 @@ final class Trial5 {
         var d=persistent(p);int mask=d.getInt(key(8));
         if((mask&1<<j)!=0)return;
         d.putInt(key(8),mask|1<<j);
-        for(var q:p.serverLevel().players())if(q!=p&&Courts.enrolled(q,8)&&Courts.inCourt(q,8))
+        for(var q:p.serverLevel().players())if(q!=p&&SolParty.sameParty(p,q)&&Courts.enrolled(q,8)&&Courts.inCourt(q,8))
             persistent(q).putInt(key(8),persistent(q).getInt(key(8))|(1<<j));
-        if(sunReady(p))hud(p,"Bốn Vọng âm","Đến trụ phía bắc");
+        p.sendSystemMessage(Component.literal("§eVọng âm "+(j+1)+" • "+new String[]{"Đồng ngân trước hơi thở","Triện mẻ đi trước tia sét","Ngày bị mất trước đêm băng","Lệnh chưa mở trước mạch rễ"}[j]));
+        if(persistent(p).getInt(key(8))==15)say(p,"Bốn Vọng âm đã về. Khảo sát vòng đá quanh ngai cũ.");
     }
     static void useWing(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!p.level().dimension().location().toString().equals("sol:arc8")
@@ -196,25 +197,8 @@ final class Trial5 {
         if(!Courts.inCourt(p,i))return;
         int x=i==7?1600:0;
         if(!Courts.enrolled(p,i)||owed(l,p.getStringUUID()).get()>0||Courts.survivor(p,i))return;
-        Courts.wipe(p,i);
-        pending.remove(s,p.getUUID());
-        owed(l,p.getStringUUID()).set(0);
-        String k=key(i);
-        var d=persistent(p);
-        for(int n=0;n<4;n++)d.remove("wing5_"+n);
-        d.remove("solar5");d.remove("sunIndex");
-        d.remove(k);d.remove(k+"v");d.remove(k+"seed");
-        p.removeTag("arc_done"+i);
-        for(int n=0;n<5;n++)p.removeTag("fragment"+i+"_"+n);
-        p.removeTag("seal"+i);p.removeTag("sol_begin");p.removeTag("sol_cast");
-        for(int j=0;j<3;j++){p.removeTag(lock(i,true,j));p.removeTag("sol_device"+i+"_"+j);}
-        if(i<8){
-            Sol.score(p,"td").set(i*10+8);
-            Sol.score(p,"dial").set(initial[i]);
-        }
-        Sol.cmd(p,"scoreboard players add #run5_"+i+" td 1");
-        if(i==2)Sol.cmd(p,"setblock -37 171 -43 packed_ice");
-        if(i==1||i==6)Sol.score(p,"depth97").set(0);
+        pending.remove(s);
+        if(s%10==8||s==80&&!persistent(p).getBoolean("solar5"))return;
         var box=new AABB(x-105,l.getMinBuildHeight(),-192,x+105,l.getMaxBuildHeight(),i==8?84:32);
 
         for(Entity e:l.getEntities(p,box,t->true)){
@@ -229,7 +213,6 @@ final class Trial5 {
                 ||tags.contains("sol_trial")&&persistent(e).getInt("stage")==i*10+8
                 ||tags.contains("sol_sentry")&&persistent(e).getInt("trial5")==i+1)e.discard();
         }
-        if(i<8)Sol.cmd(p,"function sol:device/"+i+"_"+initial[i]);
-        p.sendSystemMessage(Component.literal("§6Phong ấn đã khép. §fGiải lại thử thách để gọi Chủ Điện."));
+        say(p,"Ấn vẫn mở. Chạm lại trụ để tái đấu.");
     }
 }

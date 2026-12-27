@@ -220,8 +220,6 @@ public final class Sites {
             for(var a:l.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,hub))labels.addAll(a.getTags());
             for(int j=0;j<4;j++)if(!labels.contains("s8_"+j))return;
             if(!labels.contains("solar")||l.getEntitiesOfClass(net.minecraft.world.entity.Marker.class,hub,a->a.getTags().contains("sunhub")).isEmpty())return;
-            if(Mechanisms.place(l,8)==null)return;
-            for(int j=0;j<3;j++)Courts.machine(l,8,j);
             score(s,"sunPrepared",1);return;
         }
         Routes.prepare(p,i,l,travel);
@@ -233,10 +231,7 @@ public final class Sites {
         var box=new net.minecraft.world.phys.AABB(x-48,0,-90,x+49,320,17);
         var tags=new java.util.HashSet<String>();
         for(var a:l.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,box))tags.addAll(a.getTags());
-        for(int j=0;j<3;j++)if(!tags.contains("ans"+i+"_"+j)||!tags.contains("s"+i+"_"+j))return;
-        if(i==2&&!tags.contains("drill"))return;
-        for(int j=0;j<3;j++)if(Courts.machine(l,i,j)==null)return;
-        if(Mechanisms.place(l,i)==null)return;
+        for(int j=0;j<3;j++)if(!tags.contains("s"+i+"_"+j))return;
         Routes.world(i,"court7").set(1);
         System.out.println("PREP court "+i);
     }

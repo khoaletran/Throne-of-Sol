@@ -227,3 +227,16 @@ Cơ hội nhận ít nhất một món SOL là 15%, 25%, 35%, 50%, 60%, 70%. Khi
 - **Dự phòng vị trí & hậu kiểm (`Conquest.scan` / `verifyBuilds`):** Thử tối đa 9 vị trí theo vòng xoắn trong ô `1.248` (kiểm tra chunk đã tải, vùng bảo vệ, chất lỏng, độ dốc `<= 5`), chỉ ghi `status = 3` nếu toàn bộ 9 vị trí đều hỏng. Hậu kiểm sau `80–200` tick: có marker thì mở thông 3 block cửa và ghi `status = 2`; thiếu marker thì log và ghi `status = 4` để cho phép thử lại.
 - **Datapack mật độ mới:** Sinh bằng `Eclipse/worldgen_overhaul.py` → `Sol-Worldgen-Overhaul-1.21.1.zip` (chỉ chỉnh 24 `structure_set` của 8 hành tinh `thuy/kim/hoa/moc/tho/bang/hai/nhat`, giữ nguyên Trái Đất/Overworld và cờ `sol-landscape-v1`).
 - **Loot 6 hạng (`Finds.java`):** Phân hạng tự động các bảng `sol:expedition/*` từ hạng 2 (nhà nhỏ/trại) đến hạng 6 (cung điện/núi lửa/đảo bay lớn).
+
+## Nghi thức sân và Hộ Vệ • nhánh sol-rituals
+
+Bản chiến dịch dùng BossRites, ShrineTrials và Ritual. Ở phế tích V2, nhấn cúi rồi thả tại dấu khắc để ghi nhận chứng cứ trước khi thao tác với công trình. Đền hai cánh cũ không có tọa độ V2 tiếp tục gọi theo datapack cũ. Không di chuyển đền, thay cờ landscape hoặc sinh lại chunk.
+
+Tại hành tinh, Sổ, Bia và Giếng vẫn cấp mốc 5–8. Sau đó dùng gương dưới mái, ảnh hổ phách, quân lệnh hai bờ, dây dẫn trên tia sét, lịch sáu cung, bàn tay đối diện, đèn vực và mạch lá tùy hành tinh. Kim và Hải Vương đi thang qua ba tầng. Mặt Trời dùng bốn Vọng âm và tám di chứng quanh ngai. Vật chứng hiển thị riêng ở công trình, không chiếm túi, không cần rương phụ. Dữ liệu solArchive2_N lưu theo người, chia sẻ phát hiện cho thành viên SolParty có mặt cùng bước. Tiến độ vaultProof chỉ bắt buộc với lượt mới mở hầm. Giữ các mốc đã mở khi thất bại.
+
+### Kiểm thử trên bản sao chiến dịch
+
+- Solo tại từng phế tích V2 và từng sân. Thử gọi sớm, đọc thiếu một dấu, thử sai vật chứng hoặc hướng nhìn rồi sửa, rời và tải lại. Phải giữ dấu đã đọc, chỉ mở khi đủ điều kiện. Kiểm tra hầm Kim và Hải Vương từng tầng, bốn Vọng âm trước vòng ngai.
+- Hai người cùng bước trong SolParty đọc hai dấu khác nhau, thử chạm trụ đồng thời. Chỉ một boss được gọi. Người khác bước và người ngoài sân không nhận tiến độ. Thử mất kết nối lúc đếm ngược, chết khi đang đánh và trở lại sau khi cả nhóm gục.
+- Tại Thổ, Trái Đất và Mặt Trời kiểm tra ấn sau boss phụ. Gọi lại đúng Chúa Tể, không lặp giải đố. Kiểm tra trúng trong vùng báo, né tại khe và bên ngoài biên, cả máy chủ lẫn máy khách.
+- Save cũ đã mở khóa hoặc đang đánh tiếp tục từ mốc lưu. Kiểm tra cờ landscape và rương phụ còn nguyên.

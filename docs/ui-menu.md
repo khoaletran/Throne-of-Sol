@@ -138,3 +138,7 @@ SkillIcons dùng thêm bit 10–14 cho năm trạng thái bấm lần hai do Sol
 ### Điều chỉnh hiệu ứng bản test 22 bộ
 
 Roc dùng walk_talon khi bước và Nemea dùng run_gallop khi chạy nước rút. Hai vòng hoạt ảnh được dựng trên xương model khi tải. Thiên La chiếu chân từng sợi xuống mặt đất. Cự Kiếm Giáng Lâm dùng cùng tỷ lệ kiếm khi rơi và khi cắm xuống. Ba lần đánh cường hóa Kiếm Tâm có góc chém lần lượt 38°, −38° và 86°. Hạt Gai chuyển từ đạn thành hạt nằm trên đất có vòng thu nhỏ, sau đó bung gai.
+
+## Nghi thức • sol-rituals
+
+K → Cài đặt → Nhật ký khám phá gửi mục tiêu và số dấu tích vào trò chuyện. Khi xuất hiện, Hộ Vệ, Kẻ Giữ Ấn và Chúa Tể có tiêu đề riêng. Cảnh báo sàn dùng hình học chung với phía server.

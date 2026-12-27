@@ -450,7 +450,7 @@ public final class Conquest {
             if(l.getDifficulty()==Difficulty.PEACEFUL)continue;
             for(var entity:l.getEntities(p,p.getBoundingBox().inflate(112),a->a.getTags().contains("sol_trial")||a.getTags().contains("sol_sealed")||a.getTags().contains("sol_keeper"))){
                 if(!seen.add(entity.getUUID()))continue;
-                if(entity instanceof Mob boss)keeper(l,boss);
+                if(entity instanceof Mob boss&&!BossCombat.custom(boss))keeper(l,boss);
                 else if(entity instanceof Marker marker){
                     if(marker.getTags().contains("sol_trial")){Ritual.wave(marker,l);continue;}
                     var near=l.getNearestPlayer(marker,18);
@@ -572,7 +572,7 @@ public final class Conquest {
         return -1;
     }
     static void damage(LivingDamageEvent.Pre e){
-        if(!e.getEntity().getTags().contains("sol_keeper"))return;
+        if(!e.getEntity().getTags().contains("sol_keeper")||BossCombat.custom(e.getEntity()))return;
         var d=persistent(e.getEntity());
         if(d.getInt("stun")>0)e.setNewDamage(e.getNewDamage()*1.4f);
         else if(index(e.getEntity())==4 && d.getInt("clock")<4 && e.getSource().getEntity() instanceof Player p){

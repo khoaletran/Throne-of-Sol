@@ -164,6 +164,7 @@ public final class Campaign116 extends SavedData {
         bus.addListener((EntityTickEvent.Post ev)->{
             if(!(ev.getEntity() instanceof Mob m)||!(m.level() instanceof ServerLevel l)||!m.isAlive())return;
             if(m.tickCount>2&&m.tickCount%5!=0)return;
+            if(BossCombat.custom(m))return;
             int scale=size(m);
             if(scale>1)keeper(l,m,scale);
             if(m.tickCount==1||m.tickCount%60==Math.floorMod(m.getId(),12)*5)applyEarth(m);

@@ -86,6 +86,21 @@ public class Panel extends Screen {
     }
 
     static void accept(String data) {
+        if(data.startsWith("@arrival|")||data.startsWith("@ritual|")){
+            String[] v=data.split("[|]");
+            var mc=Minecraft.getInstance();
+            if(mc.player==null||v.length<4)return;
+            if(v[0].equals("@arrival")){
+                mc.gui.setTimes(8,42,10);
+                mc.gui.setSubtitle(Component.literal("§6"+v[1]+" • "+v[3]));
+                mc.gui.setTitle(Component.literal(v[2]));
+            }else{
+                mc.player.displayClientMessage(Component.literal("§6✧ "+v[1]+"  §7"+v[3]+"\n§f"+v[2]+
+                    "\n§eCúi cạnh vật chứng để đọc. Thả phím trước khi xem dấu khác."),false);
+            }
+            return;
+        }
+        if(data.startsWith("@marks|")||data.startsWith("@boss|")||data.startsWith("@altar|")){sol.magic.BossRenderer.receive(data);return;}
         if (data.startsWith("!")) { Choice.receive(data); return; }
         if(data.startsWith("@pin|")){NpcScreen.receivePin(data);return;}
         if (data.startsWith("@npc|")) { NpcScreen.receive(data); return; }
@@ -271,6 +286,7 @@ public class Panel extends Screen {
             if(fxOpen)fxButtons();
             else if(shaderOpen)shaderButtons();
             else{
+                btn(347,34,110,"Nhật ký khám phá",true,()->{send("ritual");onClose();});
                 btn(347,69,110,"Shader  >",true,()->{shaderOpen=true;rebuildWidgets();});
                 presets(192);
                 btn(347,164,110,"Chỉnh từng lớp  >",true,()->{fxOpen=true;rebuildWidgets();});

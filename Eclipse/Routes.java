@@ -357,7 +357,7 @@ final class Routes {
    return marked(p,"kael",ka!=null?ka:destination);
   }
   if(td==80&&dim.equals("sol:nhat")){
-   for(int k=0;k<4;k++)if(!p.getTags().contains("echo99_"+k))return marked(p,"s8_"+k,null);
+   if(!BossRites.unlocked(p,8))return null;
    return marked(p,"solar",null);
   }
   if(td>=2&&td<80&&same(l,7)&&(s==2||s==3)){
@@ -372,7 +372,8 @@ final class Routes {
    var b=temple(i);
    if(s==5&&val(p,"trail")==i+1&&val(p,"direct")==0&&world(i,"built").get()==1)return town(i);
    if(s==5&&!p.getTags().contains("trTemple"+i))return b;
-   String tag=s<8?"s"+i+"_"+(s-5):s==8?"ans"+i+"_1":"retry"+i;
+   if(s==8||s==9&&!BossRites.unlocked(p,i))return null;
+   String tag=s<8?"s"+i+"_"+(s-5):"retry"+i;
    return marked(p,tag,b);
   }
   return WaystonesAPI.getAllWaystones(p.server).filter(w->w.getDimension().equals(l.dimension())&&WaystonesAPI.isWaystoneActivated(p,w))

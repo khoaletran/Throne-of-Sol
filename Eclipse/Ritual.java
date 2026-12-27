@@ -17,45 +17,11 @@ import static sol.Conquest.persistent;
 
 final class Ritual {
     static final String[] names={"Lò Chuông Câm","Thánh Đường Hơi Độc","Thành Lũy Cờ Rách","Điện Tro Sấm","Lăng Vành Khuyết","Tu Viện Đêm Trắng","Thánh Điện Triều Đen","Đại Điện Rễ Tù"};
-    static final String[] riddles={
-        "Hai trái tim nguội lạnh nằm nơi bình minh và hoàng hôn. Khi cả hai cùng cháy, hãy để đồng cổ cất lời.",
-        "Hơi thở đầu thuộc về vực sâu, rồi đến mặt đất, cuối cùng là trời cao.",
-        "Ba đạo quân đã ngã xuống. Hãy giành lại từng chiến kỳ từ tay người chết.",
-        "Sấm sinh từ Tây, chớp vọng về Đông. Hãy về tim điện trước khi ánh chớp tàn.",
-        "Hai vòng trời lạc quỹ đạo. Hãy để cả hai cùng nhìn về nơi mặt trời thức giấc.",
-        "Đêm phải được thắp sáng trước bình minh. Mang ngọn lửa lạnh về trước.",
-        "Trái tim biển cả đã cạn. Trả lại cho vực sâu bốn dòng máu.",
-        "Năm rễ níu giữ thế gian, chỉ ba rễ giam linh hồn. Tìm ánh sáng dưới lớp vỏ già."};
-    static final String[] hints={
-        "Tìm hai lò|Tây và Đông|Nhóm cả hai lò rồi gõ chuông trên trụ.",
-        "Quan sát áp suất|Đi từ thấp lên cao|Vặn Thấp, Trung, Cao.",
-        "Tìm ba cờ|Giành lại từng vị trí|Dọn lính rồi chạm cả ba chân cờ.",
-        "Dọn cả hai đảo|Xuất phát từ Tây|Chạm Tây, Đông rồi về tâm trong 25 giây.",
-        "Tìm hai bệ|Ánh sáng ban mai ở Đông|Xoay cả hai tia về Đông.",
-        "Đi phía Tây trước|Đài Lam trước Bình Minh|Lửa Lam → Đài Lam → Lửa Ấm → Đài Bình Minh.",
-        "Theo các nhánh xoắn|Tìm bốn cửa|Mở cả bốn khối xả triều.",
-        "Theo rễ sáng|Tìm ba lõi|Chém lõi ở Tây Bắc, Bắc và Đông Nam."};
-    static final String[] temple={"Hai gương cùng sáng|Quay mỗi gương hai nấc|Gương Tây ×2, Đông ×2 rồi thu sáng.",
-        "Nối trước khi lọc|Nạp hai lần|Ống dẫn, lọc hai lần rồi xả.",
-        "Tìm giếng|Khoan lấy băng|Cờ trắng, cờ đỏ rồi bơm nước.",
-        "Thắp cả ba cột|Cột giữa đảo cả ba|Chạm hai cột ngoài từ trạng thái đầu.",
-        "Quan sát vạch sáng|Vành ngoài kéo vành trong|Đưa ngoài rồi trong về 0, chạm khớp.",
-        "Làm tan băng|Tích hai bình minh|Bình minh hai lần, Thiên cầu, Đêm cực.",
-        "Theo nhịp gió|Đợi khoảng lặng|Mở Tây, Đông đúng gió rồi cân áp khi lặng.",
-        "Nước đi trước hạt|Tưới hai lần|Kênh nước, gieo, kênh nước, thu quả."};
     static int stage(ServerPlayer p){return Sol.score(p,"td").get();}
     static void book(ServerPlayer p){
-        int s=stage(p),i=s/10;
-        if(s<2||i>=8||s%10<2){say(p,"Chưa có nghi lễ đang mở.");return;}
-        boolean planet=s%10>=5;
-        var d=persistent(p);String k="solRead"+i+planet;
-        long now=p.level().getGameTime();
-        if(!d.contains(k))d.putLong(k,now);
-        long age=now-d.getLong(k);
-        String text=planet?"Tìm đủ ba dấu. Giành lại ba bệ điều khiển rồi giải cơ quan của hành tinh.":riddles[i];
-        int count=0,total=planet?3:required[i];
-        for(int j=0;j<total;j++)if(p.getTags().contains(lock(s/10,planet,slot(i,planet,j))))count++;
-        PacketDistributor.sendToPlayer(p,new Sol.Sync("@ritual|"+names[i]+(planet?" • Đền":"")+"|"+text+"|"+count+"/"+total+" phong ấn đã phá|"+age+"|"+(planet?temple:hints)[i]));
+        int s=stage(p);
+        if(s==80||s>=2&&s<80&&s%10>=2)BossRites.bookPage(p,s==80?16:s/10+(s%10>=5?8:0));
+        else say(p,"Chưa có nghi lễ đang mở.");
     }
     static final int[] required={2,3,3,2,2,2,4,3};
     static int slot(int i,boolean planet,int j){return !planet&&i==5?j*2:j;}
@@ -96,7 +62,8 @@ final class Ritual {
         bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e)->{
             if(e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l&&m.getTags().contains("sol_managed")){
                 Courts.confine(m,l);
-                if(m.tickCount%5==0)Trial5.resonance(m,l);
+                if(BossCombat.custom(m))BossCombat.tick(m,l);
+                else if(m.tickCount%5==0)Trial5.resonance(m,l);
             }
         });
         bus.addListener((ServerTickEvent.Post e)->{
@@ -118,13 +85,15 @@ final class Ritual {
                 var attacker=p!=null?p:owner(e.getSource().getDirectEntity());
                 if(friendly(attacker,target)){e.setCanceled(true);return;}
             }
+            if(p!=null&&e.getEntity() instanceof Mob guardian&&BossCombat.custom(guardian)&&Conquest.index(guardian)>=0
+                    &&!persistent(guardian).getBoolean("in"+p.getUUID())){e.setCanceled(true);return;}
             if(p!=null&&e.getEntity() instanceof Mob boss&&boss.getTags().contains("sol_managed")
                 &&Threat.chapter(boss)>=0){
                 var bd=persistent(boss);
                 if(!bd.getBoolean("in"+p.getUUID())){
                     int ch=Threat.chapter(boss),rstep=bd.getInt("ritualStep");
                     boolean eligible=Threat.active(p)&&Courts.inCourt(p,ch)
-                        &&stage(p)==rstep
+                        &&stage(p)==rstep&&(!BossCombat.custom(boss)||BossRites.unlocked(p,ch))
                         &&(rstep!=80||persistent(p).getBoolean("solar5"))
                         &&p.getTags().contains("seal"+ch)!=bd.getBoolean("minor");
                     if(eligible)bd.putBoolean("in"+p.getUUID(),true);
@@ -165,13 +134,18 @@ final class Ritual {
             if(e.getEntity() instanceof Mob m&&e.getLevel() instanceof ServerLevel l&&!e.loadedFromDisk())bind(m,l);
         });
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,(LivingDeathEvent e)->{
-            if(e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l)dead(m,l);
+            if(!e.isCanceled()&&e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l)dead(m,l);
             if(e.getEntity() instanceof ServerPlayer p&&Sol.ready(p)&&!e.isCanceled()){Courts.remember(p);Trial5.death(p);}
         });
         bus.addListener((PlayerTickEvent.Post e)->{
             if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%5==0&&Sol.ready(p)&&p.isAlive())tick(p);
         });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->pending.clear());
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e)->{
+            if(e.getLevel() instanceof ServerLevel&&BossCombat.custom(e.getEntity()))BossCombat.forget(e.getEntity());
+        });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{
+            pending.clear();BossCombat.bars.clear();BossCombat.casts.clear();
+        });
     }
     static final String[] champions={"cataclysm:ignited_berserker","awakened:archevoker","cataclysm:kobolediator","cataclysm:the_watcher","cataclysm:ignited_revenant","cataclysm:aptrgangr","cataclysm:deepling_brute","cataclysm:ender_golem"};
     static boolean gate(ServerPlayer p,int i,int j,boolean planet,BlockPos pos,BlockPos center){
@@ -293,7 +267,8 @@ final class Ritual {
                 Sol.score(q,"nav").set(1);
                 Sol.cmd(q,"advancement grant @s only sol:q"+step);
             }
-            if(!(Threat.active(q)||w<0&&Courts.enrolled(q,i)&&!q.isAlive())||stage(q)!=step||step==80&&!persistent(q).getBoolean("solar5")||w<0&&q.getTags().contains("seal"+i)==mini)continue;
+            if(BossCombat.custom(m)&&w>=0&&!q.getTags().contains("sol_clear"+i)&&!teammateAtStep(q,step,m.blockPosition()))continue;
+            if(!(Threat.active(q)||w<0&&Courts.enrolled(q,i)&&!q.isAlive())||stage(q)!=step||step==80&&!persistent(q).getBoolean("solar5")||w<0&&q.getTags().contains("seal"+i)==mini||BossCombat.custom(m)&&w<0&&!BossRites.unlocked(q,i))continue;
             d.putBoolean("in"+q.getUUID(),true);
         }
         l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.WITHER_SPAWN,net.minecraft.sounds.SoundSource.HOSTILE,.55f,1f);
@@ -331,63 +306,24 @@ final class Ritual {
         }
         if(!Threat.active(p)||s<2||s>80)return;
         Courts.tick(p,i,s);
-        if(s==80&&l.dimension().location().toString().equals("sol:nhat")){
-            for(int j=0;j<3;j++)if(p.removeTag("sol_sunkey"+j)&&p.blockPosition().closerThan(Courts.station(l,8,j),6)&&Courts.powered(p,8,j))Trial5.sunDial(p,j);
+        if(s==80){
+            for(int j=0;j<4;j++)if(p.removeTag("sol_echo5_"+j))Trial5.echo(p,j);
+            for(int j=0;j<3;j++)p.removeTag("sol_sunkey"+j);
         }
-        if(s==80)for(int j=0;j<4;j++)if(p.removeTag("sol_echo5_"+j))Trial5.echo(p,j);
-        if(p.tickCount%20==0&&s%10==3&&l.dimension()==Level.OVERWORLD&&Sites.anchor(i)!=null&&p.blockPosition().closerThan(Sites.anchor(i),40)){
-            if(!p.getTags().contains("sol_clear"+i)&&!d.contains("solRead"+i+false))book(p);
+        if(s%10==8){
+            for(int j=0;j<3;j++)p.removeTag("sol_device"+i+"_"+j);
+            p.removeTag("drill6");
         }
-        if(p.tickCount%10==0&&i<8&&(s%10==3||s%10==8)){
-            boolean temple=s%10==8;
-            var center=temple?new BlockPos(i==7?1600:0,Routes.y[i],-59):Sites.anchor(i);
-            if(center!=null&&p.blockPosition().closerThan(center,64)&&(temple?l.dimension().location().toString().equals(Routes.dims[i]):l.dimension()==Level.OVERWORLD)){
-                for(int n=0;n<(temple?3:required[i]);n++){
-                    int j=slot(i,temple,n);
-                    BlockPos point;
-                    if(temple)point=Courts.station(l,i,j);
-                    else{
-                        var off=ShrineTrials.controls[i][j];
-                        point=center.offset(off[0],off[1],off[2]);
-                    }
-                    boolean free=p.getTags().contains(lock(i,temple,j));
-                    boolean solved=free&&!temple&&p.getTags().contains("sol_clear"+i);
-                    l.sendParticles(p,solved?ParticleTypes.END_ROD:free?ParticleTypes.HAPPY_VILLAGER:ParticleTypes.CRIMSON_SPORE,false,
-                            point.getX()+.5,point.getY()+1.1,point.getZ()+.5,6,.32,.2,.32,.02);
-                }
-            }
-        }
-        if(p.getTags().contains("sol_read")){p.removeTag("sol_read");book(p);}
-        if(s%10==8&&i<8&&l.dimension().location().toString().equals(Routes.dims[i])){
-            for(int j=0;j<3;j++){
-                String id="sol_device"+i+"_"+j;
-                if(!p.removeTag(id))continue;
-                var pos=Courts.station(l,i,j);
-                if(!p.blockPosition().closerThan(pos,6))continue;
-                var c=new BlockPos(i==7?1600:0,Routes.y[i],-59);
-                if(!gate(p,i,j,true,pos,c))continue;
-                boolean all=true;
-                for(int n=0;n<3;n++)all&=p.getTags().contains(lock(i,true,n));
-                if(!all){say(p,"Giải phóng cả ba bệ trước khi vận hành.");continue;}
-                if(!Courts.powered(p,i,j))continue;
-                if(i==2&&j==1&&l.getBlockState(new BlockPos(-37,171,-43)).is(net.minecraft.world.level.block.Blocks.PACKED_ICE)){
-                    say(p,"Khoan lấy băng ở giếng trước khi bật bơm");continue;
-                }
-                var team=l.players().stream().filter(q->stage(q)==s&&Courts.enrolled(q,i)&&Courts.inCourt(q,i)).toList();
-                p.removeTag("check6");
-                Sol.cmd(p,"function sol:operate/"+i+"_"+j);
-                boolean check=p.removeTag("check6");
-                Mechanisms.update(p,i,check&&i==3?7:Sol.score(p,"dial").get(),check);
-                for(var q:team)if(q!=p&&stage(q)==s){
-                    if(stage(p)==s+1){if(q.isAlive())Sol.cmd(q,"function sol:unlock"+i);else Sol.score(q,"td").set(s+1);}
-                    else Sol.score(q,"dial").set(Sol.score(p,"dial").get());
-                }
-            }
-        }
+        if(p.removeTag("sol_read"))book(p);
+        if(s%10==3||s%10==8||s%10==9||s==80)BossRites.tick(p,i,s);
         if(p.removeTag("sol_begin")){
             if(l.getDifficulty()==net.minecraft.world.Difficulty.PEACEFUL){say(p,"Hãy tắt chế độ Hòa bình.");return;}
             if(s%10!=3&&s%10!=9&&s!=80)return;
-            if(s==80&&!Trial5.sunReady(p))return;
+            if(s%10==3){
+                if(l.dimension()!=Level.OVERWORLD||Sites.anchor(i)!=null&&!p.getTags().contains("sol_clear"+i))return;
+            }else if(!Courts.inCourt(p,i)||!BossRites.unlocked(p,i)){
+                say(p,"Phong ấn còn giữ. Đọc lại nhật ký và tìm các dấu khắc.");return;
+            }
             if(pending.putIfAbsent(s,p.getUUID())!=null)return;
             d.putLong("ritualEnd",l.getGameTime()+100);d.putLong("ritualPos",p.blockPosition().asLong());
             d.putString("ritualDim",l.dimension().location().toString());
@@ -408,6 +344,9 @@ final class Ritual {
             return;
         }
         pending.remove(s);
+        if(s%10!=3||Sites.anchor(i)!=null){
+            BossCombat.summon(p,i,s%10==3);return;
+        }
         p.addTag("sol_cast");
         try{Sol.cmd(p,"function sol:"+(s%10==3?"touch/call":"battle")+i);}
         finally{p.removeTag("sol_cast");}

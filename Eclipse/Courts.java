@@ -98,6 +98,9 @@ final class Courts {
         bus.addListener((PlayerEvent.Clone e)->{
             if(!e.isWasDeath()||!(e.getOriginal() instanceof ServerPlayer old)||!(e.getEntity() instanceof ServerPlayer p))return;
             var data=persistent(old);
+            for(String key:data.getAllKeys())if(key.startsWith("solArchive2_")||key.startsWith("newDepth")||key.startsWith("vaultProof")||key.equals("solar5")||key.equals(Trial5.key(8)))
+                persistent(p).put(key,data.get(key).copy());
+            for(String tag:old.getTags())if(tag.startsWith("sol_clear")||tag.matches("seal[0-8]"))p.addTag(tag);
             if(!data.contains("returnDim6"))return;
             for(String tag:old.getTags())if(tag.startsWith("court6_")||tag.startsWith("rite_p")||tag.matches("seal[0-8]"))p.addTag(tag);
             for(String k:List.of("returnDim6","returnPos6","solar5","sunIndex",Trial5.key(8),Trial5.key(8)+"seed"))
@@ -207,24 +210,7 @@ final class Courts {
         if(!inCourt(p,i))return;
         if(i==8&&p.tickCount%100==0&&p.getZ()>28&&WaystonesCompat.loaded())Routes.pavilion(p.serverLevel(),new BlockPos(8,81,66),"Cổng • Mặt Trời");
         if(i!=8&&s%10<8)return;
-        Mechanisms.tick(p,i,s);
-        boolean first=p.addTag("court6_"+i);
-        if((first||p.tickCount%100==0)&&(i==8||s%10==8)&&p.blockPosition().closerThan(base(i,1),44)){
-            spread(p,i,0);spread(p,i,2);
-        }
-        if((first||p.tickCount%40==0)&&(i==8||s%10==8))drives(p,i);
-        if(i==6&&s==68&&Math.abs(p.getZ()+59)<20&&p.tickCount%20==0){
-            var board=p.getScoreboard();var info=board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#gust"),board.getObjective("bell"));
-            if(info!=null)say(p,info.value()<=5?"Gió Tây • Mở cửa Tây":info.value()<=10?"Gió Đông • Mở cửa Đông":"Gió lặng • Cân áp");
-        }
-        if(first&&(i==8||s%10==8))Sol.cmd(p,"function sol:main6/guide"+i);
-        if(i<8&&s%10==8&&p.tickCount%60==0&&Math.abs(p.getZ()+59)<24){
-            int n=0;for(int j=0;j<3;j++)if(p.getTags().contains(lock(i,true,j)))n++;
-            if(n<3)say(p,"Phong ấn "+n+"/3 • Chạm bệ chưa sáng và hạ quân canh");
-            else hint(p,i,Sol.score(p,"dial").get());
-        }
-        if(i==8&&!persistent(p).getBoolean("solar5")&&p.tickCount%100==0)
-            hint(p,i,persistent(p).getInt(Trial5.key(8))*10+persistent(p).getInt("sunIndex"));
+        p.addTag("court6_"+i);
     }
     static void hint(ServerPlayer p,int i,int v){
         var d=persistent(p);long t=p.level().getGameTime();

@@ -45,8 +45,8 @@ final class ShrineTrials {
             var c=Sites.anchor(i);
             if(c==null||p.getTags().contains("sol_clear"+i)||!p.blockPosition().closerThan(c,50))return;
             var data=persistent(p);
-            if(i==2&&data.getInt("solPuzzle2")==7&&remaining(p)==0)finish(p,2);
-            if(i==3&&data.getLong("solCircuit")>0){
+            if(i==2&&BossRites.bits(p,2)==3&&data.getInt("solPuzzle2")==7&&remaining(p)==0)finish(p,2);
+            if(i==3&&BossRites.bits(p,3)==3&&data.getLong("solCircuit")>0){
                 long ticks=data.getLong("solCircuit")-p.level().getGameTime();
                 if(ticks<=0){data.remove("solCircuit");data.remove("solPuzzle3");say(p,"Hết giờ. Nối lại trụ 1.");}
                 else if(data.getInt("solPuzzle3")==2 && p.blockPosition().closerThan(c.above(4),3))finish(p,3);
@@ -62,10 +62,10 @@ final class ShrineTrials {
             }
         });
     }
-    static int angle(int v,int ring){return (((v>>(ring*2))&3)+ring+1)%4;}
+    static int angle(int v,int ring){return (((v>>(ring*2))&3)+ring+2)%4;}
     static void say(ServerPlayer p,String s){p.displayClientMessage(Component.literal("§6"+s),true);}
     static void finish(ServerPlayer p,int i){
-        p.addTag("sol_clear"+i);
+        for(var q:BossRites.party(p,i))q.addTag("sol_clear"+i);
         say(p,"Đã giải ấn • Gõ trụ giữa sân để gọi kẻ gác.");
         p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,
                 net.minecraft.sounds.SoundSource.PLAYERS,1,1);
@@ -108,17 +108,23 @@ final class ShrineTrials {
         for(int j=0;j<controls[i].length;j++){
             int[] q=controls[i][j];
             if(!c.offset(q[0],q[1],q[2]).equals(pos))continue;
-            if(i==7&&!strike){say(p,"Chém lõi phát sáng bằng đòn đánh.");return true;}
+            if(i==7&&!strike){say(p,"Nhìn chiều nhựa chảy trước khi chém.");return true;}
             if(strike&&i!=7&&!(i==0&&j==2))return false;
             var data=persistent(p);String key="solPuzzle"+i;
             long now=l.getGameTime();
             if(data.getLong("solNextTouch")>now&&data.getLong("solNextTouch")<=now+5)return true;
             data.putLong("solNextTouch",now+5);
             int v=data.getInt(key),bit=1<<j;
+            int clues=BossRites.bits(p,i);
+            if(Integer.bitCount(clues)<BossRites.clues[i].length){
+                say(p,"Cúi để đọc các dấu khắc trong điện • "+Integer.bitCount(clues)+"/"+BossRites.clues[i].length);
+                return true;
+            }
             boolean done=false;
             switch(i){
                 case 0->{
                     if(j==2){
+                        if(data.getInt("mould")!=2){say(p,"Khuôn đang giữ không khớp hai khía chuông.");return true;}
                         if(v!=3){say(p,"Nhóm cả hai lò trước khi gõ chuông.");return true;}
                         l.playSound(null,pos,net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,1,1);
                         done=true;
@@ -128,14 +134,16 @@ final class ShrineTrials {
                     }
                 }
                 case 1->{
-                    if(v!=j){
+                    if(j!=new int[]{1,0,2}[Math.floorMod(v,3)]){
                         v=0;l.sendParticles(ParticleTypes.CLOUD,p.getX(),p.getY()+1,p.getZ(),35,.5,.5,.5,.14);
                         var push=p.position().subtract(pos.getCenter()).normalize();
-                        p.push(push.x*.8,.32,push.z*.8);p.hurtMarked=true;say(p,"Quá áp! Bắt đầu lại từ van Thấp.");
-                    }else{done=++v==3;say(p,v==1?"Tới van Trung phía bắc.":"Tới van Cao phía đông.");}
+                        p.push(push.x*.8,.32,push.z*.8);p.hurtMarked=true;say(p,"Khí độc chảy ngược. Xem vệt muội đen.");
+                    }else{done=++v==3;say(p,"Luồng khí đã đổi chiều.");}
                 }
                 case 2->{
                     if((v&bit)!=0){say(p,"Cờ đã kéo. Hạ lính phục kích còn lại.");return true;}
+                    int expected=(v&2)==0?1:(v&1)==0?0:2;
+                    if(j!=expected){say(p,"Quân kỳ chưa đúng lệnh rút lui. Sói ở chòi cao.");return true;}
                     int count=0;
                     for(int k=0;k<3;k++){
                         int slot=j*3+k;
@@ -159,24 +167,26 @@ final class ShrineTrials {
                     int shift=j*2;
                     v=(v&~(3<<shift))|((((v>>shift)+1)&3)<<shift);
                     String[] dir={"Đông","Nam","Tây","Bắc"};
-                    say(p,"Ngoài • "+dir[angle(v,0)]+"   Trong • "+dir[angle(v,1)]+"   Đích • Đông");
-                    done=angle(v,0)==0&&angle(v,1)==0;
+                    say(p,"Ngoài • "+dir[angle(v,0)]+"   Trong • "+dir[angle(v,1)]+"   Đối chiếu lịch");
+                    done=angle(v,0)==1&&angle(v,1)==2;
                 }
                 case 5->{
-                    String[] steps={"Lấy lửa Lam phía tây","Thắp Đài Lam","Lấy lửa Ấm phía đông","Thắp Đài Bình Minh"};
                     if(j==v){
                         if(j%2==1)l.setBlockAndUpdate(pos,j==1?Blocks.SOUL_LANTERN.defaultBlockState():Blocks.LANTERN.defaultBlockState());
                         done=++v==4;
                     }
-                    if(!done)say(p,steps[v]);
+                    if(!done)say(p,"Lời nguyện • "+v+"/4");
                 }
                 case 6->{
                     int x=j==0||j==1?-5:5,z=j<2?-5:5;
                     // Independent streams empty into a stone-lined basin below the rim.
-                    l.setBlockAndUpdate(c.offset(x,6,z),Blocks.WATER.defaultBlockState());
+                    v^=bit;
+                    if((v&bit)!=0&&l.isEmptyBlock(c.offset(x,6,z)))l.setBlockAndUpdate(c.offset(x,6,z),Blocks.WATER.defaultBlockState());
+                    else if((v&bit)==0&&l.getBlockState(c.offset(x,6,z)).is(Blocks.WATER))l.removeBlock(c.offset(x,6,z),false);
                     l.setBlockAndUpdate(c.offset(x,-5,z),Blocks.SEA_LANTERN.defaultBlockState());
                     l.setBlockAndUpdate(pos.below(),Blocks.SEA_LANTERN.defaultBlockState());
-                    v|=bit;say(p,"Cửa xả "+Integer.bitCount(v)+"/4");done=v==15;
+                    int tide=(v&1)*2+((v>>1)&1)*3+((v>>2)&1)*4+((v>>3)&1)*8;
+                    say(p,"Vạch triều • "+tide);done=tide==14;
                 }
                 case 7->{
                     v|=bit;

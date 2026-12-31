@@ -98,6 +98,8 @@ Lần nạp người chơi còn giữ Từ Cực, Dị Chất, Luật Ấn hoặ
 ## Fix26 · Ấn Chuyển Mệnh
 
 Có thể dùng ấn ở mọi mức Mastery sau huấn luyện Kael, khi đã rời giao tranh 10 giây và thu hồi kỹ năng đang hoạt động. Xác nhận thành công tiêu hao 1 ấn. Giữ Mastery từng bộ. Lần đầu đạt mốc mở đủ 5 chiêu trong cùng một bộ, mỗi người được 1 ấn duy nhất trong thế giới đó. Kiểm tra mỗi giây và trước khi đổi bộ. Giữ firstSealGranted và pendingSealReward của save cũ. Khi túi đầy, quà chờ đến khi có ô trống.
+Công thức chế tạo (`data/solrpg/recipe/an_chuyen_menh.json`, cập nhật 2026-12-31): **4 × Crying Obsidian + 2 × Forge Flux (`solrpg:forge_flux`) + 2 × Corona Catalyst (`solrpg:corona_catalyst`) + 1 × Netherite Ingot** (100% nguyên liệu Vanilla + SOL, không phụ thuộc mod ngoài).
+Quay có trọng số giảm trùng đồng đội (`AwakenPoolRules`, áp dụng cho cả Thức Tỉnh Cận Tử & Ấn Chuyển Mệnh, cập nhật 2026-12-31): giữ nguyên đủ bể quay 22/21 bộ (vẫn giữ yếu tố hên xui), nhưng mỗi đồng đội cùng Party đang giữ bộ đó (cả online lẫn offline qua `sol_magic/<UUID>.nbt`) nhân trọng số **`0.25^k`**, người chơi online khác ngoài Party nhân **`0.45^m`** (sàn **`0.05`**) — giảm tỉ lệ trùng khoảng `3–4` lần.
 
 ## Thể lực khi chạy, Sức bền, điểm yếu Long Tộc & tác dụng phụ thức ăn (`StaminaFoodRules.java`)
 

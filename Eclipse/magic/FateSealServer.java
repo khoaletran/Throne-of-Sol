@@ -122,7 +122,10 @@ public final class FateSealServer {
         SolMagicRegistry.PowerSpec oldSpec = SolMagicRegistry.power(oldId);
         int oldColor = oldSpec != null ? oldSpec.themeColor() : 0xA855F7;
 
-        SolMagicRegistry.PowerSpec chosen = pool.get(p.serverLevel().getRandom().nextInt(pool.size()));
+        SolMagicRegistry.PowerSpec chosen = qaExpandPool
+            ? pool.get(p.serverLevel().getRandom().nextInt(pool.size()))
+            : SolPlayerMagic.pickWeightedPower(p, pool);
+        if (chosen == null) return;
         CutSpaceServer.cancelPlayer(p);
         GravityServer.cancelPlayer(p);
         NaturalPowersServer.cancelPlayer(p);

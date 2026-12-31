@@ -94,6 +94,8 @@ UNIT_TESTS = [
     ("sol.BossMinionsTest", ECLIPSE / "BossMinionsTest.java"),
     ("sol.CoopBalanceTest", ECLIPSE / "CoopBalanceTest.java"),
     ("sol.GuardFxTest", ECLIPSE / "GuardFxTest.java"),
+    ("sol.BeastRideTest", ECLIPSE / "BeastRideTest.java"),
+    ("sol.AwakenPoolTest", ECLIPSE / "AwakenPoolTest.java"),
 ]
 
 REQUIRED_ENTRIES = [

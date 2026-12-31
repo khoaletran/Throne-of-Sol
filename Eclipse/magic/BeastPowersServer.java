@@ -30,7 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class BeastPowersServer {
     public static final Set<String> POWER_IDS = Set.of("sol_fenrir", "sol_nemea", "sol_roc");
-    static ResourceLocation formId(String power) {
+    public static ResourceLocation formId(String power) {
         return ResourceLocation.parse("solrpg:beast_scale/" + power);
     }
     private static void clearScale(ServerPlayer p) {
@@ -50,6 +50,7 @@ public final class BeastPowersServer {
         boolean mayFly,wasFlying;
         double startY;
         float diveDamage;
+        UUID riderId;
         final Map<Integer,Long> ram=new HashMap<>();
     }
     private static final Map<UUID,Form> forms=new HashMap<>();
@@ -71,6 +72,59 @@ public final class BeastPowersServer {
         if(f==null||!isTransformed(p,"sol_roc")||mode<0||mode>2)return;
         f.wing=mode;f.wingTick=p.tickCount;
     }
+    private static void syncPassengers(ServerPlayer beast, ServerPlayer extraRider) {
+        var pkt = new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(beast);
+        if (beast.connection != null) beast.connection.send(pkt);
+        if (extraRider != null && extraRider != beast && extraRider.connection != null) extraRider.connection.send(pkt);
+    }
+    public static void ejectPassengersSafe(ServerPlayer beast, boolean grantSlowFall) {
+        if (beast == null) return;
+        List<ServerPlayer> riders = new ArrayList<>();
+        for (Entity e : List.copyOf(beast.getPassengers())) {
+            if (e instanceof ServerPlayer rp) riders.add(rp);
+        }
+        Form f = forms.get(beast.getUUID());
+        if (f != null) f.riderId = null;
+        if (riders.isEmpty()) return;
+        beast.ejectPassengers();
+        var pkt = new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(beast);
+        if (beast.connection != null) beast.connection.send(pkt);
+        for (ServerPlayer rp : riders) {
+            if (rp.connection != null) rp.connection.send(pkt);
+            if (grantSlowFall && rp.isAlive()) {
+                rp.fallDistance = 0f;
+                rp.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, sol.BeastRideRules.ROC_SAFE_FALL_TICKS, 0, true, false));
+            }
+        }
+    }
+    private static boolean tryMount(ServerPlayer rider, ServerPlayer beast) {
+        if (rider == beast || !rider.isAlive() || !beast.isAlive() || rider.isSpectator() || beast.isSpectator()) return false;
+        if (!hasActiveForm(beast)) return false;
+        if (!sol.SolParty.sameParty(rider, beast)) return false;
+        boolean handOrSneak = rider.getMainHandItem().isEmpty() || rider.isShiftKeyDown();
+        if (!handOrSneak) return false;
+        boolean eitherBusy = sol.BossRevive.busy(rider) || sol.BossRevive.busy(beast);
+        boolean eitherTraining = sol.Sol.inTraining(rider) || sol.Sol.inTraining(beast);
+        if (eitherBusy || eitherTraining || rider.isPassenger()) return false;
+        if (!beast.getPassengers().isEmpty()) {
+            rider.displayClientMessage(Component.literal("§eĐồng đội đã có người cưỡi rồi."), true);
+            return true;
+        }
+        if (hasActiveForm(rider) || V3BodyNuclearSwordServer.enlarged(rider)) {
+            rider.displayClientMessage(Component.literal("§eCần ở dạng thường mới cưỡi được đồng đội."), true);
+            return true;
+        }
+        if (!sol.BeastRideRules.canMount(true, true, false, false, false, false, false, false, true)) return false;
+        if (!rider.startRiding(beast, true)) return false;
+        Form f = forms.get(beast.getUUID());
+        if (f != null) f.riderId = rider.getUUID();
+        syncPassengers(beast, rider);
+        beast.serverLevel().playSound(null, beast.getX(), beast.getY() + 1.0, beast.getZ(),
+            SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.7f, 1.1f);
+        rider.displayClientMessage(Component.literal("§aĐã cưỡi lên " + beast.getScoreboardName() + " §7(Giữ Shift để xuống)"), true);
+        beast.displayClientMessage(Component.literal("§e" + rider.getScoreboardName() + " đang cưỡi trên lưng bạn"), true);
+        return true;
+    }
     private static void bonus(ServerPlayer p,net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,double value,boolean percent){
         var a=p.getAttribute(attr);
         if(a==null)return;
@@ -90,6 +144,24 @@ public final class BeastPowersServer {
     private static final Map<UUID,Quarry> hunt=new HashMap<>();
     public static void install() {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{SolCasts.reset();SolPassives.reset();});
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent ev) -> {
+            if (!(ev.getEntity() instanceof ServerPlayer victim)) return;
+            Entity atk = ev.getSource().getEntity();
+            if (atk == null && ev.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile proj) {
+                atk = proj.getOwner();
+            }
+            if (atk instanceof ServerPlayer sp && (sp.getVehicle() == victim || victim.getVehicle() == sp)) {
+                ev.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract ev) -> {
+            if (ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+            if (!(ev.getEntity() instanceof ServerPlayer rider) || !(ev.getTarget() instanceof ServerPlayer beast)) return;
+            if (tryMount(rider, beast)) {
+                ev.setCanceled(true);
+                ev.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre e)->{
             if(e.getEntity() instanceof ServerPlayer victim&&SkillMarks.armored(victim)){
                 float reduction=isTransformed(victim,"sol_nemea")?.55f:.25f;
@@ -124,7 +196,9 @@ public final class BeastPowersServer {
             if(!power.equals("sol_roc"))broadcast(p,p.serverLevel(),power,NEXT_ID.getAndIncrement(),fx,from,to,dir,2,3,10);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent e)->{
-            if(e.getEntity() instanceof ServerPlayer p&&isTransformed(p,"sol_roc"))e.setDamageMultiplier(0);
+            if(e.getEntity() instanceof ServerPlayer p&&(isTransformed(p,"sol_roc")
+                ||(p.getVehicle() instanceof ServerPlayer beast&&isTransformed(beast,"sol_roc"))))
+                e.setDamageMultiplier(0);
         });
         NeoForge.EVENT_BUS.addListener((LivingKnockBackEvent ev)->{
             if(ev.getEntity() instanceof ServerPlayer p&&isTransformed(p,"sol_nemea")&&SkillMarks.armored(p))ev.setCanceled(true);
@@ -137,6 +211,8 @@ public final class BeastPowersServer {
 
     public static void revert(ServerPlayer p) {
         UUID id = p.getUUID();
+        boolean rocAir = "sol_roc".equals(FORM_POWER.get(id)) && !p.onGround();
+        ejectPassengersSafe(p, rocAir);
         hunt.remove(id);
         DASHES.removeIf(d->d.casterId.equals(id));
         var previous=forms.remove(id);
@@ -146,7 +222,7 @@ public final class BeastPowersServer {
             if("sol_roc".equals(FORM_POWER.get(id))){
                 p.getAbilities().mayfly=previous.mayFly||p.isCreative()||p.isSpectator();
                 p.getAbilities().flying=previous.wasFlying&&p.getAbilities().mayfly;p.onUpdateAbilities();
-                if(p.isAlive()&&!p.onGround())p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,100,0,true,false));
+                if(p.isAlive()&&!p.onGround())p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,sol.BeastRideRules.ROC_SAFE_FALL_TICKS,0,true,false));
             }
             float hp=p.getHealth()/p.getMaxHealth();
             bonus(p,Attributes.MAX_HEALTH,0,true);bonus(p,Attributes.ATTACK_SPEED,0,true);
@@ -238,8 +314,10 @@ public final class BeastPowersServer {
             }
         }
         if (!SolPlayerMagic.consumeMana(p, spec.manaCost())) return false;
-        if(idx==4)forms.put(p.getUUID(),new Form());
-        else SolPlayerMagic.startCooldown(p,slot,spec.cooldownTicks());
+        if (idx == 4) {
+            if (p.isPassenger()) p.stopRiding();
+            forms.put(p.getUUID(), new Form());
+        } else SolPlayerMagic.startCooldown(p, slot, spec.cooldownTicks());
 
         boolean beast = isTransformed(p, powerId);
         int id = NEXT_ID.getAndIncrement();
@@ -408,7 +486,35 @@ public final class BeastPowersServer {
             Form f=forms.get(p.getUUID());
             if(f==null)continue;
             String key=FORM_POWER.get(p.getUUID());
-            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))||!SolPlayerMagic.drainSustained(p,key.equals("sol_roc")?.4f:.30f)){revert(p);continue;}
+            if(!p.isAlive()||!key.equals(SolPlayerMagic.getPowerId(p))){revert(p);continue;}
+            ServerPlayer rider=(p.getFirstPassenger() instanceof ServerPlayer rp)?rp:null;
+            boolean airborne=key.equals("sol_roc")&&!p.onGround();
+            if(rider!=null){
+                boolean invalid=!rider.isAlive()||rider.serverLevel()!=p.serverLevel()
+                    ||sol.BossRevive.busy(rider)||sol.BossRevive.busy(p)
+                    ||hasActiveForm(rider)||V3BodyNuclearSwordServer.enlarged(rider)
+                    ||!sol.SolParty.sameParty(rider,p);
+                if(invalid){
+                    ejectPassengersSafe(p,airborne);
+                    rider=null;
+                }else{
+                    f.riderId=rider.getUUID();
+                    if(key.equals("sol_roc"))rider.fallDistance=0f;
+                }
+            }else if(f.riderId!=null){
+                ServerPlayer oldRider=server.getPlayerList().getPlayer(f.riderId);
+                f.riderId=null;
+                syncPassengers(p,oldRider);
+                if(oldRider!=null&&oldRider.isAlive()){
+                    if(airborne){
+                        oldRider.fallDistance=0f;
+                        oldRider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,sol.BeastRideRules.ROC_SAFE_FALL_TICKS,0,true,false));
+                    }
+                    p.displayClientMessage(Component.literal("§7"+oldRider.getScoreboardName()+" đã xuống lưng."),true);
+                }
+            }
+            float drain=sol.BeastRideRules.manaPerTick(key,airborne,rider!=null);
+            if(!SolPlayerMagic.drainSustained(p,drain)){revert(p);continue;}
             var dir=CutSpaceServer.horizontalForward(p);
 
             if(key.equals("sol_nemea")&&p.isSprinting()){

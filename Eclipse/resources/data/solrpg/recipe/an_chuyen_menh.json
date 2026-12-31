@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "AOA",
-    "ODO",
-    "AOA"
+    "CFC",
+    "KNK",
+    "CFC"
   ],
   "key": {
-    "A": { "item": "minecraft:amethyst_shard" },
-    "O": { "item": "minecraft:obsidian" },
-    "D": { "item": "minecraft:diamond" }
+    "C": { "item": "minecraft:crying_obsidian" },
+    "F": { "item": "solrpg:forge_flux" },
+    "K": { "item": "solrpg:corona_catalyst" },
+    "N": { "item": "minecraft:netherite_ingot" }
   },
   "result": {
     "id": "solrpg:an_chuyen_menh",

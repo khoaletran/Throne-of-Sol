@@ -88,7 +88,8 @@ public final class NearDeathAwakening {
         List<SolMagicRegistry.PowerSpec> pool = SolMagicRegistry.readyPowers();
         if (pool.isEmpty()) return;
 
-        SolMagicRegistry.PowerSpec chosen = pool.get(p.serverLevel().getRandom().nextInt(pool.size()));
+        SolMagicRegistry.PowerSpec chosen = SolPlayerMagic.pickWeightedPower(p, pool);
+        if (chosen == null) return;
         // Save IMMEDIATELY before emitting any FX so death/disconnect cannot reroll
         if (!SolPlayerMagic.setPower(p, chosen.id())) return;
         // Only the successful nonlethal transition grants health. Preview and reroll bypass this path.

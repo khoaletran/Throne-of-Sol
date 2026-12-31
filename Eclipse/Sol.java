@@ -872,6 +872,9 @@ public class Sol {
     }
 
     static boolean trainingEnabled(){return net.neoforged.fml.ModList.get().isLoaded("epicfight");}
+    public static boolean inTraining(ServerPlayer p){
+        return p!=null && trainingEnabled() && TrainingGround.sessions.containsKey(p.getUUID());
+    }
     static net.minecraft.core.BlockPos trainingArena(){
         return trainingEnabled()?TrainingGround.arenaPos():null;
     }

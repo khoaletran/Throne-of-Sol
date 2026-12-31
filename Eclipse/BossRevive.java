@@ -161,6 +161,7 @@ public final class BossRevive {
         d.putInt("left",DOWN);
         d.remove("shield");
         stop(p);
+        sol.magic.BeastPowersServer.ejectPassengersSafe(p, false);
         p.stopRiding();p.stopUsingItem();p.stopFallFlying();p.closeContainer();
         sol.magic.SolMagicNet.interrupt(p);
         p.setHealth(1);p.clearFire();p.fallDistance=0;

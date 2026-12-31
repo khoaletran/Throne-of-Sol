@@ -329,6 +329,55 @@ public final class SolPlayerMagic {
         return id != null && !id.isEmpty();
     }
 
+    public record DuplicateCounts(Map<String, Integer> party, Map<String, Integer> online) {}
+
+    static String savedPowerId(MinecraftServer server, UUID uuid) {
+        if (server == null || uuid == null) return "";
+        Data cached = CACHE.get(uuid);
+        if (cached != null) return cached.powerId == null ? "" : cached.powerId;
+        ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
+        if (sp != null) return getPowerId(sp);
+        try {
+            Path file = server.getWorldPath(LevelResource.ROOT).resolve("sol_magic").resolve(uuid + ".nbt");
+            if (Files.exists(file)) {
+                CompoundTag loaded = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+                if (loaded != null) return loaded.getString("powerId");
+            }
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
+    public static DuplicateCounts collectDuplicateCounts(ServerPlayer p) {
+        Map<String, Integer> party = new HashMap<>();
+        Map<String, Integer> online = new HashMap<>();
+        if (p == null || p.server == null) return new DuplicateCounts(party, online);
+        UUID self = p.getUUID();
+        Set<UUID> partyMembers = sol.SolParty.membersOf(p);
+        for (UUID mid : partyMembers) {
+            if (mid.equals(self)) continue;
+            String pid = savedPowerId(p.server, mid);
+            if (pid != null && !pid.isEmpty()) party.merge(pid, 1, Integer::sum);
+        }
+        for (ServerPlayer other : p.server.getPlayerList().getPlayers()) {
+            UUID oid = other.getUUID();
+            if (oid.equals(self) || partyMembers.contains(oid)) continue;
+            String pid = getPowerId(other);
+            if (pid != null && !pid.isEmpty()) online.merge(pid, 1, Integer::sum);
+        }
+        return new DuplicateCounts(party, online);
+    }
+
+    public static SolMagicRegistry.PowerSpec pickWeightedPower(ServerPlayer p, List<SolMagicRegistry.PowerSpec> pool) {
+        if (pool == null || pool.isEmpty()) return null;
+        if (pool.size() == 1) return pool.get(0);
+        DuplicateCounts counts = collectDuplicateCounts(p);
+        List<String> ids = new ArrayList<>(pool.size());
+        for (SolMagicRegistry.PowerSpec ps : pool) ids.add(ps.id());
+        int idx = sol.AwakenPoolRules.pickWeightedIndex(
+            ids, counts.party(), counts.online(), p.serverLevel().getRandom().nextDouble());
+        return idx >= 0 && idx < pool.size() ? pool.get(idx) : pool.get(0);
+    }
+
     public static void clearPower(ServerPlayer p) {
         FrostStep.off(p);
         BeastPowersServer.revert(p);

@@ -30,14 +30,20 @@ public final class BossArt {
     }
     public record Rig(Move[] moves,Map<String,Float> clips){}
     public record Cast(UUID uuid,String model,long start,int index,double x,double y,double z,double angle,
-                       double tx,double tz,int phase,double range,int hold){
+                       double tx,double tz,int phase,double range,int hold,float tempo){
         public Cast(UUID uuid,String model,long start,int index,double x,double y,double z,double angle,
                     double tx,double tz,int phase,double range){
-            this(uuid,model,start,index,x,y,z,angle,tx,tz,phase,range,0);
+            this(uuid,model,start,index,x,y,z,angle,tx,tz,phase,range,0,1.0f);
+        }
+        public Cast(UUID uuid,String model,long start,int index,double x,double y,double z,double angle,
+                    double tx,double tz,int phase,double range,int hold){
+            this(uuid,model,start,index,x,y,z,angle,tx,tz,phase,range,hold,1.0f);
         }
         public float age(float elapsed){
-            if(hold<=0||index<0)return elapsed;
-            return SoulRules.age(elapsed,move().hit(),hold);
+            float rate=tempo>0.01f?tempo:1.0f;
+            float scaled=elapsed*rate;
+            if(hold<=0||index<0)return scaled;
+            return SoulRules.age(scaled,move().hit(),hold);
         }
         public Move move(){return rigs.get(model).moves[index];}
         public List<BossPattern.Region> zones(){

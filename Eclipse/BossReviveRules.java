@@ -9,6 +9,6 @@ final class BossReviveRules {
     static int next(int current,int delta,int size){return Math.floorMod(current+delta,size);}
     static float bossHealFraction(int partySize){
         if(partySize<2)return 0f;
-        return Math.min(0.08f,0.02f+0.01f*(partySize-1)); // 2P:3%, 3P:4%, 4P:5%, 5P:6%, 6P:7%, 7P+:8%
+        return Math.min(0.10f,0.03f+0.01f*(partySize-1)); // 2P:4%, 3P:5%, 4P:6%, 5P:7%, 6P:8%, 7P:9%, 8P+:10%
     }
 }

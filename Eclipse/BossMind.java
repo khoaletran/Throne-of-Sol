@@ -67,9 +67,11 @@ final class BossMind {
         if(h==null)return 0;
         return (h.shotUntil>tick?7:0)+(h.spamUntil>tick?6:0)+(h.noticedDrink(tick)?14:0);
     }
-    int previous,chain,casts,misses,wallSide=1,blocked;
-    long evadeUntil,evadeReady,stepUntil,nextScan,heavyReady;
-    double stepAngle,aimFactor;
+    int previous,chain,casts,misses,wallSide=1,blocked,stuckTicks,kiteTicks;
+    long evadeUntil,evadeReady,stepUntil,nextScan,heavyReady,tacticReady,aftershockAt,splitMarkAt,gapDashAt;
+    double stepAngle,aimFactor,aftershockX,aftershockY,aftershockZ,aftershockR;
+    final List<double[]> splitMarks=new ArrayList<>();
+    UUID gapDashTarget;
     boolean struck,crashed;
     final SoulFight soul;
     BossMind(String id){soul=new SoulFight(id);plan=Objects.requireNonNull(plans.get(id));target=new History(plan.tier.memory);}
@@ -209,18 +211,18 @@ final class BossMind {
         previous=a.row();used[previous]=++casts;
         struck=crashed=false;
         // One decision per cast. A misread never redirects the strike after lock.
-        aimFactor=roll<.28-.055*plan.tier.ordinal()?0:plan.limit()+1;
+        aimFactor=roll<.16-.04*plan.tier.ordinal()?0:plan.limit()+2;
     }
     double lead(double speed){
-        return clamp(speed*aimFactor,-1.55,1.55);
+        return clamp(speed*aimFactor,-2.5,2.5);
     }
     int recover(Move a,int phase){
         if(!a.support())misses=struck?0:min(4,misses+1);
-        int limit=enraged?plan.limit():min(plan.limit(),phase+1+plan.tier.ordinal());
+        int limit=enraged?plan.limit():min(plan.limit(),phase+2+plan.tier.ordinal());
         boolean punish=crashed||(!struck&&a.rush())||a.hit()>=40;
         if(punish||++chain>=limit){
             chain=0;
-            return max(BossTactics.recovery(a,phase,false),crashed?32:a.hit()>=40?28:punish?21:10);
+            return max(BossTactics.recovery(a,phase,false),crashed?28:a.hit()>=40?22:punish?18:9);
         }
         return BossTactics.recovery(a,phase,true);
     }

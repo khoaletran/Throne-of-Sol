@@ -5,10 +5,10 @@ final class SoulScale {
         {1,1.20,1.40,1.60,1.80,2.00},
         {1,1.60,2.25,2.95,3.65,4.35},
         {1,2.10,3.30,4.60,5.95,7.30},
-        {1,2.25,3.65,5.20,6.80,8.45},
-        {1,2.40,4.00,5.80,7.60,9.50},
-        {1,2.60,4.50,6.60,8.80,11.00},
-        {1,2.80,4.90,7.20,9.60,12.00}};
+        {1,2.40,4.00,5.75,7.55,9.40},
+        {1,2.60,4.40,6.40,8.40,10.50},
+        {1,2.85,5.00,7.40,9.80,12.20},
+        {1,3.05,5.40,8.00,10.60,13.20}};
     static int size(int n){return Math.clamp(n,1,12);}
     static double hp(int tier,int count){
         double[] row=POOL[tier];int n=size(count);
@@ -18,7 +18,7 @@ final class SoulScale {
         double base=hp(tier,count);
         return size(count)<=1?base:1.0+(base-1.0)*Math.clamp(coopHpMult,0.25,4.0);
     }
-    static double attack(int n){return new double[]{1.00,1.18,1.35,1.50,1.62,1.72,1.80,1.88,1.95,2.02,2.09,2.15}[size(n)-1];}
+    static double attack(int n){return new double[]{1.00,1.22,1.42,1.60,1.75,1.88,1.98,2.08,2.16,2.24,2.32,2.40}[size(n)-1];}
     static double attack(int n,double coopDmgMult){
         double base=attack(n);
         return size(n)<=1?base:1.0+(base-1.0)*Math.clamp(coopDmgMult,0.25,4.0);

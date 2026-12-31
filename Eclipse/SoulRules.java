@@ -27,13 +27,14 @@ final class SoulRules {
     static int hold(Move a,int phase,int turn,boolean parried){
         if(a.support()||a.hit()<15||a.lock()>=a.hit()-1)return 0;
         if(parried)return 7;
+        if(phase>=3 && a.hit()>=22 && (turn+a.row())%2==0)return 6;
         return phase>1 && a.hit()>=25 && (turn+a.row())%3==0 ? 3+phase : 0;
     }
     static int rest(Move a,int original,boolean chain,boolean missed){
         if(a.support())return original;
-        int min=a.hit()>=50?40:a.hit()>=40?28:a.hit()>=25?20:12;
-        if(chain)min=Math.min(min,a.hit()>=25?10:6);
-        if(missed&&a.rush())min=Math.max(min,24);
+        int min=a.hit()>=50?32:a.hit()>=40?22:a.hit()>=25?16:12;
+        if(chain)min=Math.min(min,a.hit()>=25?7:4);
+        if(missed&&a.rush())min=Math.max(min,20);
         return Math.max(min,original);
     }
     enum Trigger { MISS, CRASH, DEFEND, SIDE, REAR, RECOVER, BANNER, ROD }

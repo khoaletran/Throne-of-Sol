@@ -29,7 +29,7 @@ public final class BossPatternTest {
         check(Math.abs(BossPattern.moveReachScale(1.0,16,true)-0.88)<1e-9,"light reach tight");
         check(Math.abs(BossPattern.moveReachScale(1.0,30,true)-1.20)<1e-9,"med reach balanced");
         check(Math.abs(BossPattern.moveReachScale(1.0,52,true)-1.55)<1e-9,"heavy reach wide");
-        check(BossBalance.moveMotionValue(16)==0.75&&BossBalance.moveMotionValue(30)==1.15&&BossBalance.moveMotionValue(52)==1.75,"mv tiers");
+        check(BossBalance.moveMotionValue(16)==0.85&&BossBalance.moveMotionValue(30)==1.28&&BossBalance.moveMotionValue(52)==1.85,"mv tiers");
         check(BossBalance.stageHpMult("sol_aureon")>BossBalance.stageHpMult("mercurios"),"stage hp progression");
         // Elden Ring 2-layer scaling checks (no race/element hardcoding)
         check(Math.abs(BossBalance.softCap(20,25,45)-20.0)<1e-9,"softCap linear");
@@ -40,7 +40,7 @@ public final class BossPatternTest {
         double r20=BossBalance.eldenDefenseRatio(200,100);
         double r40=BossBalance.eldenDefenseRatio(400,100);
         check(r05<r10&&Math.abs(r10-0.45)<1e-9&&r10<r20&&r20<r40&&r40<=0.90,"elden atk/def curve");
-        check(BossBalance.negation(40,20,4)==0.72,"negation hard cap 72%");
+        check(BossBalance.negation(40,20,4)==0.65,"negation hard cap 65%");
         double defNormal=BossBalance.playerFlatDef(30,20,false);
         double defSunder=BossBalance.playerFlatDef(30,20,true);
         check(Math.abs(defSunder-defNormal*0.75)<1e-9,"sunder reduces flat def 25%");
@@ -55,13 +55,13 @@ public final class BossPatternTest {
         check(Math.abs(BossPattern.moveReachScale(1.0,16,true)-0.88)<1e-9,"light reach tight");
         check(Math.abs(BossPattern.moveReachScale(1.0,30,true)-1.20)<1e-9,"med reach balanced");
         check(Math.abs(BossPattern.moveReachScale(1.0,52,true)-1.55)<1e-9,"heavy reach wide");
-        check(BossBalance.moveMotionValue(16)==0.75&&BossBalance.moveMotionValue(30)==1.15&&BossBalance.moveMotionValue(52)==1.75,"mv tiers");
-        double[] expected={1,1,1.18,1.35,1.50,1.62,1.72,1.80,1.88,1.95,2.02,2.09,2.15};
+        check(BossBalance.moveMotionValue(16)==0.85&&BossBalance.moveMotionValue(30)==1.28&&BossBalance.moveMotionValue(52)==1.85,"mv tiers");
+        double[] expected={1,1,1.22,1.42,1.60,1.75,1.88,1.98,2.08,2.16,2.24,2.32,2.40};
         for(double difficulty:new double[]{.78,1,1.22,1.42}){
             for(int count=0;count<expected.length;count++)
                 check(Math.abs(BossBalance.outgoing(difficulty,count)-difficulty*expected[count])<1e-9,
                     "encounter damage "+count);
-            check(Math.abs(BossBalance.outgoing(difficulty,BossBalance.peak(8,1))-difficulty*1.88)<1e-9,"party leave");
+            check(Math.abs(BossBalance.outgoing(difficulty,BossBalance.peak(8,1))-difficulty*2.08)<1e-9,"party leave");
         }
         int baseLvM=BossBalance.baseLevel("mercurios");
         check(BossBalance.overLevelHpMult("mercurios",baseLvM+2)==1.0,"grace buffer hp");

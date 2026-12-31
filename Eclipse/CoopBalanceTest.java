@@ -14,11 +14,11 @@ public final class CoopBalanceTest {
                 check(SoulScale.hp(rank, n) > SoulScale.hp(rank, n - 1), "hp monotonic rank=" + rank + " n=" + n);
             }
         }
-        check(Math.abs(SoulScale.hp(5, 2) - 2.6) < 1e-9, "lord 2P hp");
-        check(Math.abs(SoulScale.hp(5, 3) - 4.5) < 1e-9, "lord 3P hp");
-        check(Math.abs(SoulScale.hp(5, 4) - 6.6) < 1e-9, "lord 4P hp");
-        check(Math.abs(SoulScale.hp(4, 4) - 5.8) < 1e-9, "guard 4P hp");
-        check(Math.abs(SoulScale.hp(3, 4) - 5.2) < 1e-9, "minor 4P hp");
+        check(Math.abs(SoulScale.hp(5, 2) - 2.85) < 1e-9, "lord 2P hp");
+        check(Math.abs(SoulScale.hp(5, 3) - 5.00) < 1e-9, "lord 3P hp");
+        check(Math.abs(SoulScale.hp(5, 4) - 7.40) < 1e-9, "lord 4P hp");
+        check(Math.abs(SoulScale.hp(4, 4) - 6.40) < 1e-9, "guard 4P hp");
+        check(Math.abs(SoulScale.hp(3, 4) - 5.75) < 1e-9, "minor 4P hp");
         check(SoulScale.attack(1) == 1.0 && SoulScale.attack(1, 3.0) == 1.0, "solo atk");
         for (int n = 2; n <= 12; n++) {
             check(SoulScale.attack(n) > SoulScale.attack(n - 1), "atk monotonic n=" + n);
@@ -68,6 +68,17 @@ public final class CoopBalanceTest {
         check(Math.abs(BossBalance.estusHealFactor(3) - 0.25f) < 1e-6f, "estus 3");
         check(Math.abs(BossBalance.estusHealFactor(9) - 0.25f) < 1e-6f, "estus 9");
 
+        // 2b. Per-boss fair signature tactics, castTempo cap, and fair trackingEnd (>= 5t before impact)
+        check(BossBalance.tactic("mercury_door_keeper") == BossBalance.Tactic.NONE, "starter guard clean");
+        check(BossBalance.tactic("mercurios") == BossBalance.Tactic.GAP_DASH, "mercurios gap dash");
+        check(BossBalance.tactic("vespera") == BossBalance.Tactic.SPLIT_MARK, "vespera split mark");
+        check(BossBalance.tactic("ares_varkhan") == BossBalance.Tactic.AFTERSHOCK, "ares aftershock");
+        check(BossBalance.tactic("sol_aureon") == BossBalance.Tactic.SOVEREIGN, "sol_aureon sovereign");
+        check(BossBalance.castTempo("mercurios", 1, false, 1) < BossBalance.castTempo("mercurios", 3, false, 1), "tempo scales with phase");
+        check(BossBalance.castTempo("mercurios", 3, true, 8) <= 1.42f, "tempo readable cap <= 1.42");
+        check(BossBalance.trackingEnd(10, 30) == 17 && BossBalance.trackingEnd(18, 22) == 18, "tracking keeps >= 5t lock before hit");
+        check(BossBalance.SPLIT_MARK_OVERLAP_CAP <= 1.35f && BossBalance.GAP_DASH_WARN_TICKS >= 12, "fair telegraph & overlap cap");
+
         // 3. MobBalance overLevelRatio & Overworld adaptive helpers
         var same = MobBalance.overLevelRatio(15, 15, true, 1.0, 1.0);
         check(same.hp() == 1.0 && same.damage() == 1.0, "same tier ratio 1.0");
@@ -97,10 +108,10 @@ public final class CoopBalanceTest {
         check(BossReviveRules.waitTicks(0) == 200 && BossReviveRules.waitTicks(1) == 300 && BossReviveRules.waitTicks(2) == 400, "revive timers unchanged");
         check(BossReviveRules.REVIVE_DEBUFF_TICKS == 100, "auto-revive debuff 5s");
         check(BossReviveRules.bossHealFraction(1) == 0f, "solo no heal");
-        check(Math.abs(BossReviveRules.bossHealFraction(2) - 0.03f) < 1e-6f, "2P 3%");
-        check(Math.abs(BossReviveRules.bossHealFraction(3) - 0.04f) < 1e-6f, "3P 4%");
-        check(Math.abs(BossReviveRules.bossHealFraction(4) - 0.05f) < 1e-6f, "4P 5%");
-        check(Math.abs(BossReviveRules.bossHealFraction(10) - 0.08f) < 1e-6f, "10P capped 8%");
+        check(Math.abs(BossReviveRules.bossHealFraction(2) - 0.04f) < 1e-6f, "2P 4%");
+        check(Math.abs(BossReviveRules.bossHealFraction(3) - 0.05f) < 1e-6f, "3P 5%");
+        check(Math.abs(BossReviveRules.bossHealFraction(4) - 0.06f) < 1e-6f, "4P 6%");
+        check(Math.abs(BossReviveRules.bossHealFraction(10) - 0.10f) < 1e-6f, "10P capped 10%");
 
         // 5. Co-op mob XP share curve math mirror check (mirrors CampaignXp.coopMobXpShare)
         double exp = Math.log(4.0 / 3.0) / Math.log(2.0);
@@ -110,6 +121,6 @@ public final class CoopBalanceTest {
             check(Math.abs(s - expectedShare[n - 1]) < 1e-9, "xp share n=" + n);
         }
 
-        System.out.println("CoopBalanceTest PASS: SoulScale, BossBalance over-level/Estus, MobBalance Overworld adaptive, BossReviveRules");
+        System.out.println("CoopBalanceTest PASS: SoulScale, BossBalance tactics/tempo/tracking/over-level, MobBalance Overworld, BossReviveRules");
     }
 }

@@ -158,27 +158,79 @@ final class BossCombat {
     static void send(ServerPlayer p,String channel,Object state){
         PacketDistributor.sendToPlayer(p,new Sol.Sync(channel+JSON.toJson(state)));
     }
-    private static void stepMove(Mob m,double dx,double dz){
+    private static void stepMove(Mob m,double dx,double dz){stepMove(m,dx,dz,1.05);}
+    private static void stepMove(Mob m,double dx,double dz,double maxStep){
         m.move(MoverType.SELF,new Vec3(dx,0,dz));
         if(m.horizontalCollision&&m.onGround()){
             double ox=m.getX(),oy=m.getY(),oz=m.getZ();
-            m.move(MoverType.SELF,new Vec3(0,1.05,0));
+            m.move(MoverType.SELF,new Vec3(0,maxStep,0));
             m.move(MoverType.SELF,new Vec3(dx,0,dz));
             if(Math.hypot(m.getX()-ox,m.getZ()-oz)<.02)m.setPos(ox,oy,oz);
         }
         if(!m.onGround())m.move(MoverType.SELF,new Vec3(0,-.5,0));
     }
-    private static boolean walk(Mob m,double angle,double speed){
+    private static boolean walk(Mob m,double angle,double speed){return walk(m,angle,speed,1.05);}
+    private static boolean walk(Mob m,double angle,double speed,double maxStep){
         double dx=Math.sin(angle)*speed,dz=Math.cos(angle)*speed;
         var next=m.position().add(dx,0,dz);
         if(!Courts.inside(m,next)||m.level().noCollision(m,m.getBoundingBox().move(dx,-1.1,dz)))return false;
-        stepMove(m,dx,dz);
-        return next.distanceToSqr(m.position())<speed*speed*.8;
+        double ox=m.getX(),oz=m.getZ();
+        stepMove(m,dx,dz,maxStep);
+        return Math.hypot(m.getX()-ox,m.getZ()-oz)>=Math.min(0.08,speed*0.35);
     }
     private static void advance(Mob m,BossMind mind,double dir,double speed){
-        if(walk(m,dir,speed)){mind.blocked=0;return;}
-        if(++mind.blocked%10==0)mind.wallSide*=-1;
-        if(!walk(m,dir+mind.wallSide*1.22,speed))walk(m,dir-mind.wallSide*1.35,speed);
+        double stepH=mind.stuckTicks>=12?2.05:1.05;
+        if(walk(m,dir,speed,stepH)){mind.blocked=0;mind.stuckTicks=Math.max(0,mind.stuckTicks-2);return;}
+        if(++mind.blocked%8==0)mind.wallSide*=-1;
+        // 6-angle fan search (±45°, ±90°, ±135°) so corners and pillars never trap the boss.
+        for(double off:new double[]{0.78,1.57,2.35}){
+            if(walk(m,dir+mind.wallSide*off,speed,stepH)||walk(m,dir-mind.wallSide*off,speed,stepH)){
+                mind.stuckTicks=Math.max(0,mind.stuckTicks-1);
+                return;
+            }
+        }
+        mind.stuckTicks=Math.min(80,mind.stuckTicks+2);
+    }
+    private static Vec3 findSafeSpot(Mob m,ServerLevel l,double cx,double cy,double cz,double minR,double maxR){
+        for(int ring=0;ring<4;ring++){
+            double r=minR+(maxR-minR)*(ring/3.0);
+            for(int k=0;k<8;k++){
+                double ang=k*Math.PI/4.0+(ring*0.39);
+                double x=cx+Math.cos(ang)*r,z=cz+Math.sin(ang)*r;
+                for(int dy:new int[]{0,1,-1,2,-2}){
+                    double y=Math.floor(cy)+dy;
+                    var pos=new Vec3(x,y,z);
+                    if(!Courts.inside(m,pos))continue;
+                    var floor=BlockPos.containing(x,y-0.5,z);
+                    if(l.getBlockState(floor).getCollisionShape(l,floor).isEmpty())continue;
+                    var box=m.getBoundingBox().move(x-m.getX(),y-m.getY(),z-m.getZ());
+                    if(l.noCollision(m,box))return pos;
+                }
+            }
+        }
+        return null;
+    }
+    private static boolean tryUnstuck(Mob m,ServerLevel l,BossMind mind,ServerPlayer target,net.minecraft.nbt.CompoundTag d){
+        Vec3 dest=findSafeSpot(m,l,target.getX(),target.getY(),target.getZ(),4.5,7.0);
+        if(dest==null&&d.contains("cx"))dest=findSafeSpot(m,l,d.getDouble("cx"),d.getDouble("cy"),d.getDouble("cz"),0.5,5.0);
+        if(dest==null)return false;
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,m.getX(),m.getY()+1.0,m.getZ(),18,0.6,0.8,0.6,0.06);
+        m.moveTo(dest.x,dest.y,dest.z,m.getYRot(),0f);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,dest.x,dest.y+1.0,dest.z,20,0.6,0.8,0.6,0.08);
+        l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
+            net.minecraft.sounds.SoundSource.HOSTILE,0.75f,0.85f);
+        mind.stuckTicks=0;mind.blocked=0;
+        return true;
+    }
+    private static void hurtSpecial(Mob m,ServerPlayer q,double atk,long now){
+        int rpgLv=Math.max(1,sol.magic.SolPlayerMagic.getLevel(q));
+        int shell=Math.max(0,Sol.score(q,"shell").get());
+        var pd=persistent(q);
+        double flatDef=BossBalance.playerFlatDef(rpgLv,shell,now<pd.getLong("solBossSunderUntil"));
+        var resEff=q.getEffect(MobEffects.DAMAGE_RESISTANCE);
+        double neg=BossBalance.negation(q.getArmorValue(),q.getAttributeValue(Attributes.ARMOR_TOUGHNESS),resEff!=null?resEff.getAmplifier():-1);
+        float dmg=BossBalance.computeEldenBossDamage(atk,flatDef,neg,now<pd.getLong("solBossFreezeUntil"));
+        hurtWithEldenDamage(q,m.damageSources().mobAttack(m),dmg);
     }
     private static boolean incoming(Mob m,ServerLevel level){
         for(var q:level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
@@ -428,29 +480,148 @@ final class BossCombat {
                     net.minecraft.sounds.SoundSource.HOSTILE,0.7f,1.15f);
                 l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,m.getX(),m.getY()+0.4,m.getZ(),32,2.2,0.3,2.2,0.08);
                 double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
-                double gankAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),28,phase,mind.enraged,false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.72;
+                double gankAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),28,phase,mind.enraged,false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.85;
                 for(var q:players){
                     double hDist=Math.hypot(q.getX()-m.getX(),q.getZ()-m.getZ());
                     if(hDist<=6.2&&Math.abs(q.getY()-m.getY())<=3.5&&!(!q.onGround()&&q.getY()-m.getY()>1.1)){
-                        int rpgLv=Math.max(1,sol.magic.SolPlayerMagic.getLevel(q));
-                        int shell=Math.max(0,Sol.score(q,"shell").get());
-                        var pd=persistent(q);
-                        double flatDef=BossBalance.playerFlatDef(rpgLv,shell,now<pd.getLong("solBossSunderUntil"));
-                        var resEff=q.getEffect(MobEffects.DAMAGE_RESISTANCE);
-                        double neg=BossBalance.negation(q.getArmorValue(),q.getAttributeValue(Attributes.ARMOR_TOUGHNESS),resEff!=null?resEff.getAmplifier():-1);
-                        float gankDmg=BossBalance.computeEldenBossDamage(gankAtk,flatDef,neg,now<pd.getLong("solBossFreezeUntil"));
-                        hurtWithEldenDamage(q,m.damageSources().mobAttack(m),gankDmg);
+                        if(q.isBlocking()&&!q.getUseItem().isEmpty()){
+                            q.getCooldowns().addCooldown(q.getUseItem().getItem(),30);
+                            q.stopUsingItem();
+                            sol.magic.SolMagicNet.emitGuardFx(q,m,GuardFxRules.BREAK,true);
+                        }
+                        hurtSpecial(m,q,gankAtk,now);
                         var away=q.position().subtract(m.position()).multiply(1,0,1);
                         if(away.lengthSqr()<1e-4)away=new Vec3(1,0,0);
-                        away=away.normalize().scale(1.05);
-                        q.push(away.x,0.34,away.z);q.hurtMarked=true;
+                        away=away.normalize().scale(1.15);
+                        q.push(away.x,0.36,away.z);q.hurtMarked=true;
                     }
                 }
             }
         }
+        // Fair per-boss signature tactical moves (at most 1 per assigned boss; Sol-Aureon alternates with shared CD).
+        var tactic=BossBalance.tactic(id);
+        if(mind.aftershockAt>0L){
+            if(now<mind.aftershockAt){
+                if((mind.aftershockAt-now)%2==0){
+                    double r=mind.aftershockR*(1.0-0.25*(mind.aftershockAt-now)/(double)BossBalance.AFTERSHOCK_DELAY_TICKS);
+                    for(int k=0;k<20;k++){
+                        double ang=k*Math.PI/10.0;
+                        l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                            mind.aftershockX+Math.cos(ang)*r,mind.aftershockY+0.18,mind.aftershockZ+Math.sin(ang)*r,1,0,0.02,0,0);
+                    }
+                }
+            }else{
+                mind.aftershockAt=0L;
+                l.playSound(null,BlockPos.containing(mind.aftershockX,mind.aftershockY,mind.aftershockZ),
+                    net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),net.minecraft.sounds.SoundSource.HOSTILE,0.65f,0.92f);
+                l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,mind.aftershockX,mind.aftershockY+0.35,mind.aftershockZ,24,mind.aftershockR*0.45,0.2,mind.aftershockR*0.45,0.06);
+                double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
+                double asAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),30,phase,mind.enraged,false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.70;
+                for(var q:players){
+                    if(BossRevive.shielded(q))continue;
+                    double hDist=Math.hypot(q.getX()-mind.aftershockX,q.getZ()-mind.aftershockZ);
+                    // Jumpable like Elden Ring shockwaves (>0.7b off ground clears it).
+                    if(hDist<=mind.aftershockR&&Math.abs(q.getY()-mind.aftershockY)<=3.0&&!(!q.onGround()&&q.getY()-mind.aftershockY>0.7)){
+                        hurtSpecial(m,q,asAtk,now);
+                        var away=q.position().subtract(mind.aftershockX,mind.aftershockY,mind.aftershockZ).multiply(1,0,1);
+                        if(away.lengthSqr()<1e-4)away=new Vec3(1,0,0);
+                        away=away.normalize().scale(0.85);
+                        q.push(away.x,0.32,away.z);q.hurtMarked=true;
+                    }
+                }
+            }
+        }
+        if(mind.splitMarkAt>0L){
+            if(now<mind.splitMarkAt){
+                long rem=mind.splitMarkAt-now;
+                if(rem%3==0){
+                    double r=3.3*(0.35+0.65*rem/(double)BossBalance.SPLIT_MARK_WARN_TICKS);
+                    for(double[] pt:mind.splitMarks){
+                        for(int k=0;k<16;k++){
+                            double ang=k*Math.PI/8.0;
+                            l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                                pt[0]+Math.cos(ang)*r,pt[1]+0.15,pt[2]+Math.sin(ang)*r,1,0,0.02,0,0);
+                        }
+                    }
+                }
+                if(rem%7==0){
+                    float pitch=1.0f+0.45f*(1.0f-rem/(float)BossBalance.SPLIT_MARK_WARN_TICKS);
+                    l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(),
+                        net.minecraft.sounds.SoundSource.HOSTILE,0.75f,pitch);
+                }
+            }else{
+                mind.splitMarkAt=0L;
+                double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
+                double smAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),30,phase,mind.enraged,false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.72;
+                for(double[] pt:mind.splitMarks){
+                    l.playSound(null,BlockPos.containing(pt[0],pt[1],pt[2]),
+                        net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),net.minecraft.sounds.SoundSource.HOSTILE,0.55f,1.25f);
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,pt[0],pt[1]+0.5,pt[2],2,0.5,0.2,0.5,0.02);
+                }
+                for(var q:players){
+                    if(BossRevive.shielded(q))continue;
+                    int hits=0;
+                    for(double[] pt:mind.splitMarks){
+                        if(Math.hypot(q.getX()-pt[0],q.getZ()-pt[2])<=3.3&&Math.abs(q.getY()-pt[1])<=3.5)hits++;
+                    }
+                    if(hits>0){
+                        // Cap overlap damage at 1.35x so stacked marks punish crowding without unfair one-shots.
+                        double mult=hits==1?1.0:BossBalance.SPLIT_MARK_OVERLAP_CAP;
+                        hurtSpecial(m,q,smAtk*mult,now);
+                    }
+                }
+                mind.splitMarks.clear();
+            }
+        }else if(cast==null&&now>=mind.tacticReady&&(tactic==BossBalance.Tactic.SPLIT_MARK||(tactic==BossBalance.Tactic.SOVEREIGN&&(players.size()>=2||phase>=3)))&&(players.size()>=2||phase>=3)){
+            var cands=new ArrayList<>(players.stream().filter(q->!BossRevive.shielded(q)).toList());
+            if(!cands.isEmpty()){
+                Collections.shuffle(cands,new Random(now^m.getUUID().getLeastSignificantBits()));
+                int maxMarks=Math.min(3,cands.size());
+                mind.splitMarks.clear();
+                Component smWarn=Component.literal("§c✦ Ấn Tách Đội • Tách nhau ra và rời vòng đỏ!");
+                for(int k=0;k<maxMarks;k++){
+                    var q=cands.get(k);
+                    mind.splitMarks.add(new double[]{q.getX(),q.getY(),q.getZ()});
+                    q.displayClientMessage(smWarn,true);
+                }
+                mind.splitMarkAt=now+BossBalance.SPLIT_MARK_WARN_TICKS;
+                mind.tacticReady=now+(players.size()>=3?340L:420L);
+            }
+        }
+        if(mind.gapDashAt>0L){
+            var dashTarget=players.stream().filter(q->q.getUUID().equals(mind.gapDashTarget)).findFirst().orElse(target);
+            if(now<mind.gapDashAt){
+                if((mind.gapDashAt-now)%2==0){
+                    var from=m.position().add(0,m.getBbHeight()*0.5,0);
+                    var to=dashTarget.position().add(0,1.0,0);
+                    for(int s=1;s<=6;s++){
+                        double f=s/6.0;
+                        l.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                            from.x+(to.x-from.x)*f,from.y+(to.y-from.y)*f,from.z+(to.z-from.z)*f,1,0.05,0.05,0.05,0);
+                    }
+                }
+                return;
+            }else{
+                mind.gapDashAt=0L;
+                mind.gapDashTarget=null;
+                Vec3 dest=findSafeSpot(m,l,dashTarget.getX(),dashTarget.getY(),dashTarget.getZ(),3.2,4.8);
+                if(dest!=null){
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,m.getX(),m.getY()+1.0,m.getZ(),16,0.5,0.7,0.5,0.06);
+                    m.moveTo(dest.x,dest.y,dest.z,m.getYRot(),0f);
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,dest.x,dest.y+1.0,dest.z,18,0.5,0.7,0.5,0.08);
+                    l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,
+                        net.minecraft.sounds.SoundSource.HOSTILE,0.9f,0.75f);
+                    double face=Math.atan2(dashTarget.getX()-dest.x,dashTarget.getZ()-dest.z);
+                    m.setYRot((float)-Math.toDegrees(face));m.yBodyRot=m.getYRot();m.setYHeadRot(m.getYRot());
+                    if(m instanceof SolBossEntity sb)sb.setYawLock((float)face);
+                    // Fair 6-tick pause before swinging so players can react to the arrival.
+                    d.putLong("next",Math.max(d.getLong("next"),now+BossBalance.GAP_DASH_RECOVERY_TICKS));
+                }
+            }
+        }
         if(cast==null){
-            if(observed.noticedDrink(now)&&d.contains("restStart")&&d.getLong("next")>now+4){
-                d.putLong("next",now+4);
+            if(observed.noticedDrink(now)&&d.contains("restStart")&&d.getLong("next")>now+3){
+                d.putLong("next",now+3);
             }
             mind.elevated=target.getY()-m.getY()>3;
             mind.surrounded=players.size()>1&&players.stream().filter(q->q.distanceToSqr(m)<36).limit(2).count()==2;
@@ -459,6 +630,23 @@ final class BossCombat {
             int turn=d.getInt("turn");
             boolean isKing=kingIndex(id)>=0;
             boolean rooted=id.equals("gaia");
+            if(!rooted&&(mind.stuckTicks>=32||(!sight&&mind.blocked>=40))){
+                if(tryUnstuck(m,l,mind,target,d))return;
+            }
+            if(!rooted&&tactic==BossBalance.Tactic.GAP_DASH&&now>=mind.tacticReady&&mind.gapDashAt==0L){
+                if(Math.hypot(dx,dz)>11.0&&sight){
+                    if(++mind.kiteTicks>=50){
+                        mind.kiteTicks=0;
+                        mind.gapDashAt=now+BossBalance.GAP_DASH_WARN_TICKS;
+                        mind.gapDashTarget=target.getUUID();
+                        mind.tacticReady=now+260L;
+                        l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.RAVAGER_ROAR,
+                            net.minecraft.sounds.SoundSource.HOSTILE,0.8f,1.3f);
+                        target.displayClientMessage(Component.literal("§e⚡ Truy Sát • Chuẩn bị né hoặc đỡ!"),true);
+                        return;
+                    }
+                }else mind.kiteTicks=Math.max(0,mind.kiteTicks-2);
+            }
             boolean rangedOrBurst=now<d.getLong("burstPressUntil")||observed.spamUntil>now||observed.shotUntil>now;
             boolean pressure=!d.getBoolean("counter")&&BossTactics.brace(now,d.getLong("pressUntil"),d.getLong("braceReady"),dist,isKing,rangedOrBurst);
             boolean ready=now>=Math.max(d.getLong("next"),d.getLong("solPeace"));
@@ -523,7 +711,7 @@ final class BossCombat {
                 if(!rooted&&(ready||brace)&&now>=d.getLong("solPeace")){
                     double dir=angle;
                     if(brace)dir+=(Math.abs(observed.turn)>.07?Math.signum(observed.turn):(turn%2==0?1:-1))*2.15;
-                    else if(dist<4)dir+=Math.PI;
+                    else if(dist<4)dir+=(mind.blocked>0?(mind.wallSide*Math.PI*0.5):Math.PI);
                     else dir+=Math.clamp(observed.turn*1.5,-.38,.38);
                     double speed=(brace?(d.getLong("braceUntil")-now>7?.40:.16):mind.plan.pace()*(dist>10?1.2:1))*range;
                     advance(m,mind,dir,speed);
@@ -563,24 +751,39 @@ final class BossCombat {
             double moveRange=moves[index].support()?baseR:BossPattern.moveReachScale(baseR,moves[index].hit(),isKing);
             angle+=choice.offset();
             double shift=choice.shift()*moveRange;
+            float tempo=BossBalance.castTempo(id,phase,mind.enraged,party);
             cast=new Cast(m.getUUID(),id,now,index,m.getX(),m.getY(),m.getZ(),angle,
-                target.getX()+leadX-Math.sin(angle)*shift,target.getZ()+leadZ-Math.cos(angle)*shift,phase,moveRange,SoulRules.hold(moves[index],phase,turn,observed.familiar(now)));
+                target.getX()+leadX-Math.sin(angle)*shift,target.getZ()+leadZ-Math.cos(angle)*shift,phase,moveRange,
+                SoulRules.hold(moves[index],phase,turn,observed.familiar(now)),tempo);
             casts.put(m.getUUID(),cast);
         }
-        var a=cast.move();long t=(long)cast.age(now-cast.start());
-        if(sight&&t>0&&t<=a.lock()&&(t%3==0||t==a.lock())){
+        var a=cast.move();
+        long prevT=now>cast.start()?(long)cast.age(now-cast.start()-1):-1L;
+        long t=(long)cast.age(now-cast.start());
+        int trackEnd=BossBalance.trackingEnd(a.lock(),a.hit());
+        if(sight&&t>0&&t<=trackEnd&&(t%2==0||t==trackEnd||prevT<trackEnd&&t>=trackEnd)){
             double aimX=target.getX()+mind.lead(observed.vx),aimZ=target.getZ()+mind.lead(observed.vz);
             double desired=Math.atan2(aimX-cast.x(),aimZ-cast.z())+d.getDouble("aimOffset");
             double delta=Math.atan2(Math.sin(desired-cast.angle()),Math.cos(desired-cast.angle()));
-            double aim=cast.angle()+Math.clamp(delta,-.42,.42),shift=d.getDouble("aimShift");
+            double maxTurn=phase>=2?0.65:0.55;
+            double aim=cast.angle()+Math.clamp(delta,-maxTurn,maxTurn),shift=d.getDouble("aimShift");
             cast=new Cast(cast.uuid(),id,cast.start(),cast.index(),cast.x(),cast.y(),cast.z(),
-                aim,aimX-Math.sin(aim)*shift,aimZ-Math.cos(aim)*shift,cast.phase(),cast.range(),cast.hold());
+                aim,aimX-Math.sin(aim)*shift,aimZ-Math.cos(aim)*shift,cast.phase(),cast.range(),cast.hold(),cast.tempo());
             casts.put(m.getUUID(),cast);
             sync(m,l,cast);
         }else if(t%10==0)sync(m,l,cast);
+        // Forward melee lunge in the last 4 ticks before lock so walking backwards alone cannot effortlessly outspace melee swings.
+        if(!id.equals("gaia")&&!a.support()&&!a.projectile()&&!a.rush()&&t>=Math.max(1,trackEnd-4)&&t<=trackEnd){
+            double hDist=Math.hypot(target.getX()-m.getX(),target.getZ()-m.getZ());
+            if(hDist>=3.0&&hDist<=8.5&&walk(m,cast.angle(),0.42)){
+                cast=new Cast(cast.uuid(),id,cast.start(),cast.index(),m.getX(),m.getY(),m.getZ(),
+                    cast.angle(),cast.tx(),cast.tz(),cast.phase(),cast.range(),cast.hold(),cast.tempo());
+                casts.put(m.getUUID(),cast);
+            }
+        }
         mind.soul.targets.cast(l,m,mind.soul,cast,t,now);
         bar.setName(caption(m,id,a.label()));
-        if(t==a.hit()&&a.support()&&!(mind.soul.breached&&
+        if(prevT<a.hit()&&t>=a.hit()&&a.support()&&!(mind.soul.breached&&
             ("ward".equals(a.effect())||"mend".equals(a.effect())||"charge".equals(a.effect())))){
             switch(a.effect()==null?"mend":a.effect()){
                 case "mend" -> m.heal(m.getMaxHealth()*.035f);
@@ -604,9 +807,20 @@ final class BossCombat {
             if("flank".equals(a.effect()))walk(m,cast.angle()+1.25,.32*range);
         }
         boolean rushing=a.rush();
-        if(t==a.hit()-5&&!a.support()&&SoulRules.cue(a)==SoulRules.Cue.GUARD){
+        if(prevT<a.hit()-5&&t>=a.hit()-5&&!a.support()&&SoulRules.cue(a)==SoulRules.Cue.GUARD){
             l.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,m.getX()+Math.sin(cast.angle())*m.getBbWidth()*.6,
                 m.getEyeY(),m.getZ()+Math.cos(cast.angle())*m.getBbWidth()*.6,12,.18,.18,.18,.02);
+        }
+        if(prevT<a.hit()&&t>=a.hit()&&!a.support()&&a.hit()>=35&&phase>=2&&now>=mind.tacticReady&&mind.aftershockAt==0L
+                &&(tactic==BossBalance.Tactic.AFTERSHOCK||tactic==BossBalance.Tactic.SOVEREIGN)){
+            mind.aftershockX=m.getX()+Math.sin(cast.angle())*Math.min(4.0,2.2*range);
+            mind.aftershockY=m.getY();
+            mind.aftershockZ=m.getZ()+Math.cos(cast.angle())*Math.min(4.0,2.2*range);
+            mind.aftershockR=Math.clamp(4.5*Math.sqrt(range),4.5,6.8);
+            mind.aftershockAt=now+BossBalance.AFTERSHOCK_DELAY_TICKS;
+            mind.tacticReady=now+180L;
+            l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.STONE_BREAK,
+                net.minecraft.sounds.SoundSource.HOSTILE,0.85f,0.65f);
         }
         if(t>=a.hit()&&!a.support()&&!mind.crashed){
             for(var region:cast.zones()){
@@ -694,14 +908,15 @@ final class BossCombat {
                     if(other==target)continue;
                     var oh=mind.history.get(other.getUUID());
                     float od=now-d.getLong("dealtAt"+other.getUUID())<80?d.getFloat("dealt"+other.getUUID()):0f;
+                    boolean rescuing=BossRevive.rescuing(other);
                     boolean drinking=oh!=null&&oh.noticedDrink(now);
                     boolean ranged=oh!=null&&oh.shotUntil>now;
-                    if(drinking||ranged||od>curDealt*1.15f){
-                        float sc=od+(drinking?40f:0f)+(ranged?15f:0f);
+                    if(rescuing||drinking||ranged||od>curDealt*1.15f){
+                        float sc=od+(rescuing?60f:0f)+(drinking?40f:0f)+(ranged?15f:0f);
                         if(sc>bestScore){bestScore=sc;switchTo=other;}
                     }
                 }
-                if(switchTo!=null&&m.getRandom().nextFloat()<0.55f){
+                if(switchTo!=null&&m.getRandom().nextFloat()<0.70f){
                     d.putUUID("solSwitchFocus",switchTo.getUUID());
                     d.putLong("solSwitchUntil",now+40);
                 }

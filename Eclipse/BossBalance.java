@@ -5,21 +5,50 @@ import java.util.Map;
 /** Effective HP before directional guard. Native HP backs the bar, saves and phase transitions. */
 final class BossBalance {
     private static final Map<String,Integer> SOLO=Map.ofEntries(
-        Map.entry("mercury_door_keeper",520),Map.entry("venus_breath_counter",680),
-        Map.entry("mars_war_boar",880),Map.entry("jupiter_cyclops",1150),
-        Map.entry("saturn_ember_guard",1520),Map.entry("uranus_dawnless_stag",1920),
-        Map.entry("neptune_black_tide_guard",2400),Map.entry("earth_root_guard",2950),
-        Map.entry("anulus",1780),Map.entry("typhon",3600),Map.entry("aethon",4480),
-        Map.entry("mercurios",820),Map.entry("vespera",1080),Map.entry("ares_varkhan",1420),
-        Map.entry("jovian",1850),Map.entry("kronar",2400),Map.entry("ourion",3080),
-        Map.entry("nereion",3850),Map.entry("gaia",4800),Map.entry("sol_aureon",6100));
+        Map.entry("mercury_door_keeper",760),Map.entry("venus_breath_counter",990),
+        Map.entry("mars_war_boar",1280),Map.entry("jupiter_cyclops",1670),
+        Map.entry("saturn_ember_guard",1980),Map.entry("uranus_dawnless_stag",2500),
+        Map.entry("neptune_black_tide_guard",3120),Map.entry("earth_root_guard",3840),
+        Map.entry("anulus",2320),Map.entry("typhon",4680),Map.entry("aethon",5820),
+        Map.entry("mercurios",1200),Map.entry("vespera",1580),Map.entry("ares_varkhan",2060),
+        Map.entry("jovian",2680),Map.entry("kronar",3120),Map.entry("ourion",4000),
+        Map.entry("nereion",5000),Map.entry("gaia",6240),Map.entry("sol_aureon",7950));
     private static final double[] STAGE_HP={1.15,1.25,1.35,1.45,1.55,1.65,1.78,1.90,2.00};
     private static final int[] LORD_LEVEL={6,11,16,22,28,34,40,47,50};
-    static final int GANK_WARN_TICKS=18;
-    static final int GANK_COOLDOWN_TICKS=320;
+    static final int GANK_WARN_TICKS=16;
+    static final int GANK_COOLDOWN_TICKS=220;
     static final int PHASE_ARMOR_TICKS=35;
     static final int PHASE_WAVE_TICKS=22;
     static final float PHASE_ARMOR_MULT=0.35f; // -65% incoming damage during phase transition
+    static final int AFTERSHOCK_DELAY_TICKS=14;
+    static final int SPLIT_MARK_WARN_TICKS=28;
+    static final int GAP_DASH_WARN_TICKS=12;
+    static final int GAP_DASH_RECOVERY_TICKS=6;
+    static final float SPLIT_MARK_OVERLAP_CAP=1.35f;
+    enum Tactic { NONE, AFTERSHOCK, SPLIT_MARK, GAP_DASH, SOVEREIGN }
+    static Tactic tactic(String id){
+        return switch(id){
+            case "ares_varkhan","jupiter_cyclops","saturn_ember_guard","nereion","earth_root_guard" -> Tactic.AFTERSHOCK;
+            case "vespera","jovian","anulus","kronar","ourion","gaia" -> Tactic.SPLIT_MARK;
+            case "mercurios","mars_war_boar","uranus_dawnless_stag","typhon","aethon" -> Tactic.GAP_DASH;
+            case "sol_aureon" -> Tactic.SOVEREIGN;
+            default -> Tactic.NONE; // mercury_door_keeper, venus_breath_counter, neptune_black_tide_guard
+        };
+    }
+    static float castTempo(String id,int phase,boolean enraged,int party){
+        boolean guard=SoulScale.rank(id)==4;
+        float base=guard
+            ?(phase>=3||enraged?1.24f:phase==2?1.16f:1.08f)
+            :(phase>=3||enraged?1.32f:phase==2?1.22f:1.12f);
+        float coop=Math.min(0.12f,Math.max(0,party-1)*0.03f);
+        return Math.min(1.42f,base+coop);
+    }
+    /** Extends aim tracking by +35% of the lock->hit gap while always locking at least 5 ticks before impact. */
+    static int trackingEnd(int lock,int hit){
+        if(hit<=5)return Math.min(lock,Math.max(0,hit-1));
+        int extended=lock+(int)Math.round(Math.max(0,hit-lock)*0.35);
+        return Math.max(lock,Math.min(hit-5,extended));
+    }
     static float estusHealFactor(int recentUses){
         return switch(Math.max(0,recentUses)){
             case 0 -> 1.00f;
@@ -98,7 +127,7 @@ final class BossBalance {
     /**
      * Elden Ring-style two-layer stat & defense scaling:
      * 1) Flat DEF from RPG level + soft-capped shell stat (ATK/DEF curve).
-     * 2) Multiplicative Negation % from Armor, Toughness, and Resistance (hard cap 72%).
+     * 2) Multiplicative Negation % from Armor, Toughness, and Resistance (hard cap 65%).
      */
     static double softCap(double stat,double soft1,double soft2){
         if(stat<=0.0)return 0.0;
@@ -121,16 +150,16 @@ final class BossBalance {
         return 0.90;
     }
     static double negation(double armor,double toughness,int resistanceAmplifier){
-        double negArmor=Math.clamp(armor*0.020+toughness*0.008,0.0,0.52);
-        double negRes=resistanceAmplifier>=0?Math.clamp((resistanceAmplifier+1)*0.18,0.0,0.55):0.0;
+        double negArmor=Math.clamp(armor*0.020+toughness*0.008,0.0,0.48);
+        double negRes=resistanceAmplifier>=0?Math.clamp((resistanceAmplifier+1)*0.16,0.0,0.50):0.0;
         double total=1.0-(1.0-negArmor)*(1.0-negRes);
-        return Math.min(0.72,total);
+        return Math.min(0.65,total);
     }
-    private static final double[] GUARD_ATK={22,28,34,40,46,54,62,70,76};
-    private static final double[] MINOR_ATK={28,35,42,50,58,66,76,86,94};
-    private static final double[] KING_ATK ={32,42,50,58,68,78,90,102,115};
+    private static final double[] GUARD_ATK={28,35,43,50,58,68,78,88,95};
+    private static final double[] MINOR_ATK={35,44,53,63,73,83,95,108,118};
+    private static final double[] KING_ATK ={40,53,63,73,85,98,113,128,144};
     static double moveMotionValue(int moveHit){
-        return moveHit>=40?1.75:moveHit>=25?1.15:0.75;
+        return moveHit>=40?1.85:moveHit>=25?1.28:0.85;
     }
     static double bossAttackRating(String id,boolean king,boolean minor,int moveHit,int phase,boolean enraged,boolean counterStrike,boolean charged,int party,double worldDifficulty){
         return bossAttackRating(id,king,minor,moveHit,phase,enraged,counterStrike,charged,party,worldDifficulty,baseLevel(id),1.0,1.0);
@@ -150,7 +179,7 @@ final class BossBalance {
     }
     static float computeEldenBossDamage(double bossAtk,double flatDef,double totalNegation,boolean frozenShatter){
         double postDef=bossAtk*eldenDefenseRatio(bossAtk,flatDef);
-        double postNeg=postDef*(1.0-Math.clamp(totalNegation,0.0,0.72));
+        double postNeg=postDef*(1.0-Math.clamp(totalNegation,0.0,0.65));
         if(frozenShatter)postNeg*=1.25;
         return (float)Math.max(1.0,postNeg);
     }

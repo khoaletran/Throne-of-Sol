@@ -36,6 +36,14 @@ public final class BossRevive {
         var root=persistent(p);
         return root.contains(KEY)&&root.getCompound(KEY).getInt("phase")!=0;
     }
+    public static boolean rescuing(ServerPlayer p){
+        var h=hold(p);
+        return h.target!=null&&h.progress>0;
+    }
+    public static boolean shielded(ServerPlayer p){
+        var root=persistent(p);
+        return root.contains(KEY)&&root.getCompound(KEY).getInt("shield")>0;
+    }
     private static final class Hold {
         int last=-100, progress, turn=-100;
         UUID target;

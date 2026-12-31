@@ -307,6 +307,10 @@ public final class BeastPowersServer {
         if(idx==5&&!isTransformed(p,powerId)){SolPlayerMagic.fail(p,"Cần hóa thú để dùng S5.");return false;}
         if (SolPlayerMagic.cooldownLeft(p, slot) > 0) return false;
         if (idx == 4) {
+            if (!SolPlayerMagic.isInfiniteMana(p) && SolPlayerMagic.getMana(p) < 10f) {
+                SolPlayerMagic.fail(p, "Cần tối thiểu 10 Ma lực để kích hoạt.");
+                return false;
+            }
             float factor = switch (powerId) { case "sol_nemea" -> 1.24f; case "sol_roc" -> 1.14f; default -> 1.16f; };
             if (!lvl.noCollision(p, p.getDimensions(p.getPose()).scale(factor).makeBoundingBox(p.position()))) {
                 p.displayClientMessage(Component.translatable("solrpg.magic.beast.no_space"), true);

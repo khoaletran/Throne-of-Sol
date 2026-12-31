@@ -43,8 +43,13 @@ public final class SkillBalanceTest {
                 skills++;
                 check("COMPLETE".equals(s.get("status").getAsString()), "Skill incomplete: " + sid);
                 if (slot == 3) {
-                    check(mana >= 55f && mana <= 82f,
-                        "S4 mana out of range [55,82]: " + sid + "=" + mana);
+                    boolean beastTransform = sid.equals("sol_lang_hoa") || sid.equals("sol_su_hoa") || sid.equals("sol_ung_hoa");
+                    if (beastTransform) {
+                        check(Math.abs(mana) < 0.01f, "Beast S4 transform upfront mana must be 0: " + sid + "=" + mana);
+                    } else {
+                        check(mana >= 55f && mana <= 82f,
+                            "S4 mana out of range [55,82]: " + sid + "=" + mana);
+                    }
                     check(cd >= 360 && cd <= 680,
                         "S4 CD out of range [18s,34s]: " + sid + "=" + cd);
                 }
@@ -63,6 +68,11 @@ public final class SkillBalanceTest {
         check(byId.get("sol_lang_hoa").get("cooldownTicks").getAsInt() == 360, "Fenrir S4 CD mismatch");
         check(byId.get("sol_su_hoa").get("cooldownTicks").getAsInt() == 400, "Nemea S4 CD mismatch");
         check(byId.get("sol_ung_hoa").get("cooldownTicks").getAsInt() == 480, "Roc S4 CD mismatch");
+
+        // Sustained pure transforms cost 0 upfront mana (Dai Hinh keeps 110 for burst damage)
+        check(Math.abs(byId.get("sol_cu_hoa").get("manaCost").getAsFloat()) < 0.01f, "sol_cu_hoa upfront mana must be 0");
+        check(Math.abs(byId.get("sol_hop_linh").get("manaCost").getAsFloat()) < 0.01f, "sol_hop_linh upfront mana must be 0");
+        check(Math.abs(byId.get("sol_dai_hinh").get("manaCost").getAsFloat() - 110f) < 0.01f, "sol_dai_hinh upfront mana must be 110");
 
         // Shadow S4 Option A contract & pure math
         var doatAnh = byId.get("sol_doat_anh");

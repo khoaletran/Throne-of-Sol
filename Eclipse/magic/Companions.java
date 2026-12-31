@@ -160,6 +160,9 @@ final class Companions {
             }
             if(dest==null){SolPlayerMagic.fail(p,"Không có chỗ đứng an toàn cạnh đồng hành");return false;}
         }
+        if(!clone&&slot==4&&!SolPlayerMagic.isInfiniteMana(p)&&SolPlayerMagic.getMana(p)<10f){
+            SolPlayerMagic.fail(p,"Cần tối thiểu 10 Ma lực để kích hoạt.");return false;
+        }
         if(!SolPlayerMagic.consumeMana(p,s.manaCost()))return false;
         if(!clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());
         if(clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());

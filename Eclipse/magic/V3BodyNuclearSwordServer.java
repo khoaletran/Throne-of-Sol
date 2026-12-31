@@ -390,6 +390,10 @@ public final class V3BodyNuclearSwordServer {
                     SolPlayerMagic.fail(p, "Trần quá thấp để Cự Hóa.");
                     yield false;
                 }
+                if (!SolPlayerMagic.isInfiniteMana(p) && SolPlayerMagic.getMana(p) < 10f) {
+                    SolPlayerMagic.fail(p, "Cần tối thiểu 10 Ma lực để kích hoạt.");
+                    yield false;
+                }
                 if (!SolPlayerMagic.trySpendMana(p, skill.manaCost())) yield false;
                 if (bs.active && !bs.giantUlt) revertScale(p, bs);
                 bs.active = true;

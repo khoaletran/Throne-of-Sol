@@ -194,25 +194,47 @@ final class Wildlife {
             data(a).putInt("count",count);if(count==0&&!repeat)a.discard();
         }
     }
+    static boolean spawnWithFallback(ServerLevel l,int i,BlockPos p,String id,String fallbackId,int kind,boolean guard,int rank){
+        if(spawn(l,i,p,id,kind,guard,rank))return true;
+        if(fallbackId!=null&&!fallbackId.equals(id))return spawn(l,i,p,fallbackId,kind,guard,rank);
+        return false;
+    }
     static void tick(MinecraftServer s){
         if(s.getTickCount()%20!=0)return;
         for(ServerPlayer p:s.getPlayerList().getPlayers()){
             if(!player(p)||!p.getTags().contains("sol_started"))continue;
             var l=p.serverLevel();int i=planet(l);if(i<0)continue;
             watch(l,i,p);
-            if(i==8||gallery(l)>=0||s.getTickCount()%100!=0||i==7&&!inside(p.blockPosition(),1600,0,1200))continue;
-            var mobs=l.getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(64),m->m.getTags().contains("solhab"));
-            if(mobs.size()>=10)continue;
-            int roll=l.random.nextInt(10),kind=roll<4?0:roll<7?1:2;
-            if(kind==2&&l.getDifficulty()==Difficulty.PEACEFUL)continue;
-            for(int a=0;a<8;a++){
-                double t=l.random.nextDouble()*Math.PI*2;int r=26+l.random.nextInt(24);
+            if(i==8||gallery(l)>=0||s.getTickCount()%WildlifeRules.TICK_INTERVAL!=0)continue;
+            var mobs=l.getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(WildlifeRules.ENEMY_RADIUS),m->m.getTags().contains("solhab"));
+            int enemyCount=0,passiveCount=0;
+            for(var m:mobs){
+                if(m.getTags().contains("solhab_enemy"))enemyCount++;
+                else passiveCount++;
+            }
+            boolean night=l.isNight();
+            int nearbyPlayers=(int)l.players().stream().filter(q->player(q)&&q.distanceToSqr(p)<=64*64).count();
+            int enemyCap=WildlifeRules.enemyCap(night,nearbyPlayers);
+            boolean canEnemy=l.getDifficulty()!=Difficulty.PEACEFUL&&enemyCount<enemyCap;
+            boolean canPassive=passiveCount<WildlifeRules.PASSIVE_CAP;
+            if(!canEnemy&&!canPassive)continue;
+            int kind;
+            if(canEnemy&&canPassive){
+                int roll=l.random.nextInt(100);
+                kind=roll<WildlifeRules.enemyRollPct(night)?2:(l.random.nextInt(10)<6?0:1);
+            }else{
+                kind=canEnemy?2:(l.random.nextInt(10)<6?0:1);
+            }
+            for(int a=0;a<10;a++){
+                double t=l.random.nextDouble()*Math.PI*2;
+                int r=WildlifeRules.MIN_DIST+l.random.nextInt(WildlifeRules.MAX_DIST-WildlifeRules.MIN_DIST+1);
                 var q=p.blockPosition().offset((int)(r*Math.cos(t)),0,(int)(r*Math.sin(t)));
-                if(!l.hasChunkAt(q)||refuge(l,i,q,false)||i==7&&!inside(q,1600,0,1200))continue;
+                if(!l.hasChunkAt(q)||refuge(l,i,q,false))continue;
                 q=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,q);
-                if(Math.abs(q.getY()-p.getY())>35||q.getY()<l.getMinBuildHeight()+3||l.getNearestPlayer(q.getX(),q.getY(),q.getZ(),22,false)!=null||
-                    !l.getEntities(p,new AABB(q).inflate(32),Wildlife::conflict).isEmpty())continue;
+                if(Math.abs(q.getY()-p.getY())>35||q.getY()<l.getMinBuildHeight()+3||l.getNearestPlayer(q.getX(),q.getY(),q.getZ(),18,false)!=null||
+                    !l.getEntities(p,new AABB(q).inflate(28),Wildlife::conflict).isEmpty())continue;
                 String id;
+                String fallback=null;
                 if(i<=1&&l.getFluidState(q.below()).is(FluidTags.LAVA)&&l.getFluidState(q.below(3)).is(FluidTags.LAVA)){
                     if(kind!=0)continue;
                     id=l.random.nextBoolean()?"netherdepthsupgrade:obsidianfish":"netherdepthsupgrade:magmacubefish";q=q.below(2);
@@ -223,13 +245,34 @@ final class Wildlife {
                     if(!Treasure.stand(l,q)||!l.canSeeSky(q)||l.getBlockEntity(q.below())!=null)continue;
                     if(kind==2){
                         int support=0;for(Direction d:Direction.Plane.HORIZONTAL)if(Treasure.stand(l,q.relative(d)))support++;
-                        if(support<3)continue;
+                        if(support<WildlifeRules.MIN_SUPPORT_BLOCKS)continue;
+                        String biomeId=l.getBiome(q).unwrapKey().map(k->k.location().toString()).orElse("");
+                        String[] pool=WildlifeRules.planetEnemies(i,biomeId);
+                        fallback=pool[0];
+                        id=pool[l.random.nextInt(pool.length)];
+                    }else{
+                        id=kind==0?quiet[i][l.random.nextInt(8)==0?2:l.random.nextInt(2)]:defensive[i][l.random.nextInt(2)];
+                        fallback=kind==0?quiet[i][0]:defensive[i][0];
                     }
-                    id=kind==0?quiet[i][l.random.nextInt(8)==0?2:l.random.nextInt(2)]:
-                        (kind==1?defensive:enemies)[i][l.random.nextInt(2)];
                     if(id.equals("aether:aerwhale")||id.equals("aether:zephyr"))q=q.above(10);
                 }
-                if(spawn(l,i,q,id,kind,false))break;
+                if(kind==2){
+                    int pack=WildlifeRules.packSize(l.random.nextInt(100),enemyCap-enemyCount);
+                    int spawned=0;
+                    boolean eliteRolled=l.random.nextInt(100)<WildlifeRules.ELITE_CHANCE_PCT;
+                    for(int k=0;k<pack;k++){
+                        BlockPos spot=k==0?q:q.offset(l.random.nextInt(7)-3,0,l.random.nextInt(7)-3);
+                        if(k>0){
+                            spot=l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,spot);
+                            if(!Treasure.stand(l,spot)||refuge(l,i,spot,false))continue;
+                        }
+                        int rank=(k==0&&eliteRolled)?1:0;
+                        if(spawnWithFallback(l,i,spot,id,fallback,2,false,rank))spawned++;
+                    }
+                    if(spawned>0)break;
+                }else if(spawnWithFallback(l,i,q,id,fallback,kind,false,0)){
+                    break;
+                }
             }
         }
     }

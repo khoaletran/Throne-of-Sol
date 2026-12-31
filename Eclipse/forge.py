@@ -79,8 +79,18 @@ for i,dim in enumerate(dims):
  sea=[54,62,-50,42,-50,-50,72,63,65][i]
  effects=dict(sky_color=sky[i],fog_color=sky[i]+0x110c08,water_color=0x263c72,water_fog_color=0x101630,ambient_sound='minecraft:ambient.'+ambient[i]+('.loop' if i!=7 else ''))
  effects['particle']=dict(probability=.005,options=dict(type='minecraft:'+['ash','white_ash','crimson_spore','reverse_portal','ash','snowflake','warped_spore','ash','white_ash'][i]))
- mob=['magma_cube','blaze','husk','phantom','husk','stray','drowned','zombie','wither_skeleton'][i]
- biome=dict(has_precipitation=False,temperature=-.5 if i in [5,6] else 1.8,downfall=0.0,effects=effects,carvers={},features=[],spawners=dict(monster=[dict(type='minecraft:'+mob,weight=10,minCount=1,maxCount=2)]),spawn_costs={})
+ planet_mobs=[
+  [('magma_cube',65,2,4),('piglin',40,2,3),('blaze',35,1,2),('wither_skeleton',30,1,2)],
+  [('blaze',55,2,3),('cave_spider',50,2,4),('bogged',45,2,3),('witch',20,1,2)],
+  [('husk',70,2,4),('pillager',45,2,3),('skeleton',40,2,3),('vindicator',20,1,2)],
+  [('breeze',55,2,3),('phantom',45,1,3),('skeleton',45,2,3),('witch',25,1,2)],
+  [('enderman',50,1,3),('husk',55,2,4),('stray',40,2,3),('vindicator',25,1,2)],
+  [('stray',75,2,4),('skeleton',40,2,3),('breeze',35,1,2),('phantom',25,1,2)],
+  [('drowned',75,2,4),('guardian',35,1,2),('bogged',40,2,3),('witch',20,1,2)],
+  [('zombie',60,2,4),('skeleton',50,2,4),('pillager',30,2,3)],
+  [('wither_skeleton',70,2,4),('blaze',65,2,3),('magma_cube',45,2,4),('piglin_brute',20,1,2)],
+ ][i]
+ biome=dict(has_precipitation=False,temperature=-.5 if i in [5,6] else 1.8,downfall=0.0,effects=effects,carvers={},features=[],spawners=dict(monster=[dict(type='minecraft:'+m,weight=w,minCount=mn,maxCount=mx) for m,w,mn,mx in planet_mobs]),spawn_costs={})
  wr(root/f'worldgen/biome/{k}.json',js(biome))
  wr(root/f'worldgen/noise/{k}.json',js(dict(firstOctave=-7,amplitudes=[1,.65,.3,.18])))
  router={x:0.0 for x in 'barrier fluid_level_floodedness fluid_level_spread lava temperature vegetation continents erosion depth ridges vein_toggle vein_ridged vein_gap'.split()}

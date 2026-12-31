@@ -118,6 +118,15 @@ public final class BossGearTest {
         assert sol.magic.SolPlayerMagic.shieldHpRaw(4f, 20, 20f) > 8f;
         assert sol.magic.SolPlayerMagic.shieldHpRaw(10f, 200, 200f) <= 24f;
         assert sol.magic.SolPlayerMagic.secondaryDamageBonus("katana_mars", 0, 10, 0, 0) < 10 * 0.04f;
+        assert Math.abs(sol.magic.SolPlayerMagic.secondaryDamageBonus("sol_roc", 0, 10, 0, 0) - 0.12f) < 1e-6f;
+        assert Math.abs(sol.magic.SolPlayerMagic.secondaryDamageBonus("sol_cat_khong_gian", 0, 10, 0, 0) - 0.12f) < 1e-6f;
+        for (String mindSchool : new String[]{"sol_gio", "sol_loi", "sol_dich_chuyen", "sol_phan_than", "sol_to_tuyen"}) {
+            assert Math.abs(sol.magic.SolPlayerMagic.secondaryDamageBonus(mindSchool, 0, 0, 0, 10) - 0.10f) < 1e-6f : mindSchool;
+        }
+        assert Math.abs(Sol.bowPowerBonus(40, 12f) - 6.0f) < 1e-6f;
+        assert Math.abs(Sol.bowPowerBonus(40, 1.5f) - 1.5f) < 1e-6f;
+        assert Math.abs(Sol.bowPowerBonus(60, 10f) - 7.5f) < 1e-6f;
+        assert Sol.bowPowerBonus(0, 10f) == 0f;
         assert BossGear.insideWave(1.65,-2.65);
         assert !BossGear.insideWave(-.66,0);
         assert !BossGear.insideWave(0,2.66);

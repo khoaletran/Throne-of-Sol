@@ -244,7 +244,7 @@ public class Panel extends Screen {
         btn(313,264,144,SolText.tr("solrpg.ui.back_btn","< Quay lại"),true,()->{fxOpen=false;rebuildWidgets();});
     }
     protected void init(){
-        zoom=Math.min(1f,Math.min((width-4f)/W,(height-4f)/H));
+        zoom=Math.max(0.25f,Math.min(1f,Math.min((width-4f)/W,(height-4f)/H)));
         left=(int)((width-W*zoom)/2);top=(int)((height-H*zoom)/2);
         if(state==null)return;
         if(epoch!=state[12]){epoch=state[12];Arrays.fill(draft,0);confirm=false;inspectTier=0;}

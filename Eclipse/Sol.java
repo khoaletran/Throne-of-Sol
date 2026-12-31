@@ -549,6 +549,11 @@ public class Sol {
                 int t = r >= 1 && r <= RACE_COUNT ? Math.clamp(score(p, keys[lineageIdx(r)]).get(), 1, 3) : 1;
                 float dmg = ev.getNewDamage();
                 boolean melee = ev.getSource().getDirectEntity() == p;
+                if (ev.getSource().getDirectEntity() instanceof Projectile
+                        && !BossGear.isActiveCast()
+                        && !sol.magic.Training.isAbility(ev.getSource())) {
+                    dmg += bowPowerBonus(score(p, "power").get(), dmg);
+                }
                 boolean buffActive = t == 3 && t3BuffUntil.getOrDefault(p.getUUID(), -1) > p.tickCount;
 
                 if (melee && score(p, "counter").get() > 0) {
@@ -928,6 +933,12 @@ public class Sol {
         else if(id==4&&tab==0&&td==80&&score(p,"transit").get()==0){if(RealmProgression.checkEndGate(p))cmd(p,"function sol:depart8");return;}
         else return;
         openNpcGui(p,tab,"Đã ghi nhận");
+    }
+
+    static float bowPowerBonus(int power, float baseDmg) {
+        if (power <= 0 || baseDmg <= 0f) return 0f;
+        int capped = Math.clamp(power, 0, 50);
+        return capped * 0.15f * Math.min(1.0f, baseDmg / 6.0f);
     }
 
     static boolean ready(ServerPlayer p) { return p.getScoreboard().getObjective("dodgecd") != null; }

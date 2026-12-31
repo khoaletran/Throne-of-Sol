@@ -206,6 +206,10 @@ final class BossGear {
     }
 
     private static float deal(ServerPlayer p, LivingEntity target, float dmg) {
+        return deal(p, target, dmg, false);
+    }
+
+    private static float deal(ServerPlayer p, LivingEntity target, float dmg, boolean magicRelic) {
         if (target == null || !validTarget(p, target)) return 0f;
         ACTIVE_CAST.set(true);
         try {
@@ -214,7 +218,8 @@ final class BossGear {
             if (ARMOR_BREAK_UNTIL.getOrDefault(target.getUUID(), 0L) > now) mult *= 1.18;
             if (isInAresBanner(p.serverLevel(), p.position(), now)) mult *= 1.18;
             if (isInGaiaCircle(p.serverLevel(), p.position(), now)) mult *= 1.15;
-            float scaled = (float) (dmg * SolPlayerMagic.weaponPower(p) * mult);
+            float powerScale = magicRelic ? SolPlayerMagic.relicMagicPower(p) : SolPlayerMagic.weaponPower(p);
+            float scaled = (float) (dmg * powerScale * mult);
             scaled = MagicDamage.cap(target, scaled, 3, dmg);
             DamageSource src = p.damageSources().magic();
             if (target.hurt(p.damageSources().playerAttack(p), scaled)) {
@@ -342,10 +347,10 @@ final class BossGear {
                 fx(l, p.getEyePosition(), "equipment/vespera_reflected_beam", "beam_fire", p.getYRot(), 1.0f, 10, end);
                 l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.6f, 1.5f);
                 if (hit != null) {
-                    deal(p, hit, 7f);
+                    deal(p, hit, 7f, true);
                     // Light bounce to 1 nearby target
                     for (LivingEntity near : l.getEntitiesOfClass(LivingEntity.class, hit.getBoundingBox().inflate(5), e -> e != hit && validTarget(p, e))) {
-                        deal(p, near, 3.5f);
+                        deal(p, near, 3.5f, true);
                         fx(l, hit.getEyePosition(), "equipment/vespera_reflected_beam", "beam_fire", p.getYRot(), 0.7f, 8, near.getEyePosition());
                         break;
                     }
@@ -359,7 +364,7 @@ final class BossGear {
                 fx(l, p.getEyePosition(), "equipment/jovian_quick_bolt", "bolt_snap", p.getYRot(), 1.0f, 8, end);
                 l.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.35f, 1.8f);
                 if (hit != null) {
-                    deal(p, hit, 8f);
+                    deal(p, hit, 8f, true);
                     STATIC_MARK.put(hit.getUUID(), now + 60);
                 }
             }
@@ -371,7 +376,7 @@ final class BossGear {
                 fx(l, p.getEyePosition(), "equipment/ourion_frost_shard", "shard_fly", p.getYRot(), 1.0f, 10, end);
                 l.playSound(null, p.blockPosition(), SoundEvents.GLASS_HIT, SoundSource.PLAYERS, 0.55f, 1.6f);
                 if (hit != null) {
-                    deal(p, hit, 9f);
+                    deal(p, hit, 9f, true);
                     addFrost(hit, now, 1);
                 }
             }
@@ -385,7 +390,7 @@ final class BossGear {
                     fx(l, p.position().add(0, 1, 0), "equipment/gaia_root_lash", "lash_sweep", p.getYRot(), 1.0f, 10);
                     float healed = 0f;
                     for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(5.5), q -> validTarget(p, q))) {
-                        healed += deal(p, e, 10f) * 0.08f;
+                        healed += deal(p, e, 10f, true) * 0.08f;
                     }
                     if (healed > 0f) p.heal(Math.min(4f * hpScale, healed * hpScale));
                 } else {
@@ -393,7 +398,7 @@ final class BossGear {
                     Vec3 end = hit != null ? hit.getEyePosition() : aimPoint(p, 20);
                     fx(l, eye, "equipment/gaia_thorn_seed", "seed_fly", p.getYRot(), 1.0f, 10, end);
                     if (hit != null) {
-                        float dmg = deal(p, hit, 10f);
+                        float dmg = deal(p, hit, 10f, true);
                         if (dmg > 0f) p.heal(Math.min(3f * hpScale, dmg * 0.08f * hpScale));
                     }
                 }
@@ -462,7 +467,7 @@ final class BossGear {
         for(var e:z.level.getEntitiesOfClass(LivingEntity.class,new AABB(c,c).inflate(r,3,r),v->validTarget(owner,v))){
             if(!insideField(e.getX()-c.x,e.getZ()-c.z,r)||!clearRay(z.level,c.add(0,1,0),e.getEyePosition(),owner))continue;
             boolean marked=storm&&STATIC_MARK.getOrDefault(e.getUUID(),0L)>now;
-            deal(owner,e,fieldDamage(storm,marked));
+            deal(owner,e,fieldDamage(storm,marked),true);
             if(marked){
                 STATIC_MARK.remove(e.getUUID());
                 fx(z.level,e.position(),"equipment/jovian_discharge","spark",0,1,7,e.getEyePosition());
@@ -555,7 +560,7 @@ final class BossGear {
         fx(l, p.position().add(0, 0.8, 0), "equipment/guardian_venom_bell_v", "ring", p.getYRot(), 1.0f, 18);
         l.playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0f, 0.85f);
         for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(5), q -> validTarget(p, q))) {
-            deal(p, e, 16f);
+            deal(p, e, 16f, true);
             e.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 0));
             if (!MagicDamage.boss(e)) {
                 Vec3 push = e.position().subtract(p.position()).normalize().scale(0.8);
@@ -788,7 +793,7 @@ final class BossGear {
                     for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, new AABB(z.pos, z.pos).inflate(3.2), q -> validTarget(owner, q))) {
                         long[] f = FROST_STACKS.getOrDefault(e.getUUID(), st);
                         int bonus = f[1] > now ? (int) (f[0] * 4L) : 0;
-                        deal(owner, e, 26f + bonus);
+                        deal(owner, e, 26f + bonus, true);
                         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
                         FROST_STACKS.remove(e.getUUID());
                     }
@@ -800,7 +805,7 @@ final class BossGear {
                             ally.heal(1.5f * SolPlayerMagic.healPower(owner));
                             fx(l,ally.position(),"equipment/gaia_pollen",Integer.toString(ally.getId()),0,1,20);
                         } else if (validTarget(owner, e)) {
-                            deal(owner, e, 6f);
+                            deal(owner, e, 6f, true);
                             if (!MagicDamage.boss(e)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 25, 4));
                         }
                     }

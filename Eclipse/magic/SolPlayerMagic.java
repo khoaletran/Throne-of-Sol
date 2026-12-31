@@ -273,14 +273,11 @@ public final class SolPlayerMagic {
         float bonus;
         if (id.equals("sol_fenrir") || id.equals("sol_nemea") || id.equals("sol_cu_the")
                 || id.equals("sol_kiem_linh") || id.equals("sol_thach")
+                || id.equals("sol_roc") || id.equals("sol_cat_khong_gian")
                 || id.startsWith("katana_") || id.startsWith("guardian_")
                 || id.startsWith("mercurios_") || id.startsWith("ares_")
                 || id.startsWith("kronar_") || id.startsWith("nereion_") || id.startsWith("sol_eclipse_")) {
             bonus = Math.max(0, power) * 0.012f;
-        } else if (id.equals("sol_gio") || id.equals("sol_loi") || id.equals("sol_roc")
-                || id.equals("sol_dich_chuyen") || id.equals("sol_cat_khong_gian")
-                || id.equals("sol_phan_than") || id.equals("sol_to_tuyen")) {
-            bonus = Math.max(0, swift) * 0.010f;
         } else {
             bonus = Math.max(0, mind) * 0.010f;
         }
@@ -593,6 +590,10 @@ public final class SolPlayerMagic {
     }
     public static float weaponPower(ServerPlayer p) {
         return sol.MythicRules.skillScale(get(p).powerPoints);
+    }
+
+    public static float relicMagicPower(ServerPlayer p) {
+        return sol.MythicRules.skillScale(get(p).magicPoints);
     }
 
     public static boolean trySpendMana(ServerPlayer p, float cost) {

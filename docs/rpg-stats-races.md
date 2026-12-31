@@ -27,7 +27,7 @@
 
 ## XP chiến dịch 1.1.5 RPG Mastery
 
-- SOL lưu cấp và XP nhân vật riêng với XP vanilla và Mastery. Từ cấp L lên cấp tiếp theo cần 50 × L XP (tổng 61.250 XP từ cấp 1 đến 50), tối đa cấp 50. Mỗi lần tăng cấp nhận 3 điểm chỉ số. Giữ cấp đã đạt và dùng XP lẻ đang có để lên cấp theo ngưỡng mới, không tự tăng cấp theo TD hay số thư phụ.
+- SOL lưu cấp và XP nhân vật riêng với XP vanilla và Mastery. Từ cấp L lên cấp tiếp theo cần 45 × L XP (tổng 55.125 XP từ cấp 1 đến 50), tối đa cấp 50. Mỗi lần tăng cấp nhận 3 điểm chỉ số. Giữ cấp đã đạt và dùng XP lẻ đang có để lên cấp theo ngưỡng mới, không tự tăng cấp theo TD hay số thư phụ.
 - Nhân Tộc C1/C2/C3 nhận thêm 5/8/10% XP thưởng SOL. Nội tại XP vanilla cũ vẫn tăng 15/25/35%. Không nhân cho Mastery.
 - Nhiệm vụ, Hộ Vệ, Chủ Điện, mini boss giữ chìa và lõi dungeon SOL dùng khóa thưởng một lần theo người chơi. Lõi hạng 4/5/6 thưởng 100/180/300 XP. Không phát bù tự động.
 - Mob dùng cấp vùng CampaignXp.FLOOR, Hạ Giới cấp 1. Overworld dùng vùng khởi đầu trước TD 2, sau đó dùng chương hiện tại, tối đa Trái Đất. Tạm phân hạng theo HP tối đa tại 30, 50, 100. sol_force ít nhất hạng mạnh, sol_raider ít nhất tinh anh.
@@ -54,21 +54,58 @@ Campaign116 lưu sol_earth_progress riêng cho thế giới. Số phiếu cần 
 
 ## 1.1.10 RC4 · Mastery V2 và XP nhóm (staging)
 
-- Giữ 50 cấp, tổng 2.155 XP và 3 điểm mỗi cấp RPG. Không thưởng gọi kiếm, bật dạng hoặc bấm hụt. Đòn thường cần kiếm liên kết đúng chủ, dạng thú, Cự Hóa, Đại Hình hoặc Hợp Linh.
+- Giữ 50 cấp, tổng 1.980 XP và 3 điểm mỗi cấp RPG. Không thưởng gọi kiếm, bật dạng hoặc bấm hụt. Đòn thường cần kiếm liên kết đúng chủ, dạng thú, Cự Hóa, Đại Hình hoặc Hợp Linh.
 - Server ghi nhận sát thương thực. Mỗi mục tiêu một nhịp trong 20 tick, tối đa 5 XP hit trong 20 tick. Hạ mục tiêu thay XP hit cuối. Giữ mốc quái 5, thú hợp lệ 2, boss 40, Hộ Vệ 80 và keeper 150. Loại nguồn spawner, trứng, lệnh và thú có chủ khỏi Mastery, giữ ngoại lệ thực thể chiến dịch.
 - Mỗi boss lưu UUID người đóng góp trong 1.200 tick từ lần đóng góp gần nhất. Khi boss chết, mỗi người còn kết nối nhận đủ XP RPG theo quy tắc chiến dịch. Mastery yêu cầu đúng năng lực đã tham chiến. Hồi đủ 4 HP bị mất trong giao tranh hoặc giảm đủ 4 sát thương từ quái cho 2 XP, nghỉ 40 tick. Giải hiệu ứng thật cho 1 XP. Không chia pool, không xét đứng gần. Boss hồi đầy hoặc bị loại khỏi thế giới sẽ mất danh sách.
 - Di chuyển tối đa 6 XP trong 1.200 tick, không cộng lại tại điểm cách mốc cũ dưới 5 khối. Bay, dạng lớn và Băng Bộ cần 20 khối, dịch chuyển ít nhất 6 khối, Hỏa Bộ và Thiểm Bộ ít nhất 3 khối trong 10 tick.
 
 ## Cân bằng chống farm tự nhiên (không dùng trần theo chương)
 
-- **Giữ nguyên đường cong Mastery V2** (`Mastery.cost`, tổng 2.155 XP, không trừ cấp/chiêu save cũ).
-- **Mastery XP theo bậc quái (`Mastery.zoneKillBase` / `masteryFactor`):** Quái thường cho XP gốc theo vùng (Hạ Giới `3`, Thủy `4`, Kim `6`, Hỏa `8`, Mộc `11`, Thổ `14`, Thiên Vương `18`, Hải Vương `22`, Trái Đất/End `26`, Mặt Trời `32`). Nhân hệ số theo `delta = mastery - mobTier` (`<= -5`: `×1.25`, `<= 2`: `×1.0`, `3..4`: `×0.5`, `5..6`: `×0.2`, `>= 7`: `0`). Boss/Hộ Vệ không giảm dưới `×0.5`.
+- **Mastery fix25** (`Mastery.cost`, tổng 1.980 XP, không trừ cấp/chiêu save cũ).
+- **Mastery XP theo bậc quái (`Mastery.zoneKillBase` / `masteryFactor`):** Quái thường cho XP gốc theo vùng (Hạ Giới `3`, Thủy `4`, Kim `6`, Hỏa `8`, Mộc `11`, Thổ `14`, Thiên Vương `18`, Hải Vương `22`, Trái Đất/End `26`, Mặt Trời `32`). Nhân hệ số theo `delta = mastery - mobTier` (`<= -5`: `×1.25`, `<= 2`: `×1.0`, `3..4`: `×0.65`, `5..6`: `×0.30`, `7..8`: `×0.10`, `>= 9`: `0`). Boss/Hộ Vệ không giảm dưới `×0.5`.
 - **Giới hạn farm lặp (`Training.java`):** Cộng dồn phần lẻ chính xác (`xpFrac`), mỗi quái thường tối đa `2` lần XP hit (boss `12` lần), XP di chuyển/bay chỉ cấp khi `mastery < 8`.
 - **XP RPG quái (`CampaignXp.mob`):** Siết giảm dần theo `delta = level - floor` (`<= -6`: `×1.25`, `<= -3`: `×1.1`, `<= 2`: `×1.0`, `3..4`: `×0.6`, `5..6`: `×0.25`, `7..8`: `×0.1`, `>= 9`: `0`). Boss chương, Hộ Vệ, Mini-boss và FTB Quests giữ nguyên 100% XP thưởng.
 
 ### Chuyển dữ liệu năng lực standalone party 22 bộ
 
 Lần nạp người chơi còn giữ Từ Cực, Dị Chất, Luật Ấn hoặc Dời Nợ tạo bản sao cạnh tệp sol_magic/<UUID>.nbt với đuôi .pre22 trước khi lưu thay đổi. Giữ retiredPower, Mastery của từng ID, XP và cấp RPG. Bỏ trang bị bộ cũ, xếp Ấn Chuyển Mệnh vào hàng chờ để chọn lại từ danh sách hoạt động. Không sửa dữ liệu party hay sol-landscape-v1. Quá trình này chỉ xảy ra lúc người chơi nạp dữ liệu trong thế giới đó.
+
+## Fix25 · Mở chiêu sớm
+
+- Chi phí mỗi cấp Mastery ở các đoạn 0–4, 5–11, 12–19, 20–29, 30–39 và 40–49 lần lượt là 14, 18, 28, 37, 50 và 69 XP.
+- So với fix24, giảm 2 cấp cho chiêu 2–3 và 3 cấp cho chiêu 4–5. Giữ nguyên mốc 0 và điều kiện dạng thú. SkillSpec.scalingLevel() giữ mốc cũ khi tính hiệu lực và hồi chiêu.
+- Save V2 dùng lại XP tích lũy, tối đa 1.980 XP mỗi năng lực. Khi vào game có thể tăng Mastery ngay. RPG giữ cấp và tính XP dư theo ngưỡng mới. Không tăng thưởng boss, không đổi phạt XP RPG.
+
+## Fix27 · Mở combo Chiêu 2–3 sớm hơn
+
+- Điều chỉnh mốc mở chiêu thành `-0 / -3 / -4 / -3 / -3` so với gốc (giữ nguyên Chiêu 4–5 của fix25/fix26): Chiêu 1 = `0`, Chiêu 2 = `4–8` (sớm thêm 1 cấp so với fix25), Chiêu 3 = `10–19` (sớm thêm 2 cấp so với fix25), Chiêu 4 = `21–36`, Ultimate = `31–42`.
+- Giữ nguyên toàn bộ mốc đặc thù: **Vạn Ảnh** (`sol_phan_than`) giữ 2 chiêu đầu ở mốc `0` (`0 → 0 → 11 → 23 → 33`); giữ nguyên điều kiện dạng thú (`Fenrir`, `Nemea`, `Roc`), biến thể `Cự Thần` và `Kiếm Hồn`.
+- `SolMagicRegistry.SkillSpec.scalingLevel()` cộng bù `+3 / +4 / +3 / +3` cho `slot 1 / 2 / 3 / 4` (mốc `0` luôn trả về `0`) để giữ nguyên sát thương, tầm và hồi chiêu ở cùng cấp Mastery.
+- Giữ nguyên bảng XP Mastery `1.980`, RPG `45 × cấp`, phạt farm và các thay đổi của `fix26`.
+
+## Fix28 (Phần 1 & 2) · Chia sẻ XP đánh chung & 4 ngưỡng Boss ngoài
+
+- **Phân hạng quái thường (Bậc 1–3):** Quái thường (`HP < 30`) `1.0×`, Quái mạnh (`HP 30–49` / `sol_force`) `1.2×`, Tinh anh (`HP 50–149` / `sol_raider` / `sol_elite`) `1.5×` nền vùng (`Mastery.mobDifficultyMult`).
+- **4 ngưỡng Boss ngoài theo `maxHealth`** (`Mastery.externalBossTier`, `CampaignXp.externalBoss`):
+  - **4A (`150–299 HP` hoặc `nativeBoss < 300`):** `35` Mastery · sàn `150` RPG (`1.0×` Hạng 3) · `mobTier ≥ 12`.
+  - **4B (`300–499 HP`):** `55` Mastery · sàn `350` RPG (`1.2×` Hạng 3) · `mobTier ≥ 23`.
+  - **4C (`500–799 HP`):** `75` Mastery · sàn `600` RPG (`1.5×` Hạng 3) · `mobTier ≥ 35`.
+  - **4D (`≥ 800 HP`):** `100` Mastery · sàn `950` RPG (`1.8×` Hạng 3) · `mobTier ≥ 41`.
+  - Khắc phục lỗi `0` RPG XP ở Nether/chiều mod ngoài: Boss ngoài dùng `mobTier` tối thiểu và giữ sàn hệ số `×0.5`. Boss chiến dịch SOL giữ nguyên mức thưởng cố định (`80` / `150` Mastery, `GUARD` / `BOSS` RPG).
+- **Chia sẻ đánh chung (`Training.java`):** Mọi mob hợp lệ (`rank >= 5`) lưu người tham chiến (`600` tick mob thường, `2400` tick boss). Khi mob chết, ai có hỗ trợ hoặc gây đủ ngưỡng (`≥ 10% maxHP` / `≥ 3` dmg với mob thường; `≥ 5% maxHP` / `≥ 10` dmg với boss) đều nhận đủ RPG XP; có đóng góp bằng năng lực SOL hiện tại thì nhận đủ Mastery kill XP.
+- **Mastery Boss theo % sát thương thực:** Hit XP trên boss hạ còn `1 × 8` nhịp. Mỗi `10% maxHealth` sát thương thực gây bằng năng lực SOL cộng ngay `8%` quỹ Mastery boss (tối đa `10` mốc = `80%`, lưu riêng trong `bossMilestones` và không reset khi boss hồi đầy máu); khi hạ boss bù đủ phần còn lại lên `100%`.
+
+## Fix26 · Ấn Chuyển Mệnh
+
+Có thể dùng ấn ở mọi mức Mastery sau huấn luyện Kael, khi đã rời giao tranh 10 giây và thu hồi kỹ năng đang hoạt động. Xác nhận thành công tiêu hao 1 ấn. Giữ Mastery từng bộ. Lần đầu đạt mốc mở đủ 5 chiêu trong cùng một bộ, mỗi người được 1 ấn duy nhất trong thế giới đó. Kiểm tra mỗi giây và trước khi đổi bộ. Giữ firstSealGranted và pendingSealReward của save cũ. Khi túi đầy, quà chờ đến khi có ô trống.
+
+## Thể lực khi chạy, Sức bền, điểm yếu Long Tộc & tác dụng phụ thức ăn (`StaminaFoodRules.java`)
+
+- **Chạy nước rút tốn Thể lực Epic Fight:** Chỉ trừ khi người chơi sống, không Creative/Spectator, không bay, không cưỡi, không bơi và thực sự di chuyển ngang. Ngoài giao tranh: `1.6` Thể lực/giây (`0.08/tick`); trong giao tranh (`combat > 0`): `2.8` Thể lực/giây (`0.14/tick`). Đặt trễ hồi `staminaRegenAwaitTicks >= 16`.
+- **Trạng thái Kiệt sức:** Khi Thể lực chạm `0`, ép tắt chạy và hạ ẩn `foodLevel = 6`. Chỉ mở khóa (`foodLevel = 17`) khi Thể lực hồi đạt `>= 20%` tối đa (tối thiểu `5.0`). HUD (`EclipseHud`) đổi thanh Thể lực sang đỏ đậm khi kiệt sức.
+- **Sức bền (`shell`):** Giữ `+1` Thể lực tối đa và `+2%` hồi mỗi điểm; bổ sung giảm **`0.8%` thể lực chạy mỗi điểm** (tối đa `-40%` ở 50 điểm).
+- **Điểm yếu Long Tộc (`race == 9`):** Thay "nhanh đói" bằng hao Thể lực cao hơn: **`+20%` khi chạy** và **`+15%` khi Né / Đỡ / dùng Võ kỹ tốn Thể lực** (áp dụng trong `TrainingGround.CONSUME_SKILL` trước khi lưu `GuardCost` để Parry hoàn đúng 25%).
+- **Hiệu ứng `HUNGER` & đồ ăn xấu:** `HUNGER` rút `1.5 + 0.75 × cấp` Thể lực/giây, chặn hồi thể lực tự nhiên và giảm `50%` máu hồi từ thức ăn. Thức ăn có hiệu ứng bất lợi chỉ hồi `25%` máu (riêng **Thịt thối** còn `20%`, kèm 80% cơ hội dính **Buồn nôn 6s** + **Yếu ớt 10s**; **Gà sống** nếu đang `HUNGER` thêm **Buồn nôn 5s**).
 
 
 ### Cine40 — tiến hóa tộc trong menu K
@@ -85,3 +122,12 @@ Lệnh OP cấp 2 trong thế giới test
 ### Soulslike V2 · ứng viên kiểm thử
 
 Giữ XP lên cấp bằng 45 × cấp, tổng 55.125 XP từ 1 đến 50. Mỗi năng lực giữ bảng 1.980 XP. Khi đang trong trận chiến dịch đầu, Mastery luyện thường tạm nhường cho quỹ 40/80/150. Sát thương năng lực 40%, né/đỡ chuẩn 10%, phá thế 10%, điểm yếu 10%, hỗ trợ/cơ chế 10%, thắng 20%. Hành động dư có thể bù trong mức trần. Lưu mức đã phát theo boss trong PlayerPersisted, khi thử lại chỉ phát phần vượt mốc. Ngoài trận, luyện hệ phụ được ×1,15/1,30/1,50/1,75 ở đỉnh 20/30/40/50, giảm dần trong 10 cấp cuối trước khi bắt kịp.
+
+## Cân bằng 5 chỉ số & vũ khí (2026-12-31)
+
+- **Cung / Nỏ (`Projectile`):** Hưởng `+0.15 × clamp(power, 0, 50) × min(1, baseDmg / 6.0)` từ **Sức mạnh** (không áp dụng lên kỹ năng phép hoặc `BossGear`). Kéo căng (`baseDmg >= 6`) nhận đủ `+6.0` ở 40 điểm, trần `+7.5` ở 50 điểm; bắn nhấp bị giảm theo tỷ lệ sát thương gốc.
+- **Bù chỉ số phụ 7 hệ cũ dùng `swift` (`SolPlayerMagic.secondaryDamageBonus`):**
+  - `sol_roc`, `sol_cat_khong_gian` → scale phụ theo **Sức mạnh** (`+1.2%/điểm`).
+  - `sol_gio`, `sol_loi`, `sol_dich_chuyen`, `sol_phan_than`, `sol_to_tuyen` → scale phụ theo **Trí lực** (`+1.0%/điểm`).
+- **4 Sách Phép Chúa Tể & Chuông Độc (`BossGear.deal(..., true)`):** Scale theo **Ma lực** qua `SolPlayerMagic.relicMagicPower(p)` (`1 + 1.5%/điểm`, trần `×1.75` ở 50 điểm). 8 Bảo Kiếm và vũ khí vật lý Boss giữ nguyên `weaponPower(p)` theo **Sức mạnh**.
+- **An toàn UI:** `Panel.init()` chặn sàn `zoom >= 0.25f` chống chia cho 0 khi thu nhỏ cửa sổ.

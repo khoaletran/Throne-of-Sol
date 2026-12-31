@@ -254,7 +254,8 @@ final class Wildlife {
                         id=kind==0?quiet[i][l.random.nextInt(8)==0?2:l.random.nextInt(2)]:defensive[i][l.random.nextInt(2)];
                         fallback=kind==0?quiet[i][0]:defensive[i][0];
                     }
-                    if(id.equals("aether:aerwhale")||id.equals("aether:zephyr"))q=q.above(10);
+                    int lift=WildlifeRules.aerialLift(id);
+                    if(lift>0)q=q.above(lift);
                 }
                 if(kind==2){
                     int pack=WildlifeRules.packSize(l.random.nextInt(100),enemyCap-enemyCount);

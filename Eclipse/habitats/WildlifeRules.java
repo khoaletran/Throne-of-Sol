@@ -33,33 +33,82 @@ public final class WildlifeRules {
     public static String[] planetEnemies(int planetIndex, String biomeId) {
         if (planetIndex == 7) return overworldBiomeEnemies(biomeId);
         return switch (planetIndex) {
-            case 0 -> new String[]{"magma_cube", "cataclysm:ignited_berserker", "blaze", "piglin"};             // Mercury (volcanic/basalt)
-            case 1 -> new String[]{"cave_spider", "bogged", "blaze", "witch"};                                  // Venus (toxic/sulfur)
-            case 2 -> new String[]{"husk", "cataclysm:koboleton", "pillager", "vindicator"};                    // Mars (red war desert)
-            case 3 -> new String[]{"breeze", "aether:zephyr", "skeleton", "witch"};                             // Jupiter (storm/sky)
-            case 4 -> new String[]{"enderman", "cataclysm:the_watcher", "husk", "vindicator"};                  // Saturn (ancient ruins/time)
-            case 5 -> new String[]{"stray", "skeleton", "breeze", "aether:zephyr"};                             // Uranus (eternal frost)
-            case 6 -> new String[]{"drowned", "cataclysm:deepling", "bogged", "guardian"};                      // Neptune (abyssal ocean)
-            case 8 -> new String[]{"wither_skeleton", "blaze", "cataclysm:ignited_berserker", "magma_cube"};    // Sun (final solar forge)
+            case 0 -> new String[]{ // Mercury (volcanic/basalt forge)
+                "magma_cube", "cataclysm:ignited_berserker", "cataclysm:ignited_revenant",
+                "twilightforest:fire_beetle", "twilightforest:carminite_ghastling", "blaze", "piglin"
+            };
+            case 1 -> new String[]{ // Venus (toxic/sulfur/copper)
+                "cave_spider", "twilightforest:slime_beetle", "twilightforest:pinch_beetle",
+                "twilightforest:swarm_spider", "mowziesmobs:naga", "aether:aechor_plant", "bogged", "blaze"
+            };
+            case 2 -> new String[]{ // Mars (red war desert)
+                "husk", "cataclysm:koboleton", "mowziesmobs:umvuthana", "mowziesmobs:umvuthana_raptor",
+                "iceandfire:deathworm", "twilightforest:minotaur", "twilightforest:redcap", "pillager"
+            };
+            case 3 -> new String[]{ // Jupiter (storm/sky)
+                "breeze", "aether:zephyr", "aether:cockatrice", "aether:blue_swet",
+                "aether:golden_swet", "aether:sentry", "iceandfire:stymphalian_bird", "twilightforest:wraith"
+            };
+            case 4 -> new String[]{ // Saturn (ancient ruins/time/dread)
+                "enderman", "cataclysm:the_watcher", "cataclysm:draugr", "cataclysm:elite_draugr",
+                "iceandfire:dread_thrall", "iceandfire:dread_ghoul", "twilightforest:death_tome", "twilightforest:carminite_golem"
+            };
+            case 5 -> new String[]{ // Uranus (eternal frost)
+                "stray", "twilightforest:winter_wolf", "twilightforest:yeti",
+                "twilightforest:stable_ice_core", "twilightforest:unstable_ice_core",
+                "iceandfire:dread_beast", "cataclysm:draugr", "cataclysm:aptrgangr"
+            };
+            case 6 -> new String[]{ // Neptune (abyssal ocean)
+                "drowned", "cataclysm:deepling", "cataclysm:deepling_brute", "cataclysm:deepling_angler",
+                "cataclysm:deepling_priest", "cataclysm:coralssus", "iceandfire:siren", "guardian"
+            };
+            case 8 -> new String[]{ // Sun (final solar forge)
+                "wither_skeleton", "cataclysm:ignited_berserker", "cataclysm:ignited_revenant",
+                "twilightforest:fire_beetle", "twilightforest:carminite_golem", "blaze", "magma_cube"
+            };
             default -> new String[]{"zombie", "skeleton", "pillager"};
         };
     }
 
-    /** Overworld biome-aware enemy pools so desert/snow/swamp/ocean/forest each spawn fitting mobs. */
+    /** Overworld biome-aware enemy pools using all 5 mob mods + vanilla fallback. */
     public static String[] overworldBiomeEnemies(String biomeId) {
         String b = biomeId == null ? "" : biomeId.toLowerCase();
         if (b.contains("desert") || b.contains("badlands") || b.contains("mesa") || b.contains("savanna")) {
-            return new String[]{"husk", "cataclysm:koboleton", "pillager", "spider"};
+            return new String[]{
+                "husk", "cataclysm:koboleton", "mowziesmobs:umvuthana", "mowziesmobs:umvuthana_raptor",
+                "iceandfire:deathworm", "iceandfire:cockatrice", "pillager"
+            };
         }
         if (b.contains("swamp") || b.contains("mangrove") || b.contains("jungle") || b.contains("bamboo")) {
-            return new String[]{"bogged", "mowziesmobs:foliaath", "witch", "cave_spider"};
+            return new String[]{
+                "bogged", "mowziesmobs:foliaath", "mowziesmobs:naga", "twilightforest:slime_beetle",
+                "twilightforest:skeleton_druid", "twilightforest:pinch_beetle", "iceandfire:stymphalian_bird"
+            };
         }
         if (b.contains("snow") || b.contains("ice") || b.contains("frozen") || b.contains("grove") || b.contains("peaks") || b.contains("taiga")) {
-            return new String[]{"stray", "skeleton", "pillager", "breeze"};
+            return new String[]{
+                "stray", "twilightforest:winter_wolf", "twilightforest:yeti", "twilightforest:stable_ice_core",
+                "iceandfire:dread_thrall", "cataclysm:draugr", "breeze"
+            };
         }
         if (b.contains("ocean") || b.contains("beach") || b.contains("river")) {
-            return new String[]{"drowned", "cataclysm:deepling", "skeleton", "bogged"};
+            return new String[]{
+                "drowned", "cataclysm:deepling", "cataclysm:deepling_brute", "cataclysm:deepling_angler",
+                "iceandfire:siren", "bogged"
+            };
         }
-        return new String[]{"zombie", "skeleton", "pillager", "mowziesmobs:foliaath", "vindicator"};
+        return new String[]{
+            "zombie", "mowziesmobs:foliaath", "twilightforest:redcap", "twilightforest:kobold",
+            "twilightforest:skeleton_druid", "iceandfire:troll", "aether:blue_swet", "pillager", "vindicator"
+        };
+    }
+
+    /** Flying/hovering mobs spawn elevated so they don't clip into terrain. */
+    public static int aerialLift(String id) {
+        return switch (id) {
+            case "aether:aerwhale", "aether:zephyr" -> 10;
+            case "mowziesmobs:naga", "iceandfire:stymphalian_bird", "twilightforest:carminite_ghastling", "twilightforest:wraith" -> 6;
+            default -> 0;
+        };
     }
 }

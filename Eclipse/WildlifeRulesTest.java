@@ -27,23 +27,29 @@ public final class WildlifeRulesTest {
         check(WildlifeRules.packSize(10, 1) == 1, "pack clamped to remaining");
         check(WildlifeRules.packSize(10, 0) == 0, "pack 0 when full");
 
-        // Every planet (0..8) has >= 3 enemies and first entry is a vanilla fallback (no namespace colon)
+        // Every planet (0..8) has >= 6 enemies, vanilla fallback first, and all 5 mob mods represented
+        Set<String> modsSeen = new HashSet<>();
         for (int i = 0; i <= 8; i++) {
             String[] pool = WildlifeRules.planetEnemies(i, "minecraft:plains");
-            check(pool.length >= 3, "planet " + i + " pool too small");
+            check(pool.length >= 6, "planet " + i + " pool too small: " + pool.length);
             check(!pool[0].contains(":"), "planet " + i + " fallback must be vanilla: " + pool[0]);
+            for (String e : pool) if (e.contains(":")) modsSeen.add(e.substring(0, e.indexOf(':')));
+        }
+        for (String mod : List.of("cataclysm", "iceandfire", "mowziesmobs", "aether", "twilightforest")) {
+            check(modsSeen.contains(mod), "missing mob mod: " + mod);
         }
 
-        // Overworld biome-aware rosters differ by biome
+        // Overworld biome-aware rosters differ by biome and include modded mobs
         var desert = List.of(WildlifeRules.planetEnemies(7, "minecraft:desert"));
         var snowy = List.of(WildlifeRules.planetEnemies(7, "minecraft:snowy_plains"));
         var swamp = List.of(WildlifeRules.planetEnemies(7, "minecraft:mangrove_swamp"));
         var ocean = List.of(WildlifeRules.planetEnemies(7, "minecraft:deep_ocean"));
-        check(desert.contains("husk"), "desert has husk");
-        check(snowy.contains("stray"), "snowy has stray");
-        check(swamp.contains("bogged"), "swamp has bogged");
-        check(ocean.contains("drowned"), "ocean has drowned");
+        check(desert.contains("husk") && desert.contains("mowziesmobs:umvuthana"), "desert pool");
+        check(snowy.contains("stray") && snowy.contains("twilightforest:yeti"), "snowy pool");
+        check(swamp.contains("bogged") && swamp.contains("mowziesmobs:naga"), "swamp pool");
+        check(ocean.contains("drowned") && ocean.contains("iceandfire:siren"), "ocean pool");
+        check(WildlifeRules.aerialLift("aether:zephyr") == 10 && WildlifeRules.aerialLift("mowziesmobs:naga") == 6 && WildlifeRules.aerialLift("husk") == 0, "aerial lift");
 
-        System.out.println("WildlifeRulesTest PASS: aligned 60t cadence, separate caps, pack spawn, 9 planets + Overworld biome pools");
+        System.out.println("WildlifeRulesTest PASS: aligned 60t cadence, separate caps, pack spawn, 5 mob mods across 9 planets + Overworld biomes");
     }
 }

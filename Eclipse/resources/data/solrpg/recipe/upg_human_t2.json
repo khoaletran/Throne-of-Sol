@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"minecraft:gold_ingot"},"A":{"item":"minecraft:ender_pearl"},"B":{"item":"minecraft:gold_block"},"C":{"item":"minecraft:diamond"}},"result":{"id":"solrpg:upg_human_t2","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "GDG",
+    "ATA"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_mercury"
+    },
+    "N": {
+      "item": "minecraft:blaze_rod"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "A": {
+      "item": "minecraft:ender_pearl"
+    },
+    "T": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_human_t2",
+    "count": 1
+  }
+}

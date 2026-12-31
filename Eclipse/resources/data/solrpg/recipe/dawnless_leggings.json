@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MBM",
+    "N I",
+    "B B"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_uranus_aurora_antler"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "minecraft:blue_ice"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "solrpg:dawnless_leggings",
+    "count": 1
+  }
+}

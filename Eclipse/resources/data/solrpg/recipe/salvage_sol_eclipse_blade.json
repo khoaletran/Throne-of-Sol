@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:sol_eclipse_blade"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_sol_aureon",
+    "count": 1
+  }
+}

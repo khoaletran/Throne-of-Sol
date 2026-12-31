@@ -1,0 +1,427 @@
+{
+  "V004": {
+    "boss": "mercury_door_keeper",
+    "label": "Rút chốt",
+    "assets": [
+      "solmodels/vfx156/v156_mercury_lock_pin.json",
+      "textures/solmagic/models/vfx156/v156_mercury_lock_pin_atlas.png",
+      "textures/solmagic/models/vfx156/v156_mercury_lock_pin_emissive.png"
+    ]
+  },
+  "V005": {
+    "boss": "mercury_door_keeper",
+    "label": "Ép cửa",
+    "assets": []
+  },
+  "V006": {
+    "boss": "mercury_door_keeper",
+    "label": "Đóng sập hành lang",
+    "assets": []
+  },
+  "V010": {
+    "boss": "mercurios",
+    "label": "Quăng đĩa hồi",
+    "assets": []
+  },
+  "V012": {
+    "boss": "mercurios",
+    "label": "Đổi cánh",
+    "assets": []
+  },
+  "V013": {
+    "boss": "mercurios",
+    "label": "Vệt nhật kép",
+    "assets": []
+  },
+  "V014": {
+    "boss": "mercurios",
+    "label": "Tán đồng vỡ",
+    "assets": [
+      "solmodels/vfx156/v156_mercurios_bronze_fragment.json",
+      "textures/solmagic/models/vfx156/v156_mercurios_bronze_fragment_atlas.png",
+      "textures/solmagic/models/vfx156/v156_mercurios_bronze_fragment_emissive.png"
+    ]
+  },
+  "V019": {
+    "boss": "venus_breath_counter",
+    "label": "Dội nhịp",
+    "assets": []
+  },
+  "V020": {
+    "boss": "venus_breath_counter",
+    "label": "Hút hương",
+    "assets": []
+  },
+  "V021": {
+    "boss": "venus_breath_counter",
+    "label": "Chuông câm",
+    "assets": []
+  },
+  "V024": {
+    "boss": "vespera",
+    "label": "Bước qua gương",
+    "assets": []
+  },
+  "V027": {
+    "boss": "vespera",
+    "label": "Lụa bắt bóng",
+    "assets": [
+      "solmodels/vfx156/v156_vespera_silk_knot.json",
+      "textures/solmagic/models/vfx156/v156_vespera_silk_knot_atlas.png",
+      "textures/solmagic/models/vfx156/v156_vespera_silk_knot_emissive.png"
+    ]
+  },
+  "V028": {
+    "boss": "vespera",
+    "label": "Gương trễ",
+    "assets": []
+  },
+  "V029": {
+    "boss": "vespera",
+    "label": "Phòng gương vỡ",
+    "assets": []
+  },
+  "V034": {
+    "boss": "mars_war_boar",
+    "label": "Hất nanh",
+    "assets": [
+      "solmodels/vfx156/v156_mars_earth_clod.json",
+      "textures/solmagic/models/vfx156/v156_mars_earth_clod_atlas.png",
+      "textures/solmagic/models/vfx156/v156_mars_earth_clod_emissive.png"
+    ]
+  },
+  "V035": {
+    "boss": "mars_war_boar",
+    "label": "Húc trả",
+    "assets": [
+      "textures/solmagic/models/vfx156/v156_mars_hoof_scuff.png"
+    ]
+  },
+  "V036": {
+    "boss": "mars_war_boar",
+    "label": "Ủi vỡ chiến hào",
+    "assets": [
+      "solmodels/vfx156/v156_mars_earth_clod.json",
+      "textures/solmagic/models/vfx156/v156_mars_earth_clod_atlas.png",
+      "textures/solmagic/models/vfx156/v156_mars_earth_clod_emissive.png"
+    ]
+  },
+  "V040": {
+    "boss": "ares_varkhan",
+    "label": "Phản khiên",
+    "assets": [
+      "textures/solmagic/models/vfx156/ares_varkhan_reflect_core_emissive.png",
+      "textures/solmagic/models/vfx156/ares_varkhan_reflect_mid_emissive.png",
+      "textures/solmagic/models/vfx156/ares_varkhan_reflect_rim_emissive.png"
+    ]
+  },
+  "V043": {
+    "boss": "ares_varkhan",
+    "label": "Mưa lao",
+    "assets": [
+      "solmodels/vfx156/ares_varkhan_rain_lance.json",
+      "textures/solmagic/models/vfx156/ares_varkhan_rain_lance_atlas.png",
+      "textures/solmagic/models/vfx156/ares_varkhan_rain_lance_emissive.png"
+    ]
+  },
+  "V044": {
+    "boss": "ares_varkhan",
+    "label": "Khép gọng kìm",
+    "assets": []
+  },
+  "V049": {
+    "boss": "jupiter_cyclops",
+    "label": "Quăng đe",
+    "assets": []
+  },
+  "V050": {
+    "boss": "jupiter_cyclops",
+    "label": "Kéo búa",
+    "assets": []
+  },
+  "V051": {
+    "boss": "jupiter_cyclops",
+    "label": "Lò sấm vỡ",
+    "assets": [
+      "solmodels/vfx156/vfx_cyclops_anvil_broken_chunk.json",
+      "textures/solmagic/models/vfx156/vfx_cyclops_anvil_broken_chunk_atlas.png",
+      "textures/solmagic/models/vfx156/vfx_cyclops_anvil_broken_chunk_emissive.png",
+      "textures/solmagic/models/vfx156/vfx_cyclops_anvil_crack_overlay.png",
+      "textures/solmagic/models/vfx156/vfx_cyclops_anvil_crack_overlay_emissive.png"
+    ]
+  },
+  "V054": {
+    "boss": "jovian",
+    "label": "Cọc dẫn điện",
+    "assets": []
+  },
+  "V057": {
+    "boss": "jovian",
+    "label": "Đảo gió",
+    "assets": [
+      "textures/solmagic/models/vfx156/jovian_wind_reverse_ribbon.png",
+      "textures/solmagic/models/vfx156/jovian_wind_reverse_ribbon_emissive.png"
+    ]
+  },
+  "V058": {
+    "boss": "jovian",
+    "label": "Dây sét",
+    "assets": []
+  },
+  "V059": {
+    "boss": "jovian",
+    "label": "Bão chia trời",
+    "assets": []
+  },
+  "V064": {
+    "boss": "saturn_ember_guard",
+    "label": "Đường tro",
+    "assets": []
+  },
+  "V065": {
+    "boss": "saturn_ember_guard",
+    "label": "Bật lửa",
+    "assets": []
+  },
+  "V066": {
+    "boss": "saturn_ember_guard",
+    "label": "Lò xoáy",
+    "assets": [
+      "textures/solmagic/models/vfx156/vfx_ember_ash_ribbon.png",
+      "textures/solmagic/models/vfx156/vfx_ember_ash_ribbon_emissive.png"
+    ]
+  },
+  "V069": {
+    "boss": "anulus",
+    "label": "Đảo quỹ đạo",
+    "assets": []
+  },
+  "V071": {
+    "boss": "anulus",
+    "label": "Phóng vệ tinh",
+    "assets": [
+      "solmodels/vfx156/vfx_anulus_satellite_fragment.json",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_atlas.png",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_emissive.png"
+    ]
+  },
+  "V073": {
+    "boss": "anulus",
+    "label": "Vành đá khép",
+    "assets": [
+      "solmodels/vfx156/vfx_anulus_satellite_fragment.json",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_atlas.png",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_emissive.png"
+    ]
+  },
+  "V074": {
+    "boss": "anulus",
+    "label": "Vỡ quỹ đạo",
+    "assets": [
+      "solmodels/vfx156/vfx_anulus_satellite_fragment.json",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_atlas.png",
+      "textures/solmagic/models/vfx156/vfx_anulus_satellite_fragment_emissive.png"
+    ]
+  },
+  "V078": {
+    "boss": "kronar",
+    "label": "Dấu chân cũ",
+    "assets": [
+      "textures/solmagic/models/vfx156/vfx_kronar_bronze_bootprint.png",
+      "textures/solmagic/models/vfx156/vfx_kronar_bronze_bootprint_emissive.png"
+    ]
+  },
+  "V081": {
+    "boss": "kronar",
+    "label": "Nhịp đứng yên",
+    "assets": [
+      "textures/solmagic/models/vfx156/vfx_kronar_hour_notch.png",
+      "textures/solmagic/models/vfx156/vfx_kronar_hour_notch_emissive.png"
+    ]
+  },
+  "V082": {
+    "boss": "kronar",
+    "label": "Liềm nghịch",
+    "assets": []
+  },
+  "V087": {
+    "boss": "uranus_dawnless_stag",
+    "label": "Nhảy cắt ngang",
+    "assets": []
+  },
+  "V088": {
+    "boss": "uranus_dawnless_stag",
+    "label": "Vệt móng",
+    "assets": [
+      "textures/solmagic/models/vfx156/vfx_uranus_hoof_ice_rift.png",
+      "textures/solmagic/models/vfx156/vfx_uranus_hoof_ice_rift_emissive.png"
+    ]
+  },
+  "V089": {
+    "boss": "uranus_dawnless_stag",
+    "label": "Gạc phá băng",
+    "assets": [
+      "solmodels/vfx156/vfx_uranus_antler_ice_fragment.json",
+      "textures/solmagic/models/vfx156/vfx_uranus_antler_ice_fragment_atlas.png",
+      "textures/solmagic/models/vfx156/vfx_uranus_antler_ice_fragment_emissive.png"
+    ]
+  },
+  "V093": {
+    "boss": "ourion",
+    "label": "Kéo chòm sao",
+    "assets": []
+  },
+  "V096": {
+    "boss": "ourion",
+    "label": "Gãy quỹ đạo",
+    "assets": []
+  },
+  "V097": {
+    "boss": "ourion",
+    "label": "Đêm trắng",
+    "assets": [
+      "textures/solmagic/models/vfx156/vfx_ourion_aurora_curtain.png",
+      "textures/solmagic/models/vfx156/vfx_ourion_aurora_curtain_emissive.png"
+    ]
+  },
+  "V102": {
+    "boss": "neptune_black_tide_guard",
+    "label": "Lùa ngang",
+    "assets": [
+      "textures/solmagic/models/vfx156/neptune_phase_foam_curtain.png",
+      "textures/solmagic/models/vfx156/neptune_phase_foam_curtain_emissive.png"
+    ]
+  },
+  "V103": {
+    "boss": "neptune_black_tide_guard",
+    "label": "Nước rút",
+    "assets": [
+      "textures/solmagic/models/vfx156/neptune_phase_foam_curtain.png",
+      "textures/solmagic/models/vfx156/neptune_phase_foam_curtain_emissive.png"
+    ]
+  },
+  "V104": {
+    "boss": "neptune_black_tide_guard",
+    "label": "Hai càng khép",
+    "assets": []
+  },
+  "V108": {
+    "boss": "nereion",
+    "label": "Lặn sâu",
+    "assets": [
+      "solmodels/vfx156/nereion_phase_dive_fin.json",
+      "textures/solmagic/models/vfx156/nereion_phase_dive_fin_atlas.png",
+      "textures/solmagic/models/vfx156/nereion_phase_dive_fin_emissive.png"
+    ]
+  },
+  "V111": {
+    "boss": "nereion",
+    "label": "Rãnh nước",
+    "assets": []
+  },
+  "V112": {
+    "boss": "nereion",
+    "label": "Sóng phản bờ",
+    "assets": []
+  },
+  "V117": {
+    "boss": "earth_root_guard",
+    "label": "Cắm neo",
+    "assets": []
+  },
+  "V118": {
+    "boss": "earth_root_guard",
+    "label": "Kéo thân",
+    "assets": [
+      "textures/solmagic/models/vfx156/earth_gaia_phase_root_tether.png",
+      "textures/solmagic/models/vfx156/earth_gaia_phase_root_tether_emissive.png"
+    ]
+  },
+  "V119": {
+    "boss": "earth_root_guard",
+    "label": "Giật tung nền",
+    "assets": [
+      "solmodels/vfx156/earth_root_guard_phase_debris.json",
+      "textures/solmagic/models/vfx156/earth_root_guard_phase_debris_atlas.png",
+      "textures/solmagic/models/vfx156/earth_root_guard_phase_debris_emissive.png"
+    ]
+  },
+  "V122": {
+    "boss": "typhon",
+    "label": "Ngoạm lệch",
+    "assets": []
+  },
+  "V124": {
+    "boss": "typhon",
+    "label": "Mầm đuổi",
+    "assets": []
+  },
+  "V126": {
+    "boss": "typhon",
+    "label": "Đảo vòng rễ",
+    "assets": []
+  },
+  "V127": {
+    "boss": "typhon",
+    "label": "Hợp hàm",
+    "assets": []
+  },
+  "V132": {
+    "boss": "gaia",
+    "label": "Tán che",
+    "assets": []
+  },
+  "V134": {
+    "boss": "gaia",
+    "label": "Mạch rừng",
+    "assets": [
+      "textures/solmagic/models/vfx156/earth_gaia_phase_root_tether.png",
+      "textures/solmagic/models/vfx156/earth_gaia_phase_root_tether_emissive.png"
+    ]
+  },
+  "V135": {
+    "boss": "gaia",
+    "label": "Thay mùa",
+    "assets": [
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_autumn_atlas.png",
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_autumn_emissive.png",
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_spring_atlas.png",
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_spring_emissive.png",
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_winter_atlas.png",
+      "textures/solmagic/models/vfx156/gaia_phase_canopy_winter_emissive.png"
+    ]
+  },
+  "V139": {
+    "boss": "aethon",
+    "label": "Lượn cắt",
+    "assets": []
+  },
+  "V141": {
+    "boss": "aethon",
+    "label": "Bão lông",
+    "assets": []
+  },
+  "V143": {
+    "boss": "aethon",
+    "label": "Quét tro",
+    "assets": [
+      "textures/solmagic/models/vfx156/aethon_phase_ash_sweep.png",
+      "textures/solmagic/models/vfx156/aethon_phase_ash_sweep_emissive.png"
+    ]
+  },
+  "V144": {
+    "boss": "aethon",
+    "label": "Phượng vũ tàn dương",
+    "assets": []
+  },
+  "V149": {
+    "boss": "sol_aureon",
+    "label": "Thiêu nhật năm mét",
+    "assets": []
+  },
+  "V151": {
+    "boss": "sol_aureon",
+    "label": "Đường lửa chéo",
+    "assets": []
+  }
+}

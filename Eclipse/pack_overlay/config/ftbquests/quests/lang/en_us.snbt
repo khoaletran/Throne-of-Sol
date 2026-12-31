@@ -1,0 +1,710 @@
+{
+	chapter.6200000000000001.title: "00 • Corona Abbey"
+	chapter.6200000000000002.title: "I • Mercury | Eclipse Citadel"
+	chapter.6200000000000003.title: "II • Venus | Amber Vault"
+	chapter.6200000000000004.title: "III • Mars | Sandwind Ark"
+	chapter.6200000000000005.title: "IV • Jupiter | Storm Bastion"
+	chapter.6200000000000006.title: "V • Saturn | Ring Palace"
+	chapter.6200000000000007.title: "VI • Uranus | Snow-Heart Spire"
+	chapter.6200000000000008.title: "VII • Neptune | Abyssal Tide Hall"
+	chapter.6200000000000009.title: "VIII • Earth | Heartwood Sanctuary"
+	chapter.620000000000000A.title: "IX • The Sun | Solar Pyre"
+	chapter.620000000000000B.title: "Side • Lantern Towers & Vault Isles"
+	chapter.620000000000000C.title: "Gear • Crafting & Collection"
+	chapter.620000000000000D.title: "Side • World Boss Hunt"
+	chapter_group.6100000000000001.title: "PROLOGUE • CORONA ABBEY"
+	chapter_group.6100000000000002.title: "ACT I • TRUST AND CRACKS"
+	chapter_group.6100000000000003.title: "ACT II • RIFTS AND DOUBT"
+	chapter_group.6100000000000004.title: "ACT III • TRUTH AND THE SUN THRONE"
+	chapter_group.6100000000000005.title: "SIDE • GEAR, BOSSES & LANTERN TOWERS"
+	quest.510000000000000C.quest_desc: [
+		"You awaken empty-handed inside Corona Abbey above the clouds."
+		"Choose 1 starter weapon from the reward on the right, seal your Vow, and speak with the Guide to receive 16 Steak and a Warp Stone."
+	]
+	quest.510000000000000C.title: "Arrive at Corona Abbey"
+	quest.510000000000000F.quest_desc: [
+		"Open the Vow screen to choose 1 of 9 races: Human, Avian, Dwarf, Frostborn, Stoneborn, Tideborn, Elf, Demon, or Dragonborn."
+		"Picking a race at the Abbey unlocks all 3 Relic recipes and 2 upgrade item recipes. You can craft them early using vanilla materials. T1 requires 3 iron nuggets, 1 stick, and your race's material. Passives apply automatically by tier."
+	]
+	quest.510000000000000F.title: "Vow of the Nine Races"
+	quest.5100000000000012.quest_desc: [
+		"Combine the T1 Relic with the T2 upgrade item on a crafting table. Keep the T2 Relic in your inventory, then open K → Race to evolve. Save it for T3."
+		"You may craft T2 right away. To evolve, clear Mars and reach RPG Level 15."
+		"Check the Ashen Chronicle (Nine Races section) or JEI for recipes and material sources."
+	]
+	quest.5100000000000012.title: "Bloodline Evolution • Tier 2"
+	quest.5100000000000015.quest_desc: [
+		"Combine the T2 Relic with the T3 upgrade item. Keep the T3 Relic in your inventory, then select Evolve in K → Race."
+		"You may craft T3 right away. To evolve from T2, clear Uranus and reach RPG Level 28."
+		"Check the Ashen Chronicle (Nine Races section) or JEI for recipes and boss/ruin sources."
+	]
+	quest.5100000000000015.title: "Bloodline Awakening • Tier 3"
+	quest.5100000000000018.quest_desc: [
+		"Speak with the Guide in the center of the hall and select Take the vow."
+		"The Sun is dying and the eight anchor bells have fallen silent. He grants you 16 Steak and a Warp Stone."
+	]
+	quest.5100000000000018.title: "Oath Beneath the Corona"
+	quest.510000000000001B.quest_desc: [
+		"Use your Warp Stone or the Abbey Waystone to descend to the Overworld Village."
+		"From the village, follow the marker to the Ashen Arena to meet Master Kael: guard 3 strikes (hold Right-Click with a sword or shield), dash 3 times (Left Alt + WASD) while the clone holds still, then spar."
+		"Complete the training to receive the Seal of Mercury."
+	]
+	quest.510000000000001B.title: "Hold Your Stance with Kael"
+	quest.510000000000001F.quest_desc: [
+		"Recommended Lv. 3–6. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Use it there to trace the sparks and fire pillar to the ruin."
+	]
+	quest.510000000000001F.title: "Ash-Foundry Crypt"
+	quest.5100000000000023.quest_desc: [
+		"Find the mould matching the bell's notch. Fire must meet bronze in both bays."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.5100000000000023.title: "Silent Bell Foundry"
+	quest.5100000000000027.quest_desc: [
+		"Locked scorching noon; always stay under stone roofs along the north bridge."
+		"Take the first left branch to the Furnace Keeper's Ledger."
+	]
+	quest.5100000000000027.title: "Arrive at Eclipse Citadel"
+	quest.510000000000002B.quest_desc: [
+		"West branch 1: casters were still pouring gold when the bell rang; someone in white robes stood behind the chimney."
+		"Return to the bridge and take the second right branch to the Foundry Stele."
+	]
+	quest.510000000000002B.title: "Furnace Keeper's Ledger"
+	quest.510000000000002F.quest_desc: [
+		"East branch: the iron bell was only hoisted after the gold mould cooled."
+		"Find the path down to the well at the third west branch."
+	]
+	quest.510000000000002F.title: "Foundry Stele"
+	quest.5100000000000033.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.5100000000000033.title: "Final Testimony • Shadow on Eight Bowls"
+	quest.5100000000000037.quest_desc: [
+		"Borrow the mirror at the relic pedestal. Use the roof shadow to find tomorrow's bronze bowl."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.5100000000000037.title: "Shadow on Eight Bowls"
+	quest.510000000000003B.quest_desc: [
+		"Defeat Mercurios. If the whole party falls, the seal stays open."
+	]
+	quest.510000000000003B.title: "Mercurios"
+	quest.5100000000000040.quest_desc: ["Return to the Abbey to read Echoes and hear the Guide's explanation. Choose Take next seal to receive the Seal of Venus."]
+	quest.5100000000000040.title: "Echo I • The Missing Clapper"
+	quest.5100000000000044.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's first letter."]
+	quest.5100000000000044.title: "Mien's Letter (1/8) • Two Shadows"
+	quest.5100000000000048.quest_desc: ["From the arrival dais, turn left along the narrow bridge. Touch the glowing core before descending."]
+	quest.5100000000000048.title: "Relic • Black Mirror"
+	quest.510000000000004C.quest_desc: [
+		"Recommended Lv. 7–11. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Use the Seal of Venus to locate the bronze temple corroded by yellow mist."
+	]
+	quest.510000000000004C.title: "Rusted Bronze Temple"
+	quest.5100000000000050.quest_desc: [
+		"Isolate the return-air pipe before venting both workshops."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.5100000000000050.title: "Hall of Toxic Vapor"
+	quest.5100000000000054.quest_desc: [
+		"Acid rain fills the sky; pause at the filter dais near the stele to cool down."
+		"Follow the north bridge and turn left to the Valve-Worker's Ledger."
+	]
+	quest.5100000000000054.title: "Enter the Amber Vault"
+	quest.5100000000000058.quest_desc: [
+		"The Abbey envoy advised locking the upper valve to keep foul water out."
+		"Return to the bridge and turn right to the Nursery Stele."
+	]
+	quest.5100000000000058.title: "Valve-Worker's Ledger"
+	quest.510000000000005C.quest_desc: [
+		"The clean water tank below still drops every night though no one uses it."
+		"Take the third west branch down to the well."
+	]
+	quest.510000000000005C.title: "Nursery Stele"
+	quest.5100000000000060.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.5100000000000060.title: "Final Testimony • Handprint in Amber"
+	quest.5100000000000064.quest_desc: [
+		"Find the true handprint among amber echoes. Follow the air line beneath the workshop."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.5100000000000064.title: "Handprint in Amber"
+	quest.5100000000000068.quest_desc: [
+		"Read the stele on each floor, inspect the evidence, and find the north stairs."
+		"Defeat Vespera. If the whole party falls, the seal stays open."
+	]
+	quest.5100000000000068.title: "Vespera"
+	quest.510000000000006D.quest_desc: ["Return to the Abbey to read Echoes. Meet the Guide and choose Take next seal to receive the Seal of Mars."]
+	quest.510000000000006D.title: "Echo II • Rising Steam"
+	quest.5100000000000071.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's second letter."]
+	quest.5100000000000071.title: "Mien's Letter (2/8) • The Tank Drops Again"
+	quest.5100000000000075.quest_desc: ["From the arrival dais, turn right along the narrow bridge. Touch the glowing core before descending."]
+	quest.5100000000000075.title: "Relic • Cloud-Filter Garden"
+	quest.5100000000000079.quest_desc: [
+		"Recommended Lv. 12–16. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Use the Seal of Mars to find the old scout camp."
+	]
+	quest.5100000000000079.title: "Red-Sand Camp"
+	quest.510000000000007D.quest_desc: [
+		"Read the orders on both watchtowers. Reconstruct the retreat sequence on the wall."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.510000000000007D.title: "Rampart of Torn Banners"
+	quest.5100000000000081.quest_desc: [
+		"Red dust storms blind in waves; keep your lantern lit and hug the bridge."
+		"Take the first left branch to the Scout's Ledger."
+	]
+	quest.5100000000000081.title: "Arrive at Sandwind Ark"
+	quest.5100000000000085.quest_desc: [
+		"Travelers tie red ribbons on their left wrists; the north gate is buried in sand."
+		"Turn right to the Rescue Squad Stele."
+	]
+	quest.5100000000000085.title: "Scout's Ledger"
+	quest.5100000000000089.quest_desc: [
+		"The new banners were sewn backward, pointing straight toward a single roof."
+		"Find the path down to the well at the third west branch."
+	]
+	quest.5100000000000089.title: "Rescue Squad Stele"
+	quest.510000000000008D.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.510000000000008D.title: "Final Testimony • Chipped Seal on the Bridge"
+	quest.5100000000000091.quest_desc: [
+		"Compare both orders against the bridge seal. Give the banner to the bridge defenders."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.5100000000000091.title: "Chipped Seal on the Bridge"
+	quest.5100000000000095.quest_desc: [
+		"Defeat Ares Varkhan. If the whole party falls, the seal stays open."
+	]
+	quest.5100000000000095.title: "Ares Varkhan"
+	quest.510000000000009B.quest_desc: ["Act I ends; return to the Abbey to hear the Guide. Choose Take next seal to receive the Seal of Jupiter."]
+	quest.510000000000009B.title: "Echo III • Banners of One Roof"
+	quest.510000000000009F.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's third letter."]
+	quest.510000000000009F.title: "Mien's Letter (3/8) • East Flags Sewn Backward"
+	quest.51000000000000A3.quest_desc: ["From the arrival dais, turn left along the narrow bridge. Touch the glowing core before descending."]
+	quest.51000000000000A3.title: "Relic • Hall of Bones"
+	quest.51000000000000A7.quest_desc: [
+		"Recommended Lv. 17–22. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. The ruin smells of furnace ash from the Abbey — the enemy is one step ahead."
+	]
+	quest.51000000000000A7.title: "Scorched Thunder Peak"
+	quest.51000000000000AB.quest_desc: [
+		"Track the lightning across both islands. When charged, sprint to where four pillars meet."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.51000000000000AB.title: "Hall of Ash-Thunder"
+	quest.51000000000000AF.quest_desc: [
+		"Strong west–east winds and lighter gravity."
+		"Follow the north bridge left to the Storm-Worker's Ledger."
+	]
+	quest.51000000000000AF.title: "Enter Storm Bastion"
+	quest.51000000000000B3.quest_desc: [
+		"The Abbey guest wrote every living worker's name into a bronze ledger."
+		"Turn right to the Thunder-Tower Stele."
+	]
+	quest.51000000000000B3.title: "Storm-Worker's Ledger"
+	quest.51000000000000B7.quest_desc: [
+		"Every name read aloud saw the lightning rod beside their house go dead."
+		"Descend the west-branch well to read the cross-locked circuit."
+	]
+	quest.51000000000000B7.title: "Thunder-Tower Stele"
+	quest.51000000000000BB.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.51000000000000BB.title: "Final Testimony • Severed Storm Wire"
+	quest.51000000000000BF.quest_desc: [
+		"Find the cut wires in both wings. Stand at the lightning's bend and look toward its source."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.51000000000000BF.title: "Severed Storm Wire"
+	quest.51000000000000C3.quest_desc: [
+		"Defeat Jovian. If the whole party falls, the seal stays open."
+	]
+	quest.51000000000000C3.title: "Jovian"
+	quest.51000000000000C8.quest_desc: ["Return to the Abbey and quietly question the Guide about the bell carvings. Choose Take next seal to receive the Seal of Saturn."]
+	quest.51000000000000C8.title: "Echo IV • Names Read Aloud"
+	quest.51000000000000CC.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's fourth letter."]
+	quest.51000000000000CC.title: "Mien's Letter (4/8) • Who Asks the Living Their Names"
+	quest.51000000000000D0.quest_desc: ["From the arrival dais, turn right along the narrow bridge. Touch the glowing core before descending."]
+	quest.51000000000000D0.title: "Relic • Storm Coil"
+	quest.51000000000000D4.quest_desc: [
+		"Recommended Lv. 23–28. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Pillars stand around a ring with one arc carved away."
+	]
+	quest.51000000000000D4.title: "Gold-Ash Tomb"
+	quest.51000000000000D8.quest_desc: [
+		"Find the lost hour along the crescent hall. Turn both beams to the calendar marks."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.51000000000000D8.title: "Broken-Ring Mausoleum"
+	quest.51000000000000DC.quest_desc: [
+		"White-stone roads boost speed; ring dust hangs thick in the air."
+		"Take the first left branch to the Keeper's Ledger."
+	]
+	quest.51000000000000DC.title: "Arrive at Ring Palace"
+	quest.51000000000000E0.quest_desc: [
+		"The old king's tomb lies between his two children; the ring's shadow sweeps west to east."
+		"Turn right to the Mason's Stele."
+	]
+	quest.51000000000000E0.title: "Keeper's Ledger"
+	quest.51000000000000E4.quest_desc: [
+		"A round hole was cut clean through the ring as if taken to make a lamp pane."
+		"Descend the west-branch well to read the clock stele."
+	]
+	quest.51000000000000E4.title: "Mason's Stele"
+	quest.51000000000000E8.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.51000000000000E8.title: "Final Testimony • The Erased Day"
+	quest.51000000000000EC.quest_desc: [
+		"Join both halves of the calendar and find the erased arc on the astronomical ring."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.51000000000000EC.title: "The Erased Day"
+	quest.51000000000000F0.quest_desc: [
+		"Defeat Anulus, then touch the pillar again. Defeat Kronar. If the whole party falls, the seal stays open."
+	]
+	quest.51000000000000F0.title: "Kronar"
+	quest.51000000000000F5.quest_desc: ["Return to the Abbey and confront the Guide about the ceiling lamp. Choose Take next seal to receive the Seal of Uranus."]
+	quest.51000000000000F5.title: "Echo V • The Gap in the Abbey Lamp"
+	quest.51000000000000F9.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's fifth letter."]
+	quest.51000000000000F9.title: "Mien's Letter (5/8) • The Ring Feels Lighter"
+	quest.51000000000000FD.quest_desc: ["From the arrival dais, turn left along the narrow bridge. Touch the glowing core before descending."]
+	quest.51000000000000FD.title: "Relic • Ring Garden"
+	quest.5100000000000101.quest_desc: ["Find the inner ring shard at X16 Z−96 inside the hexagonal cloud hall."]
+	quest.5100000000000101.title: "Inner Ring Shard"
+	quest.5100000000000105.quest_desc: [
+		"Recommended Lv. 29–34. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Snow falls against the wind around frozen stone pillars."
+	]
+	quest.5100000000000105.title: "Tilted Ice Vault"
+	quest.5100000000000109.quest_desc: [
+		"Join both halves of the prayer between ice and white stone, then carry fire to its altar."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.5100000000000109.title: "Abbey of White Night"
+	quest.510000000000010D.quest_desc: [
+		"Tilted polar night: east freezes slowly, west freezes fast."
+		"Follow the north bridge left to the Aurora Station Ledger."
+	]
+	quest.510000000000010D.title: "Enter Snow-Heart Spire"
+	quest.5100000000000111.quest_desc: [
+		"The blue guide-light died the day the fifth lamp lit at the Abbey."
+		"Turn right to the Snow Village Stele."
+	]
+	quest.5100000000000111.title: "Aurora Station Ledger"
+	quest.5100000000000115.quest_desc: [
+		"The elders say the fire above is siphoning warmth up from below."
+		"Descend the west-branch well to read the carving in ice."
+	]
+	quest.5100000000000115.title: "Snow Village Stele"
+	quest.5100000000000119.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.5100000000000119.title: "Final Testimony • Two Hands Beneath Ice"
+	quest.510000000000011D.quest_desc: [
+		"Find the name beneath the ice. Link both hands with your gaze across the arch."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.510000000000011D.title: "Two Hands Beneath Ice"
+	quest.5100000000000121.quest_desc: [
+		"Defeat Ourion. If the whole party falls, the seal stays open."
+	]
+	quest.5100000000000121.title: "Ourion"
+	quest.5100000000000127.quest_desc: ["Act II ends; return to the Abbey to read Echoes. Choose Take next seal to receive the Seal of Neptune."]
+	quest.5100000000000127.title: "Echo VI • Village Without Dawn"
+	quest.510000000000012B.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's sixth letter."]
+	quest.510000000000012B.title: "Mien's Letter (6/8) • The Last Who Remembered Sunlight"
+	quest.510000000000012F.quest_desc: ["From the arrival dais, turn right along the narrow bridge. Touch the glowing core before descending."]
+	quest.510000000000012F.title: "Relic • Frost Needle"
+	quest.5100000000000133.quest_desc: [
+		"Recommended Lv. 35–40. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Salt-wet pillars in deep forest mark the final outer realm."
+	]
+	quest.5100000000000133.title: "Dry Sea Arch"
+	quest.5100000000000137.quest_desc: [
+		"Bring the tide to the carved mark. Opening an active valve closes it."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.5100000000000137.title: "Black-Tide Sanctum"
+	quest.510000000000013B.quest_desc: [
+		"Crushing pressure and winds shifting in three phases."
+		"Follow the north bridge left to the Tide Ledger."
+	]
+	quest.510000000000013B.title: "Arrive at Abyssal Tide Hall"
+	quest.510000000000013F.quest_desc: [
+		"Fourth step flooded, sixth collapsed — only the fifth remains dry to hear the echo."
+		"Turn right to the Black List."
+	]
+	quest.510000000000013F.title: "Tide Ledger"
+	quest.5100000000000143.quest_desc: [
+		"A fallen secret order from the Abbey lists the shutdown sequence of seven realms, ending with Earth."
+		"Descend the west-branch well to read the pressure stele."
+	]
+	quest.5100000000000143.title: "The Black List"
+	quest.5100000000000147.quest_desc: [
+		"Read the carving in the well, then find the remaining evidence in the structure."
+	]
+	quest.5100000000000147.title: "Final Testimony • The Unopened Letter"
+	quest.510000000000014B.quest_desc: [
+		"Carry the lantern into the vault. Match unopened letters with orders by watermark."
+		"Crouch beside the carved marks to compare. Re-read your journal if needed."
+	]
+	quest.510000000000014B.title: "The Unopened Letter"
+	quest.510000000000014F.quest_desc: [
+		"Read the stele on each floor, inspect the evidence, and find the north stairs."
+		"Defeat Nereion. If the whole party falls, the seal stays open."
+	]
+	quest.510000000000014F.title: "Nereion"
+	quest.5100000000000154.quest_desc: ["Return to the Abbey to read Echoes. Choose Take next seal to receive the final seal leading to Earth's Sanctuary."]
+	quest.5100000000000154.title: "Echo VII • Seven Unreturned Calls"
+	quest.5100000000000158.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's seventh letter."]
+	quest.5100000000000158.title: "Mien's Letter (7/8) • Breathing Behind Glass"
+	quest.510000000000015C.quest_desc: ["From the arrival dais, turn left along the narrow bridge. Touch the glowing core before descending."]
+	quest.510000000000015C.title: "Relic • Abyssal Lantern"
+	quest.5100000000000160.quest_desc: ["Find the memory shard on the third floor at X7 Z−113."]
+	quest.5100000000000160.title: "Abyssal Memory"
+	quest.5100000000000164.quest_desc: [
+		"Recommended Lv. 41–47. May be attempted early once story requirements are met."
+		"Follow the seal in the Overworld. Ancient roots bind the stone pillar like a cage."
+	]
+	quest.5100000000000164.title: "The Last Stone Root"
+	quest.5100000000000168.quest_desc: [
+		"Tell living roots from strangling roots by sap flow. Cut only the binding roots."
+		"Crouch beside the carved marks to read them. Use the shrine objects, then summon the Warden at the center pillar. Bring the key back to the Abbey."
+	]
+	quest.5100000000000168.title: "Hall of Imprisoned Roots"
+	quest.510000000000016C.quest_desc: [
+		"At X 1600 on Earth, find the Sanctuary Ledger beside the great tree's root entrance."
+	]
+	quest.510000000000016C.title: "Enter Heartwood Sanctuary"
+	quest.5100000000000170.quest_desc: [
+		"Only the center pillar still holds the old roots embracing the first oath."
+		"Inside the Great Tree, follow the spiral bridge to the first loop to read the Stele of the First Oath."
+	]
+	quest.5100000000000170.title: "Sanctuary Ledger"
+	quest.5100000000000174.quest_desc: [
+		"Eight bells can sustain one another — if someone dares sever the old throne."
+		"Find the Well at the upper fork of the two wooden bridge wings."
+	]
+	quest.5100000000000174.title: "Stele of the First Oath"
+	quest.5100000000000178.quest_desc: [
+		"Compare sap marks on both wooden bridge wings, then return to the core. On older arenas without the spiral bridge, check your journal for the old marks."
+	]
+	quest.5100000000000178.title: "Stele of Growth"
+	quest.510000000000017C.quest_desc: [
+		"Look down at each root vein and crouch to inspect. Preserve the living veins. If the binding roots regrow, both testimonies remain."
+	]
+	quest.510000000000017C.title: "Reversed Sap Flow"
+	quest.5100000000000180.quest_desc: [
+		"Summon Typhon at the core gate. Once sealed, touch the same pillar again to summon Gaia. The seal stays open if the whole party falls."
+	]
+	quest.5100000000000180.title: "Gaia"
+	quest.5100000000000185.quest_desc: ["Head east to the far roof near the bridgehead to claim Mien's final letter."]
+	quest.5100000000000185.title: "Mien's Letter (8/8) • Don't Let Him Light All Lamps"
+	quest.5100000000000189.quest_desc: ["From the arrival dais, turn right along the narrow bridge. Touch the glowing core before descending."]
+	quest.5100000000000189.title: "Relic • Moss Astrolabe"
+	quest.510000000000018D.quest_desc: [
+		"Recommended Lv. 48–50. May be attempted early once story requirements are met."
+		"The Abbey has been dragged into the Sun realm (sol:nhat)."
+		"Speak with Old Shadow and read the four Echoes along the north path — bell clappers, living ore ledger, shadowless mirror, and Mien's undated return letter."
+		"Prepare your armor and healing before stepping onto the Solar Pyre."
+	]
+	quest.510000000000018D.title: "Eighth Gate • The Burning Abbey"
+	quest.5100000000000191.quest_desc: [
+		"Gather four Echoes. On the throne ring, pair each relic set by echo order."
+		"Crouch beside each relief to pair the marks."
+		"Defeat Aethon, then touch the pillar again. Defeat Sol-Aureon. If the whole party falls, the seal stays open."
+	]
+	quest.5100000000000191.title: "Eight Reliefs"
+	quest.5100000000000196.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.5100000000000196.title: "Mercury • Eclipse Observatory"
+	quest.510000000000019B.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.510000000000019B.title: "Mercury • Ash Crystal Mine"
+	quest.51000000000001A0.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001A0.title: "Venus • Sulfur Cloud Garden"
+	quest.51000000000001A5.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001A5.title: "Venus • Under-Dome Heat Pump"
+	quest.51000000000001AA.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001AA.title: "Mars • Redwind Dock"
+	quest.51000000000001AF.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001AF.title: "Mars • Fossil Glacier"
+	quest.51000000000001B4.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001B4.title: "Jupiter • Lightning Citadel"
+	quest.51000000000001B9.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001B9.title: "Jupiter • Thunder Resonance Chamber"
+	quest.51000000000001BE.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001BE.title: "Saturn • Violet Garden Isles"
+	quest.51000000000001C3.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001C3.title: "Saturn • Hexagonal Crypt"
+	quest.51000000000001C8.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001C8.title: "Uranus • Aurora Sphere"
+	quest.51000000000001CD.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001CD.title: "Uranus • Polar Night Cavern"
+	quest.51000000000001D2.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001D2.title: "Neptune • Gale Lighthouse"
+	quest.51000000000001D7.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001D7.title: "Neptune • Pressurized City"
+	quest.51000000000001DC.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001DC.title: "Earth • Cloudtop Canopy"
+	quest.51000000000001E1.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001E1.title: "Earth • Ancient Root Spring"
+	quest.51000000000001E6.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001E6.title: "The Sun • High-Noon Crown"
+	quest.51000000000001EB.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001EB.title: "The Sun • Corona Ash Vault"
+	quest.51000000000001F0.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a skyward beacon (Y232)."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001F0.title: "Abbey • Astronomical Library"
+	quest.51000000000001F5.quest_desc: [
+		"Travel over 320 blocks from the main court to find a lantern tower with a shaft down to Y−38."
+		"Activate both west and east wings, then touch the north core to claim your rewards."
+	]
+	quest.51000000000001F5.title: "Abbey • Eight-Realm Archive"
+	quest.51000000000001FA.quest_desc: ["Receive the Gold Backpack after defeating Chapter I's key-keeper and arriving on Mercury. No additional backpacks are rewarded."]
+	quest.51000000000001FA.title: "Gold Backpack (Unique)"
+	quest.51000000000001FE.quest_desc: ["Craft a Pickup Upgrade and install it into your Gold Backpack."]
+	quest.51000000000001FE.title: "Pickup Upgrade"
+	quest.5100000000000202.quest_desc: ["Craft a Feeding Upgrade to support long battles."]
+	quest.5100000000000202.title: "Feeding Upgrade"
+	quest.5100000000000206.quest_desc: ["Craft or activate a Waystone to link quickly with your Warp Stone."]
+	quest.5100000000000206.title: "Waystone Network"
+	quest.510000000000020A.quest_desc: ["Place a Smithing Table to craft and upgrade Epic Fight weapons."]
+	quest.510000000000020A.title: "Martial Forge"
+	quest.510000000000020E.quest_desc: ["Gather 4 Diamonds to choose 1 free Epic Fight diamond weapon matching your playstyle."]
+	quest.510000000000020E.title: "Diamond Weapon Upgrade"
+	quest.5100000000000212.quest_desc: ["Obtain an Uchigatana — famed for its blazing quick-draw slashes in Epic Fight."]
+	quest.5100000000000212.title: "Eastern Swordsman"
+	quest.5100000000000216.quest_desc: ["Find a Netherite Upgrade Smithing Template for top-tier weapons and armor."]
+	quest.5100000000000216.title: "Netherite Standard"
+	quest.510000000000021A.quest_desc: ["Obtain a Crystal Heart."]
+	quest.510000000000021A.title: "Crystal Heart"
+	quest.510000000000021E.quest_desc: ["Obtain a Netherite Ingot."]
+	quest.510000000000021E.title: "Netherite Ingot"
+	quest.5100000000000222.quest_desc: ["Obtain a Netherite Chestplate."]
+	quest.5100000000000222.title: "Netherite Armor"
+	quest.5100000000000226.quest_desc: ["Obtain a Mace."]
+	quest.5100000000000226.title: "Mace"
+	quest.510000000000022A.quest_desc: ["Obtain a Spirit Sword."]
+	quest.510000000000022A.title: "Spirit Sword"
+	quest.510000000000022E.quest_desc: ["Gather Black Steel Ingots to unlock Cataclysm weapons and shields."]
+	quest.510000000000022E.title: "Cataclysm Black Steel"
+	quest.5100000000000232.quest_desc: ["Gather Ancient Metal Ingots from desert ruins to forge ancient arms."]
+	quest.5100000000000232.title: "Ancient Metal"
+	quest.5100000000000236.quest_desc: ["Gather Cursium Ingots to forge Maledictus's cursed frost armor."]
+	quest.5100000000000236.title: "Cursed Cursium"
+	quest.510000000000023A.quest_desc: ["Gather Ignitium Ingots — premier Cataclysm flame gear material."]
+	quest.510000000000023A.title: "Ignitium Forge"
+	quest.510000000000023E.quest_desc: ["Obtain a Void Forge or reach the peak of Cataclysm smithing."]
+	quest.510000000000023E.title: "Void Forge"
+	quest.5100000000000242.quest_desc: ["Craft a venomous Naga Fang Dagger from mountain wyvern fangs."]
+	quest.5100000000000242.title: "Naga Fang Dagger"
+	quest.5100000000000246.quest_desc: ["Claim an Ice Crystal from Frostmaw to channel freezing breath."]
+	quest.5100000000000246.title: "Frostmaw Ice Crystal"
+	quest.510000000000024A.quest_desc: ["Collect the Geomancer's attire from Mowzie's Mobs."]
+	quest.510000000000024A.title: "Geomancer Robes"
+	quest.510000000000024E.quest_desc: ["Craft the Earthdive Spear using Bosses of Mass Destruction loot."]
+	quest.510000000000024E.title: "Earthdive Spear"
+	quest.5100000000000252.quest_desc: ["Collect a Void Lily from the Blossom Cave (Void Blossom) to earn a crystal fruit."]
+	quest.5100000000000252.title: "Void Lily"
+	quest.5100000000000256.quest_desc: ["Hunt a Mutant Zombie roaming the Overworld at night. Watch for its ground slam."]
+	quest.5100000000000256.title: "Mutant Zombie"
+	quest.510000000000025A.quest_desc: ["Defeat a Mutant Skeleton — a towering marksman firing piercing volleys."]
+	quest.510000000000025A.title: "Mutant Skeleton"
+	quest.510000000000025E.quest_desc: ["Slay a Mutant Creeper and dodge its leaping blast."]
+	quest.510000000000025E.title: "Mutant Creeper"
+	quest.5100000000000262.quest_desc: ["Face a Mutant Enderman — beware thrown blocks and clones."]
+	quest.5100000000000262.title: "Mutant Enderman"
+	quest.5100000000000266.quest_desc: ["Defeat a Foliaath lurking in the jungle."]
+	quest.5100000000000266.title: "Foliaath • Flesh-Eating Flower"
+	quest.510000000000026A.quest_desc: ["Hunt a flying Naga over Stony Peaks or Windswept Hills."]
+	quest.510000000000026A.title: "Naga • Mountain Wyvern"
+	quest.510000000000026E.quest_desc: ["Defeat an Amethyst Crab in lush or amethyst geode caverns."]
+	quest.510000000000026E.title: "Amethyst Crab"
+	quest.5100000000000272.quest_desc: ["Defeat a Coralssus guarding ruins on the ocean floor."]
+	quest.5100000000000272.title: "Coralssus"
+	quest.5100000000000276.quest_desc: ["Defeat an Evoker."]
+	quest.5100000000000276.title: "Evoker"
+	quest.510000000000027A.quest_desc: ["Defeat a Ravager."]
+	quest.510000000000027A.title: "Ravager"
+	quest.510000000000027E.quest_desc: ["Defeat The Prowler inside an Ancient Factory in the Overworld."]
+	quest.510000000000027E.title: "The Prowler • Steel Saw"
+	quest.5100000000000282.quest_desc: ["Defeat a Kobolediator inside a Cataclysm desert tomb."]
+	quest.5100000000000282.title: "Kobolediator • Tomb Champion"
+	quest.5100000000000286.quest_desc: ["Conquer an Ocean Monument and defeat the Elder Guardian."]
+	quest.5100000000000286.title: "Elder Guardian"
+	quest.510000000000028A.quest_desc: ["Challenge the Warden in the Deep Dark / Ancient City. Bring healing and a sturdy shield."]
+	quest.510000000000028A.title: "Warden • Ancient City Keeper"
+	quest.510000000000028F.quest_desc: ["Summon and defeat the Wither to claim a Nether Star."]
+	quest.510000000000028F.title: "Wither"
+	quest.5100000000000294.quest_desc: ["Enter the End Portal and defeat the Ender Dragon."]
+	quest.5100000000000294.title: "Ender Dragon"
+	quest.5100000000000299.quest_desc: ["The ultimate challenge beneath Cataclysm's Sunken City: defeat the true Abyssal Leviathan!"]
+	quest.5100000000000299.title: "Abyssal Leviathan"
+
+	quest.7A16000000000100.title: "Ember Forge"
+	quest.7A16000000000100.quest_desc: ["The forge fires are cold, but material stores remain. Metallic echoes below may signal a guard patrol."]
+	quest.7A16000000000102.title: "Miner Outpost"
+	quest.7A16000000000102.quest_desc: ["Timber frames on rock mark an old vein. Supply crates usually rest near the crew's bunks."]
+	quest.7A16000000000104.title: "Floating Stone House"
+	quest.7A16000000000104.quest_desc: ["A stone roof in the sky is a rare lookout. Mind the gaps between floor and wall."]
+	quest.7A16000000000200.title: "Abandoned Temple"
+	quest.7A16000000000200.quest_desc: ["Moss hides the doors of small chambers. A few still hold offerings and old traps."]
+	quest.7A16000000000202.title: "Vine-Choked Ruins"
+	quest.7A16000000000202.quest_desc: ["Fallen walls form makeshift shelter. Dark corners along the stone floor are worth torching."]
+	quest.7A16000000000204.title: "Cloud Garden"
+	quest.7A16000000000204.quest_desc: ["Silhouettes of trees above the mist reveal a green island — good for timber and camp."]
+	quest.7A16000000000300.title: "Red Fortress"
+	quest.7A16000000000300.quest_desc: ["Raiders guard supply vaults behind thick walls. Watchtowers overlook the surrounding roads."]
+	quest.7A16000000000302.title: "Forward Camp"
+	quest.7A16000000000302.quest_desc: ["Campfires and banners often betray sentry positions. Supplies lie scattered between tents."]
+	quest.7A16000000000304.title: "Red-Sand Island"
+	quest.7A16000000000304.quest_desc: ["High sand ledges offer rest across the void. Beware unsupported sand underfoot."]
+	quest.7A16000000000400.title: "Cloud Warship"
+	quest.7A16000000000400.quest_desc: ["Decks rise above the treetops. The cargo hold rewards anyone who finds a way up — and back down."]
+	quest.7A16000000000402.title: "Trial Tower"
+	quest.7A16000000000402.quest_desc: ["Stacked floors split combat into tight quarters. Footsteps above reveal where guards wait."]
+	quest.7A16000000000404.title: "Floating Isle Tower"
+	quest.7A16000000000404.quest_desc: ["Survey the terrain from the high tower to pick a landing spot. Check the lower balconies too."]
+	quest.7A16000000000500.title: "Kayra Keep"
+	quest.7A16000000000500.quest_desc: ["Old walls guard deep inner vaults. Stairs and battlements connect the different levels."]
+	quest.7A16000000000502.title: "Moss-Grown Crypt"
+	quest.7A16000000000502.quest_desc: ["The vault keeps both treasure and tomb guards. Echoes may betray a hidden corridor."]
+	quest.7A16000000000504.title: "Shattered Sky Keep"
+	quest.7A16000000000504.quest_desc: ["Open stone arches offer wide sightlines. Choose solid footing before exploring."]
+	quest.7A16000000000600.title: "Frozen Abbey"
+	quest.7A16000000000600.quest_desc: ["The courtyard shields travelers from the wind. Rooms along the cloister may still hold supplies."]
+	quest.7A16000000000602.title: "Frost Archer Post"
+	quest.7A16000000000602.quest_desc: ["Long sightlines and tight cover. Rewards lie behind the line of lost archers."]
+	quest.7A16000000000604.title: "Floating Ice Lake"
+	quest.7A16000000000604.quest_desc: ["High ice catches light from afar. Slick edges near the rim are the greatest hazard."]
+	quest.7A16000000000700.title: "Dead Sailor's Ship"
+	quest.7A16000000000700.quest_desc: ["A shipwreck still under guard. Lower holds are the best place to search for final cargo."]
+	quest.7A16000000000702.title: "Tidal Ruins"
+	quest.7A16000000000702.quest_desc: ["Prismarine marks a sunken structure. Bring water-breathing for the deep flooded rooms."]
+	quest.7A16000000000704.title: "Sky Palm Isle"
+	quest.7A16000000000704.quest_desc: ["Palm crowns visible from the sea serve as a landmark and rest stop across open water."]
+	quest.7A16000000000800.title: "Roadside Tavern"
+	quest.7A16000000000800.quest_desc: ["A place to resupply, rest, and meet travelers. Styles vary by region."]
+	quest.7A16000000000802.title: "Abandoned Town"
+	quest.7A16000000000802.quest_desc: ["Ruined walls and foundations hint at old trades. Workshops often hold different goods than homes."]
+	quest.7A16000000000804.title: "Underground Crypt"
+	quest.7A16000000000804.quest_desc: ["Tomb stairs lead into undead-filled halls. Grave goods may lie outside the largest chamber."]
+	quest.7A16000000000806.title: "Bandit Towers"
+	quest.7A16000000000806.quest_desc: ["Tall towers are visible from afar. Watch the windows before approaching."]
+	quest.7A16000000000808.title: "Mining Complex"
+	quest.7A16000000000808.quest_desc: ["Multiple underground levels link storerooms and work halls. Minecarts and rails trace ore routes."]
+	quest.7A1600000000080A.title: "Great Keep Kayra"
+	quest.7A1600000000080A.quest_desc: ["Towers and courtyards form layered defenses. Check side wings near the quartermaster's stores."]
+	quest.7A1600000000080C.title: "Offshore Corsair"
+	quest.7A1600000000080C.quest_desc: ["Guards pack the deck while cargo sits below. Currents around the hull offer a quiet approach."]
+	quest.7A1600000000080E.title: "Floating Isle Castle"
+	quest.7A1600000000080E.quest_desc: ["A fortress in the clouds commands the whole region. Low walls usually offer safe landing."]
+	quest.7A16000000000810.title: "Cloud Arena"
+	quest.7A16000000000810.quest_desc: ["A wide isle built for testing your combat skill. Watch the cliff edges against knockback foes."]
+	quest.7A16000000000900.title: "Gold-Ash Palace"
+	quest.7A16000000000900.quest_desc: ["Chambers ringing the great court once held riches. Side passages deserve more attention than the main gate."]
+	quest.7A16000000000902.title: "Final Trial Sanctum"
+	quest.7A16000000000902.quest_desc: ["Tight quarters push combat waves back-to-back. Check your supplies before stepping inside."]
+	quest.7A16000000000904.title: "Sky Volcano"
+	quest.7A16000000000904.quest_desc: ["A glow in midair reveals a volcanic isle. Outer rim stone gives a clear view over the lava."]
+	chapter.620000000000000E.title: "Journey of the Three Realms"
+	quest.5200000000000001.title: "Hearth of the Nether"
+	quest.5200000000000001.quest_subtitle: "Unlocks Act II · Saturn Gate (Ch.5)"
+	quest.5200000000000001.quest_desc: [
+		"Enter **The Nether**, raid Fortresses & Bastions for `Blaze Rod`, `Netherite Scrap`, `Crying Obsidian`, and `Ghast Tear`."
+		"Craft the **Nether Hearth Core** (`solrpg:nether_hearth_core`) to unlock the Saturn socket at the Abbey."
+	]
+	quest.5200000000000002.title: "Lesser Leyline Hunter"
+	quest.5200000000000002.quest_subtitle: "Tier 2 Nine-Race Evolution Materials"
+	quest.5200000000000002.quest_desc: [
+		"Return to **Mercury, Venus, and Mars** to mine ores, clear chests & elites for **Leyline Shards**."
+		"Combine with Nether materials to craft **Tier 2** race upgrades (`upg_*_t2`)."
+	]
+	quest.5200000000000003.title: "Nether Arena Conquest"
+	quest.5200000000000003.quest_subtitle: "Use Explorer's Compass to locate Nether arenas"
+	quest.5200000000000003.quest_desc: [
+		"Defeat **Nether Gauntlet** (BOMD) & **Geburah** (FD Bosses) in The Nether."
+		"Major external bosses also drop **SOL Reward Chests** straight into your inventory!"
+	]
+	quest.5200000000000004.title: "Void Quay & Final Dragon"
+	quest.5200000000000004.quest_subtitle: "Unlocks Act III · Solar Realm (Ch.9)"
+	quest.5200000000000004.quest_desc: [
+		"Enter **The End**, slay the Ender Dragon, raid End Cities & defeat the Wither for `Dragon Breath`, `Shulker Shell`, `Popped Chorus`, and `Nether Star`."
+		"Craft the **Void Solar Seal** (`solrpg:void_solar_seal`) to face Sol-Aureon."
+	]
+	quest.5200000000000005.title: "Greater Leyline Hunter"
+	quest.5200000000000005.quest_subtitle: "Tier 3 Nine-Race Evolution Materials"
+	quest.5200000000000005.quest_desc: [
+		"Gather **Leyline Shards** on **Saturn, Uranus, Neptune, and Earth** (around the Great Tree)."
+		"Combine with End materials to evolve your race to **Tier 3** (`upg_*_t3`)."
+	]
+	quest.5200000000000006.title: "Void Bosses of The End"
+	quest.5200000000000006.quest_subtitle: "Obsidilith Arena & Ruined Citadel"
+	quest.5200000000000006.quest_desc: [
+		"Use Explorer's Compass to locate `obsidilith_arena` and `cataclysm:ruined_citadel` in **The End**."
+		"Defeat **Obsidilith** & **Ender Guardian** for big rewards & Reward Chests."
+	]
+	quest.5200000000000007.title: "Master of the Three Realms"
+	quest.5200000000000007.quest_subtitle: "Complete the Three Realms Journey"
+	quest.5200000000000007.quest_desc: [
+		"Conquered **The Nether**, **The End**, and all **8 Planets**!"
+	]
+	task.5200000000000314.title: "Conquer the Three Realms"
+}

@@ -8,13 +8,11 @@ import static sol.magic.FxOptions.Layer.*;
 
 /** Additional visual detail only. Coordinates always come from an existing cast or its renderer. */
 final class SkillLayers {
-    private static int remaining;
-    static void beginFrame(){remaining=switch(SpellMotion.quality()){case 0->1100;case 2->5400;default->2900;};}
     private static final double TAU=2*Math.PI;
     private final SolLayers fx;
     private final int detail,trail,particles,glow,echo,color;
     private final double t,alpha;
-    private final ArrayList<Vec3> path=new ArrayList<>(33);
+    private static final ArrayList<Vec3> path=new ArrayList<>(65);
     private SkillLayers(MagicScene s,int level,int rgb){
         fx=new SolLayers(s.buf(),s.ps().last().pose());
         t=s.age(); alpha=s.alpha()*(SpellMotion.reduced()?.42:.9);
@@ -24,43 +22,43 @@ final class SkillLayers {
         color=rgb;
     }
     static SkillLayers open(MagicScene s,int id,int rgb,Vec3 at){
-        if(remaining<12||s.alpha()<.02||TRAIL.value==0&&GLOW.value==0&&SPARK.value==0&&ECHO.value==0)return null;
+        if(Ultra.left()<12||s.alpha()<.02||TRAIL.value==0&&GLOW.value==0&&SPARK.value==0&&ECHO.value==0)return null;
         var mc=Minecraft.getInstance();
         double dist=mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(at);
-        if(dist>96*96)return null;
+        if(!Ultra.visible(at,6)||dist>36*36)return null;
         int q=FxOptions.source(id);
-        if(dist>48*48||SpellMotion.reduced())q=Math.min(q,1);
-        if(dist>72*72||remaining<320)q=0;
+        if(dist>=16*16||SpellMotion.reduced())q=Math.min(q,1);
+        if(Ultra.left()<320)q=0;
         return new SkillLayers(s,q,rgb);
     }
     private void line(double w,int rgb,double opacity,boolean taper){
-        if(trail==0||remaining<path.size()||path.size()<2)return;
-        remaining-=path.size();
+        if(trail==0||Ultra.left()<path.size()||path.size()<2)return;
+        if(!Ultra.reserve(path.size()-1))return;
         fx.strip(path,w,rgb,alpha*opacity,taper);
-        if(glow==3&&remaining>=path.size()){
-            remaining-=path.size();
-            fx.strip(path,w*.26,0xfffadb,alpha*opacity*.76,taper);
+        if(glow>=2&&Ultra.left()>=path.size()){
+            if(!Ultra.reserve(path.size()-1))return;
+            fx.strip(path,w*.27,0xfff8ed,alpha*opacity*.76,taper);
         }
     }
     private void star(Vec3 a,double size,int rgb,double opacity){
-        if(glow==0||remaining<1||fx.eye.distanceToSqr(a)<size*size*2)return;
-        remaining--;
+        if(glow==0||Ultra.left()<1||fx.eye.distanceToSqr(a)<size*size*2)return;
+        if(!Ultra.reserve(1))return;
         fx.disk(a,size,t*.06,4,rgb,alpha*opacity*glow/3);
     }
     private void spray(Vec3 center,double radius,double height,int rgb,double speed){
-        if(particles==0||remaining<5)return;
+        if(particles==0||Ultra.left()<5)return;
         int count=particles==1?3:particles==2?7:14;
-        for(int i=0;i<count&&remaining>0;i++){
+        for(int i=0;i<count&&Ultra.left()>0;i++){
             double k=t*speed+i*.618034,q=k-Math.floor(k);
             Vec3 p=center.add(radial(i*2.4+t*.035).scale(radius*(.27+.73*q))).add(0,height*q,0);
             if(fx.eye.distanceToSqr(p)<1.2)continue;
-            remaining--;
+            if(!Ultra.reserve(1))return;
             fx.disk(p,Math.clamp(radius*.047,.065,.25),i+t*.13,6,rgb,alpha*Math.sin(q*Math.PI));
         }
     }
     // Open spirals allow inward currents and vertical updrafts without moving a ground anchor.
     private void arc(Vec3 c,double start,double end,double dy,double angle,double sweep,int rgb,double width){
-        if(trail==0||remaining<9)return;
+        if(trail==0||Ultra.left()<9)return;
         int n=trail==1?8:trail==2?14:24;
         path.clear();
         for(int i=0;i<=n;i++){
@@ -159,17 +157,17 @@ final class SkillLayers {
         double life=Math.max(1,d.durationTicks()),u=unit(t/life),rise=unit(t/8),r=Math.clamp(d.rHit(),.6,30);
         Vec3 p=a.lerp(b,u);
         switch(k){
-            case "hoa_dan","hoa_cau","nhat_viem"->{
-                boolean sun=k.equals("nhat_viem");
-                double hit=sun?56:life,size=k.equals("hoa_dan")?.36:d.rVis()*.5;
+            case "hoa_dan","hoa_cau"->{
+
+                double hit=life,size=k.equals("hoa_dan")?.36:d.rVis()*.5;
                 if(t<hit){
                     Vec3 head=SolLayers.firePoint(k,a,b,t,u);
-                    if(sun)size=sunRadius(d.caster(),head,size);
-                    if(sun||k.equals("hoa_cau"))sun(head,size);
-                    if(!sun||t>16)wake(a,head,size*.87);
+
+                    if(k.equals("hoa_cau"))sun(head,size);
+                    wake(a,head,size*.87);
                 }else{
                     double dt=t-hit;
-                    if(dt<12||sun)impact(b,r,(dt%12)/12);
+                    if(dt<12)impact(b,r,(dt%12)/12);
                     spray(b,Math.min(6,r),3,0xff9b20,.067);
                 }
             }
@@ -179,7 +177,7 @@ final class SkillLayers {
             case "loi_giang"->{bolt(b.add(0,16,0),b);impact(b,r,rise);}
             case "thien_loi"->arc(b.add(0,18,0),r*.9,r*.4,1,-t*.06,-5,0x869dfd,.5);
             case "roi_trieu"->{ray(a,b,.62,0x32bbff,4);spray(p,.88,.64,0xb5faff,.074);}
-            case "hoi_luu","bong_moi","keo_tam"->funnel(b,r,0,true);
+            case "hoi_luu","bong_moi"->funnel(b,r,0,true);
             case "trieu_dao"->funnel(b,r,7*rise,false);
             case "mang_nuoc","vo_go","hop_linh"->{
                 if(fx.eye.distanceToSqr(a)>1.7)arc(a.add(0,-.72,0),.68,.72,1.42,t*.12,5.5,color,.06);
@@ -258,17 +256,9 @@ final class SkillLayers {
         double r=Math.max(.8,d.rHit()),t=s.age();
         switch(d.skillIndex()){
             case 1->l.arc(at.add(0,4*(1-unit(t/7)),0),r,r*.8,.1,t*.06,TAU,l.color,.17);
-            case 2->l.funnel(at,r,0,true);
+
             case 3->l.arc(at.add(0,-.25,0),1.75,1.15,-.62,t*.12,5.3,l.color,.11);
             case 4->{if(t<40)l.funnel(at,r,6*unit(t/9)*unit((40-t)/7),t>=32);else l.impact(at,r,unit((t-40)/10));}
-            case 5->{
-                if(t<=24)l.funnel(at,r,1,true);
-                else if(t<hit){
-                    double q=(t-24)/Math.max(1,hit-24);
-                    Vec3 v=new Vec3(-20,95,-15);
-                    l.wake(at.add(v),at.add(v.scale(1-q*q)).add(0,(18+.6*(r-8))*.42,0),6);
-                }else l.impact(at,r,unit((t-hit)/16));
-            }
         }
     }
     static void cut(MagicScene s,SolMagicNet.CutVfxPayload d){
@@ -315,22 +305,22 @@ final class SkillLayers {
                 else l.spray(feet,r,1.55,0xd9bca5,.083);
             }
             case "phong_dai_binh_khi"->l.ray(a,a.lerp(b,unit(3*u)),r*.85,0xffcd84,12);
-            case "dan_hach"->{l.ray(a,b,.22,0x5effb6,14);l.star(b,.82,0xcaff8b,1);}
-            case "vo_kim"->{l.funnel(a,r,.6,true);l.star(a.add(0,.7,0),1.44,0xa4ffc4,.89);}
+            case "dan_hach"->{l.ray(a,b,.22,0x7ad8ff,14);l.star(b,.82,0xe8faff,1);}
+            case "vo_kim"->{l.funnel(a,r,.6,true);l.star(a.add(0,.7,0),1.44,0x7ad8ff,.89);}
             case "thoat_ap"->{
                 if(m.extra().equals("shell"))l.arc(feet,.8,.7,1.85,l.t*.14,6.2,l.color,.09);
                 else l.impact(a,r,u);
             }
             case "quang_xa"->{
-                if(m.phase()==0)l.ray(a.add(0,28,0),a.add(0,28*(1-u),0),1.7,0xc2ff94,10);
-                else l.spray(a,r,7,0xc2ff94,.027);
+                if(m.phase()==0)l.ray(a.add(0,28,0),a.add(0,28*(1-u),0),1.7,0x7ad8ff,10);
+                else l.spray(a,r,7,0x7ad8ff,.027);
             }
             case "tam_bao"->{
                 if(m.phase()==0)l.funnel(a,r,1,true);
                 else{
                     double h=unit(l.t/48);
-                    l.arc(a.add(0,35*h,0),8*h,19*h,6*h,l.t*.03,6.2,0xffbe75,1.14);
-                    l.spray(a,28,15,0xd0bbb0,.013);
+                    l.arc(a.add(0,35*h,0),8*h,19*h,6*h,l.t*.03,6.2,0x7ad8ff,1.14);
+                    l.spray(a,28,15,0x91bfea,.013);
                 }
             }
             case "khai_kiem"->l.ray(a,b,.42,0xdbfcff,7);

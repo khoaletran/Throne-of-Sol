@@ -51,8 +51,8 @@ final class WorldRules {
    players=count;
    int n=Math.clamp(count-1,0,5);
    score("#astra_n").set(n);
-   health=hp[mode]*(1+.34*n);
-   damage=dmg[mode]*(1+.10*n);
+   health=hp[mode];
+   damage=dmg[mode];
    pending.clear();
    for(Mob m:applied.keySet())pending.add(new java.lang.ref.WeakReference<>(m));
   }
@@ -64,10 +64,10 @@ final class WorldRules {
   if(id==0&&p!=null)sync(p,true);
   if(id>0){
    if(p!=null?!admin(p):!server.isDedicatedServer()||src.getEntity()!=null||!src.hasPermission(4)){
-    src.sendFailure(Component.literal("Chỉ chủ thế giới hoặc quản trị viên được chọn."));return 0;
+    src.sendFailure(Component.translatable("solrpg.chat.diff_owner_only"));return 0;
    }
    if(mode!=0||score("#astra_mode").get()!=0){
-    src.sendFailure(Component.literal("Độ khó đã khóa cho thế giới này."));return 0;
+    src.sendFailure(Component.translatable("solrpg.chat.diff_locked"));return 0;
    }
    score("#astra_mode").set(id);mode=id;players=-1;refresh();
   }
@@ -82,7 +82,7 @@ final class WorldRules {
  static void scale(Mob m){
   if(!m.isAlive()||m.isRemoved()||mode==0)return;
   var a=m.getAttribute(Attributes.MAX_HEALTH);if(a==null)return;
-  double factor=eligible(m)?health:1;
+  double factor=eligible(m)?(BossCombat.custom(m)?hp[mode]:health):1;
   applied.put(m,factor);
   var old=a.getModifier(ID);
   if(old==null&&factor==1||old!=null&&old.amount()==factor-1)return;
@@ -121,11 +121,19 @@ final class WorldRules {
   });
   bus.addListener((EntityLeaveLevelEvent e)->{if(!e.getLevel().isClientSide()&&e.getEntity() instanceof Mob m)applied.remove(m);});
   bus.addListener((AnimalTameEvent e)->{if(e.getEntity() instanceof Mob m&&!m.level().isClientSide())pending.add(new java.lang.ref.WeakReference<>(m));});
+  bus.addListener(Threat::partyHit);
   bus.addListener((LivingIncomingDamageEvent e)->{
    if(mode==0||e.getEntity().level().isClientSide())return;
    var owner=e.getSource().getEntity();
    if(owner==null&&e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile)owner=projectile.getOwner();
-   if(owner instanceof Mob m&&eligible(m))e.setAmount((float)(e.getAmount()*damage));
+   if(owner instanceof Mob m&&eligible(m)){
+    if(BossCombat.custom(m)&&BossCombat.activeBossEldenDamage()>0f)return;
+    // Use the encounter peak instead of the server multiplier, including for projectiles.
+    double factor=BossCombat.custom(m)
+        ?BossBalance.outgoing(dmg[mode],Conquest.persistent(m).getInt("party19"))
+        :damage;
+    e.setAmount((float)(e.getAmount()*factor));
+   }
   });
  }
  static double read(Properties p,String k,double d){

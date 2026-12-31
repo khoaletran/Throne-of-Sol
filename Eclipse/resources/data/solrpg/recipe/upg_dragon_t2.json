@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"minecraft:gold_ingot"},"A":{"item":"minecraft:magma_cream"},"B":{"item":"minecraft:diamond"},"C":{"item":"minecraft:diamond"}},"result":{"id":"solrpg:upg_dragon_t2","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "GDG",
+    "ATA"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_mars"
+    },
+    "N": {
+      "item": "minecraft:magma_cream"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "A": {
+      "item": "minecraft:blaze_rod"
+    },
+    "T": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_dragon_t2",
+    "count": 1
+  }
+}

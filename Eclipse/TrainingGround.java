@@ -132,19 +132,26 @@ final class TrainingGround {
                 var src=ev.getDamageSource().getEntity();
                 Session s=sessions.get(p.getUUID());
                 if(src!=null && s!=null && s.stage==2 && src.getUUID().equals(s.trainerId))
-                    p.displayClientMessage(Component.literal("§a✦ Né đúng nhịp kiếm!"), false);
+                    p.displayClientMessage(Component.translatable("solrpg.train.dodge_ok"), true);
             }
         });
         EpicFightEventHooks.Player.CONSUME_SKILL.registerContextAwareEvent((ev,ctx)->{
             if(ev.getResourceType()!=yesman.epicfight.skill.Skill.Resource.STAMINA)return;
-            if(ev.getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill)ev.setAmount(ev.getAmount()*.9f);
-            else if(ev.getSkill() instanceof yesman.epicfight.skill.guard.GuardSkill){
-                if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer p && ev.getAmount()>0)
-                    guards.put(p,new GuardCost(p.tickCount,ev.getAmount()));
+            float amount=ev.getAmount();
+            boolean isGuard=ev.getSkill() instanceof yesman.epicfight.skill.guard.GuardSkill;
+            if(ev.getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill)amount*=.9f;
+            else if(isGuard){
                 boolean light=ev.getEntityPatch().getOriginal() instanceof ServerPlayer holder &&
                     Armory116.kind(holder,"")==Armory116.Kind.LIGHT;
-                ev.setAmount(ev.getAmount()*(light?1.105f:.85f));
+                amount*=(light?1.105f:.85f);
             }
+            if(ev.getEntityPatch().getOriginal() instanceof ServerPlayer sp && Sol.ready(sp)){
+                float raceMult=StaminaFoodRules.skillCostMultiplier(Sol.score(sp,"race").get());
+                if(raceMult!=1.0f && amount>0f)amount*=raceMult;
+            }
+            ev.setAmount(amount);
+            if(isGuard && ev.getEntityPatch().getOriginal() instanceof ServerPlayer p && amount>0f)
+                guards.put(p,new GuardCost(p.tickCount,amount));
         },0);
     }
 
@@ -173,7 +180,7 @@ final class TrainingGround {
             s.debounce = 15;
             if(p.isBlocking())p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 1.15f);
             p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1.1, p.getZ(), 18, 0.4, 0.5, 0.4, 0.08);
-            p.displayClientMessage(Component.literal("§a✦ Đỡ thành công! (" + s.progress + "/3)"), false);
+            p.displayClientMessage(Component.translatable("solrpg.train.guard_ok", s.progress), true);
             if (s.progress >= 3) advanceToStage2(p, s);
         }
     }
@@ -201,7 +208,7 @@ final class TrainingGround {
         s.progress++;
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9f, 1.35f);
         p.serverLevel().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.5, p.getZ(), 16, 0.45, 0.25, 0.45, 0.05);
-        p.displayClientMessage(Component.literal("§b✦ Lướt thành công! (" + s.progress + "/3)"), false);
+        p.displayClientMessage(Component.translatable("solrpg.train.dash_ok", s.progress), true);
         if (s.progress >= 3) advanceToStage3(p, s);
     }
 
@@ -334,7 +341,7 @@ final class TrainingGround {
                 if (r > 17.8 && !inNorthApse && !inSouthApproach) continue;
 
                 for (int dy = 1; dy <= 20; dy++) {
-                    l.setBlockAndUpdate(c.offset(dx, dy, dz), air);
+                    l.setBlock(c.offset(dx, dy, dz), air, 18);
                 }
 
                 boolean needFoundation = r <= 15.6 || inNorthApse || inSouthApproach;
@@ -344,7 +351,7 @@ final class TrainingGround {
                         var st = l.getBlockState(below);
                         if (st.isFaceSturdy(l, below, net.minecraft.core.Direction.UP) && st.getFluidState().isEmpty()) break;
                         var fblk = dy == -1 ? pb : dy >= -4 ? dsBricks : dy >= -8 ? cobbledDs : tuffBricks;
-                        l.setBlockAndUpdate(below, fblk);
+                        l.setBlock(below, fblk, 18);
                     }
                 }
 
@@ -358,12 +365,12 @@ final class TrainingGround {
                     } else if ((dx == 0 || dz == 0) && r <= 9.5) {
                         pit = gilded;
                     }
-                    l.setBlockAndUpdate(c.offset(dx, 0, dz), pit);
+                    l.setBlock(c.offset(dx, 0, dz), pit, 18);
                 } else if (r <= 15.2) {
                     int h = Math.abs((dx * 83492791) ^ (dz * 297121507)) % 10;
                     var walk = h < 5 ? pbBricks : h < 8 ? dsBricks : crackedPb;
-                    l.setBlockAndUpdate(c.offset(dx, 0, dz), pb);
-                    l.setBlockAndUpdate(c.offset(dx, 1, dz), walk);
+                    l.setBlock(c.offset(dx, 0, dz), pb, 18);
+                    l.setBlock(c.offset(dx, 1, dz), walk, 18);
                 }
             }
         }
@@ -374,11 +381,11 @@ final class TrainingGround {
                 for (int ox = -1; ox <= 1; ox++) {
                     for (int oz = -1; oz <= 1; oz++) {
                         if (ox == 0 && oz == 0) {
-                            l.setBlockAndUpdate(c.offset(gx, -2, gz), magma);
-                            l.setBlockAndUpdate(c.offset(gx, -1, gz), froglight);
-                            l.setBlockAndUpdate(c.offset(gx, 0, gz), tintedGlass);
+                            l.setBlock(c.offset(gx, -2, gz), magma, 18);
+                            l.setBlock(c.offset(gx, -1, gz), froglight, 18);
+                            l.setBlock(c.offset(gx, 0, gz), tintedGlass, 18);
                         } else {
-                            l.setBlockAndUpdate(c.offset(gx + ox, 0, gz + oz), chiseledPb);
+                            l.setBlock(c.offset(gx + ox, 0, gz + oz), chiseledPb, 18);
                         }
                     }
                 }
@@ -387,10 +394,10 @@ final class TrainingGround {
 
         // 4 Cardinal inward steps from ambulatory ring (dy=1) down to combat pit (dy=0)
         for (int k = -2; k <= 2; k++) {
-            l.setBlockAndUpdate(c.offset(k, 1, 10), stair(dsStairBlk, net.minecraft.core.Direction.SOUTH, BOT));
-            l.setBlockAndUpdate(c.offset(k, 1, -10), stair(dsStairBlk, net.minecraft.core.Direction.NORTH, BOT));
-            l.setBlockAndUpdate(c.offset(10, 1, k), stair(dsStairBlk, net.minecraft.core.Direction.EAST, BOT));
-            l.setBlockAndUpdate(c.offset(-10, 1, k), stair(dsStairBlk, net.minecraft.core.Direction.WEST, BOT));
+            l.setBlock(c.offset(k, 1, 10), stair(dsStairBlk, net.minecraft.core.Direction.SOUTH, BOT), 18);
+            l.setBlock(c.offset(k, 1, -10), stair(dsStairBlk, net.minecraft.core.Direction.NORTH, BOT), 18);
+            l.setBlock(c.offset(10, 1, k), stair(dsStairBlk, net.minecraft.core.Direction.EAST, BOT), 18);
+            l.setBlock(c.offset(-10, 1, k), stair(dsStairBlk, net.minecraft.core.Direction.WEST, BOT), 18);
         }
 
         // 2. Recessed Multi-Layer Gothic Colosseum Ring Wall (13.6 <= r <= 15.2, dy=2..8)
@@ -407,7 +414,7 @@ final class TrainingGround {
 
                 for (int dy = 2; dy <= 7; dy++) {
                     if (lancet && dy >= 3 && dy <= 5) {
-                        l.setBlockAndUpdate(c.offset(dx, dy, dz), dy == 4 ? blackGlass : ironBars);
+                        l.setBlock(c.offset(dx, dy, dz), dy == 4 ? blackGlass : ironBars, 18);
                         continue;
                     }
                     var blk = dy == 2 ? (decayHash == 0 ? obsidian : pb)
@@ -415,17 +422,17 @@ final class TrainingGround {
                         : dy == 5 ? chiseledTuff
                         : dy == 6 ? redNether
                         : pbBricks;
-                    l.setBlockAndUpdate(c.offset(dx, dy, dz), blk);
+                    l.setBlock(c.offset(dx, dy, dz), blk, 18);
                 }
                 // Crenellations at dy=8 with subtle asymmetric decay
                 if (((dx + dz) & 1) == 0) {
                     if (decayHash == 1 && dx > 8) {
-                        l.setBlockAndUpdate(c.offset(dx, 8, dz), cryingObsidian);
+                        l.setBlock(c.offset(dx, 8, dz), cryingObsidian, 18);
                     } else if (decayHash != 2) {
-                        l.setBlockAndUpdate(c.offset(dx, 8, dz), pbWall);
+                        l.setBlock(c.offset(dx, 8, dz), pbWall, 18);
                     }
                 } else if (decayHash != 3) {
-                    l.setBlockAndUpdate(c.offset(dx, 8, dz), slab(pbSlabBlk, net.minecraft.world.level.block.state.properties.SlabType.BOTTOM));
+                    l.setBlock(c.offset(dx, 8, dz), slab(pbSlabBlk, net.minecraft.world.level.block.state.properties.SlabType.BOTTOM), 18);
                 }
             }
         }
@@ -442,15 +449,15 @@ final class TrainingGround {
                 BlockPos below = c.offset(px, dy, pz);
                 var st = l.getBlockState(below);
                 if (dy < 0 && st.isFaceSturdy(l, below, net.minecraft.core.Direction.UP) && st.getFluidState().isEmpty()) break;
-                l.setBlockAndUpdate(below, pb);
+                l.setBlock(below, pb, 18);
             }
             for (int dy = 1; dy <= 11; dy++) {
                 var blk = (dy == 6 || dy == 10) ? gilded : dy == 11 ? chiseledPb : (dy % 2 == 0 ? basalt : dsBricks);
-                l.setBlockAndUpdate(c.offset(px, dy, pz), blk);
+                l.setBlock(c.offset(px, dy, pz), blk, 18);
             }
-            l.setBlockAndUpdate(c.offset(px, 12, pz), pbWall);
-            l.setBlockAndUpdate(c.offset(px, 13, pz), ironBars);
-            l.setBlockAndUpdate(c.offset(px, 14, pz), lightningRod);
+            l.setBlock(c.offset(px, 12, pz), pbWall, 18);
+            l.setBlock(c.offset(px, 13, pz), ironBars, 18);
+            l.setBlock(c.offset(px, 14, pz), lightningRod, 18);
 
             // Swooping flying buttress arch inward toward colosseum ring
             int ix = Integer.compare(0, px);
@@ -463,11 +470,11 @@ final class TrainingGround {
                 : net.minecraft.core.Direction.NORTH;
             int bx1 = px + ix, bz1 = pz + iz;
             int bx2 = px + ix * 2, bz2 = pz + iz * 2;
-            l.setBlockAndUpdate(c.offset(bx1, 7, bz1), stair(dsStairBlk, inwardDir, BOT));
-            l.setBlockAndUpdate(c.offset(bx1, 6, bz1), slab(dsTileSlabBlk, net.minecraft.world.level.block.state.properties.SlabType.TOP));
-            l.setBlockAndUpdate(c.offset(bx2, 8, bz2), stair(pbStairBlk, inwardDir, BOT));
-            l.setBlockAndUpdate(c.offset(bx1, 5, bz1), chain);
-            l.setBlockAndUpdate(c.offset(bx1, 4, bz1), soulLanternHang);
+            l.setBlock(c.offset(bx1, 7, bz1), stair(dsStairBlk, inwardDir, BOT), 18);
+            l.setBlock(c.offset(bx1, 6, bz1), slab(dsTileSlabBlk, net.minecraft.world.level.block.state.properties.SlabType.TOP), 18);
+            l.setBlock(c.offset(bx2, 8, bz2), stair(pbStairBlk, inwardDir, BOT), 18);
+            l.setBlock(c.offset(bx1, 5, bz1), chain, 18);
+            l.setBlock(c.offset(bx1, 4, bz1), soulLanternHang, 18);
         }
 
         // 4. 3 Grand Cardinal Pointed-Arch Gates (South, East, West)
@@ -483,24 +490,24 @@ final class TrainingGround {
                         || (w == 0 && dy >= 9);
                     if (arch) {
                         var blk = (w == 0 && dy == 9) ? gilded : (Math.abs(w) == 2 && dy <= 8) ? redNether : pbBricks;
-                        l.setBlockAndUpdate(c.offset(x, dy, z), blk);
+                        l.setBlock(c.offset(x, dy, z), blk, 18);
                     } else if (dy == 6 && Math.abs(w) == 1) {
-                        l.setBlockAndUpdate(c.offset(x, dy, z), ironBars);
+                        l.setBlock(c.offset(x, dy, z), ironBars, 18);
                     } else if (dy == 7 && w == 0) {
-                        l.setBlockAndUpdate(c.offset(x, dy, z), ironBars);
+                        l.setBlock(c.offset(x, dy, z), ironBars, 18);
                     }
                 }
             }
-            l.setBlockAndUpdate(c.offset(gx, 8, gz), chain);
-            l.setBlockAndUpdate(c.offset(gx, 7, gz), soulLanternHang);
+            l.setBlock(c.offset(gx, 8, gz), chain, 18);
+            l.setBlock(c.offset(gx, 7, gz), soulLanternHang, 18);
             // Flanking gate piers
             for (int side : new int[]{-3, 3}) {
                 int sx = gx + tx * side, sz = gz + tz * side;
                 for (int dy = 1; dy <= 10; dy++) {
-                    l.setBlockAndUpdate(c.offset(sx, dy, sz), dy == 10 ? chiseledPb : (dy == 5 ? gilded : obsidian));
+                    l.setBlock(c.offset(sx, dy, sz), dy == 10 ? chiseledPb : (dy == 5 ? gilded : obsidian), 18);
                 }
-                l.setBlockAndUpdate(c.offset(sx, 11, sz), dsWall);
-                l.setBlockAndUpdate(c.offset(sx, 12, sz), soulLantern);
+                l.setBlock(c.offset(sx, 11, sz), dsWall, 18);
+                l.setBlock(c.offset(sx, 12, sz), soulLantern, 18);
             }
         }
 
@@ -508,43 +515,43 @@ final class TrainingGround {
         for (int dz = 15; dz <= 18; dz++) {
             int stepY = 16 - dz; // 15->1, 16->0, 17->-1, 18->-2
             for (int dx = -3; dx <= 3; dx++) {
-                l.setBlockAndUpdate(c.offset(dx, stepY, dz), stair(pbStairBlk, net.minecraft.core.Direction.NORTH, BOT));
+                l.setBlock(c.offset(dx, stepY, dz), stair(pbStairBlk, net.minecraft.core.Direction.NORTH, BOT), 18);
                 for (int fy = stepY - 1; fy >= -6; fy--) {
-                    l.setBlockAndUpdate(c.offset(dx, fy, dz), pbBricks);
+                    l.setBlock(c.offset(dx, fy, dz), pbBricks, 18);
                 }
             }
         }
         for (int sx : new int[]{-4, 4}) {
-            l.setBlockAndUpdate(c.offset(sx, 1, 16), chiseledPb);
-            l.setBlockAndUpdate(c.offset(sx, 2, 16), soulCampfire);
+            l.setBlock(c.offset(sx, 1, 16), chiseledPb, 18);
+            l.setBlock(c.offset(sx, 2, 16), soulCampfire, 18);
         }
 
         // 5. Towering North Eclipse Cathedral Apse & Suspended Solar Eclipse Halo (dz=-8..-17)
         // Tier 1 Dais (dz=-8..-9)
         for (int dx = -5; dx <= 5; dx++) {
-            l.setBlockAndUpdate(c.offset(dx, 1, -7), stair(pbStairBlk, net.minecraft.core.Direction.SOUTH, BOT));
+            l.setBlock(c.offset(dx, 1, -7), stair(pbStairBlk, net.minecraft.core.Direction.SOUTH, BOT), 18);
             for (int dz = -9; dz <= -8; dz++) {
                 var blk = (Math.abs(dx) <= 1) ? redNether : (Math.abs(dx) == 5) ? gilded : pb;
-                l.setBlockAndUpdate(c.offset(dx, 1, dz), blk);
+                l.setBlock(c.offset(dx, 1, dz), blk, 18);
             }
         }
         // Tier 2 Dais (dz=-10..-14)
         for (int dx = -5; dx <= 5; dx++) {
-            l.setBlockAndUpdate(c.offset(dx, 2, -9), stair(pbStairBlk, net.minecraft.core.Direction.SOUTH, BOT));
+            l.setBlock(c.offset(dx, 2, -9), stair(pbStairBlk, net.minecraft.core.Direction.SOUTH, BOT), 18);
             for (int dz = -14; dz <= -10; dz++) {
                 var blk = (Math.abs(dx) <= 1) ? redNether : (Math.abs(dx) == 5 || dz == -14) ? gilded : pb;
-                l.setBlockAndUpdate(c.offset(dx, 1, dz), pbBricks);
-                l.setBlockAndUpdate(c.offset(dx, 2, dz), blk);
+                l.setBlock(c.offset(dx, 1, dz), pbBricks, 18);
+                l.setBlock(c.offset(dx, 2, dz), blk, 18);
             }
         }
         // Twin Obsidian Cathedral Spires at (+-6, 2..16, -15)
         for (int sx : new int[]{-6, 6}) {
             for (int dy = 2; dy <= 16; dy++) {
                 var blk = (dy == 6 || dy == 11 || dy == 15) ? gilded : (dy % 3 == 0) ? cryingObsidian : obsidian;
-                l.setBlockAndUpdate(c.offset(sx, dy, -15), blk);
-                l.setBlockAndUpdate(c.offset(sx, dy, -14), dy <= 12 ? basalt : air);
+                l.setBlock(c.offset(sx, dy, -15), blk, 18);
+                l.setBlock(c.offset(sx, dy, -14), dy <= 12 ? basalt : air, 18);
             }
-            l.setBlockAndUpdate(c.offset(sx, 17, -15), lightningRod);
+            l.setBlock(c.offset(sx, 17, -15), lightningRod, 18);
         }
         // Apse Backdrop Wall & Pointed Gothic Arch (dx=-5..5, dz=-16..-15, dy=2..17)
         for (int dx = -5; dx <= 5; dx++) {
@@ -552,9 +559,9 @@ final class TrainingGround {
             for (int dy = 2; dy <= archTop; dy++) {
                 boolean banner = Math.abs(dx) == 4 && dy >= 4 && dy <= 11;
                 var back = banner ? redNether : (dy <= 4 ? pbBricks : (Math.abs(dx) + dy) % 3 == 0 ? cryingObsidian : obsidian);
-                l.setBlockAndUpdate(c.offset(dx, dy, -16), back);
+                l.setBlock(c.offset(dx, dy, -16), back, 18);
                 if (dy == archTop || Math.abs(dx) == 5) {
-                    l.setBlockAndUpdate(c.offset(dx, dy, -15), dy == archTop ? gilded : dsBricks);
+                    l.setBlock(c.offset(dx, dy, -15), dy == archTop ? gilded : dsBricks, 18);
                 }
             }
         }
@@ -563,22 +570,22 @@ final class TrainingGround {
             for (int dy = 8; dy <= 14; dy++) {
                 int d2 = dx * dx + (dy - 11) * (dy - 11);
                 if (d2 <= 2) {
-                    l.setBlockAndUpdate(c.offset(dx, dy, -15), d2 == 0 ? obsidian : cryingObsidian);
+                    l.setBlock(c.offset(dx, dy, -15), d2 == 0 ? obsidian : cryingObsidian, 18);
                 } else if (d2 <= 11) {
                     var ring = ((dx + dy) & 1) == 0 ? froglight : (Math.abs(dx) == 3 || Math.abs(dy - 11) == 3) ? gilded : shroomlight;
-                    l.setBlockAndUpdate(c.offset(dx, dy, -15), ring);
+                    l.setBlock(c.offset(dx, dy, -15), ring, 18);
                 }
             }
         }
-        l.setBlockAndUpdate(c.offset(0, 16, -15), chiseledPb);
-        l.setBlockAndUpdate(c.offset(0, 17, -15), pbWall);
-        l.setBlockAndUpdate(c.offset(0, 18, -15), lightningRod);
+        l.setBlock(c.offset(0, 16, -15), chiseledPb, 18);
+        l.setBlock(c.offset(0, 17, -15), pbWall, 18);
+        l.setBlock(c.offset(0, 18, -15), lightningRod, 18);
 
         // Training & Forge Props on North Dais
-        l.setBlockAndUpdate(c.offset(-4, 3, -11), net.minecraft.world.level.block.Blocks.ANVIL.defaultBlockState());
-        l.setBlockAndUpdate(c.offset(4, 3, -11), net.minecraft.world.level.block.Blocks.GRINDSTONE.defaultBlockState());
-        l.setBlockAndUpdate(c.offset(-4, 3, -13), net.minecraft.world.level.block.Blocks.SMITHING_TABLE.defaultBlockState());
-        l.setBlockAndUpdate(c.offset(4, 3, -13), net.minecraft.world.level.block.Blocks.LECTERN.defaultBlockState());
+        l.setBlock(c.offset(-4, 3, -11), net.minecraft.world.level.block.Blocks.ANVIL.defaultBlockState(), 18);
+        l.setBlock(c.offset(4, 3, -11), net.minecraft.world.level.block.Blocks.GRINDSTONE.defaultBlockState(), 18);
+        l.setBlock(c.offset(-4, 3, -13), net.minecraft.world.level.block.Blocks.SMITHING_TABLE.defaultBlockState(), 18);
+        l.setBlock(c.offset(4, 3, -13), net.minecraft.world.level.block.Blocks.LECTERN.defaultBlockState(), 18);
 
         // 8 Inner Ambulatory Soul-Fire Braziers
         int[][] braziers = {
@@ -587,13 +594,14 @@ final class TrainingGround {
         };
         for (int[] b : braziers) {
             int bx = b[0], bz = b[1];
-            l.setBlockAndUpdate(c.offset(bx, 2, bz), chiseledPb);
-            l.setBlockAndUpdate(c.offset(bx, 3, bz), soulCampfire);
-            l.setBlockAndUpdate(c.offset(bx, 1, bz), ironTrapdoor);
+            l.setBlock(c.offset(bx, 2, bz), chiseledPb, 18);
+            l.setBlock(c.offset(bx, 3, bz), soulCampfire, 18);
+            l.setBlock(c.offset(bx, 1, bz), ironTrapdoor, 18);
         }
 
         // Waystone inside South Gate facing North toward Kael & Eclipse Apse
-        Routes.stone(l, c.offset(0, 1, 12), "Võ Đài Kael • Hạ Giới");
+        if (WaystonesCompat.loaded()) Routes.stone(l, c.offset(0, 1, 12), "Võ Đài Kael • Hạ Giới");
+        Routes.clearNaturalDrops(l, new net.minecraft.world.phys.AABB(c).inflate(24, 14, 24));
     }
 
     static void ensureKaelAtArena(ServerPlayer p, ServerLevel overworld, BlockPos arena) {
@@ -640,14 +648,14 @@ final class TrainingGround {
     static void start(ServerPlayer p, Entity kael) {
         ServerLevel lvl = p.serverLevel();
         if (!lvl.dimension().equals(Level.OVERWORLD)) {
-            p.displayClientMessage(Component.literal("§cChỉ tập luyện cùng Kael tại Hạ Giới (Overworld)."), true);
+            p.displayClientMessage(Component.translatable("solrpg.train.overworld_only"), true);
             return;
         }
         cleanup(p, lvl);
 
         Sol.cmd(p, "epicfight skill add @s guard epicfight:guard");
         readyLesson(p);
-        if (!hasMeleeWeapon(p)) {
+        if (!hasMeleeWeapon(p) && p.addTag("sol_kael_sword")) {
             p.getInventory().add(new ItemStack(itemOr("epicfight:iron_longsword", Items.IRON_SWORD)));
         }
 
@@ -669,6 +677,7 @@ final class TrainingGround {
         trainer.setCustomName(Component.literal("§6Phân Thân Thầy Kael • " + p.getScoreboardName()));
         trainer.setCustomNameVisible(true);
         trainer.setNoAi(true);
+        trainer.setSilent(true);
         trainer.setInvulnerable(true);
         trainer.moveTo(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, p.getYRot() + 180f, 0f);
         trainer.setItemSlot(EquipmentSlot.HEAD, new ItemStack(itemOr("fantasy_armor:eclipse_soldier_helmet", Items.IRON_HELMET)));
@@ -687,7 +696,7 @@ final class TrainingGround {
         sessions.put(p.getUUID(), s);
 
         sendTitle(p, "§6BÀI 1/3 • ĐỠ ĐÒN", "§fNhìn thầy, giữ §e[Chuột Phải] §fđỡ 3 đòn");
-        p.displayClientMessage(Component.literal("§6Kael • Bài 1: Đã mở Đỡ. Cầm kiếm hoặc khiên, nhìn về phía thầy và giữ [Chuột Phải] qua 3 đòn."), false);
+        p.displayClientMessage(Component.translatable("solrpg.train.lesson1"), true);
     }
 
     static void advanceToStage2(ServerPlayer p, Session s) {
@@ -705,7 +714,7 @@ final class TrainingGround {
         s.resetAttack();
         s.debounce = 15;
         sendTitle(p, "§bBÀI 2/3 • LƯỚT", "§fGiữ hướng §e[WASD] §fvà bấm §e[Alt trái] §f3 lần");
-        p.displayClientMessage(Component.literal("§bKael • Đã mở Lướt. Thầy sẽ đứng yên. Hãy lướt 3 lần theo hướng tùy ý."), false);
+        p.displayClientMessage(Component.translatable("solrpg.train.lesson2"), true);
     }
 
     static void advanceToStage3(ServerPlayer p, Session s) {
@@ -721,20 +730,18 @@ final class TrainingGround {
             trainer.setHealth(75.0f);
         }
         sendTitle(p, "§cBÀI 3/3 • THỰC CHIẾN", "§fDùng Đỡ [Chuột Phải], Dash [Left Alt] và đánh bại Thầy Kael!");
-        p.displayClientMessage(Component.literal("§cKael • Bài cuối: Hãy dùng Đỡ đòn và Dash vừa học để đánh bại Phân Thân của ta!"), false);
+        p.displayClientMessage(Component.translatable("solrpg.train.lesson3"), true);
     }
 
     static void tickServer(ServerTickEvent.Post e) {
         if (sessions.isEmpty()) return;
         MinecraftServer server = e.getServer();
-        var it = sessions.entrySet().iterator();
-        while (it.hasNext()) {
-            var entry = it.next();
+        for (var entry : List.copyOf(sessions.entrySet())) {
             ServerPlayer p = server.getPlayerList().getPlayer(entry.getKey());
             Session s = entry.getValue();
             if (p == null || !p.isAlive() || !p.level().dimension().equals(Level.OVERWORLD)) {
-                if (p != null){discardTrainer(p.serverLevel(), s.trainerId);}
-                it.remove();
+                discardTrainer(server.overworld(), s.trainerId);
+                sessions.remove(entry.getKey(), s);
                 continue;
             }
             ServerLevel lvl = p.serverLevel();
@@ -742,8 +749,8 @@ final class TrainingGround {
             if (!(ent instanceof Zombie trainer) || !trainer.isAlive() || trainer.distanceToSqr(p) > 1296.0) {
                 
                 if (ent != null) ent.discard();
-                it.remove();
-                p.displayClientMessage(Component.literal("§eĐã rời khỏi khu vực tập luyện cùng Kael."), true);
+                sessions.remove(entry.getKey(), s);
+                p.displayClientMessage(Component.translatable("solrpg.train.left_area"), true);
                 continue;
             }
             if (s.debounce > 0) s.debounce--;
@@ -768,6 +775,17 @@ final class TrainingGround {
     static boolean inArc(double forward, double side, boolean sweep) {
         if (forward <= 0 || forward*forward + side*side > 9) return false;
         return Math.abs(side) <= (sweep ? forward * 1.43 : .65);
+    }
+
+    private static void stepMove(Zombie m, double dx, double dz) {
+        m.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dx, 0, dz));
+        if (m.horizontalCollision && m.onGround()) {
+            double ox = m.getX(), oy = m.getY(), oz = m.getZ();
+            m.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, 1.05, 0));
+            m.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dx, 0, dz));
+            if (Math.hypot(m.getX() - ox, m.getZ() - oz) < 0.02) m.setPos(ox, oy, oz);
+        }
+        if (!m.onGround()) m.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, -0.45, 0));
     }
 
     static void attackTick(ServerPlayer p, Zombie trainer, Session s) {
@@ -796,7 +814,7 @@ final class TrainingGround {
                     if(p.isBlocking())countGuard(p,s);
                     else p.hurt(trainer.damageSources().mobAttack(trainer),1f);
                 }
-                else p.displayClientMessage(Component.literal("§eNhìn thầy, cầm kiếm hoặc khiên và giữ [Chuột Phải]."),true);
+                else p.displayClientMessage(Component.translatable("solrpg.train.hold_guard"),true);
                 return;
             }
             if (hit) p.hurt(trainer.damageSources().mobAttack(trainer), s.stage == 3 ? 3.3f : 1f);
@@ -804,11 +822,9 @@ final class TrainingGround {
         }
         if (s.rest > 0) s.rest--;
         if (!follow && delta.lengthSqr() > 2.55 * 2.55) {
-            if(s.stage==1 && s.rest<=20){
-                trainer.move(net.minecraft.world.entity.MoverType.SELF,dir.scale(.15));
-            }else if (s.rest <= 20 && trainer.onGround()) {
-                trainer.setDeltaMovement(dir.x * .16, trainer.getDeltaMovement().y, dir.z * .16);
-                trainer.hasImpulse = true;
+            if (s.rest <= 20) {
+                double speed = s.stage == 1 ? 0.16 : 0.21;
+                stepMove(trainer, dir.x * speed, dir.z * speed);
             }
             return;
         }
@@ -856,8 +872,7 @@ final class TrainingGround {
         s.counter = true;
         s.rest = dodge ? 10 : 6;
         if (dodge) {
-            trainer.setDeltaMovement(side.scale(.42));
-            trainer.hasImpulse = true;
+            stepMove(trainer, side.x * 1.15, side.z * 1.15);
             patch.playAnimationInClientSide(side.x * s.facing.z - side.z * s.facing.x > 0
                     ? Animations.BIPED_STEP_LEFT : Animations.BIPED_STEP_RIGHT, 0);
         } else {
@@ -884,7 +899,7 @@ final class TrainingGround {
         if (s.stage <= 2) {
             ev.setNewDamage(0.0f);
             if (s.stage == 1 && s.debounce <= 0) {
-                p.displayClientMessage(Component.literal("§eNhìn thầy, cầm kiếm hoặc khiên và giữ [Chuột Phải]."), true);
+                p.displayClientMessage(Component.translatable("solrpg.train.hold_guard"), true);
             }
         } else if (p.getHealth() - ev.getNewDamage() <= 3.0f) {
             ev.setNewDamage(0.0f);
@@ -894,11 +909,11 @@ final class TrainingGround {
                 s.resetAttack();
                 Vec3 away = trainer.position().subtract(p.position());
                 if (away.lengthSqr() > 0.01) {
-                    away = away.normalize().scale(4.0);
-                    trainer.setDeltaMovement(away.x, 0.25, away.z);
+                    away = away.normalize();
+                    stepMove(trainer, away.x * 2.6, away.z * 2.6);
                 }
             }
-            p.displayClientMessage(Component.literal("§eKael • Khá lắm! Hít thở rồi đánh lại nhé!"), false);
+            p.displayClientMessage(Component.translatable("solrpg.train.well_done"), true);
         }
     }
 

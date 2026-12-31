@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"minecraft:gold_ingot"},"A":{"item":"minecraft:prismarine_crystals"},"B":{"item":"minecraft:blue_ice"},"C":{"item":"minecraft:diamond"}},"result":{"id":"solrpg:upg_frost_t2","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "GDG",
+    "ATA"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_mars"
+    },
+    "N": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "A": {
+      "item": "minecraft:blue_ice"
+    },
+    "T": {
+      "item": "minecraft:prismarine_crystals"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_frost_t2",
+    "count": 1
+  }
+}

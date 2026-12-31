@@ -3,16 +3,20 @@ package sol.magic;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import java.util.*;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import sol.BossArt;
 import sol.BossPattern.Region;
+import sol.SolBossEntity;
 import static sol.BossArt.*;
 
 /** Visual data is transient and scoped to one level. Damage is never inferred from animation. */
@@ -27,39 +31,52 @@ public final class BossRenderer {
         "rig_astral_drift","motion_swim_glide","motion_crawl_forward","studio_lumber_walk","motion_root_crawl",
         "rig_walk_grounded","studio_banked_soar","walk","walk_heavy","glide","swim","gallop");
     private static final Map<UUID,Cast> casts=new HashMap<>();
+    private static final Map<UUID,BossEffects> cues=new HashMap<>();
     private static final Map<UUID,List<Tile>> tiles=new HashMap<>();
     private static final Map<UUID,Vec3> sockets=new HashMap<>();
-    private static Evidence[] marks=new Evidence[0];
-    private static long markTime;
     private static Shrine altar;
     private static long seen,wake;
     private static java.lang.ref.WeakReference<Object> world=new java.lang.ref.WeakReference<>(null);
     private static void checkWorld(){
         var level=Minecraft.getInstance().level;
-        if(level!=world.get()){world=new java.lang.ref.WeakReference<>(level);casts.clear();motions.clear();tiles.clear();sockets.clear();altar=null;marks=new Evidence[0];}
+        if(level!=world.get()){world=new java.lang.ref.WeakReference<>(level);casts.clear();BossPhaseVisuals.clear();BossVfxMesh.clear();BossCinemaFx.reset();cues.clear();motions.clear();tiles.clear();sockets.clear();altar=null;}
     }
     public static void receive(String data){
         checkWorld();
         var level=Minecraft.getInstance().level;
         if(level==null)return;
-        if(data.startsWith("@marks|")){
-            marks=JSON.fromJson(data.substring(7),Evidence[].class);
-            markTime=level.getGameTime();
-        }else if(data.startsWith("@boss|")){
+        if(data.startsWith("@boss|victory|")){
+            VictoryHud.show(JSON.fromJson(data.substring("@boss|victory|".length()),String[].class));
+            return;
+        }
+        if(data.startsWith("@boss|")){
             Cast c=JSON.fromJson(data.substring(6),Cast.class);
             if(!c.equals(casts.put(c.uuid(),c)))tiles.remove(c.uuid());
             if(altar!=null&&altar.model().equals(c.model()))altar=null;
-            marks=new Evidence[0];
-        }else{
+        }else if(data.startsWith("@altar|")){
             var next=JSON.fromJson(data.substring(7),Shrine.class);
             seen=level.getGameTime();
             if(altar==null||!altar.waking())wake=seen;
             altar=next;
         }
     }
+    static void registerRenderers(IEventBus modBus){
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e)->
+            SolBossEntity.forEachType(type->e.registerEntityRenderer(type,ctx->new net.minecraft.client.renderer.entity.EntityRenderer<>(ctx){
+                @Override public ResourceLocation getTextureLocation(SolBossEntity entity){
+                    return net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS;
+                }
+                @Override public void render(SolBossEntity entity,float yaw,float pt,PoseStack ps,MultiBufferSource buf,int light){
+                    // Rendered solely by BossRenderer via SolBlockModel to prevent vanilla/EpicFight mesh leaks.
+                }
+            })));
+    }
     static void install(){
+        BossCinemaFx.install();
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Pre<?,?> event)->{
-            var e=event.getEntity();var c=casts.get(e.getUUID());
+            var e=event.getEntity();
+            if(e instanceof SolBossEntity){event.setCanceled(true);return;}
+            var c=casts.get(e.getUUID());
             if(c==null||e.level()!=world.get())return;
             event.setCanceled(true);
         });
@@ -69,8 +86,12 @@ public final class BossRenderer {
             String name="boss/"+c.model();
             var mesh=SolBlockModel.get(name);
             if(mesh==null)return;
+            BossPhaseVisuals.install(c.model(),mesh);
+            BossArt3D.install(c.model(),mesh);
             float pt=partial,age=e.tickCount+pt;
-            var clips=rigs.get(c.model()).clips();
+            var rig=rigs.get(c.model());
+            if(rig==null||rig.clips().isEmpty())return;
+            var clips=rig.clips();
             String pose=clips.keySet().iterator().next();
             for(String key:IDLE){
                 if(clips.containsKey(key)){pose=key;break;}
@@ -83,17 +104,33 @@ public final class BossRenderer {
             if(e.deathTime>0){
                 for(String key:List.of("death","collapse","purification"))if(clips.containsKey(key))pose=key;
                 age=(e.deathTime+pt)*clips.get(pose)/20;
+            }else if((c.index()==-2||c.index()==-3)&&mesh.clips.containsKey(c.index()==-2?"guard_react":"exposed_recover")){
+                pose=c.index()==-2?"guard_react":"exposed_recover";
+                age=mesh.clips.get(pose).ticks*Math.clamp((c.age(e.level().getGameTime()-c.start()+pt))/(float)Math.max(1,c.tx()),0,1);
             }else if(e.tickCount<36&&c.index()<0){
                 for(String key:List.of("awaken","stand","leave_throne","rebirth"))if(clips.containsKey(key)){
                     pose=key;age=age/36*clips.get(key);break;
                 }
             }else if(c.index()>=0){
                 var a=c.move();pose=a.pose();
-                float time=e.level().getGameTime()-c.start()+pt;
+                float time=c.age(e.level().getGameTime()-c.start()+pt);
                 // Keep the artist's timing through contact, fit only the recovery to the FX tail.
-                float contact=Math.min(a.hit(),a.length()*.9f);
-                age=time<a.hit()?contact*Math.max(0,time)/a.hit():
-                    contact+(a.length()-contact)*Math.clamp((time-a.hit())/(a.end()-a.hit()),0,1);
+                float length=a.length(),contact=Math.min(a.hit(),length*.9f);
+                var rule=BossPhaseVisuals.rule(c);
+                if(rule!=null&&rule.clip()!=null&&mesh.clips.containsKey(rule.clip())){
+                    pose=rule.clip();length=mesh.clips.get(pose).ticks;
+                    contact=Math.clamp(rule.contact(),0,length);
+                }
+                var art=BossArt3D.rule(c);
+                if(art!=null&&art.action()!=null&&mesh.clips.containsKey(art.action())){
+                    pose=art.action();length=mesh.clips.get(pose).ticks;contact=art.contact();
+                }
+                if(a.contact()>0&&mesh.clips.containsKey(a.pose())){
+                    pose=a.pose();length=mesh.clips.get(pose).ticks;contact=a.contact();
+                }
+                age=time<a.hit()?contact*Math.max(0,time)/Math.max(1f,a.hit()):
+                    contact+(length-contact)*Math.clamp((time-a.hit())/Math.max(1f,a.end()-a.hit()),0,1);
+                age=Math.max(0f,age-BossCinemaFx.freezeOffset(c.uuid()));
             }else if(e.hurtTime>0&&clips.containsKey("hurt")){
                 pose="hurt";age=(10-e.hurtTime+pt)*clips.get(pose)/10;
             }else if(e.getPosition(1).distanceToSqr(e.getPosition(0))>.0001){
@@ -102,21 +139,42 @@ public final class BossRenderer {
             var motion=motions.computeIfAbsent(c.uuid(),k->new SolBlockModel.Motion(mesh.bones.length));
             yaw=motion.update(mesh,pose,age,e.tickCount+pt,yaw,c.index()>=0);
             if(c.index()>=0){
-                var socket=SolBlockModel.socket(mesh,pose,age,c.move().bone(),scale,yaw,motion);
-                sockets.put(c.uuid(),pos.add(socket));
+                var boneIdx=c.move().bone();
+                if(mesh.bones!=null&&boneIdx>=0&&boneIdx<mesh.bones.length){
+                    var socket=SolBlockModel.socket(mesh,pose,age,boneIdx,scale,yaw,motion);
+                    var tipPos=pos.add(socket);
+                    sockets.put(c.uuid(),tipPos);
+                    var baseOff=SolBlockModel.attachedPoint(mesh,pose,age,boneIdx,scale,yaw,motion,mesh.bones[boneIdx].pivot);
+                    BossVfxMesh.recordWeaponBone(c.uuid(),pos.add(baseOff),tipPos,e.level().getGameTime());
+                }
             }
-            SolBlockModel.renderClip(name,ps,buf,scale,yaw,0,0,1,LightTexture.FULL_BRIGHT,false,pose,age,motion);
+            var body=BossPhaseVisuals.body(c,mesh);
+            if(c.index()>=0&&e.isAlive())body=BossArt3D.mounted(c,body,ps,buf,pose,age,yaw,scale,motion,c.age(e.level().getGameTime()-c.start()+pt));
+            if(!e.isAlive()||!BossArt3D.juvenile(c,c.age(e.level().getGameTime()-c.start()+pt)))
+                SolBlockModel.renderMesh(body,ps,buf,scale,yaw,0,0,1,LightTexture.FULL_BRIGHT,false,pose,age,motion);
+            if(e.isAlive())BossPhaseVisuals.bud(c,ps,buf,mesh,pose,age,scale,yaw,motion,e.level().getGameTime(),pt);
             ps.popPose();
     }
-    private record Tile(double x,double y,double z,float u,float v,float du,float dv,boolean border,int delay){}
+    // Shared by cells of one region. Reuse the projected grid across frames.
+    private static final class Timing {
+        boolean support,locked;
+        float remaining,progress;
+    }
+    private static final Long2ObjectOpenHashMap<Tile> visible=new Long2ObjectOpenHashMap<>();
+    private record Tile(double x,double y,double z,float half,float u,float v,float du,float dv,int edges,int delay,float sweep,long key,boolean mark,Timing timing){}
     private static List<Tile> project(Cast c){
         var list=new ArrayList<Tile>();
         var level=Minecraft.getInstance().level;
-        // Clip every half block independently so gaps remain empty and steps keep their top face.
+        // Clip every grid cell independently so gaps remain empty and steps keep their top face.
         for(var zone:c.zones()){
             double radius=zone.width()>0?Math.hypot(zone.reach(),zone.width())*.5:zone.reach();
-            for(double x=Math.floor(zone.cx()-radius)+.25;x<zone.cx()+radius;x+=.5)
-            for(double z=Math.floor(zone.cz()-radius)+.25;z<zone.cz()+radius;z+=.5){
+            // Common lattice for overlaps between both large and small attacks.
+            double grid=.5;
+            var timing=new Timing();
+            float half=(float)(grid*0.5);
+            float step=(float)(grid/(2*radius));
+            for(double x=Math.floor(zone.cx()-radius)+grid*.5;x<zone.cx()+radius;x+=grid)
+            for(double z=Math.floor(zone.cz()-radius)+grid*.5;z<zone.cz()+radius;z+=grid){
                 if(!zone.contains(x,z))continue;
                 for(int dy:new int[]{0,-1,1,-2,2,-3,3,-4,4,-5}){
                     var p=BlockPos.containing(x,c.y()+dy,z);
@@ -124,9 +182,11 @@ public final class BossRenderer {
                     if(shape.isEmpty())continue;
                     double y=p.getY()+shape.max(Direction.Axis.Y);
                     if(Math.abs(y-c.y())>4)continue;
-                    boolean edge=!zone.contains(x-.5,z)||!zone.contains(x+.5,z)||!zone.contains(x,z-.5)||!zone.contains(x,z+.5);
-                    float step=(float)(.25/radius);
-                    list.add(new Tile(x,y+.035,z,(float)(.5+(x-zone.cx()-.25)/(2*radius)),(float)(.5+(z-zone.cz()-.25)/(2*radius)),step,step,edge,zone.delay()));
+                    int edge=(zone.contains(x-grid,z)?0:1)|(zone.contains(x+grid,z)?0:2)
+                        |(zone.contains(x,z-grid)?0:4)|(zone.contains(x,z+grid)?0:8);
+                    list.add(new Tile(x,y+.012,z,half,(float)(.5+(x-zone.cx()-grid*.5)/(2*radius)),(float)(.5+(z-zone.cz()-grid*.5)/(2*radius)),step,step,edge,zone.delay(),BossWarning.position(zone,x,z),
+                        BlockPos.asLong((int)Math.floor(x*2),(int)Math.round(y*16),(int)Math.floor(z*2)),
+                        BossWarning.marker(zone,x,z,c.move().rush()),timing));
                     break;
                 }
             }
@@ -140,27 +200,48 @@ public final class BossRenderer {
         float a=(float)x,b=(float)y,d=(float)z;
         NaturalPowersRenderer.quad(vc,ps.last().pose(),a-r,b,d-r,a-r,b,d+r,a+r,b,d+r,a+r,b,d-r,u,v,u+du,v+dv,1,1,1,alpha);
     }
-    private static void warn(PoseStack ps,MultiBufferSource buf,Cast c,float t){
+    private static void warn(PoseStack ps,MultiBufferSource buf,Cast c,float t,Entity mob){
         var a=c.move();
+        boolean rush=a.rush();
         var grid=tiles.computeIfAbsent(c.uuid(),key->project(c));
-        for(int pass=0;pass<3;pass++){
-            var vc=buffer(buf,switch(pass){
-                case 0->c.model()+"_"+a.id()+"_warn";
-                case 1->a.support()?"support":"danger";
-                default->"progress";
-            });
-            boolean rush=Set.of("dash","charge","glide","gallop").contains(a.id());
-            for(var tile:grid){
-                float f=Math.clamp(t/(a.hit()+tile.delay),0,1);
-                if((f>=1&&(!rush||t>=a.hit()+8))||pass==1&&!tile.border||pass==2&&(tile.border||Math.abs(Math.hypot(tile.u-.5,tile.v-.5)-(.5-f*.5))>.024))continue;
-                floor(vc,ps,tile.x,tile.y+.008*pass,tile.z,.251f,pass==0?tile.u:0,pass==0?tile.v:0,
-                    pass==0?tile.du:1,pass==0?tile.dv:1,pass==0?.48f+.36f*f:.97f);
+        Timing last=null;
+        for(var tile:grid){
+            int hit=a.hit()+tile.delay;
+            if(t>=hit+Math.max(1,a.active())){
+                if(!rush||t>=hit+8)continue;
+                double dx=tile.x-mob.getX(),dz=tile.z-mob.getZ(),reach=3.2*c.range();
+                if(dx*dx+dz*dz>reach*reach)continue;
             }
+            Timing current=tile.timing;
+            if(last!=current){
+                current.support=a.support();
+                current.locked=t>=a.lock();
+                current.remaining=hit-t;
+                current.progress=BossWarning.progress(t,a.hit(),tile.delay);
+                last=current;
+            }
+            Tile old=visible.get(tile.key);
+            if(old==null||BossWarning.priority(current.support,current.remaining,tile.sweep,
+                    old.timing.support,old.timing.remaining,old.sweep))visible.put(tile.key,tile);
         }
+        var socket=sockets.get(c.uuid());
+        if(socket!=null&&t<a.hit())BossLayers.charge(buffer(buf,"progress"),ps,socket,c.model(),a.support(),t>=a.lock(),
+            BossWarning.progress(t,a.hit(),0),c.phase());
     }
     private static void impact(PoseStack ps,MultiBufferSource buf,Cast c,Region r,float t,Vec3 camera){
-        var a=c.move();String id=c.model()+"_"+a.id()+"_fx";
-        float f=(t-r.delay()-a.hit())/(a.end()-a.hit());
+        var a=c.move();
+        if(a.id().startsWith("v")&&a.id().length()==4){
+            float age=t-a.hit()-r.delay();
+            if(age<0||age>=7)return;
+            var vc=buffer(buf,"progress");
+            double d=a.propOffset(r);
+            BossLayers.charge(vc,ps,new Vec3(r.x()+Math.sin(r.yaw())*d,c.y()+.55,r.z()+Math.cos(r.yaw())*d),
+                c.model(),a.support(),true,1-age/7,c.phase());
+            return;
+        }
+        if(a.row()==155&&BossVfx.near(r,c,camera))return;
+        String id=c.model()+"_"+a.id()+"_fx";
+        float f=(t-r.delay()-a.hit())/Math.max(1f,a.end()-a.hit());
         if(f>=1||f<0&&(!"SRM".contains(a.kind())||t<a.hit()+r.delay()-4))return;
         float u=Math.max(0,f),alpha=Math.min(1,(1-u)*3);
         Vec3 pos=new Vec3(r.cx(),c.y()+.1,r.cz());
@@ -175,8 +256,16 @@ public final class BossRenderer {
             if(mesh!=null){
                 float scale=a.size()[1]*(float)c.range()/mesh.height;
                 ps.translate(pos.x,pos.y-mesh.minY*scale,pos.z);
-                var action=mesh.clips.get("act");
-                SolBlockModel.renderClip("boss/"+id,ps,buf,scale,yaw,0,0,alpha,LightTexture.FULL_BRIGHT,true,"act",u*(action==null?18:action.ticks));
+                String clip="act";
+                if(c.phase()>=2&&id.equals("jovian_storm_fx")){
+                    var eye=SolBlockModel.get("phase/"+id);
+                    if(eye!=null&&eye.clips.containsKey("phase_eye")){
+                        mesh=BossPhaseVisuals.skin(eye,"jovian_storm_fx_phase_eye");
+                        clip="phase_eye";
+                    }
+                }
+                var action=mesh.clips.get(clip);
+                SolBlockModel.renderMesh(mesh,ps,buf,scale,yaw,0,0,alpha,LightTexture.FULL_BRIGHT,true,clip,u*(action==null?18:action.ticks),null);
             }
         }else{
             ps.translate(pos.x,pos.y,pos.z);
@@ -186,7 +275,7 @@ public final class BossRenderer {
                 var vc=buffer(buf,id);
                 for(var tile:tiles.getOrDefault(c.uuid(),List.of())){
                     if(tile.delay!=r.delay()||!r.contains(tile.x,tile.z))continue;
-                    floor(vc,ps,tile.x-pos.x,tile.y-pos.y+.02,tile.z-pos.z,.251f,(frame+tile.u)/8f,tile.v,tile.du/8,tile.dv,alpha);
+                    floor(vc,ps,tile.x-pos.x,tile.y-pos.y+.02,tile.z-pos.z,tile.half,(frame+tile.u)/8f,tile.v,tile.du/8,tile.dv,alpha);
                 }
             }else{
                 if(!trail)yaw=(float)Math.toDegrees(Math.atan2(camera.x-pos.x,camera.z-pos.z));
@@ -206,24 +295,14 @@ public final class BossRenderer {
         if(mc.level==null)return;
         long now=mc.level.getGameTime();
         if(now-seen>14)altar=null;
-        if(now-markTime>24)marks=new Evidence[0];
-        if(altar==null&&casts.isEmpty()&&marks.length==0)return;
+        if(altar==null&&casts.isEmpty()){
+            boolean any=false;
+            for(Entity e:mc.level.entitiesForRendering())if(e instanceof SolBossEntity){any=true;break;}
+            if(!any)return;
+        }
         var buf=mc.renderBuffers().bufferSource();
         ps.pushPose();ps.translate(-camera.x,-camera.y,-camera.z);
-        for(var mark:marks){
-            var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(mark.item()));
-            ps.pushPose();
-            double pulse=(now%32+pt)/32;
-            double dir=mark.direction();
-            double flow=mark.flow()*(pulse-.5)*2;
-            ps.translate(mark.x()+flow*Math.sin(dir),mark.y()+Math.sin(pulse*2*Math.PI)*.1,mark.z()+flow*Math.cos(dir));
-            ps.mulPose(Axis.YP.rotationDegrees((now%120+pt)*3));
-            float size=mark.found()?.55f:1.15f;
-            ps.scale(size,size,size);
-            mc.getItemRenderer().renderStatic(item.getDefaultInstance(),net.minecraft.world.item.ItemDisplayContext.FIXED,
-                LightTexture.FULL_BRIGHT,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,ps,buf,mc.level,0);
-            ps.popPose();
-        }
+        // Marks are now rendered procedurally by PuzzleVfxRenderer (no spinning vanilla items).
         if(altar!=null){
             var a=altar;
             float f=a.waking()?Math.clamp((now-wake+pt)/90,0,1):0;
@@ -237,24 +316,86 @@ public final class BossRenderer {
                 String clip=altarMesh.clips.isEmpty()?"idle":altarMesh.clips.keySet().iterator().next();
                 SolBlockModel.renderClip(base,ps,buf,1f,0,0,0,1,LightTexture.FULL_BRIGHT,false,clip,40*f);
                 ps.translate(0,altarMesh.height+.35*f,0);
+            }else if(SolBlockModel.get("props/prop_summon_pillar")!=null){
+                String pClip=a.waking()?"waking":"idle";
+                float pAge=a.waking()?Math.min(90f,now-wake+pt):(now+pt);
+                SolBlockModel.renderClip("props/prop_summon_pillar",ps,buf,1f,0,0,0,1,LightTexture.FULL_BRIGHT,false,pClip,pAge);
+                ps.translate(0,2.6+.35*f,0);
             }
             SolBlockModel.render("boss/"+a.model()+"_statue",ps,buf,1f,0,0,0,1-f,LightTexture.FULL_BRIGHT,false);
             ps.popPose();
         }
+        visible.clear();
         var active=new HashSet<UUID>();
         for(Entity e:mc.level.entitiesForRendering()){
             var c=casts.get(e.getUUID());
+            if(c==null&&e instanceof SolBossEntity sb){
+                String modelId=sb.getModel();
+                if(!modelId.isEmpty()&&rigs.containsKey(modelId)){
+                    double angle=sb.getYawLock()!=0f?sb.getYawLock():Math.toRadians(sb.getYRot());
+                    c=new Cast(sb.getUUID(),modelId,now,-1,sb.getX(),sb.getY(),sb.getZ(),angle,0,0,1,1.0);
+                    casts.put(sb.getUUID(),c);
+                }
+            }
             if(c==null||!(e instanceof net.minecraft.world.entity.LivingEntity living))continue;
             drawBoss(living,c,ps,buf,pt);
             active.add(c.uuid());
-            if(!e.isAlive()||c.index()<0)continue;
-            float t=now-c.start()+pt;
+            if(!e.isAlive())continue;
+            BossVfxMesh.onPhaseCheck(c,camera,now);
+            BossVfxMesh.tickBodyAura(c,e.getPosition(pt),camera,now);
+            BossVfxMesh.drawWeaponTrail(buf,ps,c.uuid(),c.model(),c.index()>=0&&c.move().support(),c.phase(),camera,now);
+            if(c.index()<0)continue;
+            float t=c.age(now-c.start()+pt);
             if(t<0||t>c.move().end()+30)continue;
-            warn(ps,buf,c,t);
-            for(var r:c.zones())impact(ps,buf,c,r,t,camera);
+            var fx=cues.get(c.uuid());
+            if(fx==null||fx.start!=c.start()){fx=new BossEffects(c);cues.put(c.uuid(),fx);}
+            var zones=c.zones();
+            fx.sound(c,t,zones,camera);
+            fx.vfx(c,t,zones,camera,sockets.get(c.uuid()));
+            warn(ps,buf,c,t,e);
+            if(BossVfx.enabled(c.move().row())){
+                var accents=BossVfxMesh.additive(buf);
+                var position=e.getPosition(pt);
+                for(var zone:zones)BossVfx.draw(accents,ps,c,zone,t,camera,position);
+            }
+            // Wave 3: fake shader-independent ground light pool & projected terrain residual decals
+            int pRgb=BossLayers.sheathRgb(c.model(),c.move().support());
+            int pRow=BossVfxMesh.stripRow(c.model());
+            if(t>=c.move().hit()-4&&t<=c.move().end()+24){
+                var poolTiles=tiles.get(c.uuid());
+                int tileStep=poolTiles!=null&&poolTiles.size()>140?2:1;
+                for(var zone:zones){
+                    float dt=t-c.move().hit()-zone.delay();
+                    float tail=Math.max(1f,c.move().end()-c.move().hit());
+                    if(dt>=0&&dt<tail&&zone.inner()<=0.05){
+                        BossVfxMesh.groundLightPool(buf,ps,zone.cx(),c.y(),zone.cz(),Math.min(7.5,zone.reach()*.85),pRgb,(1f-dt/tail)*.28f);
+                    }else if(dt>=tail&&dt<tail+24&&poolTiles!=null&&SpellMotion.quality()>0){
+                        var resVc=BossVfxMesh.additive(buf);
+                        float erode=Math.clamp((dt-tail)/24f,0f,1f);
+                        for(int ti=0;ti<poolTiles.size();ti+=tileStep){
+                            var tile=poolTiles.get(ti);
+                            if(tile.delay!=zone.delay()||!zone.contains(tile.x,tile.z))continue;
+                            BossVfxMesh.projectedResidualTile(resVc,ps,(float)tile.x,(float)tile.y+.016f,(float)tile.z,tile.half,pRgb,.32f,pRow,erode);
+                        }
+                    }
+                }
+            }
+            if(BossArt3D.render(c,zones,t,camera,ps,buf))continue;
+            BossPhaseVisuals.props(c,zones,t,camera,ps,buf);
+            for(var r:zones)impact(ps,buf,c,r,t,camera);
+        }
+        BossVfxMesh.renderPhaseEffects(buf,ps,camera,now,pt);
+        if(!visible.isEmpty()){
+            var flat=buffer(buf,"progress");
+            for(Tile tile:visible.values()){
+                Timing timing=tile.timing;
+                BossLayers.floor(flat,ps,(float)tile.x,(float)tile.y,(float)tile.z,
+                    tile.half,tile.edges,timing.support,timing.locked,timing.progress,tile.sweep,tile.mark);
+            }
+            visible.clear();
         }
         casts.entrySet().removeIf(e->!active.contains(e.getKey())&&now-e.getValue().start()>30);
-        motions.keySet().retainAll(casts.keySet());tiles.keySet().retainAll(casts.keySet());sockets.keySet().retainAll(casts.keySet());
-        buf.endBatch();ps.popPose();
+        BossPhaseVisuals.retain(casts.keySet());BossVfxMesh.retain(casts.keySet());cues.keySet().retainAll(casts.keySet());motions.keySet().retainAll(casts.keySet());tiles.keySet().retainAll(casts.keySet());sockets.keySet().retainAll(casts.keySet());
+        if(!SolBlockModel.shaders())buf.endBatch();ps.popPose();
     }
 }

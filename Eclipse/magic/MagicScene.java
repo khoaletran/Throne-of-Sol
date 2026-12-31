@@ -55,7 +55,13 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
     void model(String id,Vec3 pos,double size,float yaw,float pitch){
         ps.pushPose();
         ps.translate(pos.x,pos.y,pos.z);
-        draw(id,(float)size,yaw,pitch);
+        // Keep the original forest assets and their animation unchanged.
+        if(id.equals("hoa_rung_thuc")||id.equals("re_moc_troi"))draw(id,(float)size,yaw,pitch);
+        else {
+            double radius=Math.clamp(SolBlockModel.heightOf(id,1)*size*.48,.21,6);
+            float visibility=Ultra.clarity(pos,radius);
+            if(visibility>.2||radius<1.35)new MagicScene(ps,buf,alpha*visibility,age,life).draw(id,(float)size,yaw,pitch);
+        }
         ps.popPose();
     }
     void grounded(String id,Vec3 pos,double h,float yaw){
@@ -122,8 +128,6 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         }
         var fx=new SolLayers(buf,ps.last().pose());
         var path=new java.util.ArrayList<Vec3>(33);
-        fx.disk(sky,6,0,4,0xffcf47,.8*fade);
-        fx.disk(tip,3.2,0,4,0xfff9cb,.9*visible);
         int count=quality==0?4:quality==1?8:12;
         for(int i=0;i<count;i++){
             double a=i*2*Math.PI/count;
@@ -131,7 +135,6 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             Vec3 foot=mark.add(edge.scale(4.5)).add(0,.12,0);
             double h=(time*.037+i*.618)%1;
             fx.disk(foot.add(0,4*h,0),.32*(1-h),a,6,0xffec83,fade);
-            fx.disk(foot,.54,0,4,0xffcc53,.93*fade);
             Vec3 apex=sky.add(edge.scale(6.3));
             fx.disk(apex,.56,a,6,0xffee99,fade);
             path.clear();
@@ -168,15 +171,16 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         if(key.equals("nhat_viem")){
             Vec3 sun=o.add(0,14+4*f,0);
             double radius=sunRadius(caster,sun,4+6*f);
-            scene.orb("viem_de",sun,2*radius,t*1.4f);
-            var corona=SkillLayers.open(scene,caster,0xff891f,sun);
-            if(corona!=null)corona.sun(sun,radius);
-            for(int i=0;i<3;i++){
-                double a=t*.13+i*2.094;
-                var edge=radial(a);
-                scene.decal("fire_flame_ribbon",o.add(edge.scale(1.6+f)).add(0,5+2*f,0),
-                    UP.scale(4+2*f),radial(a+1.57).scale(.24+.32*f));
+            var u=Ultra.open(scene,sun,radius*2,caster);
+            if(u!=null){
+                u.mesh("viem_de",sun,2*radius/SolBlockModel.heightOf("viem_de",27),t*1.4f,0,"loop",t);
+                u.inhale(sun,radius);
             }
+            return true;
+        }
+        if(key.equals("doan_gioi")){
+            var u=Ultra.open(scene,o,5,caster);
+            if(u!=null)u.prepare(o,f);
             return true;
         }
         if(key.equals("tach_quang")){
@@ -192,8 +196,12 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
             double gs=scale*.43;
             var gmesh=SolBlockModel.get("vong_trong_luc_fujitora");
             double goff=gmesh!=null?-gmesh.minY*gs:0;
-            scene.model("vong_trong_luc_fujitora",go.add(0,goff,0),gs,t,0);
-            GravityRenderer.rocks(scene,go,t,20,5,unit(t/24));return true;
+            var u=Ultra.open(scene,go,8,caster);
+            if(u!=null){
+                u.mesh("vong_trong_luc_fujitora",go.add(0,goff,0),gs,t,0,"loop",t);
+                u.gravity_accretion_disk_3d(go,1+4*f);
+            }
+            return true;
         }
         if(key.equals("phong_bo")){
             Vec3 cross=radial(Math.toRadians(yaw(dir)+90));
@@ -236,22 +244,21 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
         float fly=unit(t/Math.max(1,d.durationTicks()));
         Vec3 pos=o.lerp(end,fly);
         switch(k){
-            case "hoa_dan","hoa_cau","nhat_viem"->{
-                boolean sun=k.equals("nhat_viem");
-                int impact=sun?56:d.durationTicks();
+            case "hoa_dan","hoa_cau"->{
+
+                int impact=d.durationTicks();
                 if(t<impact){
                     pos=SolLayers.firePoint(k,o,end,t,fly);
                     double h=k.equals("hoa_dan")?.68:d.rVis();
                     var mc=Minecraft.getInstance();
                     double distance=mc.gameRenderer.getMainCamera().getPosition().distanceTo(pos);
                     // Limit apparent size only for the caster looking down the flight path.
-                    if(sun)h=2*sunRadius(d.caster(),pos,h*.5);
-                    else if(mc.options.getCameraType().isFirstPerson() && mc.player.getId()==d.caster())
+                    if(mc.options.getCameraType().isFirstPerson() && mc.player.getId()==d.caster())
                         h=Math.min(h,Math.max(.35,distance*.48));
                     if(h<.01)return;
                     var ball=new MagicScene(ps,buf,alpha*unit((distance/h-.52)*4),t,0);
                     if(k.equals("hoa_dan"))new MagicScene(ps,buf,ball.alpha,t,impact).model("hat_lua_phi_tien",pos,.83,yaw,pitch(v));
-                    else ball.model(sun?"viem_de":"hoa_cau",pos,h/SolBlockModel.heightOf(sun?"viem_de":"hoa_cau",1),yaw,sun?0:pitch(v));
+                    else ball.model("hoa_cau",pos,h/SolBlockModel.heightOf("hoa_cau",1),yaw,pitch(v));
                     if(t>2&&distance>h*.85)ball.decal("fire_flame_ribbon",pos.subtract(v.normalize().scale(h*.6)),v.normalize().scale(h*.7),side.scale(h*.28));
                 }else{
                     double r=d.rHit()*unit((t-impact)/14);
@@ -259,17 +266,6 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                     ring(end.add(0,.12,0),r*1.18,false);
                     cracks(end,r*0.85);
                     model("song_chan_dong_3d",end,r/5,0,0);
-                    if(sun&&t<83){
-                        if(t>64)model("song_chan_dong_3d",end.add(0,.32,0),3*unit((t-64)/16),22,0);
-                        double baseR=Math.max(8.0,d.rHit()*0.55);
-                        for(int i=0;i<7;i++){
-                            double ang=i*2.39996+(i%3)*.18;
-                            double rad=baseR+(i%3)*2.5;
-                            Vec3 at=end.add(radial(ang).scale(rad));
-                            at=new Vec3(at.x,groundY(end,at.x,at.z),at.z);
-                            grounded("cot_lua_bung_3d",at,(11+(i%4)*2.5)*unit((t-56)/8)*unit((83-t)/9),i*41);
-                        }
-                    }
                 }
             }
             case "hoa_quyen","hoa_bo"->{
@@ -304,7 +300,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                     Vec3 camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
                     double gap=Math.abs(camera.subtract(at).dot(side));
                     float clarity=camera.distanceToSqr(at)>121?1:unit((gap-3)/3);
-                    new MagicScene(ps,buf,alpha*clarity,t,76).grounded("song_than_3_tang",at,(15.5+1.5*Math.sin(t*.18))*rise*unit((76-t)/8),yaw+sign*90);
+                    new MagicScene(ps,buf,alpha*clarity,t,76).onSurface("song_than_3_tang",at,(15.5+1.5*Math.sin(t*.18))*rise*unit((76-t)/8),yaw+sign*90);
                     decal("water_wave_ribbon",at.add(0,.18,0),f.scale(9.0),side.scale(1.8));
                 }
                 if(t>=72){
@@ -344,7 +340,8 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 if(big){
                     double maxR=Math.max(16.0,d.rHit());
                     ring(new Vec3(end.x,gy,end.z),maxR*rise,true);
-                    onSurface("ho_den_xoay_3d",end,2.2*SolBlockModel.heightOf("ho_den_xoay_3d",1),t);
+                    if(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(end)>52)
+                        onSurface("ho_den_xoay_3d",end,2.2*SolBlockModel.heightOf("ho_den_xoay_3d",1),t);
                     for(int i=0;i<9;i++){
                         double hash=Math.sin(i*19.19+d.seed()*0.001)*43758.5453;
                         double frac=hash-Math.floor(hash);
@@ -352,7 +349,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                         double rad=maxR*(0.48+0.52*frac);
                         Vec3 at=end.add(radial(ang).scale(rad));
                         at=new Vec3(at.x,groundY(end,at.x,at.z),at.z);
-                        grounded("gai_bong_toi",at,(4.0+(i%3)*1.8)*rise,i*53);
+                        onSurface("gai_bong_toi",at,(4.0+(i%3)*1.8)*rise,i*53);
                     }
                 }
             }
@@ -475,7 +472,7 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                     double rt=wood?unit((t-(i%8)*2.2)/18.0):unit((t-(i%8)*0.8)/9);
                     double re=wood?(1.0-(1.0-rt)*(1.0-rt)):rt;
                     double h=(wood?(3.2+frac*2.8):(3.8+frac*6.2))*re;
-                    grounded(ice?"gai_bang_cum":wood?"re_moc_troi":"cot_da_bazan",new Vec3(at.x,gy-.6*h*(1-rise),at.z),h,(float)(frac*360.0));
+                    onSurface(ice?"gai_bang_cum":wood?"re_moc_troi":"cot_da_bazan",new Vec3(at.x,gy-.6*h*(1-rise),at.z),h,(float)(frac*360.0));
                     if(ice&&i%4==0&&t<26)model("giao_bang_luc_giac",new Vec3(at.x,gy+7*(1-unit((t-14)/12)),at.z),1,(float)(frac*360.0),180);
                 }
             }
@@ -563,20 +560,11 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                     ring(o.add(0,.12+i*.14,0),(4+i*4)*phase,true);
                     for(int j=0;j<12;j++){
                         var point=o.add(radial(j*Math.PI/6+i*.27).scale((4+i*4)*phase));
-                        grounded("cot_da_bazan",point,2.8*Math.sin(Math.PI*phase),j*30);
+                        if(point.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())>17)
+                            grounded("cot_da_bazan",point,2.8*Math.sin(Math.PI*phase),j*30);
                     }
                 }
             }
-            case "thien_bang_ngu_bao"->{onSurface("mat_xoay_vong",end,5*rise,t*5);ring(end,10,false);
-                var wind=new SolLayers(buf,ps.last().pose());
-                for(int j=0;j<5;j++){
-                    var path=new java.util.ArrayList<Vec3>();
-                    for(int i=0;i<=20;i++){
-                        double q=i/20.;
-                        path.add(end.add(radial(t*.16+j*1.257+q*3).scale((2+q*8)*rise)).add(0,q*q*11,0));
-                    }
-                    wind.strip(path,.19,0x9af4ff,.8*alpha,true);
-                }}
             case "dau_gio","tre_nhip"->{
                 double r=d.rHit()*unit(t/3);
                 ring(end,r,false);
@@ -634,8 +622,8 @@ record MagicScene(PoseStack ps, MultiBufferSource buf, float alpha, float age, f
                 model("manh_guong_gia_the",o,1,yaw,0);
                 if(o.distanceToSqr(end)>.25)model("manh_guong_gia_the",end,1,yaw+180,0);
             }
-            case "du_than","song_kich","tam_anh","bach_anh"->ring(o,2.85*rise,false);
-            case "lang_hoa","su_hoa"->ring(o,3*rise,false);
+            case "du_than","song_kich","tam_anh","bach_anh"->{ /* MasterFx owns the formation. */ }
+            case "lang_hoa","su_hoa"->{ /* Rig and floor burst. */ }
             case "goi_linh"->model("hao_quang_hop_linh",end,.85,t,0);
             case "giu_chot"->{
                 float beatPhase=unit(t/4);

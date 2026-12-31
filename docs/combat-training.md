@@ -75,6 +75,8 @@ Bản chín điện dùng retry5 để chặn người đã chết quay lại kh
 ### Sân chính 1.1.0 beta
 Courts.java giới hạn Hộ Vệ theo kích thước phế tích, boss và Kẻ Giữ Ấn theo biên sân từng chương. Khi vượt biên, đưa về vị trí hợp lệ gần nhất đã ghi, dự phòng bằng điểm xuất hiện. Không kéo về tâm ở mốc 18/56. Dùng tag court6_N cho người tham gia cùng chương trong sân. Người gục khi còn đồng đội được giữ công, hồi sinh gần Waystone cửa hoặc điểm dự phòng. Không còn người chiến đấu thì đặt lại phong ấn và bệ. Không thay lớp Kael trong ZIP V6.
 
+Trên sân hành tinh (`Courts.inCourtArea`), `Courts.install()` chặn sinh quái tự nhiên (`NATURAL`, `CHUNK_GENERATION`, `PATROL`, `REINFORCEMENT`) qua `MobSpawnEvent.PositionCheck` và `FinalizeSpawnEvent`, đồng thời `Courts.tick()` dọn mỗi 40 tick các quái thù địch tự nhiên không mang tag chiến dịch/boss/tên riêng/chủ sở hữu (`Courts.isNaturalCourtSpam`) trong vùng `±64×±32×±64` quanh người chơi.
+
 ## Võ đài 1.1.2
 
 ArenaPlan dựng trước võ đài từ tọa độ làng Hạ Giới. Lưu tâm #arenaX/Y/Z và con trỏ #arenaStep, khoảng 600 thao tác mỗi đợt, kết thúc trọn cột móng. Chỉ công bố #tr_kael_built sau khi xong. Không thay lớp chiến đấu TrainingGround đã phát hành. Không tự trao Ấn khi dựng xong.
@@ -265,3 +267,87 @@ Bản standalone party 22 bộ thay thế registry 26 bộ, 127 ô trong profile
 Hai gói nguồn của Bò Sữa cung cấp 318 clip nhân vật, 10 clip cho tượng và bệ. 91 chiêu dùng clip đúng tên trong nguồn. BossRenderer chọn chu kỳ chuyển động theo bộ xương. SolBlockModel.Motion chuyển tư thế trong 3 tick lúc ra chiêu và 5 tick khi đổi trạng thái thường, chia sẻ tư thế với điểm gắn VFX.
 
 Khi triệu hồi, BossCombat đếm người đủ điều kiện trong 64 khối. Hộ Vệ tăng 3 lần, kẻ giữ ấn 3,5 lần, Chúa Tể 4 lần so với thân cũ. Hệ số nhóm tăng đến 1,70 ở 8 người, giới hạn scale thân 16. Nếu không đủ chỗ, thử quanh bệ rồi hạ từng nấc đến kích thước cũ. Thân va chạm là một khối của Husk. Tầm chiêu và VFX tăng theo căn bậc hai của tỉ lệ thân thực tế để giữ lối né. Không đổi quy mô trong trận. Các boss đã lưu giữ kích thước cũ.
+
+
+### Souls V1 — giao tranh với boss SOL
+
+Áp dụng trong trận có boss gắn sol_ritual_v2. Trạng thái trận nằm trong bộ nhớ của máy chủ, giải phóng khi hết người tham gia. Không thêm tải trọng, Poise, tích lũy trạng thái, Hỏa Điểm, bình hồi phục hay đường tắt.
+
+- Đòn combo Epic Fight khóa đánh tiếp và né trong 2–6 tick tùy nhóm vũ khí. Nếu combo chưa dùng tài nguyên stamina, trừ 1,5–3,5 điểm. Giữ hoạt ảnh và bộ đòn của Epic Fight.
+- Né thành công trong 3 tick đầu tính từ lúc trả phí được hoàn 20% và tăng 30% phá thế cho lần đánh kế tiếp trong 30 tick. Đỡ cho phép phản công trong 14 tick, đỡ chuẩn trong 24 tick. Parry Epic Fight tiếp tục nhận 25% qua TrainingGround. Khiên thường được tính chuẩn nếu đã chặn thật trong 8 tick đầu sử dụng.
+- Ngưỡng phá thế 100. Khi có Epic Fight Posture, lấy mức cao hơn giữa hai nguồn và bắt sự kiện chuyển sang vỡ thế. Điểm SOL chia theo số người và số lần đã phá. Sau 5 giây ngừng gây áp lực, giảm 0,5 điểm mỗi tick. Mỗi ô kỹ năng chỉ cộng một lần mỗi lượt thi triển, tối đa 22 điểm cơ bản mỗi người trong 20 tick. Hiệu lực tùy nhóm thức tỉnh và chỉ áp dụng khi có sự kiện sát thương hợp lệ.
+- Vỡ thế ngắt chiêu trong 30–40 tick. Cả đội dùng chung một lần phản kích cận chiến trong 7 block. Sát thương cộng thêm tối đa 5,5% HP tối đa của boss. Chống phá thế liên tiếp tới 40 tick sau thời gian choáng ban đầu.
+- Pha II và III có thể giữ nhịp 5–6 tick trước lúc trúng. Sau hai parry trong 100 tick, boss có thể giữ 7 tick sau khi quan sát thêm 6 tick. Phản ứng uống thuốc sau 5 tick. Thời gian hồi phụ thuộc độ dài chiêu, chuỗi và lao hụt.
+- Điểm yếu mở khi hết chiêu. Đánh đúng hướng trong thời hạn cho một đòn x1,35 và ít nhất 26 điểm phá thế cơ bản. Giảm ưu tiên chiêu tương ứng trong 100 tick. Typhon bị ngắt hiệu ứng riêng. Ares mất khả năng gọi quân trong 160 tick khi cờ bị phá, quân sẵn có bị suy yếu. Dẫn Ares lao vào cờ hoặc đánh cờ 2–3 lần. Dẫn sét Jovian vào một trong ba cột sáng.
+
+| Boss | Chiêu | Điều kiện | Điểm yếu | Tick |
+|---|---|---|---|---|
+| mercury_door_keeper | 2 · Quét chìa | Né hoặc đỡ chuẩn | Chuông khóa | 32 |
+| mercurios | 9 · Lướt nhật | Lao hụt hoặc đâm tường | Khớp cánh | 34 |
+| venus_breath_counter | 17 · Hương độc | Đánh sau lưng | Bình hương | 36 |
+| vespera | 23 · Lụa mê | Đánh sườn | Tuyến tơ | 36 |
+| mars_war_boar | 31 · Húc thành | Lao hụt hoặc đâm tường | Nanh nứt | 36 |
+| ares_varkhan | 42 · Dựng chiến kỳ | Phá chiến kỳ | Ấn chỉ huy | 38 |
+| jupiter_cyclops | 46 · Búa đe | Đánh hụt | Mắt bão | 32 |
+| jovian | 53 · Sét truy kích | Quá tải cột | Lõi quá tải | 38 |
+| saturn_ember_guard | 63 · Giậm tro | Hồi thế | Khe giáp | 30 |
+| anulus | 72 · Lõi vàng | Hồi thế | Nhân vàng | 34 |
+| kronar | 77 · Xiềng thời gian | Né hoặc đỡ chuẩn | Mắt xích | 38 |
+| uranus_dawnless_stag | 85 · Phi băng | Lao hụt hoặc đâm tường | Gạc băng | 34 |
+| ourion | 94 · Mưa sao | Đánh hụt | Tinh thể | 40 |
+| neptune_black_tide_guard | 100 · Kẹp nghiền | Đánh sườn | Khớp càng | 34 |
+| nereion | 105 · Đâm đinh ba | Né hoặc đỡ chuẩn | Ngạnh đinh ba | 34 |
+| earth_root_guard | 115 · Chấn địa | Đánh sau lưng | Rễ trụ | 38 |
+| typhon | 121 · Tam ngoạm | Đánh hụt | Nụ sinh mệnh | 40 |
+| gaia | 136 · Thế Giới Nở Hoa | Hồi thế | Nhụy hoa | 40 |
+| aethon | 137 · Bổ nhào | Đánh hụt | Lông lửa | 34 |
+| sol_aureon | 147 · Lao kiếm | Lao hụt hoặc đâm tường | Quang miện | 36 |
+
+### Soulslike V2 · ứng viên kiểm thử (agent/codex/souls)
+
+Nhánh Eclipse/__pycache__/souls tiếp nối LowHP. Phase 70% và 35%. SoulScale tính riêng 7 hạng, Chủ Điện 1/2/3/4/5/6/8/10/12 người có độ bền ×1/2,30/3,80/5,50/7,20/9/12,60/16,20/19,80 và hệ số tấn công ×1/1,12/1,22/1,32/1,40/1,48/1,60/1,70/1,80 trước phòng thủ. Kích thước dừng tăng sau 8 người. Boss chiến dịch giữ đỉnh trong trận. WorldRules áp độ khó thế giới, Threat.partyHit chỉ tính người giao tranh gần quái ngoài chiến dịch. Không cộng hai lần. Phá thế 100/165/240 rồi +70 mỗi người, tối đa 870. Giữ thời gian báo, rút hồi thế tối đa 15%. Hai chiêu giậm 63 và 115 có thể nhảy.
+
+Phá bộ phận làm giảm ưu tiên và sát thương chiêu liên quan. Ares tối đa ba cờ, phá hết sẽ mất quân. Jovian dùng ba cột riêng, quá tải cả ba ngắt sét bổ sung. Sau phase I tổ đội có vòng nguy hiểm, cứu người bị xiềng Kronar bằng cách vào vòng, tránh rễ Gaia và vùng nhật thực. Quân Ares chia mục tiêu. Không thay đổi cấu hình thần khí/nguyên liệu.
+
+### Loot & Mythic V2 · bản thử fcd4fca2
+
+8 Bảo Kiếm Mythic giữ ID cũ. Sát thương nền 13/15/19/17/16/18/17/16, độ bền 4500–6000. Xích Chiến và Tinh Sương tăng phá thế. Thời Hoàn và Linh Mộc có hiệu ứng né hoặc đỡ chuẩn.
+
+### Ngân Tốc · Z · Mythic V5.1
+
+Bấm Z vung tay và áp lực lướt một lần trong cùng tick. Không chạy BATTOJUTSU_DASH hoặc lên lịch nhát thứ hai. Sát thương cơ bản 24 một lần mỗi mục tiêu trên đoạn kiếm dài 10 block theo hướng nhìn, xét hộp mục tiêu nới 2 block. Tầm kiếm khác quãng đường cơ thể di chuyển. Tiêu hao 45 mana, hồi 320 tick. Một vệt chém 9 tick dùng chung cho chiêu thật và xem thử. Hải Uyên giữ đợt sóng trễ.
+
+### Mythic V6 · Codex test
+
+MythicCombat xử lý Z. Khóa chung 100 tick trừ lần hai của Thời Hoàn. Thứ tự hành tinh có chi phí 45/55/65/60/70/65/65/75 mana, hồi 16/24/28/22/40/28/28/40 giây. Ngân Tốc né 4 tick, hoàn 30% nếu né trúng. Mộng Hương 6 kiếm trong 8s. Xích Chiến vận 13 tick, bị ngắt nếu trúng đòn. Lôi Thiên ưu tiên ngắm, tối đa 4 mục tiêu, hoặc 3 nhịp đơn. Thời Hoàn cho về trong 5s, kiểm tra địa hình, cùng chiều và đấu trường, giới hạn 32 block. Tinh Sương phá băng, boss có dấu 5s. Hải Uyên gom 7 block rồi nổ sau 16 tick. Linh Mộc hồi 8% và bốn nhịp 3%, giới hạn một lần hồi vùng mỗi 40 tick trên người nhận. Đổi kiếm hủy kiếm hoa, vận Xích Chiến và mốc Thời Hoàn.
+
+### Mythic V7.2 · Bản thử
+
+V7.2 thay thông số V6. Đánh thường được cộng 0,25 × Power × hệ số của vũ khí tay chính. Sol.apply cấp phần cơ bản, MythicCombat chỉ bù chênh lệch bằng thuộc tính tạm thời. Đổi kiếm hoặc bỏ kiếm sẽ tính lại. Z và sát thương kỹ năng trang bị boss nhân với 1 + 0,015 × min(Power,50), không dùng Magic, Mastery hay slot thức tỉnh. Chiêu Z chốt hệ số khi tung. Mastery tiếp tục dùng cho hệ thức tỉnh. Các đòn gọi từ bộ xử lý Z và kỹ năng boss được tính vật lý trong chiến dịch, không gửi vào Training như đòn biến hình.
+
+| Kiếm | DMG | Tốc | Hệ số Power | Z cơ bản | Mana | CD giây | Tầm khối |
+|---|---:|---:|---:|---|---:|---:|---|
+| Ngân Tốc | 10 | 2,2 | 0,70 | 22 / 28 | 50 | 22 | 9 / 12 |
+| Mộng Hương | 11 | 1,95 | 0,80 | 6 × 3 + 6 | 60 | 30 | Nổ 2,5 |
+| Xích Chiến | 15 | 1,4 | 1,10 | 22/26/32/38 | 70 | 35 | 7 |
+| Lôi Thiên | 12 | 1,75 | 0,90 | 26 đơn hoặc 42 tổng | 70 | 32 | 8, truyền 5 |
+| Thời Hoàn | 11 | 1,75 | 0,85 | Quay về trong 4 giây | 75 | 50 | 6 |
+| Tinh Sương | 14 | 1,65 | 1 | 18 + 8 | 65 | 32 | 8 |
+| Hải Uyên | 12 | 1,6 | 0,90 | 8 + 12 | 70 | 36 | Đặt 6, vùng 5 |
+| Linh Mộc | 11 | 1,85 | 0,85 | 14 | 80 | 45 | 6 |
+
+Khóa chung 160 tick trừ lần quay về. Giới hạn DMG Z trước các hiệu ứng khác theo từng người chơi, lần tung và UUID boss. Ngân Tốc 4%, Mộng Hương 5%, Xích Chiến 5% hoặc 7% khi dưới 25% HP, Linh Mộc 2%, còn lại 4%. Không tính đòn thường hay nội tại vào trần Z. Ngân Tốc chém trễ 5 tick sau khi xuyên mục tiêu. Mộng Hương có 8 giây dùng 6 kiếm. Xích Chiến vận 15 tick. Thời Hoàn hồi 60% lượng mất, tối đa 20% HP. Tinh Sương đóng băng quái 30 tick. Hải Uyên tạo khiên 6–10%. Linh Mộc hồi 4% rồi bốn nhịp 2%, khiên 6%.
+
+Công thức chế tạo và vật phẩm rơi dùng cùng ID. Bảng dưới ghi DMG / tốc / hệ số Power của đòn thường. Chùy 9 / 1,55 / 1,05, búa 11 / 1,4 / 1,1, đĩa 9 / 1,95 / 0,75, giáo 12 / 1,5 / 1,05, liềm 11 / 1,65 / 0,95, đinh ba 11 / 1,6 / 0,9, kiếm nhật thực 12 / 1,7 / 0,9, chuông 7 / 1,5 / 0,65, bốn sách 8 / 1,5 / 0,65. Khiên giữ thuộc tính phòng thủ. Không thay tỷ lệ rơi, nguyên liệu hay CD/mana trang bị boss.
+
+### Mythic V8 · Thời Hoàn
+
+Thời Hoàn thay thông số V7.2. Đặt mốc 100 tick, 75 mana, CD 800 tick, làm chậm trong 7 khối. Bấm lại khi đường về hợp lệ để quay về, hồi 70% HP mất so với mốc, tối đa 25% HP tối đa, miễn đòn có thể né 8 tick. Nổ ở chỗ vừa rời với 12 × hệ số Power + min(16, 30% sát thương nhận). Hết giờ tự nổ tại mốc chỉ có 12 × hệ số Power, không dịch chuyển hay hồi máu. Giới hạn Z trên boss 4%. Đổi kiếm hủy mốc.
+
+### Mythic V8.2
+
+Thay cơ chế Thời Hoàn V8. Z không gây sát thương khi quay lại hoặc hết hạn. Mốc 5 giây vẫn cho bấm lại. Khi quái đánh và HP dự kiến sau đòn dưới 20%, kể cả đòn chí tử, tự quay lại nếu vẫn cầm kiếm, đường về hợp lệ và đòn không xuyên miễn thương. Hồi 70% HP đã mất so với mốc (trần 25% HP tối đa), miễn đòn 8 tick. Hết hạn hoặc đổi kiếm thì mất mốc.
+
+### Ngân Tốc V8.3 · Nhất Thiểm
+
+Z dịch chuyển ngang một lần đến điểm đáp an toàn xa nhất, tối đa 9 khối. Không có chỗ đáp hợp lệ thì không mất mana và không hồi chiêu. Xác định mục tiêu dọc đường đi khi bấm Z (bán kính 1,5), miễn sát thương thường 2 tick và chém một lần mỗi UUID sau 5 tick. Sát thương gốc 22, tiêu hao 50 mana, hồi 22 giây, khóa chung 8 giây. Khi đang có bổ trợ tốc độ từ 3 lông vũ, Z tiêu hao bổ trợ để tăng tầm lên 12, sát thương 28 và hệ số phá thế 1,5. Trần mỗi boss 4%. Bỏ hoàn hồi chiêu khi né.

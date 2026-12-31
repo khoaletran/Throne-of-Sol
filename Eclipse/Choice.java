@@ -4,21 +4,36 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+@net.neoforged.fml.common.EventBusSubscriber(modid="solrpg",value=net.neoforged.api.distmarker.Dist.CLIENT)
 class Choice extends Screen {
  static boolean pending;
+ private static boolean canChoose;
+ private static int missingTicks;
  static int selected=-1;
  static String[] hp,damage;
 
  Choice(){this(-1);}
+ // A loading screen or another mod can replace the first prompt before it is drawn.
+ @net.neoforged.bus.api.SubscribeEvent
+ static void restorePrompt(net.neoforged.neoforge.client.event.ClientTickEvent.Pre event){
+  var m=Minecraft.getInstance();
+  if(m.player==null||m.level==null){canChoose=false;missingTicks=0;return;}
+  if(m.screen!=null||m.getOverlay()!=null||!m.player.isAlive())return;
+  if(selected==0&&canChoose)pending=true;
+  // Ask once per login if the initial world packet arrived before the player existed.
+  if(selected<0&&Panel.state!=null&&Panel.state[1]==0&&missingTicks<60&&++missingTicks==60)
+   m.player.connection.sendCommand("astra");
+ }
  static void receive(String data){
   var m=Minecraft.getInstance();
   String[] f=data.substring(1).split(";");
   int id=Integer.parseInt(f[0]);
   boolean host=Boolean.parseBoolean(f[1]);
   hp=numbers(f[3]);damage=numbers(f[4]);
-  if(id==0&&host&&!(m.screen instanceof Choice))pending=true;
+  canChoose=id==0&&host;
+  pending=canChoose&&!(m.screen instanceof Choice);
   if(id>0){pending=false;if(m.screen instanceof Choice c && !c.races)m.setScreen(null);}
-  if(m.player!=null&&(id!=selected||id==0&&!host))m.player.displayClientMessage(id==0?Component.translatable("solrpg.ui.choice_wait"):Component.literal(WorldRules.names[id]),false);
+  if(m.player!=null&&!canChoose&&(id!=selected||id==0))m.player.displayClientMessage(id==0?Component.translatable("solrpg.ui.choice_wait"):Component.literal(WorldRules.names[id]),false);
   selected=id;
  }
  static String[] numbers(String s){
@@ -36,6 +51,7 @@ class Choice extends Screen {
  final boolean races;
  final int original;
  int x,y,pick;
+ float zoom=1f,left,top;
  float rotation=-16;
  boolean dragging,confirming;
  Button accept;
@@ -56,14 +72,18 @@ class Choice extends Screen {
   if(!confirming){confirming=true;accept.setMessage(Component.translatable("solrpg.ui.choice_confirm_perm"));return;}
   NpcScreen.send(200+((st[12]+1)*100+60+pick));
  }
+ int ux(double a){return (int)((a-left)/zoom);}
+ int uy(double b){return (int)((b-top)/zoom);}
  protected void init(){
-  x=(width-W)/2;y=(height-H)/2;
+  zoom=Math.min(1f,Math.min((width-4f)/W,(height-4f)/H));
+  left=(width-W*zoom)/2f;top=(height-H*zoom)/2f;
+  x=0;y=0;
   for(int i=1;i<=(races?9:4);i++){
    int n=i;
    int px=x+128+(races?(i-1)%3*58:0),py=y+38+(races?(i-1)/3*30:(i-1)*28);
-   addRenderableWidget(new Tile(px,py,races?55:171,races?27:25,n,races?Panel.names[i]:WorldRules.names[i],()->choose(n)));
+   addRenderableWidget(new Tile(px,py,races?55:171,races?27:25,n,races?SolText.tr("solrpg.race."+i+".name",Panel.names[i]):SolText.tr("solrpg.diff."+i,WorldRules.names[i]),()->choose(n)));
   }
-  accept=addRenderableWidget(new Tile(x+128,y+184,171,22,0,"Chọn",this::commit));
+  accept=addRenderableWidget(new Tile(x+128,y+184,171,22,0,SolText.tr("solrpg.ui.choice_btn","Chọn"),this::commit));
   choose(pick);
  }
  private final class Tile extends Button {
@@ -117,7 +137,11 @@ class Choice extends Screen {
   float body=p.yBodyRot,bodyO=p.yBodyRotO,head=p.yHeadRot,old=p.yHeadRotO,turn=p.getYRot(),turnO=p.yRotO,tilt=p.getXRot(),tiltO=p.xRotO;
 
   float factor=switch(pick){case 3->.85f;case 5->1+.06f*t;case 7->t==1?1.02f:t==2?1.04f:1.05f;case 9->t==1?1.03f:t==2?1.07f:1.12f;default->1f;};
-  g.enableScissor(sx1,sy1,sx2,sy2);
+  // 1.21.1 clips in screen GUI units, before the local menu transform.
+  var pose=g.pose().last().pose();
+  var lo=pose.transformPosition(new org.joml.Vector3f(sx1,sy1,0));
+  var hi=pose.transformPosition(new org.joml.Vector3f(sx2,sy2,0));
+  g.enableScissor((int)Math.floor(lo.x),(int)Math.floor(lo.y),(int)Math.ceil(hi.x),(int)Math.ceil(hi.y));
   var armor=p.getInventory().armor;
   var copy=new java.util.ArrayList<>(armor);
   try{
@@ -146,7 +170,7 @@ class Choice extends Screen {
   if(races){
    cut(g,cx-35,y+149,70,8,0xff53402e);cut(g,cx-31,y+148,62,6,0xffab8451);
    cut(g,cx-28,y+148,56,5,0xff292421);
-   g.drawCenteredString(font,"↔  Kéo để xoay",cx,y+165,MUTED);
+   g.drawCenteredString(font,SolText.tr("solrpg.ui.drag_rotate","↔  Kéo để xoay"),cx,y+165,MUTED);
    model(g,x,y,pick,tier(),rotation,false,46f);
   }else{
    int tint=colors[pick];
@@ -161,38 +185,41 @@ class Choice extends Screen {
    EclipseHud.disc(g,cx,cy,23,GOLD);EclipseHud.disc(g,cx,cy,21,tint);
    EclipseHud.disc(g,cx+4,cy-3,20,0xff13151b);
    g.drawCenteredString(font,new String[]{"","I","II","III","IV"}[pick],cx,cy-4,PALE);
-   g.drawCenteredString(font,WorldRules.names[pick],cx,y+161,tint);
+   g.drawCenteredString(font,SolText.tr("solrpg.diff."+pick,WorldRules.names[pick]),cx,y+161,tint);
   }
  }
  public void render(GuiGraphics g,int mx,int my,float tick){
   g.fill(0,0,width,height,0xe30c0b0e);
+  g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(zoom,zoom,1);
   cut(g,x,y,W,H,INK);cut(g,x+2,y+2,W-4,H-4,LINE);cut(g,x+3,y+3,W-6,H-6,0xff181619);
   cut(g,x+5,y+5,W-10,H-10,0xff59442d);cut(g,x+6,y+6,W-12,H-12,0xff1c1918);
   for(int i:new int[]{x+5,x+W-6})for(int j:new int[]{y+5,y+H-6}){
    gem(g,i,j,GOLD);gem(g,i+(i<x+50?6:-6),j,JADE);gem(g,i,j+(j<y+50?6:-6),JADE);
   }
   g.drawString(font,"THRONE OF SOL",x+14,y+16,GOLD);
-  String title=races?"KHẾ ƯỚC CỬU TỘC":"ĐỘ KHÓ THẾ GIỚI";
+  String title=races?SolText.tr("solrpg.ui.choice_race","KHẾ ƯỚC CỬU TỘC").toUpperCase(java.util.Locale.ROOT):SolText.tr("solrpg.ui.choice_difficulty","ĐỘ KHÓ THẾ GIỚI").toUpperCase(java.util.Locale.ROOT);
   g.drawString(font,title,x+128,y+16,PALE);
   g.drawString(font,races?"02 / 02":"01 / 02",x+258,y+16,JADE);
   g.fill(x+13,y+30,x+299,y+31,LINE);gem(g,x+123,y+30,GOLD);
   portrait(g);
   if(races){
    int t=tier();
-   g.drawString(font,Panel.tierTitles[pick][t-1],x+128,y+130,GOLD);
-   String info=Panel.tierTraits[pick][t-1].replace("Scale ","Cỡ ").replace("Hồi Hồi lực","Hồi lực");
+   g.drawString(font,SolText.tr("solrpg.race."+pick+".t"+t+".title",Panel.tierTitles[pick][t-1]),x+128,y+130,GOLD);
+   String info=SolText.tr("solrpg.race."+pick+".t"+t+".trait",Panel.tierTraits[pick][t-1]).replace("Scale ","Cỡ ").replace("Hồi Hồi lực","Hồi lực");
    g.drawWordWrap(font,Component.literal(info),x+128,y+143,171,PALE);
-   g.drawString(font,confirming?"Không thể đổi sau khi chọn!":"Chọn một lần cho nhân vật.",x+128,y+172,MUTED);
+   g.drawString(font,confirming?SolText.tr("solrpg.ui.choice_no_undo","Không thể đổi sau khi chọn!"):SolText.tr("solrpg.ui.choice_once_char","Chọn một lần cho nhân vật."),x+128,y+172,MUTED);
   }else{
-   g.drawString(font,hints[pick],x+128,y+153,PALE);
-   g.drawString(font,"Chọn một lần cho cả thế giới.",x+128,y+169,GOLD);
-   g.drawCenteredString(font,"Chọn độ khó",x+66,y+191,MUTED);
+   g.drawString(font,SolText.tr("solrpg.diff."+pick+".hint",hints[pick]),x+128,y+153,PALE);
+   g.drawString(font,SolText.tr("solrpg.ui.choice_once_world","Chọn một lần cho cả thế giới."),x+128,y+169,GOLD);
+   g.drawCenteredString(font,SolText.tr("solrpg.ui.choice_pick_diff","Chọn độ khó"),x+66,y+191,MUTED);
   }
-  for(var w:children())if(w instanceof Button b)b.render(g,mx,my,tick);
+  for(var w:children())if(w instanceof Button b)b.render(g,ux(mx),uy(my),tick);
+  g.pose().popPose();
  }
  public boolean mouseClicked(double a,double b,int button){
-  if(races&&button==0&&a>x+12&&a<x+120&&b>y+38&&b<y+180){dragging=true;return true;}
-  return super.mouseClicked(a,b,button);
+  double ua=ux(a),ub=uy(b);
+  if(races&&button==0&&ua>x+12&&ua<x+120&&ub>y+38&&ub<y+180){dragging=true;return true;}
+  return super.mouseClicked(ua,ub,button);
  }
  public boolean mouseDragged(double a,double b,int button,double dx,double dy){
   if(dragging){rotation+=dx*2;return true;}return super.mouseDragged(a,b,button,dx,dy);

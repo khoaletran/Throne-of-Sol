@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MBM",
+    "N N",
+    "B B"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_saturn_ember_ash"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "solrpg:ember_guard_leggings",
+    "count": 1
+  }
+}

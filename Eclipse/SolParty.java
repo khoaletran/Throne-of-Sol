@@ -18,12 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -65,22 +61,7 @@ public final class SolParty extends SavedData {
         if (installed) return;
         installed = true;
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> INVITES.clear());
-        NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent ev) -> {
-            if (!(ev.getEntity() instanceof ServerPlayer target)) return;
-            Entity src = ev.getSource().getEntity();
-            ServerPlayer attacker = resolvePlayer(src);
-            if (attacker == null) attacker = resolvePlayer(ev.getSource().getDirectEntity());
-            if (attacker != null && blocksFriendlyFire(attacker, target)) {
-                ev.setCanceled(true);
-            }
-        });
-    }
-
-    private static ServerPlayer resolvePlayer(Entity e) {
-        if (e instanceof ServerPlayer sp) return sp;
-        if (e instanceof OwnableEntity own && own.getOwner() instanceof ServerPlayer sp) return sp;
-        if (e instanceof Projectile proj && proj.getOwner() instanceof ServerPlayer sp) return sp;
-        return null;
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent ev) -> INVITES.remove(ev.getEntity().getUUID()));
     }
 
     private static String clean(String s) {
@@ -188,15 +169,15 @@ public final class SolParty extends SavedData {
         return server.getProfileCache().get(id).map(GameProfile::getName).orElse(id.toString().substring(0, 8));
     }
 
-    private static void msg(ServerPlayer p, String text) {
-        p.displayClientMessage(Component.literal(text), false);
+    private static void msg(ServerPlayer p, String key, Object... args) {
+        p.displayClientMessage(Component.translatable(key, args), true);
     }
 
-    private static void broadcast(MinecraftServer server, Party party, String text) {
-        Component c = Component.literal(text);
+    private static void broadcast(MinecraftServer server, Party party, String key, Object... args) {
+        Component c = Component.translatable(key, args);
         for (UUID mid : party.members) {
             ServerPlayer m = server.getPlayerList().getPlayer(mid);
-            if (m != null) m.displayClientMessage(c, false);
+            if (m != null) m.displayClientMessage(c, true);
         }
     }
 
@@ -211,7 +192,7 @@ public final class SolParty extends SavedData {
     public static boolean create(ServerPlayer leader, String customName) {
         SolParty data = get(leader.server);
         if (data.byPlayer.containsKey(leader.getUUID())) {
-            msg(leader, "§e[Tổ Đội] Bạn đã ở trong một tổ đội.");
+            msg(leader, "solrpg.party.already_in");
             return false;
         }
         String name = (customName == null || customName.isBlank())
@@ -223,19 +204,19 @@ public final class SolParty extends SavedData {
         data.byPlayer.put(leader.getUUID(), party.id);
         INVITES.remove(leader.getUUID());
         data.setDirty();
-        msg(leader, "§a[Tổ Đội] Đã tạo tổ đội: §e" + party.name);
+        msg(leader, "solrpg.party.created", party.name);
         sendState(leader);
         return true;
     }
 
     public static boolean invite(ServerPlayer inviter, ServerPlayer target) {
         if (inviter == target || inviter.getUUID().equals(target.getUUID())) {
-            msg(inviter, "§e[Tổ Đội] Không thể tự mời chính mình.");
+            msg(inviter, "solrpg.party.self_invite");
             return false;
         }
         SolParty data = get(inviter.server);
         if (data.byPlayer.containsKey(target.getUUID())) {
-            msg(inviter, "§e[Tổ Đội] " + target.getGameProfile().getName() + " đã ở trong tổ đội khác.");
+            msg(inviter, "solrpg.party.target_in_other", target.getGameProfile().getName());
             return false;
         }
         Party party = partyOf(inviter.server, inviter.getUUID());
@@ -244,23 +225,23 @@ public final class SolParty extends SavedData {
             party = partyOf(inviter.server, inviter.getUUID());
         }
         if (party.members.size() >= MAX_MEMBERS) {
-            msg(inviter, "§e[Tổ Đội] Tổ đội đã đủ " + MAX_MEMBERS + " thành viên.");
+            msg(inviter, "solrpg.party.full", MAX_MEMBERS);
             return false;
         }
         long exp = inviter.server.overworld().getGameTime() + INVITE_TTL_TICKS;
         INVITES.computeIfAbsent(target.getUUID(), k -> new LinkedHashMap<>())
             .put(party.id, new Invite(party.id, party.name, inviter.getGameProfile().getName(), exp));
 
-        msg(inviter, "§a[Tổ Đội] Đã gửi lời mời tới §e" + target.getGameProfile().getName());
+        msg(inviter, "solrpg.party.invited", target.getGameProfile().getName());
         final UUID partyId = party.id;
-        MutableComponent accept = Component.literal("[Chấp nhận]")
+        MutableComponent accept = Component.translatable("solrpg.party.btn_accept")
             .withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/solparty accept " + partyId)));
-        MutableComponent decline = Component.literal("[Từ chối]")
+        MutableComponent decline = Component.translatable("solrpg.party.btn_decline")
             .withStyle(s -> s.withColor(ChatFormatting.RED).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/solparty decline " + partyId)));
         target.displayClientMessage(
-            Component.literal("§e[Tổ Đội] §f" + inviter.getGameProfile().getName() + " mời bạn vào §e" + party.name + " §f")
+            Component.translatable("solrpg.party.invite_msg", inviter.getGameProfile().getName(), party.name)
                 .append(accept).append(" ").append(decline),
             false
         );
@@ -273,17 +254,17 @@ public final class SolParty extends SavedData {
         MinecraftServer server = target.server;
         SolParty data = get(server);
         if (data.byPlayer.containsKey(target.getUUID())) {
-            target.sendSystemMessage(Component.translatable("solrpg.party.already_in"));
+            target.displayClientMessage(Component.translatable("solrpg.party.already_in"), true);
             return false;
         }
         pruneInvites(server, target.getUUID());
         Map<UUID, Invite> map = INVITES.get(target.getUUID());
         if (map == null || map.isEmpty()) {
-            target.sendSystemMessage(Component.translatable("solrpg.party.no_invite"));
+            target.displayClientMessage(Component.translatable("solrpg.party.no_invite"), true);
             return false;
         }
         if (partyIdOrNull != null && !map.containsKey(partyIdOrNull)) {
-            target.sendSystemMessage(Component.translatable("solrpg.party.invite_expired"));
+            target.displayClientMessage(Component.translatable("solrpg.party.invite_expired"), true);
             sendState(target);
             return false;
         }
@@ -293,13 +274,13 @@ public final class SolParty extends SavedData {
         Party party = data.parties.get(chosen);
         if (party == null) {
             map.remove(chosen);
-            target.sendSystemMessage(Component.translatable("solrpg.party.disbanded"));
+            target.displayClientMessage(Component.translatable("solrpg.party.disbanded"), true);
             sendState(target);
             return false;
         }
         if (party.members.size() >= MAX_MEMBERS) {
             map.remove(chosen);
-            target.sendSystemMessage(Component.translatable("solrpg.party.full"));
+            target.displayClientMessage(Component.translatable("solrpg.party.full"), true);
             sendState(target);
             return false;
         }
@@ -309,7 +290,7 @@ public final class SolParty extends SavedData {
         data.setDirty();
         for (UUID mid : party.members) {
             ServerPlayer m = server.getPlayerList().getPlayer(mid);
-            if (m != null) m.sendSystemMessage(Component.translatable("solrpg.party.joined", target.getGameProfile().getName()));
+            if (m != null) m.displayClientMessage(Component.translatable("solrpg.party.joined", target.getGameProfile().getName()), true);
         }
         syncParty(server, party);
         return true;
@@ -320,12 +301,12 @@ public final class SolParty extends SavedData {
         pruneInvites(server, target.getUUID());
         Map<UUID, Invite> map = INVITES.get(target.getUUID());
         if (map == null || map.isEmpty()) {
-            target.sendSystemMessage(Component.translatable("solrpg.party.no_invite"));
+            target.displayClientMessage(Component.translatable("solrpg.party.no_invite"), true);
             return false;
         }
         UUID chosen = partyIdOrNull != null ? partyIdOrNull : map.keySet().iterator().next();
         if (map.remove(chosen) == null) {
-            target.sendSystemMessage(Component.translatable("solrpg.party.invite_expired"));
+            target.displayClientMessage(Component.translatable("solrpg.party.invite_expired"), true);
             sendState(target);
             return false;
         }
@@ -376,7 +357,7 @@ public final class SolParty extends SavedData {
         SolParty data = get(server);
         Party party = partyOf(server, leader.getUUID());
         if (party == null || !party.leader.equals(leader.getUUID())) {
-            msg(leader, "§c[Tổ Đội] Chỉ đội trưởng mới được mời thành viên ra.");
+            msg(leader, "solrpg.party.kick_leader_only");
             return false;
         }
         if (leader.getUUID().equals(targetId) || !party.members.remove(targetId)) {
@@ -387,10 +368,10 @@ public final class SolParty extends SavedData {
         String name = playerName(server, targetId);
         ServerPlayer target = server.getPlayerList().getPlayer(targetId);
         if (target != null) {
-            msg(target, "§c[Tổ Đội] Bạn đã bị mời ra khỏi §e" + party.name);
+            msg(target, "solrpg.party.kicked_self", party.name);
             sendState(target);
         }
-        broadcast(server, party, "§e[Tổ Đội] §f" + name + " đã bị mời ra khỏi tổ đội.");
+        broadcast(server, party, "solrpg.party.kicked_other", name);
         syncParty(server, party);
         return true;
     }
@@ -400,7 +381,7 @@ public final class SolParty extends SavedData {
         SolParty data = get(server);
         Party party = partyOf(server, leader.getUUID());
         if (party == null || !party.leader.equals(leader.getUUID())) {
-            msg(leader, "§c[Tổ Đội] Chỉ đội trưởng mới được chuyển quyền.");
+            msg(leader, "solrpg.party.lead_leader_only");
             return false;
         }
         if (leader.getUUID().equals(targetId) || !party.members.contains(targetId)) {
@@ -408,7 +389,7 @@ public final class SolParty extends SavedData {
         }
         party.leader = targetId;
         data.setDirty();
-        broadcast(server, party, "§6[Tổ Đội] §e" + playerName(server, targetId) + "§6 trở thành đội trưởng mới!");
+        broadcast(server, party, "solrpg.party.new_leader", playerName(server, targetId));
         syncParty(server, party);
         return true;
     }
@@ -418,7 +399,7 @@ public final class SolParty extends SavedData {
         SolParty data = get(server);
         Party party = partyOf(server, leader.getUUID());
         if (party == null || !party.leader.equals(leader.getUUID())) {
-            msg(leader, "§c[Tổ Đội] Chỉ đội trưởng mới được giải tán tổ đội.");
+            msg(leader, "solrpg.party.disband_leader_only");
             return false;
         }
         List<UUID> oldMembers = new ArrayList<>(party.members);
@@ -428,7 +409,7 @@ public final class SolParty extends SavedData {
         for (UUID mid : oldMembers) {
             ServerPlayer m = server.getPlayerList().getPlayer(mid);
             if (m != null) {
-                msg(m, "§c[Tổ Đội] Tổ đội §e" + party.name + "§c đã giải tán.");
+                msg(m, "solrpg.party.disbanded", party.name);
                 sendState(m);
             }
         }
@@ -440,12 +421,12 @@ public final class SolParty extends SavedData {
         SolParty data = get(server);
         Party party = partyOf(server, leader.getUUID());
         if (party == null || !party.leader.equals(leader.getUUID())) {
-            msg(leader, "§c[Tổ Đội] Chỉ đội trưởng mới được đổi PvP nội bộ.");
+            msg(leader, "solrpg.party.ff_leader_only");
             return false;
         }
         party.friendlyFire = ff;
         data.setDirty();
-        broadcast(server, party, "§e[Tổ Đội] Sát thương đồng đội: " + (ff ? "§cBẬT" : "§aTẮT"));
+        broadcast(server, party, ff ? "solrpg.party.ff_on" : "solrpg.party.ff_off");
         syncParty(server, party);
         return true;
     }
@@ -510,7 +491,7 @@ public final class SolParty extends SavedData {
                 UUID tid = UUID.fromString(raw.substring("party:invite:".length()));
                 ServerPlayer target = p.server.getPlayerList().getPlayer(tid);
                 if (target != null) invite(p, target);
-                else msg(p, "§e[Tổ Đội] Người chơi đã ngoại tuyến.");
+                else msg(p, "solrpg.party.offline");
             } else if (raw.startsWith("party:accept:")) {
                 accept(p, UUID.fromString(raw.substring("party:accept:".length())));
             } else if (raw.startsWith("party:decline:")) {
@@ -566,9 +547,9 @@ public final class SolParty extends SavedData {
                         ServerPlayer p = ctx.getSource().getPlayerOrException();
                         Party party = partyOf(p.server, p.getUUID());
                         if (party == null) {
-                            msg(p, "§7[Tổ Đội] Bạn chưa ở trong tổ đội nào.");
+                            msg(p, "solrpg.party.none");
                         } else {
-                            msg(p, "§6[Tổ Đội] §e" + party.name + " §7(" + party.members.size() + "/" + MAX_MEMBERS + ", PvP: " + (party.friendlyFire ? "BẬT" : "TẮT") + ")");
+                            msg(p, "solrpg.party.info", party.name, party.members.size(), MAX_MEMBERS, Component.translatable(party.friendlyFire ? "solrpg.ui.on" : "solrpg.ui.off"));
                             for (UUID mid : party.members) {
                                 String star = mid.equals(party.leader) ? "§6★ " : "§7• ";
                                 msg(p, star + "§f" + playerName(p.server, mid));

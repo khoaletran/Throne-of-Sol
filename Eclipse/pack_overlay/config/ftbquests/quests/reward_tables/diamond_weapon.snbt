@@ -1,0 +1,17 @@
+{
+	icon: {
+		id: "epicfight:diamond_longsword"
+	}
+	id: "0000000000010002"
+	loot_size: 1
+	order_index: 1
+	rewards: [
+		{ id: "5100000000000007", item: { count: 1, id: "epicfight:diamond_longsword" } }
+		{ id: "5100000000000008", item: { count: 1, id: "epicfight:diamond_tachi" } }
+		{ id: "5100000000000009", item: { count: 1, id: "epicfight:diamond_greatsword" } }
+		{ id: "510000000000000A", item: { count: 1, id: "epicfight:diamond_spear" } }
+		{ id: "510000000000000B", item: { count: 1, id: "epicfight:diamond_dagger" } }
+		{ id: "51000000000B0002", item: { count: 1, id: "expanded_combat:diamond_bow" } }
+	]
+	use_title: true
+}

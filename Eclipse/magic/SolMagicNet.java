@@ -8,6 +8,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class SolMagicNet {
+    private static String safeUtf(String s, int max) {
+        if (s == null) return "";
+        return s.length() <= max ? s : s.substring(0, max);
+    }
+
     public record MagicStatePayload(
         String powerId,
         int activeSlot,
@@ -104,8 +109,8 @@ public final class SolMagicNet {
     public record MagicChargeStatePayload(int caster,String powerId,int slot,int ticks,int maxTicks,int tier,double x,double y,double z) implements CustomPacketPayload {
         public static final Type<MagicChargeStatePayload> ID=new Type<>(ResourceLocation.parse("solrpg:charge_state"));
         static final StreamCodec<RegistryFriendlyByteBuf,MagicChargeStatePayload> CODEC=StreamCodec.of(
-          (b,m)->{b.writeVarInt(m.caster);b.writeUtf(m.powerId);b.writeByte(m.slot);b.writeVarInt(m.ticks);b.writeVarInt(m.maxTicks);b.writeByte(m.tier);b.writeDouble(m.x);b.writeDouble(m.y);b.writeDouble(m.z);},
-          b->new MagicChargeStatePayload(b.readVarInt(),b.readUtf(),b.readByte(),b.readVarInt(),b.readVarInt(),b.readByte(),b.readDouble(),b.readDouble(),b.readDouble()));
+          (b,m)->{b.writeVarInt(m.caster);b.writeUtf(safeUtf(m.powerId, 64), 64);b.writeByte(m.slot);b.writeVarInt(m.ticks);b.writeVarInt(m.maxTicks);b.writeByte(m.tier);b.writeDouble(m.x);b.writeDouble(m.y);b.writeDouble(m.z);},
+          b->new MagicChargeStatePayload(b.readVarInt(),b.readUtf(64),b.readByte(),b.readVarInt(),b.readVarInt(),b.readByte(),b.readDouble(),b.readDouble(),b.readDouble()));
         public Type<MagicChargeStatePayload> type(){return ID;}
     }
 
@@ -199,6 +204,14 @@ public final class SolMagicNet {
         public Type<CutStopPayload> type() { return ID; }
     }
 
+    public record RaceEvolveFxPayload(int entityId,int race,int tier,long seed,boolean isSelf,boolean preview) implements CustomPacketPayload {
+        public static final Type<RaceEvolveFxPayload> ID=new Type<>(ResourceLocation.parse("solrpg:race_evolve_fx"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,RaceEvolveFxPayload> CODEC=StreamCodec.of(
+            (b,m)->{b.writeVarInt(m.entityId);b.writeByte(m.race);b.writeByte(m.tier);b.writeLong(m.seed);b.writeBoolean(m.isSelf);b.writeBoolean(m.preview);},
+            b->new RaceEvolveFxPayload(b.readVarInt(),b.readUnsignedByte(),b.readUnsignedByte(),b.readLong(),b.readBoolean(),b.readBoolean()));
+        public Type<RaceEvolveFxPayload> type(){return ID;}
+    }
+
     public record AwakenFxPayload(int entityId, String powerId, long seed, boolean isSelf) implements CustomPacketPayload {
         public static final Type<AwakenFxPayload> ID = new Type<>(ResourceLocation.parse("solrpg:awaken_fx"));
         public static final StreamCodec<RegistryFriendlyByteBuf, AwakenFxPayload> CODEC = StreamCodec.of(
@@ -246,8 +259,8 @@ public final class SolMagicNet {
             (buf, p) -> {
                 buf.writeVarInt(p.entityId);
                 buf.writeInt(p.oldColor);
-                buf.writeUtf(p.pool, 1024);
-                buf.writeUtf(p.newPowerId == null ? "" : p.newPowerId, 64);
+                buf.writeUtf(safeUtf(p.pool, 1024), 1024);
+                buf.writeUtf(safeUtf(p.newPowerId, 64), 64);
                 buf.writeLong(p.seed);
                 buf.writeBoolean(p.isSelf);
             },
@@ -376,7 +389,7 @@ public final class SolMagicNet {
     public record Motion(int caster,String power,int slot,int victim) implements CustomPacketPayload {
         static final Type<Motion> ID=new Type<>(ResourceLocation.parse("solrpg:motion"));
         static final StreamCodec<RegistryFriendlyByteBuf,Motion> CODEC=StreamCodec.of(
-            (b,p)->{ b.writeVarInt(p.caster); b.writeUtf(p.power,48); b.writeByte(p.slot); b.writeVarInt(p.victim); },
+            (b,p)->{ b.writeVarInt(p.caster); b.writeUtf(safeUtf(p.power, 48), 48); b.writeByte(p.slot); b.writeVarInt(p.victim); },
             b->new Motion(b.readVarInt(),b.readUtf(48),b.readByte(),b.readVarInt()));
         public Type<Motion> type(){return ID;}
     }
@@ -385,11 +398,14 @@ public final class SolMagicNet {
             target.getX(),target.getY(),target.getZ(),40,new Motion(p.getId(),SolPlayerMagic.getPowerId(p),0,target.getId()));
     }
 
+    public static void interrupt(ServerPlayer p){ChargeSystem.cancel(p);}
     public static void register(PayloadRegistrar reg) {
-        reg.playToServer(Wing.ID,Wing.CODEC,(msg,ctx)->BeastPowersServer.wing((ServerPlayer)ctx.player(),msg.mode()));
+        reg.playToServer(Wing.ID,Wing.CODEC,(msg,ctx)->{if(ctx.player() instanceof ServerPlayer p&&!sol.BossRevive.busy(p))BeastPowersServer.wing(p,msg.mode());});
         reg.playToClient(MarkFx.ID,MarkFx.CODEC,(msg,ctx)->MarkRenderer.accept(msg));
         reg.playToClient(Motion.ID,Motion.CODEC,(msg,ctx)->{
             if(msg.slot()>0&&BeastPowersServer.POWER_IDS.contains(msg.power())) BeastModel.action(msg);
+            if(msg.slot()==11&&"sol_ho_linh".equals(msg.power())) SpiritAnimState.triggerCounter(msg.caster());
+            if(msg.slot()==12&&"sol_ho_linh".equals(msg.power())) SpiritAnimState.triggerGuardTap(msg.caster());
             SpellMotion.accept(msg);
         });
         reg.versioned("6").playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
@@ -405,11 +421,12 @@ public final class SolMagicNet {
         reg.playToClient(MagicChargeStatePayload.ID,MagicChargeStatePayload.CODEC,(m,c)->ChargeFx.update(m));
         reg.playBidirectional(MagicChargeCancelPayload.ID,MagicChargeCancelPayload.CODEC,(m,c)->{
             if(c.player() instanceof ServerPlayer p) ChargeSystem.cancel(p);
-            else ChargeFx.stop(m);
+            else if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) SolMagicClient.onChargeCancel(m);
         });
         reg.playToClient(CutVfxPayload.ID, CutVfxPayload.CODEC, (msg, ctx) -> SolMagicClient.onCutVfx(msg));
         reg.playToClient(CutHitFxPayload.ID, CutHitFxPayload.CODEC, (msg, ctx) -> SolMagicClient.onCutHitFx(msg));
         reg.playToClient(CutStopPayload.ID, CutStopPayload.CODEC, (msg, ctx) -> SolMagicClient.onCutStop(msg));
+        reg.playToClient(RaceEvolveFxPayload.ID,RaceEvolveFxPayload.CODEC,(msg,ctx)->AwakenClientFx.evolve(msg));
         reg.playToClient(AwakenFxPayload.ID, AwakenFxPayload.CODEC, (msg, ctx) -> AwakenClientFx.start(msg));
         reg.playToClient(FateConfirmPayload.ID, FateConfirmPayload.CODEC, (msg, ctx) -> FateConfirmScreen.open(msg));
         reg.playToServer(FateConfirmActionPayload.ID, FateConfirmActionPayload.CODEC, (msg, ctx) -> {

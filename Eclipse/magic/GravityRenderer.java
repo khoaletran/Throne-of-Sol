@@ -51,35 +51,29 @@ public final class GravityRenderer {
             fx.age++;
             var d=fx.d;
             Vec3 c=new Vec3(d.x(),d.y(),d.z());
-            if(fx.age%2==0)SolVfxEngine.spawnSchoolParticles("sol_trong_luc",c,d.skillIndex()==3?1.2:Math.min(6.0,d.rHit()*0.5),d.skillIndex()==5?5:3,false);
+            if(d.skillIndex()!=2&&d.skillIndex()!=5&&fx.age%2==0)SolVfxEngine.spawnSchoolParticles("sol_trong_luc",c,d.skillIndex()==3?1.2:Math.min(6.0,d.rHit()*0.5),d.skillIndex()==5?5:3,false);
             if(fx.age==1&&(d.skillIndex()==4||d.skillIndex()==3))MagicAudio.cue("gravity_hum_fujitora",c,1);
             if(d.skillIndex()==4&&fx.age==40){
                 SolVfxEngine.spawnImpactDebris(c,14,1);
                 SolVfxEngine.shakeNear(c,1.5f,14,40);
             }
+            if(d.skillIndex()==5&&fx.age==impact(d)-4)Afterglow.focus(c,4);
             if(d.skillIndex()==5&&fx.age==impact(d)-4)MagicAudio.cue("silence_drop",c,1);
-            if(d.skillIndex()==5&&fx.age>=24&&fx.age<impact(d)){
-                double f=(fx.age-24.)/(impact(d)-24);
-                var head=c.add(-20*(1-f*f),95*(1-f*f)+7,-15*(1-f*f));
-                var level=Minecraft.getInstance().level;
-                if(level!=null)for(int i=0;i<SpellMotion.budget(12);i++)
-                    level.addParticle(i%3==0?net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE:net.minecraft.core.particles.ParticleTypes.FLAME,
-                        head.x+5*Math.sin(i*2.4),head.y+i*.6,head.z+5*Math.cos(i*2.4),-.12,.34,-.11);
-            }
             if(d.skillIndex()==5&&fx.age==24)MagicAudio.cue("meteor_whistle",c,1);
             if (d.skillIndex() == 5 && fx.age == impact(d)) {
                 Vec3 hitPos = new Vec3(fx.d.x(), fx.d.y(), fx.d.z());
-                SolLayers.hit(hitPos);
-                SolVfxEngine.spawnImpactDebris(hitPos, 28, 1.35f);
                 SolVfxEngine.shakeNear(hitPos, 2.8f, 18, 48.0);
-                SolVfxEngine.spawnElementBurst("sol_hoa", hitPos, 16);
-                SolVfxEngine.spawnImpactFlash(hitPos, 5.5f, 0xC488FF);
-                SpellMotion.contact(new Vec3(fx.d.x(), fx.d.startY(), fx.d.z()), hitPos, "trong_luc", fx.atlas.color, 5);
             }
             if (fx.age > fx.d.durationTicks()) it.remove();
         }
     }
 
+    static void preview(PoseStack ps,Vec3 cam,SolMagicNet.GravityVfxPayload packet,int tick){
+        var sample=new ActiveFx(packet);
+        sample.age=tick;
+        ACTIVE.add(sample);
+        try{render(ps,cam,0);}finally{ACTIVE.remove(sample);}
+    }
     public static void render(PoseStack ps, Vec3 cam, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
@@ -96,10 +90,15 @@ public final class GravityRenderer {
             Vec3 c=new Vec3(d.x(),d.y(),d.z());
             Vec3 groundC=c;
             var scene=new MagicScene(ps,buf,Math.clamp((d.durationTicks()-t)/8f,0,1),t,0);
-            if(d.skillIndex()!=3)SkillLayers.gravity(scene,d,c,d.skillIndex()==5?impact(d):0);
+            if(d.skillIndex()==2||d.skillIndex()==5){
+                pilot(scene,d,c);
+                continue;
+            }
+            Accents.gravity(scene,d,c,partialTick);
+            if(d.skillIndex()!=3)SkillLayers.gravity(scene,d,c,0);
             switch(d.skillIndex()){
-                case 1,2->{
-                    String mid=d.skillIndex()==1?"tam_ep_trong_luc_3d":"vong_trong_luc_fujitora";
+                case 1->{
+                    String mid="tam_ep_trong_luc_3d";
                     double s=d.rHit()/5;
                     var mesh=SolBlockModel.get(mid);
                     double off=mesh!=null?-mesh.minY*s:0;
@@ -121,25 +120,23 @@ public final class GravityRenderer {
                     scene.ring(groundC,11,true);
                     if(t<40)rocks(scene,groundC,t,16,8,lift);
                 }
-                case 5->{
-                    int hit=impact(d);
-                    scene.ring(groundC,d.rHit(),true);
-                    if(t<=24)rocks(scene,groundC,t,20,6,Math.sin(t*Math.PI/24));
-                    else if(t<hit){
-                        double f=(t-24)/(hit-24),height=18+.6*(d.rHit()-8);
-                        var dir=new Vec3(20,-95,15);
-                        var at=groundC.subtract(dir.scale(1-f*f)).add(0,height*.42,0);
-                        scene.model("thien_thach_giang",at,height/SolBlockModel.heightOf("thien_thach_giang",14),MagicScene.yaw(dir),MagicScene.pitch(dir));
-                    }else{
-                        scene.cracks(groundC.add(0,.08,0),d.rHit());
-                        for(int i=0;i<3;i++)if(t>hit+i*6)scene.ring(groundC.add(0,.14*i,0),d.rHit()*MagicScene.unit((t-hit-i*6)/24),false);
-                    }
-                }
             }
         }
         buf.endBatch();ps.popPose();
     }
-    static int impact(SolMagicNet.GravityVfxPayload d){return d.rHit()==22?68:d.rHit()==16?74:82;}
+    static void pilot(MagicScene s,SolMagicNet.GravityVfxPayload d,Vec3 c){
+        boolean pull=d.skillIndex()==2;
+        var u=Ultra.open(s,c,pull?d.rHit():64,-1);
+        if(u==null)return;
+        if(pull){
+            u.gravity_accretion_disk_3d(c,d.rHit());
+            var disk=new MasterFx(u,"trong_luc");
+            disk.spiral(c.add(0,d.rHit()*.29,0),d.rHit(),2.14,.037,16);
+            if(s.age()<18)disk.rim(c.add(0,.14,0),MagicScene.radial(0),MagicScene.radial(Math.PI/2),d.rHit()*(1-MagicScene.unit(s.age()/18)),.12,.1,6.28,disk.skin,.6);
+        }
+        else u.meteor(c,d.startY()-c.y,d.rHit(),impact(d));
+    }
+    static int impact(SolMagicNet.GravityVfxPayload d){return d.rHit()==18?68:d.rHit()==14?74:82;}
     static void rocks(MagicScene scene,Vec3 center,float t,int count,double radius,double lift){
         for(int i=0;i<count;i++){
             var ray=MagicScene.radial(i*2*Math.PI/count+t*.011);

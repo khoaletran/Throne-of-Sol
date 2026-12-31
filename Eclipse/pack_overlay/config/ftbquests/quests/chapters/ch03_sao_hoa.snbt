@@ -1,0 +1,462 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch03_sao_hoa"
+	group: "6100000000000002"
+	icon: {
+		id: "minecraft:red_sandstone"
+	}
+	id: "6200000000000004"
+	images: [ ]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["510000000000006D"]
+			icon: {
+				id: "solrpg:seal_mars"
+			}
+			id: "5100000000000079"
+			rewards: [
+				{
+					count: 4
+					id: "510000000000007B"
+					item: {
+						count: 1
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000007C"
+					item: {
+						count: 1
+						id: "waystones:warp_scroll"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q23"
+				criterion: ""
+				icon: {
+					id: "solrpg:seal_mars"
+				}
+				id: "510000000000007A"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5100000000000079"]
+			icon: {
+				id: "solrpg:key_mars"
+			}
+			id: "510000000000007D"
+			rewards: [{
+				count: 6
+				id: "510000000000007F"
+				item: {
+					count: 1
+					id: "minecraft:iron_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "sol:q24"
+				criterion: ""
+				icon: {
+					id: "solrpg:key_mars"
+				}
+				id: "510000000000007E"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["510000000000007D"]
+			icon: {
+				id: "minecraft:red_sandstone"
+			}
+			id: "5100000000000081"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000083"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000084"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q25"
+				criterion: ""
+				icon: {
+					id: "minecraft:red_sandstone"
+				}
+				id: "5100000000000082"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5100000000000081"]
+			icon: {
+				id: "minecraft:lectern"
+			}
+			id: "5100000000000085"
+			rewards: [{
+				id: "5100000000000087"
+				item: {
+					count: 1
+					id: "minecraft:diamond"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "sol:q26"
+				criterion: ""
+				icon: {
+					id: "minecraft:lectern"
+				}
+				id: "5100000000000086"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000085"]
+			icon: {
+				id: "minecraft:anvil"
+			}
+			id: "5100000000000089"
+			rewards: [
+				{
+					id: "510000000000008B"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000008C"
+					item: {
+						count: 1
+						id: "cataclysm:ancient_metal_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q27"
+				criterion: ""
+				icon: {
+					id: "minecraft:anvil"
+				}
+				id: "510000000000008A"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000089"]
+			icon: {
+				id: "minecraft:packed_ice"
+			}
+			id: "510000000000008D"
+			rewards: [
+				{
+					count: 2
+					id: "510000000000008F"
+					item: {
+						count: 1
+						id: "minecraft:ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000090"
+					item: {
+						count: 1
+						id: "artifacts:feral_claws"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q28"
+				criterion: ""
+				icon: {
+					id: "minecraft:packed_ice"
+				}
+				id: "510000000000008E"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["510000000000008D"]
+			icon: {
+				id: "minecraft:shield"
+			}
+			id: "5100000000000091"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000093"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000094"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q29"
+				criterion: ""
+				icon: {
+					id: "minecraft:shield"
+				}
+				id: "5100000000000092"
+				type: "advancement"
+			}]
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000091"]
+			icon: {
+				id: "cataclysm:ancient_spear"
+			}
+			id: "5100000000000095"
+			rewards: [
+				{
+					id: "5100000000000097"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000098"
+					item: {
+						count: 1
+						id: "artifacts:power_glove"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5100000000000099"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000009A"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				advancement: "sol:q30"
+				criterion: ""
+				icon: {
+					id: "cataclysm:ancient_spear"
+				}
+				id: "5100000000000096"
+				type: "advancement"
+			}]
+			x: 12.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000095"]
+			icon: {
+				id: "solrpg:medal_mars"
+			}
+			id: "510000000000009B"
+			rewards: [{
+				count: 4
+				id: "510000000000009D"
+				item: {
+					count: 1
+					id: "minecraft:golden_carrot"
+				}
+				type: "item"
+			}]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q32"
+				criterion: ""
+				icon: {
+					id: "solrpg:medal_mars"
+				}
+				id: "510000000000009C"
+				type: "advancement"
+			}]
+			x: 14.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000081"]
+			icon: {
+				id: "solrpg:mien_letter_3"
+			}
+			id: "510000000000009F"
+			rewards: [
+				{
+					id: "51000000000000A1"
+					item: {
+						count: 1
+						id: "sophisticatedbackpacks:smelting_upgrade"
+					}
+					type: "item"
+				}
+				{
+					count: 4
+					id: "51000000000000A2"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+			]
+			shape: "pentagon"
+			tasks: [{
+				advancement: "sol:side2"
+				criterion: ""
+				icon: {
+					id: "solrpg:mien_letter_3"
+				}
+				id: "51000000000000A0"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["5100000000000081"]
+			icon: {
+				id: "solrpg:ritual_bridge_banner"
+			}
+			id: "51000000000000A3"
+			rewards: [
+				{
+					id: "51000000000000A5"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 51000000000000A6 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "51000000000000A6"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:relic2"
+				criterion: ""
+				icon: {
+					id: "solrpg:ritual_bridge_banner"
+				}
+				id: "51000000000000A4"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 4.0d
+		}
+		{
+			icon: {
+				id: "minecraft:crossbow"
+			}
+			id: "7A16000000000300"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hoa/illager_fort"
+				criterion: ""
+				id: "7A16000000000301"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:red_banner"
+			}
+			id: "7A16000000000302"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hoa/illager_camp"
+				criterion: ""
+				id: "7A16000000000303"
+				type: "advancement"
+			}]
+			x: 1.6d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:red_sand"
+			}
+			id: "7A16000000000304"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hoa/red_sand"
+				criterion: ""
+				id: "7A16000000000305"
+				type: "advancement"
+			}]
+			x: 3.3d
+			y: -1.8d
+		}
+	]
+}

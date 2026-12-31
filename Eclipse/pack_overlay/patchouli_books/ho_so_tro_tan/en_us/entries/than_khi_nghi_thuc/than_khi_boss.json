@@ -1,0 +1,23 @@
+{
+  "name": "Boss Relics & WoM",
+  "icon": "minecraft:netherite_sword",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Cataclysm (Boss Drops)",
+      "text": "No crafting recipe — dropped directly by bosses:$(li)$(bold)Gauntlet of Guard$() ← Ender Guardian.$(li)$(bold)Infernal Forge$() ← Netherite Monstrosity.$(li)$(bold)Tidal Claws$() ← The Leviathan.$(br2)$(italic)Note:$() $(bold)Final Fractal$() currently has neither a crafting recipe nor a default survival drop table."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cataclysm (Boss-Crafted)",
+      "text": "Craftable in JEI using boss or endgame materials:$(li)$(bold)Cursed Bow$() & $(bold)Wrath of the Desert$().$(li)Astrape, Bulwark of the Flame, Gauntlet of Bulwark, Gauntlet of Maelstrom, The Incinerator, Void Forge.$(br2)All are locked out of random SOL chests."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Weapons of Miracles",
+      "text": "$(bold)Craftable via JEI:$() Antitheus, Solar, Satsujin.$(br2)$(bold)No JEI recipe / SOL chest roll:$() Blackstar, Gesetz, Herrscher, Agony, Ender Blaster, Moonless, Ruine, Tormented Mind.$(br2)These weapons require the mod's own acquisition mechanics or server events."
+    }
+  ]
+}

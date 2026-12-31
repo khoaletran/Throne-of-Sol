@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "MCM",
+    "BBB"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_mars_boar_tusk"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "solrpg:corona_catalyst"
+    }
+  },
+  "result": {
+    "id": "solrpg:war_boar_chestplate",
+    "count": 1
+  }
+}

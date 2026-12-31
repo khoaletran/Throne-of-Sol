@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "N N",
+    "MCM",
+    "PBB"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_earth_sprout_core"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "C": {
+      "item": "solrpg:corona_catalyst"
+    },
+    "P": {
+      "item": "solrpg:primordial_dawn_core"
+    }
+  },
+  "result": {
+    "id": "solrpg:worldroot_guard_chestplate",
+    "count": 1
+  }
+}

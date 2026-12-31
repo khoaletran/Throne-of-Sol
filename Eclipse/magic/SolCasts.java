@@ -55,7 +55,7 @@ final class SolCasts {
         for(var p:List.copyOf(live.keySet())){
             var list=live.get(p);if(list==null)continue;
             for(var c:List.copyOf(list)){
-                if(!p.isAlive()||p.isRemoved()||p.isSpectator()||p.level()!=c.level||!c.power.equals(SolPlayerMagic.getPowerId(p))||c.advance())list.remove(c);
+                if(!p.isAlive()||sol.BossRevive.busy(p)||p.isRemoved()||p.isSpectator()||p.level()!=c.level||!c.power.equals(SolPlayerMagic.getPowerId(p))||c.advance())list.remove(c);
             }
             if(list.isEmpty())live.remove(p,list);
         }
@@ -92,6 +92,7 @@ final class SolCasts {
             case "hoa_quyen" -> 10;
             case "hat_gai" -> 160;
             case "bong_moi" -> 100;
+            case "anh_tra" -> 90;
             default -> 60;
         };
         var c=new SolCasts(p,k,s.slot()+1,at,duration);
@@ -108,8 +109,10 @@ final class SolCasts {
             return true;
         }
         if(k.equals("anh_tra")){
-            c.slash(at,dest,.4f);
+            c.slash(at,dest,.5f);
             p.teleportTo(dest.x,dest.y,dest.z);p.fallDistance=0;
+            SupernaturalPowersServer.triggerBlinkPassive(p);
+            SupernaturalPowersServer.armBlinkKillWindow(p,s.slot());
         }
         if(k.equals("hat_gai")){
             c.dir=p.getLookAngle().normalize();
@@ -163,14 +166,25 @@ final class SolCasts {
         fx(start,end,1.5f,10);
     }
     private boolean release(boolean expired){
-        if(expired&&!k.equals("hoa_cau"))return true;
+        if(expired&&!k.equals("hoa_cau")&&!k.equals("ap_trong")&&!k.equals("mat_xoay")&&!k.equals("anh_tra"))return true;
         released=true;life=age;
         dir=CutSpaceServer.horizontalForward(p);
         switch(k){
             case "hoa_cau" -> {
-                for(var e:near(center,5))if(hit(e,1))e.igniteForSeconds(4);
+                float heatMul=age>=30?1.25f:1.0f+0.25f*(age/30f);
+                double rad=age>=30?6.5:5.0;
+                boolean refunded=false;
+                for(var e:near(center,rad)){
+                    if(hit(e,heatMul)){
+                        e.igniteForSeconds(4);
+                        if(!refunded&&e.isOnFire()){
+                            refunded=true;
+                            SolPlayerMagic.reduceCooldown(p,3,80);
+                        }
+                    }
+                }
                 level.sendParticles(ParticleTypes.EXPLOSION,center.x,center.y,center.z,3,1,1,1,0);
-                fx(center,center,5,10);
+                fx(center,center,(float)rad,10);
             }
             case "re_neo" -> {
                 Vec3 aim=NaturalPowersServer.projectilePoint(p,24).subtract(center).multiply(1,0,1);
@@ -178,14 +192,17 @@ final class SolCasts {
                 age=0;life=14;
             }
             case "mat_xoay" -> {
-                for(var e:near(center,9)){hit(e,1);push(e,dir.scale(1.6).add(0,.4,0));}
+                float mul=expired?.70f:.85f;
+                for(var e:near(center,9)){hit(e,mul);MagicDamage.pushOrSlow(e,dir.scale(1.6).add(0,.4,0),35);}
                 fx(center,center.add(dir.scale(8)),9,12);
             }
             case "ap_trong" -> {
-                for(var e:near(center,4)){hit(e,1);push(e,new Vec3(0,-1,0));}
+                for(var e:near(center,4)){hit(e,1);MagicDamage.pushOrSlow(e,new Vec3(0,-1,0),30);}
                 ring(ParticleTypes.CRIT,4);
             }
-            case "anh_tra" -> {if(!expired)slash(center,p.position(),.6f);}
+            case "anh_tra" -> {
+                if(p.distanceToSqr(center)<=28*28)slash(center,p.position(),expired?.50f:.75f);
+            }
         }
         return true;
     }
@@ -246,10 +263,13 @@ final class SolCasts {
             if(age==life){release(true);return true;}
             if(age%4==1)switch(k){
                 case "hoa_cau" -> {ring(ParticleTypes.FLAME,.75);level.sendParticles(ParticleTypes.FLAME,center.x,center.y,center.z,14,.38,.38,.38,0);}
-                case "mat_xoay" -> {ring(ParticleTypes.CLOUD,9);for(var e:near(center,9))push(e,center.subtract(e.position()).normalize().scale(.32));}
+                case "mat_xoay" -> {ring(ParticleTypes.CLOUD,9);for(var e:near(center,9))MagicDamage.pushOrSlow(e,center.subtract(e.position()).normalize().scale(.32),20);}
                 case "ap_trong" -> {ring(ParticleTypes.PORTAL,4);for(var e:near(center,4))slow(e,12,2);}
                 case "anh_tra" -> level.sendParticles(ParticleTypes.PORTAL,center.x,center.y+1,center.z,20,.2,.55,.2,.01);
                 case "re_neo" -> ring(ParticleTypes.HAPPY_VILLAGER,.7);
+            }
+            if(k.equals("mat_xoay")&&(age==15||age==30||age==45)){
+                for(var e:near(center,9)){hit(e,.10f);slow(e,20,0);}
             }
             return false;
         }
@@ -281,7 +301,7 @@ final class SolCasts {
                 if(age>=12&&age<22){
                     if(!level.noCollision(p,p.getBoundingBox().move(dir.scale(1.35))))return true;
                     p.setDeltaMovement(dir.scale(1.35).add(0,age==12?.36:0,0));p.hurtMarked=true;
-                    for(var e:near(p.position(),2.75))if(struck.add(e.getUUID()))hit(e,1);
+                    for(var e:near(p.position(),2.75))if(struck.add(e.getUUID())&&hit(e,1))SolPassives.bleed(p,e);
                 }
             }
             case "sol_nemea" -> {
@@ -299,23 +319,22 @@ final class SolCasts {
                         if(age==15||age==30)hit(e,.2f);
                     }
                     if(age==50){
-                        for(var e:near(center,10))hit(e,.6f);
+                        for(var e:near(center,10)){hit(e,.6f);slow(e,40,1);}
                         NaturalPowersServer.spawnVisualLightning(level,center.x,center.y,center.z);
                     }
                 }
             }
             default -> {
                 var at=center.add(dir.scale(age));
-                if(k.equals("re_neo")){
-                    var next=floor(center.add(dir).add(0,1.25,0),3.5);
+                if(k.equals("re_neo")||k.equals("doi_chan")){
+                    var next=floor(center.add(dir).add(0,k.equals("doi_chan")?1.8:1.25,0),k.equals("doi_chan")?4.0:3.5);
                     if(next==null)return true;
                     at=next;
-                    if(age%2==1)fx(center,next,1.65f,9);
+                    if(k.equals("re_neo")&&age%2==1)fx(center,next,1.65f,9);
                     center=next;
-                }
-                if(level.getBlockState(net.minecraft.core.BlockPos.containing(at.add(0,.6,0))).isCollisionShapeFullBlock(level,net.minecraft.core.BlockPos.containing(at.add(0,.6,0))))return true;
+                }else if(level.getBlockState(net.minecraft.core.BlockPos.containing(at.add(0,.6,0))).isCollisionShapeFullBlock(level,net.minecraft.core.BlockPos.containing(at.add(0,.6,0))))return true;
                 boolean root=k.equals("re_neo"),fire=k.equals("hoa_quyen");
-                double radius=1.65;
+                double radius=k.equals("doi_chan")?2.2:1.65;
                 level.sendParticles(root?ParticleTypes.HAPPY_VILLAGER:fire?ParticleTypes.FLAME:ParticleTypes.CRIT,
                     at.x,at.y+.4,at.z,16,.5,.35,.5,.08);
                 if(age==1&&!root)fx(center,center.add(dir.scale(life)),2,life);
@@ -323,9 +342,15 @@ final class SolCasts {
                 for(var e:near(at,radius)){
                     if(struck.add(e.getUUID()))hit(e,1);
                     if(root)slow(e,40,6);
-
                     else if(fire)e.igniteForSeconds(3);
-                    else if(age%3==1){
+                    else if(k.equals("doi_chan")){
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,50,1));
+                        e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,40,0));
+                        if(age%3==1){
+                            var side=dir.cross(new Vec3(0,1,0));
+                            MagicDamage.pushOrSlow(e,side.scale(e.position().subtract(at).dot(side)<0?-.85:.85).add(0,.36,0),40);
+                        }
+                    }else if(age%3==1){
                         var side=dir.cross(new Vec3(0,1,0));push(e,side.scale(e.position().subtract(at).dot(side)<0?-.85:.85).add(0,.36,0));
                     }
                 }

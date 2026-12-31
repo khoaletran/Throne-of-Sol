@@ -36,6 +36,7 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 for (PlayerSkin.Model skin : e.getSkins()) {
                     if (e.getSkin(skin) instanceof PlayerRenderer pr) {
                         addLayer.invoke(pr, new RaceVisualLayer(pr));
+                        addLayer.invoke(pr, new BossArmorLayer(pr));
                     }
                 }
             } catch (Throwable ignored) {}
@@ -79,6 +80,8 @@ public class RaceVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
     static int[] getRaceTier(AbstractClientPlayer player) {
         if (player == null || player.isInvisible()) return null;
+        var film=sol.magic.AwakenClientFx.form(player.getId());
+        if(film!=null)return film;
         if (player != Minecraft.getInstance().player) return RaceForms.visible(Panel.forms.get(player.getUUID()));
         if (previewRace >= 1 && previewRace <= 9) {
             return new int[]{previewRace, Math.clamp(previewTier, 1, 3)};

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:essence_jovian"
+    },
+    {
+      "item": "solrpg:essence_jovian"
+    },
+    {
+      "item": "solrpg:essence_jovian"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_essence_jovian",
+    "count": 1
+  }
+}

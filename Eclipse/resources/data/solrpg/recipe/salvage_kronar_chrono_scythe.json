@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:kronar_chrono_scythe"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_kronar",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:guardian_venom_bell"
+    }
+  ],
+  "result": {
+    "id": "solrpg:mat_venus_bell_shard",
+    "count": 1
+  }
+}

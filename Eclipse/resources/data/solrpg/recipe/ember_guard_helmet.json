@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NMB",
+    "B B"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_saturn_ember_ash"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "id": "solrpg:ember_guard_helmet",
+    "count": 1
+  }
+}

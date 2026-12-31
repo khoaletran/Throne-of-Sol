@@ -13,7 +13,7 @@ public class SolCloneEntity extends PathfinderMob {
     static final EntityDataAccessor<Integer> OWNER=SynchedEntityData.defineId(SolCloneEntity.class,EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> FORM=SynchedEntityData.defineId(SolCloneEntity.class,EntityDataSerializers.INT);
     boolean stationed;
-    int flurryTicks,impact,fuse,giantCooldown,blockProjCd;
+    int flurryTicks,impact,fuse,giantCooldown,blockProjCd,wardProcs;
     boolean drainsMana;
     float chainMul=1.0f;
     enum Mode {ATTACK,FLANK,ORBIT,DECOY,SPIRIT}
@@ -33,7 +33,8 @@ public class SolCloneEntity extends PathfinderMob {
     }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource src, float amount){
         Entity atk=src.getEntity();
-        if(atk!=null&&(atk==owner()||(owner()!=null&&atk.getUUID().equals(ownerUuid))))return false;
+        if(atk!=null&&(atk==owner()||(owner()!=null&&atk.getUUID().equals(ownerUuid))
+            ||(atk instanceof ServerPlayer sp&&MagicDamage.isAlly(sp,this))))return false;
         return super.hurt(src,amount);
     }
     @Override protected boolean shouldDropLoot(){return false;}
@@ -41,6 +42,7 @@ public class SolCloneEntity extends PathfinderMob {
     @Override public boolean canPickUpLoot(){return false;}
     @Override public void handleEntityEvent(byte event){
         if(event==87&&level().isClientSide){
+            Accents.katsu(position(),getScale());
             SolLayers.hit(position());
             if(getScale()>1.8f){
                 SolVfxEngine.spawnImpactDebris(position(),20,1.3f);
@@ -106,16 +108,19 @@ public class SolCloneEntity extends PathfinderMob {
         if(guard>0)guard--;
         if(drainsMana&&mode==Mode.ATTACK&&giantCooldown==0&&!SolPlayerMagic.drainSustained(p,0.09f)){vanish(false);return;}
         if(mode==Mode.SPIRIT){
-            if(!SolPlayerMagic.drainSustained(p,.125f)){vanish(false);return;}
+            if(!SolPlayerMagic.drainSustained(p,.075f)){vanish(false);return;}
             if(blockProjCd>0)blockProjCd--;
             else{
-                var proj=level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,p.getBoundingBox().inflate(3.5),pr->pr.getOwner()!=p).stream().findFirst().orElse(null);
+                var proj=level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,p.getBoundingBox().inflate(3.5),pr->pr.getOwner()!=p&&!MagicDamage.isAlly(p,pr.getOwner())).stream().findFirst().orElse(null);
                 if(proj!=null){
                     if(proj.getOwner() instanceof LivingEntity shooter)Training.hit(p,shooter,2);
-                    proj.discard();blockProjCd=80;impact=8;
-                    SolPlayerMagic.restoreMana(p,12.0f);
-                    SolPlayerMagic.reduceCooldown(p,3,40);
-                    ((ServerLevel)level()).sendParticles(ParticleTypes.END_ROD,proj.getX(),proj.getY(),proj.getZ(),6,.15,.15,.15,.04);
+                    proj.discard();blockProjCd=SupernaturalPowersServer.spiritProjBlockCd(p);
+                    SolPlayerMagic.restoreMana(p,5.0f);
+                    SolPlayerMagic.reduceCooldown(p,3,20);
+                    ((ServerLevel)level()).playSound(null,proj.blockPosition(),net.minecraft.sounds.SoundEvents.SHIELD_BLOCK,net.minecraft.sounds.SoundSource.PLAYERS,0.9f,1.25f);
+                    ((ServerLevel)level()).sendParticles(ParticleTypes.END_ROD,proj.getX(),proj.getY(),proj.getZ(),8,.15,.15,.15,.04);
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear((ServerLevel)level(),null,getX(),getY(),getZ(),96.0,
+                        new SolMagicNet.Motion(p.getId(),"sol_ho_linh",12,0));
                 }
             }
             if(stationed&&--anchorTicks<=0)Companions.endWard(p,this);
@@ -163,7 +168,8 @@ public class SolCloneEntity extends PathfinderMob {
             if(distanceToSqr(target)<5&&hasLineOfSight(target)&&(formationTarget==null?tickCount%16==1:(formationEnd-tickCount)%16==0)){
                 impact=11;
                 swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-                if(Training.hurt(target,p.damageSources().indirectMagic(this,p),3f*SolPlayerMagic.abilityPower(p))){
+                float hitDmg=(formationTarget!=null?5f:3f)*SolPlayerMagic.abilityPower(p);
+                if(Training.hurt(target,p.damageSources().indirectMagic(this,p),hitDmg)){
 
                     SolPassives.cloneHit(p);
                     SolMagicNet.hit(p,target);

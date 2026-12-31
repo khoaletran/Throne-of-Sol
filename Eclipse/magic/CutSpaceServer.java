@@ -156,6 +156,7 @@ public final class CutSpaceServer {
 
     public static void cancelPlayer(ServerPlayer p) {
         UUID id = p.getUUID();
+        SHALLOW_CUT_USED.remove(id);
         Iterator<ActiveCast> it = ACTIVE_CASTS.iterator();
         while (it.hasNext()) {
             ActiveCast c = it.next();
@@ -188,7 +189,7 @@ public final class CutSpaceServer {
                 }
             }
             if (cancelled) {
-                p.displayClientMessage(Component.literal("§7[Đoạn Giới] Đã thu hồi."), true);
+                p.displayClientMessage(Component.translatable("solrpg.magic.cut.recalled"), true);
                 System.out.println("[SOL CutSpace] Skill 5 CANCELLED by player " + p.getScoreboardName());
                 return true;
             }
@@ -320,16 +321,40 @@ public final class CutSpaceServer {
         }
 
         Random rng = new Random(seed);
-        int count = 5+ChargeSystem.tier();
+        int count = 5 + ChargeSystem.tier();
         ActiveCast c = new ActiveCast(castId, p.getUUID(), level, 4, center, forward, right,
-            11.0f, 22.0f, 22.0f, 0.0f, 8 + count * 3 + 10, seed);
+            9.0f, 18.0f, 22.0f, 0.0f, 8 + count * 3 + 10, seed);
+
+        // Crowd-clear identity: distribute drops across distinct enemies in Ø18 (max 2 per enemy)
+        final Vec3 webCenter = center;
+        var pack = MagicDamage.targets(level, new AABB(webCenter, webCenter).inflate(9.0, 5.0, 9.0),
+            e -> isValidTarget(p, e) && MagicDamage.horizontalSq(e, webCenter) <= 81.0);
+        pack.sort(Comparator.comparingDouble(e -> MagicDamage.horizontalSq(e, webCenter)));
+        var assigned = new HashMap<UUID, Integer>();
 
         StringBuilder extra = new StringBuilder();
         for (int i = 0; i < count; i++) {
-            double ang = (Math.PI * 2.0 * i / count) + (rng.nextDouble() - 0.5) * 0.45;
-            double rad = i == 0 ? 0 : 2.0 + rng.nextDouble() * 8.5; // inside Ø22 (r=11)
-            double px = center.x + Math.cos(ang) * rad;
-            double pz = center.z + Math.sin(ang) * rad;
+            double px, pz;
+            LivingEntity chosen = null;
+            if (!pack.isEmpty()) {
+                for (int pass = 0; pass < pack.size(); pass++) {
+                    var cand = pack.get((i + pass) % pack.size());
+                    if (assigned.getOrDefault(cand.getUUID(), 0) < 2) {
+                        chosen = cand;
+                        assigned.put(cand.getUUID(), assigned.getOrDefault(cand.getUUID(), 0) + 1);
+                        break;
+                    }
+                }
+            }
+            if (chosen != null) {
+                px = chosen.getX() + (rng.nextDouble() - 0.5) * 0.6;
+                pz = chosen.getZ() + (rng.nextDouble() - 0.5) * 0.6;
+            } else {
+                double ang = (Math.PI * 2.0 * i / count) + (rng.nextDouble() - 0.5) * 0.45;
+                double rad = i == 0 ? 0 : 2.0 + rng.nextDouble() * 6.5; // inside Ø18 (r=9)
+                px = center.x + Math.cos(ang) * rad;
+                pz = center.z + Math.sin(ang) * rad;
+            }
 
             // Find ground Y downward from center.y + 6
             BlockHitResult down = level.clip(new ClipContext(
@@ -387,18 +412,16 @@ public final class CutSpaceServer {
 
     public static void serverTick(MinecraftServer server) {
         if (ACTIVE_CASTS.isEmpty()) return;
-        Iterator<ActiveCast> it = ACTIVE_CASTS.iterator();
-        while (it.hasNext()) {
-            ActiveCast c = it.next();
+        for (ActiveCast c : List.copyOf(ACTIVE_CASTS)) {
             if (c.stopped) {
-                it.remove();
+                ACTIVE_CASTS.remove(c);
                 continue;
             }
             ServerPlayer caster = server.getPlayerList().getPlayer(c.casterId);
             if (caster == null || !caster.isAlive() || caster.serverLevel() != c.level || !"sol_cat_khong_gian".equals(SolPlayerMagic.getPowerId(caster))) {
                 c.stopped = true;
                 broadcastStop(c.level, c.origin, c.castId);
-                it.remove();
+                ACTIVE_CASTS.remove(c);
                 continue;
             }
 
@@ -414,7 +437,7 @@ public final class CutSpaceServer {
                     broadcastStop(c.level, c.origin, c.castId);
                     System.out.printf("[SOL CutSpace] S5 Đoạn Giới END cast=%d age=%d (no finisher)%n", c.castId, c.age);
                 }
-                it.remove();
+                ACTIVE_CASTS.remove(c);
             }
         }
     }
@@ -497,13 +520,13 @@ public final class CutSpaceServer {
                 for (LivingEntity target : MagicDamage.targets(c.level, hitBox, e -> isValidTarget(caster, e))) {
                     int cnt = c.multiHitCount.getOrDefault(target.getUUID(), 0);
                     int last = c.multiHitLastTick.getOrDefault(target.getUUID(), -99);
-                    if (c.age - last < 4 || !hasClearLine(c.level, caster.getEyePosition(), target.getBoundingBox().getCenter())) continue;
+                    if (cnt >= 2 || c.age - last < 4 || !hasClearLine(c.level, caster.getEyePosition(), target.getBoundingBox().getCenter())) continue;
                     c.multiHitCount.put(target.getUUID(), cnt + 1);
                     c.multiHitLastTick.put(target.getUUID(), c.age);
-                    c.damage.shard(caster,target,4,6.5f*SolPlayerMagic.abilityPower(caster,3));
+                    if (c.damage.pulseShare(caster, target, 4, 0.45f)) SolMagicNet.hit(caster, target);
                     broadcastHitFx(c.level, SolMagicNet.CutHitFxPayload.KIND_RED_SPARK, target.getBoundingBox().getCenter(), new Vec3(0, 1, 0));
-                    System.out.printf("[SOL CutSpace] S4 HIT cast=%d drop=%d target=%s dmg=%.2f (count=%d)%n",
-                        c.castId, i, target.getName().getString(), SKILL4_DAMAGE, cnt + 1);
+                    System.out.printf("[SOL CutSpace] S4 HIT cast=%d drop=%d target=%s (count=%d)%n",
+                        c.castId, i, target.getName().getString(), cnt + 1);
                 }
             } else {
                 anyPending = true;

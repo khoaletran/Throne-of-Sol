@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["ETE","SCS","EBE"],"key":{"E":{"item":"minecraft:diamond"},"T":{"item":"minecraft:totem_of_undying"},"S":{"item":"minecraft:diamond_block"},"B":{"item":"minecraft:echo_shard"},"C":{"item":"minecraft:nether_star"}},"result":{"id":"solrpg:upg_human_t3","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SES",
+    "DND",
+    "FTF"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_saturn"
+    },
+    "E": {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    "F": {
+      "item": "minecraft:shulker_shell"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "minecraft:totem_of_undying"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_human_t3",
+    "count": 1
+  }
+}

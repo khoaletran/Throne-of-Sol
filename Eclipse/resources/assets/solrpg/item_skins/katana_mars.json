@@ -1,0 +1,25 @@
+{
+  "renderer": "epicfight:uchigatana",
+  "sheath": "solrpg:saya_mars",
+  "transforms": {
+    "offhand": {
+      "Chest": {
+        "translation": [
+          0.155,
+          0.165,
+          0.145
+        ],
+        "rotation": [
+          -50,
+          -86,
+          3
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

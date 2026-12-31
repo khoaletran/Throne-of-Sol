@@ -27,5 +27,8 @@ abstract class BowHands {
     private void bow(net.neoforged.neoforge.client.event.RenderHandEvent event,CallbackInfo ci){
         var p=net.minecraft.client.Minecraft.getInstance().player;
         if(p!=null&&p.isUsingItem()&&p.getUseItem().getItem() instanceof net.minecraft.world.item.BowItem)ci.cancel();
+        // Route only this main hand through BladeItem. Epic Fight still owns pose and combat.
+        if(p!=null&&event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND
+            &&sol.SolItems.isPlanetaryKatana(event.getItemStack()))ci.cancel();
     }
 }

@@ -70,7 +70,7 @@ public final class Campaign116 extends SavedData {
         int next=vote(votes);
         if(next<=stage)return;
         stage=next;setDirty();
-        l.getServer().getPlayerList().broadcastSystemMessage(Component.literal("§6✦ Trái Đất đã chuyển bậc "+stage+" • Sàn cấp quái "+FLOOR[stage]),false);
+        var msg=Component.translatable("solrpg.chat.earth_tier", stage, FLOOR[stage]);for(var sp:l.getServer().getPlayerList().getPlayers())sp.displayClientMessage(msg,true);
     }
     static volatile BlockPos starter,arena;
     public static boolean allowed(int x,int z){
@@ -153,6 +153,9 @@ public final class Campaign116 extends SavedData {
     }
     static void install(){
         var bus=NeoForge.EVENT_BUS;
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev)->{
+            starter=null;arena=null;
+        });
         bus.addListener((ServerTickEvent.Post ev)->{
             var s=ev.getServer();
             if(s.getTickCount()%40==0 && s.getScoreboard().getObjective("td")!=null){

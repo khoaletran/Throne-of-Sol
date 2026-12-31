@@ -36,8 +36,9 @@ final class Routes {
    if(e.getEntity() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && Sol.ready(p)
       && p.distanceToSqr(pos.getCenter())<=49){
     if(val(p,"combat")>0||val(p,"transit")>0||val(p,"voyage")>0){
-     p.displayClientMessage(Component.literal("Đợi hết giao tranh hoặc hoàn tất chuyến đi hiện tại."),true);return;
+     p.displayClientMessage(Component.translatable("solrpg.chat.routes.wait"),true);return;
     }
+    if(i==4&&!RealmProgression.checkNetherGate(p))return;
     Sol.cmd(p,"function sol:touch/gate"+i);
    }
    return;
@@ -66,6 +67,11 @@ final class Routes {
  static boolean stone(ServerLevel l,BlockPos b,String name){
   return WaystonesCompat.stone(l,b,name);
  }
+ static void clearNaturalDrops(ServerLevel l,net.minecraft.world.phys.AABB box){
+  for(var item:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box)){
+   if(item.getAge()<40&&item.getOwner()==null)item.discard();
+  }
+ }
  static boolean pavilion(ServerLevel l,BlockPos b,String name){
   if(!WaystonesCompat.loaded())return false;
   if(WaystonesCompat.hasAt(l,b))return true;
@@ -75,7 +81,8 @@ final class Routes {
       q.getY()>=b.getY()&&!l.getBlockState(q).canBeReplaced())return false;
   }
   var lamp=l.getStructureManager().get(ResourceLocation.parse("sol:den_waystone_5x5"));
-  if(lamp.isEmpty()||!lamp.get().placeInWorld(l,start,start,new StructurePlaceSettings().setIgnoreEntities(true),l.random,2))return false;
+  if(lamp.isEmpty()||!lamp.get().placeInWorld(l,start,start,new StructurePlaceSettings().setIgnoreEntities(true),l.random,18))return false;
+  clearNaturalDrops(l,new net.minecraft.world.phys.AABB(start).inflate(16,12,16));
   return stone(l,b,name);
  }
  static final Queue<net.minecraft.world.level.ChunkPos> villages=new ArrayDeque<>();
@@ -114,7 +121,7 @@ final class Routes {
   }
   if(destination==null){
    if(l.getGameTime()<retry)return;
-   retry=l.getGameTime()+40;
+   retry=l.getGameTime()+600;
    BlockPos pos=l.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE,BlockPos.ZERO,100,false);
    if(pos!=null)destination=villageStone(l,l.getChunkAt(pos));
    if(destination==null){
@@ -161,10 +168,10 @@ final class Routes {
   Balm.getEvents().onEvent(WaystoneActivatedEvent.class,e->{
    if(!(e.getPlayer() instanceof ServerPlayer p)||WorldRules.mode==0)return;
    var w=e.getWaystone();
-   for(int i=0;i<8;i++)if(w.getDimension().equals(level(p,i).dimension())&&val(p,"td")>=10*i+5){
+   for(int i=0;i<8;i++)if(w.getDimension().location().toString().equals(dims[i])&&val(p,"td")>=10*i+5){
     if(w.getPos().closerThan(temple(i),2)){
      p.addTag("trTemple"+i);Sol.score(p,"trail").set(0);
-     p.sendSystemMessage(Component.literal("Đã ghi dấu đền • "+worlds[i]));
+     p.displayClientMessage(Component.translatable("solrpg.chat.routes.marked", Component.translatable("solrpg.planet."+i)), true);
     }else if(w.getPos().closerThan(town(i),2)){p.addTag("trTown"+i);Sol.score(p,"direct").set(1);}
    }
   });
@@ -178,7 +185,7 @@ final class Routes {
     if(i<7||near||w.getPos().closerThan(town(i),20)&&world(i,"built").get()==1)ok&=val(p,"td")>=i*10+5;
     if(near)ok&=p.getTags().contains("trTemple"+i);
    }
-   if(!ok){e.setCanceled(true);p.sendSystemMessage(Component.literal("Cần mở tuyến, chạm trụ và rời giao tranh trước khi dịch chuyển."));}
+   if(!ok){e.setCanceled(true);p.displayClientMessage(Component.translatable("solrpg.chat.routes.need_unlock"), true);}
   });
  }
  static boolean safe(ServerLevel l,BlockPos b){
@@ -284,10 +291,12 @@ final class Routes {
   return p.isAlive()&&!p.isSpectator()&&val(p,"td")>=10*i+5&&p.level().dimension().location().toString().equals("sol:tuvien")
    &&p.distanceToSqr(sockets[i].getCenter())<=49&&p.serverLevel().getBlockState(sockets[i]).is(Blocks.LODESTONE);
  }
+ private static final java.util.regex.Pattern PLAQUE_TAG = java.util.regex.Pattern.compile("guide|train|archive|enter97|leave97|back|last|gate[0-7]");
  // Old saves contain paired interaction and text entities. Only retire intact generated pairs.
  static void retirePlaques(ServerPlayer p,ServerLevel level){
+  if(!level.dimension().location().toString().equals("sol:tuvien"))return;
   for(var old:level.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,p.getBoundingBox().inflate(48))){
-   String tag=old.getTags().stream().filter(k->k.matches("guide|train|archive|enter97|leave97|back|last|gate[0-7]")).findFirst().orElse(null);
+   String tag=old.getTags().stream().filter(k->PLAQUE_TAG.matcher(k).matches()).findFirst().orElse(null);
    if(tag==null||!old.isInvulnerable())continue;
    var labels=level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,old.getBoundingBox().inflate(2),
        display->display.distanceToSqr(old.getX(),old.getY()+1.6,old.getZ())<.02);
@@ -317,13 +326,13 @@ final class Routes {
   villageExit(p);
   var l=p.server.overworld();
   if(destination==null){
-   p.sendSystemMessage(Component.literal("Đang dò tìm Làng Hạ giới, thử lại sau vài giây hoặc dùng Waystone ở phía nam Tu Viện."));
+   p.displayClientMessage(Component.translatable("solrpg.chat.routes.searching_village"), true);
    return;
   }
   p.teleportTo(l,destination.getX()+0.5,destination.getY(),destination.getZ()+2.5,Set.of(),180f,0f);
   p.fallDistance=0;
   if(Sol.trainingEnabled())TrainingGround.ensureArena(p,l,destination);
-  p.sendSystemMessage(Component.literal("§6Đã xuống Làng Hạ giới! Hãy đi theo chỉ đường tới Võ Đài Tro Tàn (300–500m) gặp Thầy Kael."));
+  p.displayClientMessage(Component.translatable("solrpg.chat.routes.arrived_village"), true);
  }
  static void dropFromAbbeyToOverworld(ServerPlayer p){
   villageExit(p);
@@ -338,7 +347,7 @@ final class Routes {
   p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,160,0,false,false));
   p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,120,4,false,false));
   if(Sol.trainingEnabled())TrainingGround.ensureArena(p,l,destination);
-  p.sendSystemMessage(Component.literal("§6Bạn rơi xuyên qua tầng mây Tu Viện và đáp xuống Làng Hạ giới..."));
+  p.displayClientMessage(Component.translatable("solrpg.chat.routes.dropped_clouds"), true);
  }
  static BlockPos objective(ServerPlayer p,int td){
   var l=p.serverLevel();
@@ -357,23 +366,38 @@ final class Routes {
    return marked(p,"kael",ka!=null?ka:destination);
   }
   if(td==80&&dim.equals("sol:nhat")){
-   if(!BossRites.unlocked(p,8))return null;
+   if(!BossRites.unlocked(p,8)){
+    int mask=Conquest.persistent(p).getInt(Trial5.key(8));
+    if(mask!=15)for(int j=0;j<4;j++)if((mask&(1<<j))==0)return marked(p,"s8_"+j,null);
+    return null;
+   }
    return marked(p,"solar",null);
   }
-  if(td>=2&&td<80&&same(l,7)&&(s==2||s==3)){
+  if(td>=3&&td<80&&same(l,7)&&s==3){
    // Seeded shrines are built in the background. Never pin a legacy fallback while waiting.
    if(WorldRules.score("#landscape").get()==1 && WorldRules.score("#r"+i).get()!=1)return null;
    int[] xy=Sol.RUINS[i];
-   var b=marked(p,"call"+i,new BlockPos(xy[0],p.getBlockY(),xy[1]));
+   var anchor=Sites.anchor(i);
+   var fallback=anchor!=null?anchor:new BlockPos(xy[0],p.getBlockY(),xy[1]);
+   var b=marked(p,"call"+i,fallback);
    return s==3?marked(p,"warden"+i,b):b;
   }
-  if(s==4&&same(l,7))return null;
   if(td<80&&s>=5&&same(l,i)){
    var b=temple(i);
    if(s==5&&val(p,"trail")==i+1&&val(p,"direct")==0&&world(i,"built").get()==1)return town(i);
    if(s==5&&!p.getTags().contains("trTemple"+i))return b;
    if(s==8||s==9&&!BossRites.unlocked(p,i))return null;
-   String tag=s<8?"s"+i+"_"+(s-5):"retry"+i;
+   int pairMask=Conquest.persistent(p).getInt("solStPair"+i);
+   if(s==6&&pairMask==0)pairMask=1;
+   int nextK=(pairMask&1)==0?0:1;
+   if(i==7&&EarthTree.active()){
+    return switch(s){
+     case 5,6 -> nextK==0?new BlockPos(1598,89,-18):new BlockPos(1600,150,-51);
+     case 7 -> new BlockPos(1600,EarthTree.FLOOR,-63);
+     default -> new BlockPos(1598,EarthTree.FLOOR,-85);
+    };
+   }
+   String tag=s<7?"s"+i+"_"+nextK:s==7?"s"+i+"_2":"retry"+i;
    return marked(p,tag,b);
   }
   return WaystonesAPI.getAllWaystones(p.server).filter(w->w.getDimension().equals(l.dimension())&&WaystonesAPI.isWaystoneActivated(p,w))
@@ -383,7 +407,10 @@ final class Routes {
  static void point(ServerPlayer p){
   int td=val(p,"td");
   var b=objective(p,td);
-  String msg="@pin|"+p.level().dimension().location()+"|"+td+"|"+val(p,"direct")+"|"+val(p,"trail")+(b==null?"":"|"+b.getX()+"|"+b.getY()+"|"+b.getZ());
+  int dirVal=(td==80&&p.level().dimension().location().toString().equals("sol:nhat"))
+   ?(BossRites.unlocked(p,8)?2:Conquest.persistent(p).getInt(Trial5.key(8))==15?1:0)
+   :val(p,"direct");
+  String msg="@pin|"+p.level().dimension().location()+"|"+td+"|"+dirVal+"|"+val(p,"trail")+(b==null?"":"|"+b.getX()+"|"+b.getY()+"|"+b.getZ());
   if(!msg.equals(pins.put(p,msg))||p.tickCount%60==0)
     net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync(msg));
  }
@@ -412,6 +439,13 @@ final class Routes {
    if(stage>=2&&stage<80){
     if(stage%10==2||stage%10==3)Sol.cmd(p,"function sol:seal"+planet);
     if(stage%10==4)Sol.cmd(p,"function sol:key"+planet);
+   }
+   if(stage>=70&&p.addTag("solAbbeyCue70")){
+    l.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BELL_RESONATE,net.minecraft.sounds.SoundSource.AMBIENT,0.9f,0.7f);
+    BossRites.bannerTr(p,Component.translatable("solrpg.abbey.act3.title").withStyle(net.minecraft.ChatFormatting.GOLD),Component.translatable("solrpg.abbey.act3.sub").withStyle(net.minecraft.ChatFormatting.GRAY));
+   }else if(stage>=40&&stage<70&&p.addTag("solAbbeyCue40")){
+    l.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BELL_RESONATE,net.minecraft.sounds.SoundSource.AMBIENT,0.85f,0.85f);
+    BossRites.bannerTr(p,Component.translatable("solrpg.abbey.act2.title").withStyle(net.minecraft.ChatFormatting.GOLD),Component.translatable("solrpg.abbey.act2.sub").withStyle(net.minecraft.ChatFormatting.GRAY));
    }
   }
   if(same(l,7)){

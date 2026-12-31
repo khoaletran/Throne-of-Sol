@@ -54,6 +54,29 @@ final class MobBalanceTest {
         assert MobBalance.partyDamage(6,false,false)==1;
         assert MobBalance.partyDamage(2,false,true)==1.03;
         assert MobBalance.partyDamage(12,true,false)==1.25;
-        System.out.println("PASS: Standard Earth, tiers, summons, legacy, 8 guardians, 9 bosses, co-op");
+        assert MobBalance.playerCapLevel(10)==8;
+        assert MobBalance.playerCapLevel(25)==20;
+        assert MobBalance.playerCapLevel(40)==32;
+        assert MobBalance.playerCapLevel(50)==40;
+        assert MobBalance.effectiveLevel(1,30)==24;
+        assert MobBalance.effectiveLevel(50,30)==50;
+        assert MobBalance.zoneForLevel(1)==-1;
+        assert MobBalance.zoneForLevel(3)==0;
+        assert MobBalance.zoneForLevel(24)==4;
+        assert MobBalance.zoneForLevel(50)==8;
+        var scaledZombie=MobBalance.scaleToPlayerCap(earth("zombie"),30,0);
+        assert scaledZombie.level()==24 && scaledZombie.hp()>1.0 && scaledZombie.damage()>0.65:scaledZombie;
+        var sunMob=MobBalance.mob(8,Set.of(),"minecraft:husk",false,false,false);
+        assert MobBalance.scaleToPlayerCap(sunMob,30,0).equals(sunMob);
+        var extBoss=MobBalance.mob(2,Set.of(),"twilightforest:naga",false,false,true);
+        var extScaled=MobBalance.scaleExternalBoss(extBoss,45);
+        assert extScaled.level()==45 && extScaled.hp()>extBoss.hp() && extScaled.damage()>extBoss.damage();
+        assert Sol.dimensionZone("minecraft:the_nether")==2;
+        assert Sol.dimensionZone("twilightforest:twilight_forest")==3;
+        assert Sol.dimensionZone("aether:the_aether")==4;
+        assert Sol.dimensionZone("deeperdarker:otherside")==6;
+        assert Sol.dimensionZone("minecraft:the_end")==7;
+        assert Sol.dimensionZone("sol:nhat")==8;
+        System.out.println("PASS: Standard Earth, tiers, summons, legacy, 8 guardians, 9 bosses, co-op, 80% player cap, modpack-wide scaling");
     }
 }

@@ -12,7 +12,7 @@ import sol.SolItems;
 
 /**
  * Server-authoritative Ấn Chuyển Mệnh (Seal of Shifting Fate) reroll transaction.
- * - Requires full current power unlocked (5/5 or 4/4 for Beast powers), NOT Lv30 / 92 skills.
+ * - A seal can be spent at any mastery. Only the first free seal requires all five skills.
  * - Requires 10s continuous out-of-combat, no active cast/domain, alive, not spectator.
  * - Two-step confirm: right-click opens confirmation modal with pool & odds (no consumption, no RNG).
  * - Atomic confirm: re-validates everything, locks reroll, picks non-current power, switches power
@@ -54,11 +54,6 @@ public final class FateSealServer {
     private static String validate(ServerPlayer p, boolean checkItem, InteractionHand hand) {
         if (!p.isAlive() || p.isSpectator()) return "Không thể dùng lúc này.";
         if (!NearDeathAwakening.allowsAwakening(p, false)) return "Hãy hoàn thành huấn luyện với Kael trước khi dùng Ấn.";
-        if (SolPlayerMagic.hasPower(p) && !SolPlayerMagic.isCurrentPowerComplete(p)) {
-            SolMagicRegistry.PowerSpec cur = SolMagicRegistry.power(SolPlayerMagic.getPowerId(p));
-            String pname = cur != null ? cur.name() : SolPlayerMagic.getPowerId(p);
-            return "Cần mở hết chiêu của bộ " + pname + " trước khi dùng Ấn.";
-        }
         long cdLeft = SolPlayerMagic.combatCooldownTicksLeft(p);
         if (cdLeft > 0) {
             return "Đang trong giao tranh — chờ " + ((cdLeft + 19) / 20) + "s.";
@@ -84,7 +79,7 @@ public final class FateSealServer {
     public static void requestOpen(ServerPlayer p, InteractionHand hand) {
         String err = validate(p, true, hand);
         if (err != null) {
-            p.displayClientMessage(Component.literal("§c[Ấn Chuyển Mệnh] " + err), true);
+            p.displayClientMessage(Component.translatable("solrpg.magic.fate.err", err), true);
             System.out.printf("[SOL FateSeal] OPEN_REJECTED player=%s reason=%s%n", p.getScoreboardName(), err);
             return;
         }
@@ -110,13 +105,13 @@ public final class FateSealServer {
         InteractionHand hand = mainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         String err = validate(p, true, hand);
         if (err != null) {
-            p.displayClientMessage(Component.literal("§c[Ấn Chuyển Mệnh] " + err), true);
+            p.displayClientMessage(Component.translatable("solrpg.magic.fate.err", err), true);
             System.out.printf("[SOL FateSeal] CONFIRM_REJECTED player=%s reason=%s%n", p.getScoreboardName(), err);
             return;
         }
         List<SolMagicRegistry.PowerSpec> pool = eligiblePool(p);
         if (pool.isEmpty()) {
-            p.displayClientMessage(Component.literal("§c[Ấn Chuyển Mệnh] Chưa có bộ hợp lệ khác để đổi — không trừ ấn."), true);
+            p.displayClientMessage(Component.translatable("solrpg.magic.fate.no_pool"), true);
             System.out.printf("[SOL FateSeal] CONFIRM_REJECTED player=%s reason=empty_pool%n", p.getScoreboardName());
             return;
         }
@@ -133,6 +128,8 @@ public final class FateSealServer {
         NaturalPowersServer.cancelPlayer(p);
         SupernaturalPowersServer.cancelPlayer(p);
         BeastPowersServer.revert(p);
+        // Capture completion before replacing the old power, even between reward ticks.
+        SolPlayerMagic.checkAndGrantFirstSeal(p);
         SolPlayerMagic.switchPowerKeepProgress(p, chosen.id());
 
         ItemStack stack = p.getItemInHand(hand);

@@ -240,3 +240,17 @@ Tại hành tinh, Sổ, Bia và Giếng vẫn cấp mốc 5–8. Sau đó dùng 
 - Hai người cùng bước trong SolParty đọc hai dấu khác nhau, thử chạm trụ đồng thời. Chỉ một boss được gọi. Người khác bước và người ngoài sân không nhận tiến độ. Thử mất kết nối lúc đếm ngược, chết khi đang đánh và trở lại sau khi cả nhóm gục.
 - Tại Thổ, Trái Đất và Mặt Trời kiểm tra ấn sau boss phụ. Gọi lại đúng Chúa Tể, không lặp giải đố. Kiểm tra trúng trong vùng báo, né tại khe và bên ngoài biên, cả máy chủ lẫn máy khách.
 - Save cũ đã mở khóa hoặc đang đánh tiếp tục từ mốc lưu. Kiểm tra cờ landscape và rương phụ còn nguyên.
+
+### Soulslike V2 · ứng viên kiểm thử
+
+SoulHunts đăng ký 30 biến thể boss ẩn và 43 mini boss theo 9 vùng, dùng 7 loại mob gốc cùng 5 dạng chiêu bổ sung. Mỗi 2 giây kiểm tra biome và công trình tại vị trí người chơi. Ban ngày ngoài công trình tìm mini boss, ban đêm, khi giông hoặc trong công trình tìm boss ẩn. Đứng trên mặt đất cầm la bàn tay chính, đợi gợi ý rồi giữ cúi. Cần có vị trí trống cách 8 block. Đổi biome hoặc vùng 256 block để đổi biến thể. Biến thể cuối Sao Thổ và Trái Đất có thể xuất hiện theo cặp khi đủ chỗ. Hạ thử thách tại dungeon, pháo đài nhận thêm XP khám phá một lần. Không ghi block, không reset dữ liệu địa hình.
+
+### Loot & Mythic V2 · bản thử fcd4fca2
+
+Tỷ lệ thêm trang bị 15/25/40/60/75/90%. Đồ bù chọn theo nhóm chủ đề công trình 50%, biome hoặc dimension 30%, chung 20%. Giới hạn rương thưởng 1/2/3 ở cấp IV/V/VI khi loot context xác định được người chơi và công trình.
+
+### Mythic V4 · Rương SOL và xem thử bảo kiếm
+
+Rương SOL dùng tỷ lệ cơ bản Mythic 3%, Legendary 5%, Epic 16%, Rare 31%, nguyên liệu/RPG 30%, khoáng sản 15%. Sau 10/15/20/25 lượt liên tiếp trượt Mythic, tỷ lệ lần kế tiếp là 5/8/12/20%. Trượt 29 lần thì lượt 30 chắc chắn ra kiếm. Server lưu caseMythicMisses trong PlayerPersisted, mặc định 0 trên save cũ, reset khi trúng. Mở nhanh cũng tính từng rương. Không truyền số lần trượt cho client.
+
+Chọn đều giữa các kiếm đã mở khóa theo chương của rương và tiến độ người chơi, loại kiếm từng trúng hoặc có trong hành trang và rương Ender tại lúc trúng. Khi đã đủ nhóm mới cho phép trùng. Không quét kho ngoài hoặc ba lô mod.

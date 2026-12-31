@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:ares_warbanner_spear"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_ares",
+    "count": 1
+  }
+}

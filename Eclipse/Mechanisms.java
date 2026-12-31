@@ -41,13 +41,14 @@ final class Mechanisms {
             boolean free=true;
             for(var p:BlockPos.betweenClosed(start,end))if(!l.isEmptyBlock(p)){free=false;break;}
             if(!free||!l.getEntitiesOfClass(LivingEntity.class,new AABB(start).expandTowards(8,5,3)).isEmpty())continue;
-            if(!template.placeInWorld(l,start,start,new StructurePlaceSettings().setIgnoreEntities(true),l.random,3))continue;
+            if(!template.placeInWorld(l,start,start,new StructurePlaceSettings().setIgnoreEntities(true),l.random,18))continue;
+            Routes.clearNaturalDrops(l,new AABB(start).inflate(20,12,20));
             Marker m=new Marker(EntityType.MARKER,l);
             m.setPos(Vec3.atCenterOf(b));m.addTag("bench6_"+i);
             l.addFreshEntity(m);
             for(int s:new int[]{-4,4}){
                 var q=b.offset(s,0,0);
-                for(int h=1;h<=dy&&l.isEmptyBlock(q.below(h));h++)l.setBlockAndUpdate(q.below(h),Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                for(int h=1;h<=dy&&l.isEmptyBlock(q.below(h));h++)l.setBlock(q.below(h),Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),18);
             }
             System.out.println("SOL6 bench "+i+" "+b);
             return m;
@@ -55,7 +56,7 @@ final class Mechanisms {
         return null;
     }
     static void change(ServerLevel l,BlockPos p,Block block){
-        if(!l.getBlockState(p).is(block)&&l.getBlockEntity(p)==null)l.setBlockAndUpdate(p,block.defaultBlockState());
+        if(!l.getBlockState(p).is(block)&&l.getBlockEntity(p)==null)l.setBlock(p,block.defaultBlockState(),18);
     }
     static boolean moving(ServerLevel l,BlockPos q){
         return MechanismsCompat.moving(l,q);

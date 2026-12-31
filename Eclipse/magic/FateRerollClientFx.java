@@ -20,11 +20,12 @@ import org.joml.Matrix4f;
 public final class FateRerollClientFx {
     private static final ResourceLocation TEX_FAINT_SPARK = ResourceLocation.withDefaultNamespace("textures/particle/glow.png");
     private static final ResourceLocation TEX_SEAL = ResourceLocation.parse("solrpg:textures/item/an_chuyen_menh.png");
-    private static final int TOTAL_TICKS = 72;
+    private static final int TOTAL_TICKS = 42;
     private static final int[] CYCLE_COLORS = {0xB56BFF, 0xE8E8F0, 0x7A5AD6, 0xE85A2A, 0x5CC8FF, 0x6888A8, 0xD89B38};
 
     private static final class ActiveReroll {
         final int entityId;
+        final long seed;
         final List<SolMagicRegistry.PowerSpec> pool = new ArrayList<>();
         int winner;
         final int oldColor;
@@ -37,6 +38,7 @@ public final class FateRerollClientFx {
 
         ActiveReroll(SolMagicNet.FateRerollFxPayload msg) {
             this.entityId = msg.entityId();
+            this.seed=msg.seed();
             this.oldColor = msg.oldColor();
             this.newSpec = SolMagicRegistry.power(msg.newPowerId());
             this.isSelf = msg.isSelf();
@@ -94,10 +96,8 @@ public final class FateRerollClientFx {
                 mc.level.playLocalSound(x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.55f, 0.8f, false);
                 mc.level.playLocalSound(x, y, z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.7f, 0.9f, false);
             }
-            if (a.age >= TOTAL_TICKS - 1 && a.newSpec != null) {
-                SpellMotion.awaken(a.entityId, a.newSpec, true);
-                AwakenClientFx.brief(a.entityId, a.newSpec);
-            }
+            if(a.age==21&&a.newSpec!=null)
+                AwakenClientFx.start(new SolMagicNet.AwakenFxPayload(a.entityId,a.newSpec.id(),a.seed,a.isSelf));
             if (a.age >= TOTAL_TICKS) it.remove();
         }
     }
@@ -112,11 +112,28 @@ public final class FateRerollClientFx {
 
         for (ActiveReroll a : ACTIVE) {
             float t = a.age + partialTick;
-            if (t > 48f) continue;
+            if (t >= 38f) continue;
             float cx = (float) a.lastPos.x;
             float cy = (float) a.lastPos.y + 1.25f;
             float cz = (float) a.lastPos.z;
 
+            if(t<21 && t>=1){
+                Vec3 seal=a.lastPos.add(0,1.25,0);
+                var ink=Ultra.open(new MagicScene(ps,buf,MagicScene.unit((21-t)/5),t,21),seal,4,a.entityId);
+                if(ink!=null){
+                    var draw=new MasterFx(ink,"");
+                    double r=1.92*MagicScene.unit((21-t)/13);
+                    for(int j=0;j<3;j++){
+                        double theta=j*2.094+t*.2;
+                        draw.twist(seal.add(0,-.72,0),r,.07,.72,.61,theta,.102,a.oldColor&0xffffff);
+                        Vec3 dir=MagicScene.radial(theta);
+                        Vec3 outer=seal.add(dir.scale(r)).add(0,.41*Math.sin(theta*2),0);
+                        draw.shard(outer,outer.lerp(seal,.31),.087*r,a.oldColor&0xffffff);
+                        Vec3 pos=seal.add(MagicScene.radial(theta).scale(r)).add(0,-.72,0);
+                        ink.streak(pos,pos.add(pos.subtract(seal).scale(.21)),.046,a.oldColor&0xffffff);
+                    }
+                }
+            }
             if (t < 8f) {
                 // Phase 1: cracking purple core losing outer color
                 float u = t / 8f;
@@ -159,6 +176,7 @@ public final class FateRerollClientFx {
     public static void renderHud(GuiGraphics g, float partialTick) {
         if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
+        if(mc.options.hideGui)return;
         int w = g.guiWidth(), h = g.guiHeight();
         for (ActiveReroll a : ACTIVE) {
             if (!a.isSelf) continue;
@@ -166,6 +184,11 @@ public final class FateRerollClientFx {
             if(a.pool.isEmpty()) continue;
             int n=a.pool.size();
             int r=Math.min(100,Math.min(w,h)/2-28),x=w/2,y=h/2;
+            g.pose().pushPose();
+            float slide=Math.clamp((t-18)/7,0,1);
+            g.pose().translate(x*(1-.56*slide),y,0);
+            g.pose().scale(1-.49f*slide,1-.49f*slide,1);
+            g.pose().translate(-x,-y,0);
             double left=Math.pow(Math.max(0,1-t/38),2.4)*(SolMagicClient.reducedFlash?.25:2);
             int nearest=Math.floorMod(a.winner-(int)Math.round(left*n),n);
             var shown=a.pool.get(nearest);
@@ -186,6 +209,7 @@ public final class FateRerollClientFx {
             g.drawCenteredString(mc.font,shown.name(),x,y+21,settled?gold:0xffffefd8);
             if(settled&&shown.title()!=null&&!shown.title().isEmpty())
                 g.drawCenteredString(mc.font,"« "+shown.title()+" »",x,y+33,0xffd9c8ff);
+            g.pose().popPose();
         }
     }
 

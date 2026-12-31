@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "solrpg:item/kiem_linh_sword"
+  }
+}

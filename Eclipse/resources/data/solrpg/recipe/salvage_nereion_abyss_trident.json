@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:nereion_abyss_trident"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_nereion",
+    "count": 1
+  }
+}

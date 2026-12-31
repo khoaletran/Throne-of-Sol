@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:mat_jupiter_anvil_core"
+    },
+    {
+      "item": "solrpg:mat_jupiter_anvil_core"
+    },
+    {
+      "item": "solrpg:mat_jupiter_anvil_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_mat_jupiter_anvil_core",
+    "count": 1
+  }
+}

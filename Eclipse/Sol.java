@@ -62,7 +62,7 @@ public class Sol {
     static final int[] slots = {7,8,9,18,36};
     static int cap(int i,int prestige){if(i==2)return 30+prestige;
         return 40+prestige;}
-    record Train(String value) implements CustomPacketPayload {
+    public record Train(String value) implements CustomPacketPayload {
         static final Type<Train> ID = new Type<>(ResourceLocation.parse("solrpg:train"));
         public Type<Train> type(){return ID;}
     }
@@ -103,6 +103,12 @@ public class Sol {
         }
     }
 
+    public static void playWeaponAnim(ServerPlayer p, String animKey) {
+        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
+            try { EpicFightCompat.playWeaponAnimation(p, animKey); } catch (Throwable ignored) {}
+        }
+    }
+
     public static int bonusMana(ServerPlayer p){
         if(p.getScoreboard().getObjective("race")==null)return 0;
         int r=score(p,"race").get();
@@ -122,14 +128,25 @@ public class Sol {
     final Map<ServerPlayer, String> last = new WeakHashMap<>();
     static final Map<UUID, Integer> t3Cd = new HashMap<>();
     static final Map<UUID, Integer> t3BuffUntil = new HashMap<>();
+    static final Set<UUID> exhausted = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static final Map<UUID, double[]> lastPos = new java.util.concurrent.ConcurrentHashMap<>();
     int step = 5;
 
     public Sol(IEventBus bus) {
         SolItems.register(bus);
+        BossGear.install();
+        PlanetaryKatanas.install();
+        RealmProgression.install();
+        BossRevive.install();
+        SolBossEntity.register(bus);
         Finds.register(bus);
         WorldRules.install();
         Campaign116.install();
+        AnimalRetaliation.install();
         SolParty.install();
+        PartyQuestSync.install();
+        BossSpecialEffects.install();
+        BossMinions.install();
         if (net.neoforged.fml.ModList.get().isLoaded("waystones") && net.neoforged.fml.ModList.get().isLoaded("balm")) {
             Routes.install();
         }
@@ -145,11 +162,17 @@ public class Sol {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
             var reg = e.registrar("2");
             reg.playToServer(Train.ID, ByteBufCodecs.stringUtf8(96).map(Train::new,Train::value),(msg,ctx)->{
-                if(ctx.player() instanceof ServerPlayer p) train(p,msg.value());
+                if(ctx.player() instanceof ServerPlayer p){
+                    if(msg.value().startsWith("revive:")) BossRevive.input(p,msg.value().substring(7));
+                    else if(msg.value().startsWith("gear:")) BossGear.handleCommand(p,msg.value().substring(5));
+                    else if(msg.value().startsWith("case_claim:")) PlanetaryKatanas.claimCase(p,msg.value().substring(11));
+                    else if(msg.value().equals("katana:skill")) PlanetaryKatanas.handleKeySkill(p);
+                    else if(!BossRevive.busy(p)) train(p,msg.value());
+                }
             });
             reg.playToClient(Sync.ID, ByteBufCodecs.STRING_UTF8.map(Sync::new, Sync::data), (msg, ctx) -> Panel.accept(msg.data()));
             reg.playToServer(Action.ID, ByteBufCodecs.VAR_INT.map(Action::new, Action::id), (msg, ctx) -> {
-                if (ctx.player() instanceof ServerPlayer sp) handleAction(sp, msg.id());
+                if (ctx.player() instanceof ServerPlayer sp && !BossRevive.busy(sp)) handleAction(sp, msg.id());
             });
             sol.magic.SolMagicNet.register(e.registrar("4"));
         });
@@ -175,7 +198,10 @@ public class Sol {
             }
         });
         NeoForge.EVENT_BUS.addListener(this::tick);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent ev) -> ensureStandaloneScoreboard(ev.getServer().getScoreboard()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent ev) -> {
+            ensureStandaloneScoreboard(ev.getServer().getScoreboard());
+            XaeroCompat.register(ev.getServer());
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityMobGriefingEvent ev) -> {
             if (ev.getEntity() != null && protectedAt(ev.getEntity().level(), ev.getEntity().blockPosition())) ev.setCanGrief(false);
         });
@@ -242,11 +268,11 @@ public class Sol {
                                             int[] st = readState(t);
                                             apply(t, st);
                                             writeState(t, st, true);
-                                            t.displayClientMessage(Component.literal("§6✦ Đã đổi tộc sang: §e" + names[race] + " (C" + tier + ")"), false);
+                                            t.displayClientMessage(Component.translatable("solrpg.chat.race_set", Component.translatable("solrpg.race." + race + ".name"), tier), true);
                                             count++;
                                         }
                                         int c = count;
-                                        ctx.getSource().sendSuccess(() -> Component.literal("Đã đổi tộc sang " + names[race] + " cho " + c + " người chơi."), true);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("solrpg.chat.race_set_admin", Component.translatable("solrpg.race." + race + ".name"), c), true);
                                         return count;
                                     }))))
                         .then(net.minecraft.commands.Commands.literal("reset")
@@ -259,11 +285,11 @@ public class Sol {
                                         int[] st = readState(t);
                                         apply(t, st);
                                         writeState(t, st, true);
-                                        t.displayClientMessage(Component.literal("§e✦ Đã đặt lại tộc — hãy chọn Khế Ước Cửu Tộc mới!"), false);
+                                        t.displayClientMessage(Component.translatable("solrpg.chat.race_reset"), true);
                                         count++;
                                     }
                                     int c = count;
-                                    ctx.getSource().sendSuccess(() -> Component.literal("Đã reset tộc cho " + c + " người chơi."), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("solrpg.chat.race_reset_admin", c), true);
                                     return count;
                                 }))))
                     .then(net.minecraft.commands.Commands.literal("tier")
@@ -275,7 +301,7 @@ public class Sol {
                                     for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
                                         int r = score(t, "race").get();
                                         if (r < 1 || r > RACE_COUNT) {
-                                            ctx.getSource().sendFailure(Component.literal(t.getScoreboardName() + " chưa chọn tộc."));
+                                            ctx.getSource().sendFailure(Component.translatable("solrpg.chat.no_race", t.getScoreboardName()));
                                             continue;
                                         }
                                         score(t, keys[lineageIdx(r)]).set(tier);
@@ -284,7 +310,7 @@ public class Sol {
                                         int[] st = readState(t);
                                         apply(t, st);
                                         writeState(t, st, true);
-                                        t.displayClientMessage(Component.literal("§6✦ Huyết thống đạt: §e" + tierTitles[r][tier - 1] + " (C" + tier + ")"), false);
+                                        t.displayClientMessage(Component.translatable("solrpg.chat.bloodline_tier", Component.translatable("solrpg.race." + r + ".t" + tier + ".title"), tier), true);
                                         count++;
                                     }
                                     return count;
@@ -309,25 +335,16 @@ public class Sol {
                                     int lvl = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "level");
                                     int count = 0;
                                     for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
+                                        int oldLvl = score(t, "rank").get();
                                         SolPlayerMagic.setLevel(t, lvl);
-                                        score(t, "rank").set(lvl);
-                                        score(t, "points").set(Math.max(score(t, "points").get(), 3 * (lvl - 1)));
+                                        if (lvl < oldLvl) {
+                                            score(t, "rank").set(lvl);
+                                            int spent = score(t, "vit").get() + score(t, "power").get() + score(t, "shell").get() + score(t, "mind").get() + score(t, "hubMagic").get();
+                                            score(t, "points").set(Math.max(0, 3 * (lvl - 1) - spent));
+                                        }
                                         int[] st = readState(t);
                                         writeState(t, st, true);
-                                        t.displayClientMessage(Component.literal("§e✦ Cấp RPG: §6" + lvl), true);
-                                        count++;
-                                    }
-                                    return count;
-                                }))))
-                    .then(net.minecraft.commands.Commands.literal("essence")
-                        .then(net.minecraft.commands.Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
-                            .then(net.minecraft.commands.Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
-                                .executes(ctx -> {
-                                    int amt = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "amount");
-                                    int count = 0;
-                                    for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
-                                        ItemStack st = new ItemStack(SolItems.BLOODLINE_ESSENCE.get(), amt);
-                                        if (!t.getInventory().add(st)) t.drop(st, false);
+                                        t.displayClientMessage(Component.translatable("solrpg.chat.rpg_level", lvl), true);
                                         count++;
                                     }
                                     return count;
@@ -342,7 +359,7 @@ public class Sol {
                                         int r = score(t, "race").get();
                                         Item up = SolItems.upgradeItem(r, tier);
                                         if (up == null) {
-                                            ctx.getSource().sendFailure(Component.literal(t.getScoreboardName() + " chưa chọn tộc."));
+                                            ctx.getSource().sendFailure(Component.translatable("solrpg.chat.no_race", t.getScoreboardName()));
                                             continue;
                                         }
                                         ItemStack st = new ItemStack(up, 1);
@@ -364,7 +381,7 @@ public class Sol {
                                         count++;
                                     }
                                     int c = count;
-                                    ctx.getSource().sendSuccess(() -> Component.literal("Đã đặt tiến độ cốt truyện td=" + stage + " cho " + c + " người chơi."), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("solrpg.chat.td_set", stage, c), true);
                                     return count;
                                 }))))
                     .then(net.minecraft.commands.Commands.literal("tp")
@@ -386,7 +403,7 @@ public class Sol {
                                 .executes(ctx -> {
                                     int count = 0;
                                     for (ServerPlayer t : net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets")) {
-                                        Routes.villageExit(t);
+                                        if (WaystonesCompat.loaded()) Routes.villageExit(t);
                                         count++;
                                     }
                                     return count;
@@ -396,7 +413,7 @@ public class Sol {
                                 .executes(ctx -> {
                                     var arena = Sol.trainingArena();
                                     if (arena == null) {
-                                        ctx.getSource().sendFailure(Component.literal("Chưa có Võ Đài Kael — hãy xuống Làng Hạ giới trước."));
+                                        ctx.getSource().sendFailure(Component.translatable("solrpg.chat.no_kael_village"));
                                         return 0;
                                     }
                                     ServerLevel ow = ctx.getSource().getServer().overworld();
@@ -413,7 +430,7 @@ public class Sol {
                             .executes(ctx -> {
                                 var arena = Sol.trainingArena();
                                 if (arena == null) {
-                                    ctx.getSource().sendFailure(Component.literal("Chưa có Võ Đài Kael trong thế giới này."));
+                                    ctx.getSource().sendFailure(Component.translatable("solrpg.chat.no_kael_world"));
                                     return 0;
                                 }
                                 ServerLevel ow = ctx.getSource().getServer().overworld();
@@ -425,7 +442,7 @@ public class Sol {
                                 if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
                                     TrainingGround.ensureKaelAtArena(sp, ow, arena);
                                 }
-                                ctx.getSource().sendSuccess(() -> Component.literal("Đã dựng lại Võ Đài Tro Tàn • Kael tại " + arena.toShortString()), true);
+                                ctx.getSource().sendSuccess(() -> Component.translatable("solrpg.chat.kael_rebuilt", arena.toShortString()), true);
                                 return 1;
                             })))
                     .then(net.minecraft.commands.Commands.literal("status")
@@ -436,11 +453,10 @@ public class Sol {
                                 int tier = (r >= 1 && r <= RACE_COUNT) ? Math.clamp(score(t, keys[lineageIdx(r)]).get(), 1, 3) : 0;
                                 int lvl = SolPlayerMagic.getLevel(t);
                                 int td = score(t, "td").get();
-                                int ess = score(t, "essence").get() + countItem(t, SolItems.BLOODLINE_ESSENCE.get());
                                 var arena = Sol.trainingArena();
                                 String diff = WorldRules.names[WorldRules.mode];
-                                String msg = String.format("§6[%s] §eTộc: %s (C%d) §7| §aCấp RPG: %d §7| §bTD: %d §7| §dTinh chất: %d §7| §cĐộ khó: %s §7| Võ đài: %s",
-                                    t.getScoreboardName(), names[Math.clamp(r, 0, RACE_COUNT)], tier, lvl, td, ess, diff, arena != null ? arena.toShortString() : "Chưa dựng");
+                                String msg = String.format("§6[%s] §eTộc: %s (C%d) §7| §aCấp RPG: %d §7| §bTD: %d §7| §cĐộ khó: %s §7| Võ đài: %s",
+                                    t.getScoreboardName(), names[Math.clamp(r, 0, RACE_COUNT)], tier, lvl, td, diff, arena != null ? arena.toShortString() : "Chưa dựng");
                                 ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
                                 return 1;
                             })))
@@ -451,18 +467,69 @@ public class Sol {
             if (ev.getEntity() instanceof ServerPlayer p) {
                 t3Cd.remove(p.getUUID());
                 t3BuffUntil.remove(p.getUUID());
+                frostReflectCd.remove(p.getUUID());
+                exhausted.remove(p.getUUID());
+                lastPos.remove(p.getUUID());
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent ev) -> {
             if (ev.getEntity() instanceof ServerPlayer p) {
                 t3Cd.remove(p.getUUID());
                 t3BuffUntil.remove(p.getUUID());
+                frostReflectCd.remove(p.getUUID());
+                exhausted.remove(p.getUUID());
+                lastPos.remove(p.getUUID());
+                lockFood(p);
+                p.server.execute(() -> {
+                    if (p.isAlive()) {
+                        apply(p, readState(p));
+                        p.setHealth(p.getMaxHealth());
+                        lockFood(p);
+                    }
+                });
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem ev) -> {
+            if (ev.getEntity() instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()) {
+                var food = ev.getItemStack().get(net.minecraft.core.component.DataComponents.FOOD);
+                if (food != null && !food.canAlwaysEat() && p.getHealth() >= p.getMaxHealth()) {
+                    ev.setCanceled(true);
+                    ev.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+                }
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish ev) -> {
+            if (ev.getEntity() instanceof ServerPlayer p) {
+                var stack = ev.getItem();
+                var food = stack.get(DataComponents.FOOD);
+                if (food != null) {
+                    boolean isRotten = stack.is(Items.ROTTEN_FLESH);
+                    boolean hasHarmful = isRotten || food.effects().stream().anyMatch(pe -> !pe.effect().getEffect().value().isBeneficial());
+                    boolean hasHunger = p.hasEffect(MobEffects.HUNGER);
+                    float healMult = StaminaFoodRules.foodHealMultiplier(isRotten, hasHarmful, hasHunger);
+                    float heal = food.nutrition() * (0.5f + p.getMaxHealth() * 0.025f) * healMult;
+                    if (heal > 0f && p.isAlive()) p.heal(heal);
+                    if (isRotten && p.getRandom().nextFloat() < 0.80f) {
+                        p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
+                        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
+                    } else if (stack.is(Items.CHICKEN) && p.hasEffect(MobEffects.HUNGER)) {
+                        p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+                    }
+                    lockFood(p);
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent ev) -> {
             t3Cd.clear();
             t3BuffUntil.clear();
+            frostReflectCd.clear();
+            exhausted.clear();
+            lastPos.clear();
             ArenaPlan.reset();
+            BossCombat.reset();
+            BossMinions.reset();
+            BossGear.reset();
+            BossRevive.clearState();
         });
 
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
@@ -510,7 +577,7 @@ public class Sol {
                                 t3Cd.put(p.getUUID(), p.tickCount);
                                 SolPlayerMagic.addMana(p, 6f);
                                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0));
-                                p.displayClientMessage(Component.literal("§a✦ Mạch Rừng Cổ kích hoạt!"), true);
+                                p.displayClientMessage(Component.translatable("solrpg.chat.proc.grove"), true);
                             }
                         }
                     } else if (melee) {
@@ -531,7 +598,6 @@ public class Sol {
                         dmg *= (t == 1 ? 1.10f : t == 2 ? 1.18f : 1.25f);
                     }
                     if (buffActive) ev.getEntity().igniteForSeconds(3);
-                    p.causeFoodExhaustion(0.22f);
                 }
                 ev.setNewDamage(dmg);
             }
@@ -550,21 +616,25 @@ public class Sol {
                         t3Cd.put(p.getUUID(), p.tickCount);
                         p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, 1));
                         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
-                        p.displayClientMessage(Component.literal("§6✦ Ý Chí Quang Miện kích hoạt!"), true);
+                        p.displayClientMessage(Component.translatable("solrpg.chat.proc.corona"), true);
                     }
                 } else if (r == 4) { // Tộc Băng fire weakness & T3 Giáp Hàn Sương
                     if (isFire) dmg *= (t == 1 ? 1.35f : t == 2 ? 1.25f : 1.20f);
                     if (t == 3) {
-                        if (ev.getSource().getEntity() instanceof LivingEntity atk) {
+                        if (ev.getSource().getEntity() instanceof LivingEntity atk && atk != p) {
                             atk.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-                            atk.hurt(p.damageSources().freeze(), 2.0f);
+                            int lastRef = frostReflectCd.getOrDefault(p.getUUID(), -9999);
+                            if (p.tickCount - lastRef >= 10) {
+                                frostReflectCd.put(p.getUUID(), p.tickCount);
+                                atk.hurt(p.damageSources().indirectMagic(p, p), 2.0f);
+                            }
                         }
                         if (p.getHealth() - dmg < p.getMaxHealth() * 0.50f) {
                             int lastCd = t3Cd.getOrDefault(p.getUUID(), -9999);
                             if (p.tickCount - lastCd >= 400) {
                                 t3Cd.put(p.getUUID(), p.tickCount);
                                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, 0));
-                                p.displayClientMessage(Component.literal("§b✦ Giáp Hàn Sương kích hoạt!"), true);
+                                p.displayClientMessage(Component.translatable("solrpg.chat.proc.rimefrost"), true);
                             }
                         }
                     }
@@ -575,7 +645,7 @@ public class Sol {
                         if (p.tickCount - lastCd >= 400) {
                             t3Cd.put(p.getUUID(), p.tickCount);
                             p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 0));
-                            p.displayClientMessage(Component.literal("§7✦ Bức Tường Bazan kích hoạt!"), true);
+                            p.displayClientMessage(Component.translatable("solrpg.chat.proc.basalt"), true);
                         }
                     }
                 } else if (r == 6) { // Triều Tộc fire weakness & T3 Hồi Triều
@@ -586,7 +656,7 @@ public class Sol {
                             t3Cd.put(p.getUUID(), p.tickCount);
                             p.heal(4.0f);
                             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 0));
-                            p.displayClientMessage(Component.literal("§3✦ Hồi Triều kích hoạt!"), true);
+                            p.displayClientMessage(Component.translatable("solrpg.chat.proc.surge"), true);
                         }
                     }
                 } else if (r == 8) { // Ác Quỷ fire resistance & T3 Khát Máu Nhật Thực
@@ -596,7 +666,7 @@ public class Sol {
                         if (p.tickCount - lastCd >= 500) {
                             t3Cd.put(p.getUUID(), p.tickCount);
                             t3BuffUntil.put(p.getUUID(), p.tickCount + 120);
-                            p.displayClientMessage(Component.literal("§4✦ Khát Máu Nhật Thực kích hoạt!"), true);
+                            p.displayClientMessage(Component.translatable("solrpg.chat.proc.bloodthirst"), true);
                         }
                     }
                 } else if (r == 9) { // Long Tộc fire resist, frost weakness & T3 Huyết Mạch Cổ Long
@@ -607,7 +677,7 @@ public class Sol {
                         if (p.tickCount - lastCd >= 500) {
                             t3Cd.put(p.getUUID(), p.tickCount);
                             t3BuffUntil.put(p.getUUID(), p.tickCount + 120);
-                            p.displayClientMessage(Component.literal("§6✦ Huyết Mạch Cổ Long kích hoạt!"), true);
+                            p.displayClientMessage(Component.translatable("solrpg.chat.proc.wyrmblood"), true);
                         }
                     }
                 }
@@ -683,19 +753,50 @@ public class Sol {
         if(gained>0&&(key!=null||amount>=40))p.displayClientMessage(Component.literal("§e✦ +"+Math.round(gained)+" RPG EXP"),true);
     }
 
+    public static int effectiveMobTier(net.minecraft.world.entity.Mob m,int playerLevel){
+        return MobBalance.effectiveLevel(mobTier(m),playerLevel);
+    }
+    public static int externalBossEffectiveTier(net.minecraft.world.entity.Mob m,int playerLevel,int baseTier){
+        return isSolStoryBoss(m.getTags())?baseTier:MobBalance.externalBossEffectiveLevel(baseTier,playerLevel);
+    }
+    public static int effectiveMobZone(net.minecraft.world.entity.Mob m,int effectiveTier){
+        return Math.max(mobZone(m),MobBalance.zoneForLevel(effectiveTier));
+    }
+    static int dimensionZone(String dim){
+        return switch(dim){
+            case "sol:nhat" -> 8;
+            case "minecraft:the_end" -> 7;
+            case "deeperdarker:otherside" -> 6;
+            case "aether:the_aether" -> 4;
+            case "twilightforest:twilight_forest" -> 3;
+            case "minecraft:the_nether" -> 2;
+            default -> {
+                int z=Conquest.realms.indexOf(dim);
+                yield z>=0?z:0;
+            }
+        };
+    }
     public static int mobZone(net.minecraft.world.entity.Mob m){
         String dim=m.level().dimension().location().toString();
-        int zone=Conquest.realms.indexOf(dim);
-        if(dim.equals("sol:nhat"))return 8;
-        if(zone==7)return Campaign116.earth(m)-1;
-        if(dim.equals("minecraft:the_end"))return 7;
+        int zone=dimensionZone(dim);
+        if(dim.equals("minecraft:overworld"))return Campaign116.earth(m)-1;
         return zone;
+    }
+    private static boolean isSolStoryBoss(java.util.Set<String> tags){
+        if(tags.contains("sol_keeper")||tags.contains("sol_chief")||tags.contains("sol_boss")||tags.contains("miniboss"))return true;
+        for(String t:tags)if(t.matches("(keeper|warden|keyboss)[0-8]"))return true;
+        return false;
     }
     public static int mobTier(net.minecraft.world.entity.Mob m){
         String dim=m.level().dimension().location().toString();
         int zone=mobZone(m);
-        if(dim.equals("minecraft:overworld"))return Campaign116.floor(zone+1);
-        return zone<0?1:CampaignXp.FLOOR[Math.clamp(zone,0,8)];
+        int tier=dim.equals("minecraft:overworld")?Campaign116.floor(zone+1):zone<0?1:CampaignXp.FLOOR[Math.clamp(zone,0,8)];
+        boolean nativeBoss=sol.magic.MagicDamage.nativeBoss(m);
+        if(!isSolStoryBoss(m.getTags())&&(nativeBoss||(sol.magic.MagicDamage.hostile(m)&&m.getMaxHealth()>=150f))){
+            int extTier=sol.magic.Mastery.externalBossTier(m.getMaxHealth(),nativeBoss);
+            if(extTier>0)tier=Math.max(tier,sol.magic.Mastery.externalBossMinMobTier(extTier));
+        }
+        return tier;
     }
     public static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
         if(!ready(p))return;
@@ -726,13 +827,21 @@ public class Sol {
         }
         String dim=m.level().dimension().location().toString();
         int zone=mobZone(m);
-        int grade=m.getMaxHealth()>=100||tags.contains("sol_chief")||sol.magic.MagicDamage.nativeBoss(m)?3:
+        int level=mobTier(m);
+        boolean nativeBoss=sol.magic.MagicDamage.nativeBoss(m);
+        if(!dungeon&&!isSolStoryBoss(tags)&&(nativeBoss||(sol.magic.MagicDamage.hostile(m)&&m.getMaxHealth()>=150f))){
+            int extTier=sol.magic.Mastery.externalBossTier(m.getMaxHealth(),nativeBoss);
+            if(extTier>0){
+                reward(p,null,CampaignXp.externalBossForPlayer(zone,level,extTier,SolPlayerMagic.getLevel(p),source==1));
+                return;
+            }
+        }
+        int grade=m.getMaxHealth()>=100||tags.contains("sol_chief")||nativeBoss?3:
             m.getMaxHealth()>=50||tags.contains("sol_raider")||tags.contains("sol_elite")?2:
             m.getMaxHealth()>=30||tags.contains("sol_force")?1:0;
-        int level=mobTier(m);
         if(dim.equals("minecraft:overworld")&&Campaign116.elite(m,zone+1))grade=Math.min(3,grade+1);
         boolean spawner=source==1;
-        reward(p,null,CampaignXp.mob(zone,grade,SolPlayerMagic.getLevel(p)-level,spawner));
+        reward(p,null,CampaignXp.mobForPlayer(zone,level,grade,SolPlayerMagic.getLevel(p),spawner));
     }
 
     static boolean trainingEnabled(){return net.neoforged.fml.ModList.get().isLoaded("epicfight");}
@@ -744,7 +853,7 @@ public class Sol {
         int x = pos.getX(), z = pos.getZ();
         if (l.dimension().location().getNamespace().equals("sol")) return Math.abs(x) <= 98 && z >= -180 && z <= 120;
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return false;
-        if (Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
+        if (EarthTree.protectedTree(pos) || Math.abs(x) <= 66 && Math.abs(z) <= 71 || Math.abs(x - 1600) <= 98 && z >= -180 && z <= 116) return true;
         var ka = Sol.trainingArena();
         if (ka != null && Math.abs(x - ka.getX()) <= 18 && Math.abs(z - ka.getZ()) <= 18) return true;
         for (int i=0;i<RUINS.length;i++)
@@ -813,10 +922,10 @@ public class Sol {
         if(score(p,"race").get()==0)return;
         if(id==2&&tab==2&&td>=1&&dim.equals("minecraft:overworld")){if(trainingEnabled())TrainingGround.start(p,actor);return;}
         if(!dim.equals("sol:tuvien"))return;
-        if(id==1&&tab==0&&td==0){cmd(p,"function sol:vow");Routes.villageExit(p);}
-        else if(id==6&&tab==0&&td==1){Routes.warpToOverworldKael(p);return;}
+        if(id==1&&tab==0&&td==0){cmd(p,"function sol:vow");if(WaystonesCompat.loaded())Routes.villageExit(p);}
+        else if(id==6&&tab==0&&td==1){if(WaystonesCompat.loaded())Routes.warpToOverworldKael(p);return;}
         else if(id==3&&tab==0&&td>=10&&td<=70&&td%10==0)cmd(p,"function sol:next"+(td/10-1));
-        else if(id==4&&tab==0&&td==80&&score(p,"transit").get()==0){cmd(p,"function sol:depart8");return;}
+        else if(id==4&&tab==0&&td==80&&score(p,"transit").get()==0){if(RealmProgression.checkEndGate(p))cmd(p,"function sol:depart8");return;}
         else return;
         openNpcGui(p,tab,"Đã ghi nhận");
     }
@@ -846,26 +955,27 @@ public class Sol {
         }
     }
 
+    static final Map<UUID, Integer> frostReflectCd = new HashMap<>();
+    static final ResourceLocation BUILD_MOD_ID = ResourceLocation.parse("solrpg:build");
+    static final ResourceLocation RACE_SCALE_MOD_ID = ResourceLocation.parse("solrpg:race_scale");
+
     static void mod(ServerPlayer p, net.minecraft.core.Holder<Attribute> attr, double n) {
-        var id = ResourceLocation.parse("solrpg:build");
         var a = p.getAttribute(attr);
         if (a == null) return;
-        var old = a.getModifier(id);
+        var old = a.getModifier(BUILD_MOD_ID);
         if (old != null && old.amount() == n) return;
-        if (old != null) a.removeModifier(id);
-        if (n != 0) a.addTransientModifier(new AttributeModifier(id, n, AttributeModifier.Operation.ADD_VALUE));
+        if (old != null) a.removeModifier(BUILD_MOD_ID);
+        if (n != 0) a.addTransientModifier(new AttributeModifier(BUILD_MOD_ID, n, AttributeModifier.Operation.ADD_VALUE));
     }
 
     static void modScale(ServerPlayer p, double multDelta) {
         var a = p.getAttribute(Attributes.SCALE);
         if (a == null) return;
-        var legacyId = ResourceLocation.parse("solrpg:build");
-        if (a.getModifier(legacyId) != null) a.removeModifier(legacyId);
-        var id = ResourceLocation.parse("solrpg:race_scale");
-        var old = a.getModifier(id);
-        if (old != null && old.amount() == multDelta) return;
-        if (old != null) a.removeModifier(id);
-        if (multDelta != 0) a.addTransientModifier(new AttributeModifier(id, multDelta, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (a.getModifier(BUILD_MOD_ID) != null) a.removeModifier(BUILD_MOD_ID);
+        var old = a.getModifier(RACE_SCALE_MOD_ID);
+        if (old == null ? multDelta == 0 : old.amount() == multDelta) return;
+        if (old != null) a.removeModifier(RACE_SCALE_MOD_ID);
+        if (multDelta != 0) a.addTransientModifier(new AttributeModifier(RACE_SCALE_MOD_ID, multDelta, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         p.refreshDimensions();
     }
 
@@ -1001,11 +1111,11 @@ public class Sol {
         if (targetTier == 2) {
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
             p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.7, 1.0, 0.7, 0.2);
-            p.displayClientMessage(Component.literal("§6✦ TIẾN HÓA CẤP 2: §e" + tierTitles[race][1]), false);
+            BossRites.bannerTr(p, Component.empty(), Component.translatable("solrpg.chat.evolve_t2", Component.translatable("solrpg.race." + race + ".t2.title")));
         } else {
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
             p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 60, 0.9, 1.2, 0.9, 0.15);
-            p.displayClientMessage(Component.literal("§6✦ THỨC TỈNH CẤP 3: §e" + tierTitles[race][2]), false);
+            BossRites.bannerTr(p, Component.empty(), Component.translatable("solrpg.chat.evolve_t3", Component.translatable("solrpg.race." + race + ".t3.title")));
         }
     }
 
@@ -1028,7 +1138,7 @@ public class Sol {
     }
 
     static void syncSkills(ServerPlayer p,int[] v){
-        SolPlayerMagic.updateStats(p, v[18], v[36]);
+        SolPlayerMagic.updateStats(p, v[7], v[8], v[9], v[10], v[18], v[36]);
     }
     final Map<ServerPlayer,Integer> teamView=new WeakHashMap<>();
     void team(ServerPlayer p){
@@ -1067,7 +1177,7 @@ public class Sol {
             if(reset){
                 if(v[20]>0)return;
                 var item=p.getInventory().items.stream().filter(stack->stack.is(net.minecraft.world.item.Items.AMETHYST_SHARD)&&!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)).findFirst();
-                if(item.isEmpty()){p.displayClientMessage(Component.literal("Cần 1 mảnh thạch anh tím."),true);return;}
+                if(item.isEmpty()){p.displayClientMessage(Component.translatable("solrpg.chat.need_amethyst"),true);return;}
                 item.get().shrink(1);
             }
             v[5]-=spent;v[12]++;
@@ -1079,8 +1189,69 @@ public class Sol {
         }catch(NumberFormatException ignored){}
     }
 
+    private static void lockFood(ServerPlayer p) {
+        var fd = p.getFoodData();
+        int targetFood = (!p.isCreative() && !p.isSpectator() && exhausted.contains(p.getUUID()))
+            ? StaminaFoodRules.FOOD_EXHAUSTED
+            : StaminaFoodRules.FOOD_NORMAL;
+        if (fd.getFoodLevel() != targetFood) fd.setFoodLevel(targetFood);
+        if (fd.getSaturationLevel() != 0f) fd.setSaturation(0f);
+        if (fd.getExhaustionLevel() != 0f) fd.setExhaustion(0f);
+    }
+
+    private static void tickStaminaAndHunger(ServerPlayer p) {
+        UUID id = p.getUUID();
+        double x = p.getX(), z = p.getZ();
+        double[] prev = lastPos.put(id, new double[]{x, z});
+        if (p.isCreative() || p.isSpectator() || !p.isAlive()) {
+            exhausted.remove(id);
+            return;
+        }
+        if (!net.neoforged.fml.ModList.get().isLoaded("epicfight")) return;
+
+        double movedSq = 0.0;
+        if (prev != null) {
+            double dx = x - prev[0], dz = z - prev[1];
+            movedSq = dx * dx + dz * dz;
+        }
+        boolean movingSprint = p.isSprinting()
+            && movedSq > 0.0025 && movedSq <= 16.0
+            && !p.isPassenger() && !p.getAbilities().flying && !p.isInWater();
+
+        boolean isReady = ready(p);
+        int race = isReady ? score(p, "race").get() : 0;
+        int endu = isReady ? score(p, "shell").get() : 0;
+        boolean inCombat = isReady && score(p, "combat").get() > 0;
+
+        float drain = 0f;
+        int awaitTicks = 0;
+        if (movingSprint) {
+            drain += StaminaFoodRules.sprintDrainPerTick(inCombat, endu, race);
+            awaitTicks = Math.max(awaitTicks, StaminaFoodRules.SPRINT_REGEN_AWAIT_TICKS);
+        }
+        var hunger = p.getEffect(MobEffects.HUNGER);
+        if (hunger != null) {
+            drain += StaminaFoodRules.hungerDrainPerTick(hunger.getAmplifier());
+            awaitTicks = Math.max(awaitTicks, StaminaFoodRules.HUNGER_REGEN_AWAIT_TICKS);
+        }
+
+        float[] st = EpicFightCompat.drainStamina(p, drain, awaitTicks);
+        if (st != null && st[1] > 0f) {
+            boolean was = exhausted.contains(id);
+            boolean now = StaminaFoodRules.nextExhausted(was, st[0], st[1]);
+            if (now) {
+                exhausted.add(id);
+                if (p.isSprinting()) p.setSprinting(false);
+            } else {
+                exhausted.remove(id);
+            }
+        }
+    }
+
     void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        tickStaminaAndHunger(p);
+        lockFood(p);
         if (p.getScoreboard().getObjective("choice") == null || !ready(p)) {
             ensureStandaloneScoreboard(p.getScoreboard());
         }
@@ -1115,7 +1286,7 @@ public class Sol {
                     cmd(p, "advancement grant @s only sol:pledge");
                     v[lineageIdx(v[1])] = 1;
                     v[19] = 0;
-                    p.displayClientMessage(Component.literal("§6✦ Đã chốt Khế Ước: §e" + names[v[1]] + " §7• Đã mở công thức Thánh Vật C1–C3 và vật phẩm nâng tộc"), false);
+                    p.displayClientMessage(Component.translatable("solrpg.chat.vow_sealed", Component.translatable("solrpg.race." + v[1] + ".name")), true);
                 }
             } else if (v[20] == 0) {
                 if (k == 41) {
@@ -1129,10 +1300,10 @@ public class Sol {
                                 performEvolution(p, v[1], nextTier);
                                 dirty = true;
                             } else {
-                                p.displayClientMessage(Component.literal("§cCần mang "+RELIC_NAMES[v[1]][nextTier-1]+" để tiến hóa."),true);
+                                p.displayClientMessage(Component.translatable("solrpg.chat.need_relic_evolve", SolItems.relicItem(v[1], nextTier).getDescription()),true);
                             }
                         } else {
-                            p.displayClientMessage(Component.literal(curTier == 1 ? "§cCần vượt Hồi I (Sao Hỏa) VÀ đạt Cấp 15." : "§cCần vượt Hồi II (Sao Thiên Vương) VÀ đạt Cấp 28."), true);
+                            p.displayClientMessage(Component.translatable(curTier == 1 ? "solrpg.chat.need_stage_t2" : "solrpg.chat.need_stage_t3"), true);
                         }
                     }
                 } else if (k == 20 || k == 21) {
@@ -1191,6 +1362,27 @@ final class CampaignXp {
     static double mob(int zone,int grade,int delta,boolean spawner){
         double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=4?.6:delta<=6?.25:delta<=8?.1:0;
         return MOB[zone+1][grade]*factor*(spawner?.3:1);
+    }
+    static double mobForPlayer(int baseZone,int baseMobTier,int grade,int playerLevel,boolean spawner){
+        int effTier=MobBalance.effectiveLevel(baseMobTier,playerLevel);
+        double base=4.0+(effTier-1)*0.72+Math.pow(effTier/50.0,1.8)*16.0;
+        double gradeMult=switch(grade){case 3->5.5;case 2->3.0;case 1->1.8;default->1.0;};
+        int delta=playerLevel-effTier;
+        double factor=delta<=-6?1.40:delta<=-3?1.20:delta<=2?1.00:0.65;
+        return base*gradeMult*factor*(spawner?0.30:1.0);
+    }
+    static double externalBossForPlayer(int baseZone,int baseMobTier,int bossTier,int playerLevel,boolean spawner){
+        int effTier=MobBalance.externalBossEffectiveLevel(baseMobTier,playerLevel);
+        int effZone=Math.max(baseZone,MobBalance.zoneForLevel(effTier));
+        return externalBoss(effZone,bossTier,playerLevel-effTier,spawner);
+    }
+    static double externalBoss(int zone,int bossTier,int delta,boolean spawner){
+        double floorXp=switch(bossTier){case 1->150;case 2->350;case 3->600;case 4->950;default->0;};
+        double mult=switch(bossTier){case 1->1.0;case 2->1.2;case 3->1.5;case 4->1.8;default->1.0;};
+        int zIdx=Math.clamp(zone+1,0,MOB.length-1);
+        double base=Math.max(floorXp,MOB[zIdx][3]*mult);
+        double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1.0:delta<=6?0.75:0.5;
+        return base*factor*(spawner?0.3:1.0);
     }
     static int story(String id){
         if(id.equals("enter_sun"))return 192;

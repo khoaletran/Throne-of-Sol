@@ -70,12 +70,17 @@ final class SolLayers {
         point(vc,a,k,0,1,tint,alpha);point(vc,b,k,1,1,tint,alpha);point(vc,c,k,1,0,tint,alpha);point(vc,d,k,0,0,tint,alpha);
     }
     void disk(Vec3 c,double r,double angle,int k,int color,double opacity){
+        if(k==4||k==6){
+            sprite(k==6?"faint_spark":"light_star",c,Math.min(.68,r),color,opacity,0);
+            return;
+        }
         // Separate coplanar rotating shells to prevent depth precision seams.
         c=c.add(eye.subtract(c).normalize().scale(switch(k){case 0->.012;case 5->.023;default->0;}));
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 x=new Vec3(camera.getLeftVector()),y=new Vec3(camera.getUpVector());
-        var u=x.scale(r*Math.cos(angle)).add(y.scale(r*Math.sin(angle)));
-        var v=y.scale(r*Math.cos(angle)).subtract(x.scale(r*Math.sin(angle)));
+        double rc=r*Math.cos(angle),rs=r*Math.sin(angle);
+        var u=x.scale(rc).add(y.scale(rs));
+        var v=y.scale(rc).subtract(x.scale(rs));
         quad(k,c.subtract(u).subtract(v),c.add(u).subtract(v),c.add(u).add(v),c.subtract(u).add(v),color,opacity);
     }
     void sun(Vec3 c,double r,double time){
@@ -90,9 +95,45 @@ final class SolLayers {
             disk(c.add(v),.035+.028*f,0,6,i%3==0?0xff6234:0xffdf65,1-f);
         }
     }
+    private static final Map<String,RenderType> sprites=new HashMap<>();
+    private static final Map<String,RenderType> shaderSprites=new HashMap<>();
+    void sprite(String id,Vec3 p,double r,int rgb,double alpha,double t){
+        sprite(id,p,r,rgb,alpha,t,false);
+    }
+    void sprite(String id,Vec3 p,double r,int rgb,double alpha,double t,boolean relic){
+        if(alpha<.015||r<=0)return;
+        var cam=Minecraft.getInstance().gameRenderer.getMainCamera();
+        var x=new Vec3(cam.getLeftVector()).scale(r);
+        var y=new Vec3(cam.getUpVector()).scale(r);
+        float w=id.endsWith("_4f")?.25f:1f;
+        float u=w<1?((int)(t*.52)&3)*w:0;
+        boolean shader=relic&&SolBlockModel.shaders();
+        var v=buf.getBuffer(shader?shaderSprites.computeIfAbsent(id,k->RenderType.entityTranslucent(
+            ResourceLocation.parse("solrpg:textures/solmagic/particles/"+k+".png"))):sprites.computeIfAbsent(id,k->RenderType.entityTranslucentEmissive(
+            ResourceLocation.parse("solrpg:textures/solmagic/particles/"+k+".png"))));
+        uv(v,p.subtract(x).subtract(y),u+.002,1,rgb,alpha);
+        uv(v,p.add(x).subtract(y),u+w-.002,1,rgb,alpha);
+        uv(v,p.add(x).add(y),u+w-.002,0,rgb,alpha);
+        uv(v,p.subtract(x).add(y),u+.002,0,rgb,alpha);
+    }
+    private void uv(VertexConsumer vc,Vec3 p,double u,double v,int rgb,double alpha){
+        vc.addVertex(mat,(float)p.x,(float)p.y,(float)p.z).setColor((rgb&0xffffff)|((int)(255*Math.clamp(alpha,0,1))<<24))
+          .setUv((float)u,(float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0,1,0);
+    }
+    static final ResourceLocation WEAVE=ResourceLocation.parse("solrpg:textures/solmagic/ribbons/slash_white_core.png");
+    static final ResourceLocation WATER=ResourceLocation.parse("solrpg:textures/solmagic/ribbons/water_wave_ribbon.png");
+    static final ResourceLocation FIRE=ResourceLocation.parse("solrpg:textures/solmagic/ribbons/fire_flame_ribbon.png");
     void strip(List<Vec3> path,double half,int rgb,double alpha,boolean taper){
-        VertexConsumer vc=out();
-        Vec3 last=null;int n=path.size()-1;
+        strip(path,half,rgb,alpha,taper,false);
+    }
+    void strip(List<Vec3> path,double half,int rgb,double alpha,boolean taper,boolean relic){
+        var texture=(rgb>>16&255)>(rgb&255)+65?FIRE:(rgb&255)>(rgb>>16&255)+50?WATER:WEAVE;
+        boolean fallback=relic&&SolBlockModel.shaders();
+        VertexConsumer vc=buf.getBuffer(fallback?RenderType.entityTranslucent(texture):RenderType.entityTranslucentEmissive(texture));
+        double shift=Minecraft.getInstance().level==null?0:(Minecraft.getInstance().level.getGameTime()%40)*.025;
+        Vec3 last=null,prevLeft=null,prevRight=null;
+        double prevU=0,prevAlpha=0;
+        int n=path.size()-1;
         for(int i=0;i<=n;i++){
             Vec3 p=path.get(i);
             Vec3 tangent=path.get(Math.min(i+1,n)).subtract(path.get(Math.max(0,i-1)));
@@ -100,13 +141,16 @@ final class SolLayers {
             if(last!=null&&last.dot(m)<0)m=m.reverse();
             double q=i/(double)n,fade=taper?Math.min(1,Math.sin(q*Math.PI)*4):1;
             m=m.scale(half*(taper?.05+.95*fade:1));
+            // Adjacent quads share both edge positions and their taper.
+            Vec3 left=p.subtract(m),right=p.add(m);
+            double opacity=alpha*fade;
+            if(relic&&Minecraft.getInstance().options.getCameraType().isFirstPerson())
+                opacity*=Ultra.clarity(p,half+.29);
             if(i>0){
-                Vec3 a=path.get(i-1);double f=(i-1.)/n;
-                double before=taper?Math.min(1,Math.sin(f*Math.PI)*4):1;
-                point(vc,a.subtract(last),1,f,0,rgb,alpha*before);point(vc,p.subtract(m),1,q,0,rgb,alpha*fade);
-                point(vc,p.add(m),1,q,1,rgb,alpha*fade);point(vc,a.add(last),1,f,1,rgb,alpha*before);
+                uv(vc,prevLeft,shift+prevU,0,rgb,prevAlpha);uv(vc,left,shift+q,0,rgb,opacity);
+                uv(vc,right,shift+q,1,rgb,opacity);uv(vc,prevRight,shift+prevU,1,rgb,prevAlpha);
             }
-            last=m;
+            last=m;prevLeft=left;prevRight=right;prevU=q;prevAlpha=opacity;
         }
     }
     void bolt(Vec3 a,Vec3 b,long seed,double t){

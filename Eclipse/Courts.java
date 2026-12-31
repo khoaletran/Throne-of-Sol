@@ -21,7 +21,40 @@ final class Courts {
     }
     static int ground(int i){return i==8?81:Routes.y[i];}
     static int x(int i){return i==7?1600:0;}
+    static int inCourtArea(ServerLevel l,double px,double py,double pz){
+        if(realm(l,7)&&EarthTree.active()&&Math.abs(px-1600)<=135&&pz>=-194&&pz<=112&&py>=70&&py<=248)return 7;
+        for(int i=0;i<=8;i++){
+            if(!realm(l,i)||Math.abs(px-x(i))>99||pz<-185||pz>(i==8?86:32))continue;
+            int bottom=ground(i)-(i==1||i==6?105:20);
+            int top=ground(i)+heights[i]+20;
+            if(py>=bottom&&py<=top)return i;
+        }
+        return -1;
+    }
+    static boolean isNaturalSpawnType(MobSpawnType t){
+        return t==MobSpawnType.NATURAL||t==MobSpawnType.CHUNK_GENERATION
+            ||t==MobSpawnType.PATROL||t==MobSpawnType.REINFORCEMENT;
+    }
+    static boolean isNaturalCourtSpam(Mob m){
+        if(!(m instanceof net.minecraft.world.entity.monster.Enemy))return false;
+        if(m instanceof SolBossEntity)return false;
+        if(m.getTags().contains("sol_trial_guard")||m.getTags().contains("sol_boss_minion")||m.getTags().contains("sol_raider"))return false;
+        if(m.isPersistenceRequired()||m.hasCustomName())return false;
+        if(m instanceof OwnableEntity own&&own.getOwnerUUID()!=null)return false;
+        if(Conquest.index(m)>=0||Threat.chapter(m)>=0)return false;
+        if(m.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES))return false;
+        if(persistent(m).getInt("solXpSource")<0)return false;
+        for(String tag:m.getTags()){
+            if(tag.equals("astra_npc")||tag.equals("guide")
+                ||tag.startsWith("sol_")||tag.startsWith("cohort")
+                ||tag.startsWith("warden")||tag.startsWith("keeper")
+                ||tag.startsWith("keyboss"))return false;
+        }
+        return true;
+    }
     static boolean inCourt(ServerPlayer p,int i){
+        if(i==7&&realm(p.serverLevel(),7)&&EarthTree.active())
+            return Math.abs(p.getX()-1600)<=135&&p.getZ()>=-194&&p.getZ()<=112&&p.getY()>=70&&p.getY()<=248;
         return realm(p.serverLevel(),i)&&Math.abs(p.getX()-x(i))<=99&&p.getZ()>=-185&&p.getZ()<=(i==8?86:32);
     }
     static boolean inside(Mob m,Vec3 v){
@@ -35,6 +68,8 @@ final class Courts {
         }
         int i=Threat.chapter(m);
         if(i<0)return true;
+        if(i==7&&BossCombat.custom(m)&&d.getDouble("cy")>=EarthTree.FLOOR)
+            return EarthTree.heart(v.x,v.y,v.z);
         int bottom=ground(i)-(i==1||i==6?100:14);
         return Math.abs(v.x-x(i))<=widths[i]&&v.z>=-north[i]&&v.z<=(i==8?76:17)&&v.y>=bottom&&v.y<=bottom+heights[i]+14;
     }
@@ -74,22 +109,6 @@ final class Courts {
     static boolean survivor(ServerPlayer p,int i){
         return p.serverLevel().players().stream().anyMatch(q->q!=p&&Threat.active(q)&&inCourt(q,i)&&!q.getTags().contains("return6"));
     }
-    static void wipe(ServerPlayer p,int i){
-        Mechanisms.reset(p.serverLevel(),i);
-        pending.remove(i==8?80:i*10+9);
-        for(var q:p.server.getPlayerList().getPlayers())if(enrolled(q,i)){
-            q.removeTag("court6_"+i);
-            q.removeTag("seal"+i);q.removeTag("sol_begin");q.removeTag("sol_cast");
-            for(int j=0;j<3;j++){q.removeTag(lock(i,true,j));q.removeTag("sol_device"+i+"_"+j);}
-            var d=persistent(q);
-            d.remove(Trial5.key(i));d.remove("solar5");d.remove("sunIndex");
-            if(i<8){
-                Sol.score(q,"td").set(i*10+8);Sol.score(q,"dial").set(Trial5.initial[i]);
-                if(i==1||i==6)Sol.score(q,"depth97").set(0);
-            }
-            owed(q.serverLevel(),q.getStringUUID()).set(0);
-        }
-    }
     private static boolean installed;
     static void install(){
         if(installed)return;
@@ -98,7 +117,7 @@ final class Courts {
         bus.addListener((PlayerEvent.Clone e)->{
             if(!e.isWasDeath()||!(e.getOriginal() instanceof ServerPlayer old)||!(e.getEntity() instanceof ServerPlayer p))return;
             var data=persistent(old);
-            for(String key:data.getAllKeys())if(key.startsWith("solArchive2_")||key.startsWith("newDepth")||key.startsWith("vaultProof")||key.equals("solar5")||key.equals(Trial5.key(8)))
+            for(String key:data.getAllKeys())if(key.startsWith("solArchive2_")||key.startsWith("solPuzzle")||key.startsWith("solRaider")||key.equals("mould")||key.startsWith("newDepth")||key.startsWith("vaultProof")||key.equals("solar5")||key.equals(Trial5.key(8)))
                 persistent(p).put(key,data.get(key).copy());
             for(String tag:old.getTags())if(tag.startsWith("sol_clear")||tag.matches("seal[0-8]"))p.addTag(tag);
             if(!data.contains("returnDim6"))return;
@@ -110,6 +129,18 @@ final class Courts {
         bus.addListener((PlayerEvent.PlayerRespawnEvent e)->{
             if(e.getEntity() instanceof ServerPlayer p&&p.getTags().contains("return6"))
                 p.server.execute(()->respawn(p));
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e)->{
+            if(e.getLevel() instanceof ServerLevel sl&&isNaturalSpawnType(e.getSpawnType())
+                &&e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy
+                &&inCourtArea(sl,e.getX(),e.getY(),e.getZ())>=0)
+                e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e)->{
+            if(e.getLevel() instanceof ServerLevel sl&&isNaturalSpawnType(e.getSpawnType())
+                &&isNaturalCourtSpam(e.getEntity())
+                &&inCourtArea(sl,e.getX(),e.getY(),e.getZ())>=0)
+                e.setSpawnCancelled(true);
         });
     }
     static void remember(ServerPlayer p){
@@ -144,141 +175,25 @@ final class Courts {
             }
         }
     }
-    static void exitGallery(ServerPlayer p,int i){
-        Sol.cmd(p,"execute in "+(i==8?"sol:nhat":Routes.dims[i])+" run tp @s "+(x(i)+.5)+" "+ground(i)+" "+(i==8?66.5:-54.5)+" 180 0");
-    }
-    static BlockPos base(int i,int j){
-        return new BlockPos(x(i)+(j-1)*(i==8?4:10),ground(i),i==8?58:-59);
-    }
-    static Interaction dial(ServerLevel l,int i,int j){
-        String tag=i==8?"sunkey"+j:"ans"+i+"_"+j;
-        var hits=l.getEntitiesOfClass(Interaction.class,new AABB(base(i,1)).inflate(34,8,34),e->e.getTags().contains(tag));
-        return hits.isEmpty()?null:hits.getFirst();
-    }
-    static BlockPos station(ServerLevel l,int i,int j){
-        var e=dial(l,i,j);
-        return e==null?base(i,j):e.blockPosition();
-    }
     static boolean walkable(ServerLevel l,BlockPos b){
         if(!l.hasChunkAt(b)||!l.isEmptyBlock(b)||!l.isEmptyBlock(b.above()))return false;
         var floor=l.getBlockState(b.below());
         return floor.getFluidState().isEmpty()&&floor.isFaceSturdy(l,b.below(),Direction.UP)
             &&!floor.is(Blocks.MAGMA_BLOCK)&&!floor.is(Blocks.CAMPFIRE)&&!floor.is(Blocks.SOUL_CAMPFIRE);
     }
-    // Search only connected floor in already loaded chunks, once per outer station.
-    static BlockPos route(ServerLevel l,int i,int j){
-        var start=base(i,j);var mid=base(i,1);
-        int side=j-1;
-        var goal=mid.offset(side*(20+i%4*2),0,(i%2==0?1:-1)*side*(10+i%3*3));
-        if(i==8)goal=mid.offset(side*12,0,side<0?-24:16);
-        var queue=new ArrayDeque<BlockPos>();queue.add(start);
-        var seen=new HashSet<BlockPos>();seen.add(start);
-        BlockPos best=start;
-        double cost=Double.MAX_VALUE;
-        while(!queue.isEmpty()&&seen.size()<3400){
-            var b=queue.remove();
-            for(var dir:Direction.Plane.HORIZONTAL){
-                var n=b.relative(dir);
-                int dx=(n.getX()-mid.getX())*side,dz=n.getZ()-mid.getZ();
-                if(dx<1||dx>30||Math.abs(dz)>28||!seen.add(n)||!walkable(l,n))continue;
-                queue.add(n);
-                if(dx<(i==8?2:13)||n.distSqr(mid)<256||n.distSqr(goal)>=cost||!l.isEmptyBlock(n.above(2)))continue;
-                if(!walkable(l,n.east())||!walkable(l,n.west())||!walkable(l,n.north())||!walkable(l,n.south()))continue;
-                best=n;cost=n.distSqr(goal);
-                if(cost==0)return best;
-            }
-        }
-        return best;
-    }
-    static void spread(ServerPlayer p,int i,int j){
-        var l=p.serverLevel();var from=base(i,j);
-        var e=dial(l,i,j);
-        if(e==null||!e.blockPosition().equals(from)||e.getTags().contains("sol_spread"))return;
-        if(!l.getEntitiesOfClass(Marker.class,new AABB(from).inflate(4),a->a.getTags().contains(lock(i,true,j))).isEmpty())return;
-        var labels=l.getEntitiesOfClass(Display.TextDisplay.class,new AABB(from).inflate(.65,2,.65),
-            a->Math.abs(a.getY()-e.getY()-1.6)<.2);
-        if(labels.size()!=1)return;
-        var to=route(l,i,j);
-        if(to.equals(from))return;
-        var label=labels.getFirst();
-        e.teleportTo(to.getX()+.5,to.getY(),to.getZ()+.5);
-        label.teleportTo(e.getX(),e.getY()+1.6,e.getZ());
-        e.addTag("sol_spread");
-        Sol.cmd(p,"summon minecraft:block_display "+to.getX()+" "+to.getY()+" "+to.getZ()+" {Tags:[\"sol_dial_view\"],block_state:{Name:\"minecraft:gold_block\"}}");
-    }
     static void tick(ServerPlayer p,int i,int s){
         if(!inCourt(p,i))return;
+        if(p.tickCount%40==0){
+            var sl=p.serverLevel();
+            var box=p.getBoundingBox().inflate(64,32,64);
+            for(Mob m:sl.getEntitiesOfClass(Mob.class,box,
+                    mob->mob.isAlive()&&isNaturalCourtSpam(mob)
+                        &&inCourtArea(sl,mob.getX(),mob.getY(),mob.getZ())>=0)){
+                m.discard();
+            }
+        }
         if(i==8&&p.tickCount%100==0&&p.getZ()>28&&WaystonesCompat.loaded())Routes.pavilion(p.serverLevel(),new BlockPos(8,81,66),"Cổng • Mặt Trời");
         if(i!=8&&s%10<8)return;
         p.addTag("court6_"+i);
-    }
-    static void hint(ServerPlayer p,int i,int v){
-        var d=persistent(p);long t=p.level().getGameTime();
-        int state=i*200+v;
-        if(!d.contains("hint6")||d.getInt("value6")!=state){
-            d.putLong("hint6",t);d.putInt("value6",state);
-        }
-        long elapsed=t-d.getLong("hint6");
-        if(elapsed>=600&&elapsed<1200){
-            var b=Routes.objective(p,stage(p));
-            if(b!=null)p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.END_ROD,false,
-                b.getX()+.5,b.getY()+1.8,b.getZ()+.5,20,.4,.7,.4,.03);
-        }
-        if(elapsed>=1200){
-            int page=elapsed>=3600?2:elapsed>=2400?1:0;
-            Sol.cmd(p,"function sol:main6/hint"+i+"_"+page);
-        }
-    }
-    static BlockPos machine(ServerLevel l,int i,int j){
-        int pitch=i==8?4:10;
-        var control=new BlockPos(x(i)+(j-1)*pitch,ground(i),i==8?58:-59);
-        String tag="drive6_"+i+"_"+j;
-        var found=l.getEntitiesOfClass(net.minecraft.world.entity.Marker.class,new AABB(control).inflate(13),m->m.getTags().contains(tag));
-        if(!found.isEmpty())return found.getFirst().blockPosition();
-        var template=l.getStructureManager().get(net.minecraft.resources.ResourceLocation.parse("sol:main6-drive"));
-        if(template.isEmpty())return null;
-        for(int dz:new int[]{4,3,5,6,7,8})for(int dx:new int[]{0,1,-1,2,-2})for(int dy:new int[]{0,1,-1}){
-            var a=control.offset(dx-1,dy,-dz);
-            if(!l.hasChunksAt(a,a.offset(2,2,1)))continue;
-            boolean ok=true;
-            for(var b:BlockPos.betweenClosed(a,a.offset(2,2,1))){
-                if(!l.isEmptyBlock(b)||b.getY()==a.getY()&&!l.getBlockState(b.below()).isFaceSturdy(l,b.below(),Direction.UP)){ok=false;break;}
-            }
-            if(!ok||!template.get().placeInWorld(l,a,a,new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setIgnoreEntities(true),l.random,3))continue;
-            var marker=new net.minecraft.world.entity.Marker(EntityType.MARKER,l);
-            marker.setPos(Vec3.atCenterOf(a));marker.addTag(tag);l.addFreshEntity(marker);
-            return a;
-        }
-        return null;
-    }
-    static boolean powered(ServerPlayer p,int i,int j){
-        var l=p.serverLevel();
-        var a=machine(l,i,j);
-        if(a==null){
-            // A modified old save may have no space. Never replace its blocks or strand the chapter.
-            say(p,"Không đủ chỗ lắp máy • Dùng bệ cơ khí dự phòng");
-            return true;
-        }
-        var gear=l.getBlockEntity(a.offset(2,1,1));
-        boolean turning=gear!=null&&Math.abs(gear.saveWithoutMetadata(l.registryAccess()).getFloat("Speed"))>.01f;
-        if(!turning){
-            say(p,"Bánh răng chưa quay • Chờ máy khởi động rồi chạm lại");
-            return false;
-        }
-        l.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,a.getX()+2.5,a.getY()+1.5,a.getZ()+2,8,.25,.25,.1,.02);
-        return true;
-    }
-    static void drives(ServerPlayer p,int i){
-        var l=p.serverLevel();
-        if(Math.abs(p.getZ()-(i==8?58:-59))>32||Math.abs(p.getX()-x(i))>32)return;
-        for(int j=0;j<3;j++){
-            var a=machine(l,i,j);
-            if(a==null)continue;
-            var pos=a.offset(0,1,1);
-            var block=l.getBlockState(pos);
-            boolean lit=i==8?persistent(p).getInt(Trial5.key(8))==15:p.getTags().contains(lock(i,true,j));
-            if((block.is(Blocks.REDSTONE_LAMP)||block.is(Blocks.SEA_LANTERN))&&lit!=block.is(Blocks.SEA_LANTERN))
-                l.setBlockAndUpdate(pos,(lit?Blocks.SEA_LANTERN:Blocks.REDSTONE_LAMP).defaultBlockState());
-        }
     }
 }

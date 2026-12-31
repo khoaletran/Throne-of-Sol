@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:pressed_mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "minecraft:shield"
+    }
+  ],
+  "result": {
+    "id": "solrpg:guardian_tide_shield",
+    "count": 1
+  }
+}

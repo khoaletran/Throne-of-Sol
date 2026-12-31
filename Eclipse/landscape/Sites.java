@@ -21,7 +21,8 @@ public final class Sites {
     private static final int[][] old=Sol.RUINS.clone();
     private static volatile MinecraftServer owner;
     private static boolean loaded;
-    private static int index=-1,attempt;
+    private static int index=-1;
+    private static final int[] attempts=new int[8];
     private static final boolean[] built=new boolean[8];
     // Keep unbuilt sites outside the playable area for Sol.protectedAt.
     private static final int[] unplaced={31_000_000,31_000_000};
@@ -63,7 +64,13 @@ public final class Sites {
         }
     }
     private static final int[] bounds=new int[8];
+    private static final long[] postCleanTick=new long[8];
     static int protection(int i){return Math.max(16,bounds[i]);}
+    private static net.minecraft.world.phys.AABB shrineBox(int i,int x,int z){
+        return new net.minecraft.world.phys.AABB(
+            x-halfX[i]-6,heights[i]-12,z-halfZ[i]-6,
+            x+halfX[i]+6,heights[i]+maxH[i]+12,z+halfZ[i]+6);
+    }
 
     public static boolean densityEnabled(){return owner!=null;}
     public static boolean enabled(MinecraftServer server){return owner==server;}
@@ -83,11 +90,12 @@ public final class Sites {
         clearTickets();
         Arrays.fill(retryCourt,0);
         active=-1;
-        ArenaPlan.plan=null;
+        ArenaPlan.plan=null;EarthTree.reset();
         owner=null;
         System.arraycopy(old,0,Sol.RUINS,0,8);
-        loaded=false; index=-1;attempt=0; pending=null;village=null;
+        loaded=false; index=-1;Arrays.fill(attempts,0); pending=null;village=null;
         Arrays.fill(built,false);Arrays.fill(bounds,0);Arrays.fill(heights,0);
+        Arrays.fill(postCleanTick,0L);
         Arrays.fill(area,null);
     }
 
@@ -105,17 +113,15 @@ public final class Sites {
     private static boolean dryPlateau(ServerLevel l,int x,int z){
         var cache=l.getChunkSource();
         var gen=cache.getGenerator();
-        int lo=320,hi=-64;
-        for(int i=0;i<5;i++){
-            int h=gen.getBaseHeight(x+(i==0?0:i<3?-11:11),z+(i==0?0:i%2==1?-11:11),
-                    Heightmap.Types.OCEAN_FLOOR_WG,l,cache.randomState());
-            lo=Math.min(lo,h);hi=Math.max(hi,h);
-            if(lo<=gen.getSeaLevel() || hi-lo>5 || hi+20>=l.getMaxBuildHeight())return false;
-        }
+        int sea=gen.getSeaLevel();
+        int hx=halfX[index],hz=halfZ[index];
         int y=gen.getBaseHeight(x,z+entrance[index]+1,Heightmap.Types.OCEAN_FLOOR_WG,l,cache.randomState());
-        for(int dx:new int[]{-halfX[index],0,halfX[index]})for(int dz:new int[]{-halfZ[index],0,halfZ[index]}){
-            int h=gen.getBaseHeight(x+dx,z+dz,Heightmap.Types.OCEAN_FLOOR_WG,l,cache.randomState());
-            if(h<y-9||h>y+14)return false;
+        if(y<=sea||y+maxH[index]>=l.getMaxBuildHeight())return false;
+        int minH=y-9,maxAllowed=y+14;
+        for(int gx=-2;gx<=2;gx++)for(int gz=-2;gz<=2;gz++){
+            int sx=x+(gx*hx)/2,sz=z+(gz*hz)/2;
+            int h=gen.getBaseHeight(sx,sz,Heightmap.Types.OCEAN_FLOOR_WG,l,cache.randomState());
+            if(h<=sea||h<minH||h>maxAllowed||h+maxH[index]>=l.getMaxBuildHeight())return false;
         }
         return true;
     }
@@ -124,26 +130,38 @@ public final class Sites {
     private static int survey(ServerLevel l,int x,int z){
         int hx=halfX[index],hz=halfZ[index],mh=maxH[index];
         int end=z+entrance[index];
-        int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,end+1)-1;
+        int y=l.getHeight(Heightmap.Types.OCEAN_FLOOR,x,end+1)-1;
         if(y<=l.getSeaLevel()||y+mh>=l.getMaxBuildHeight())return 0;
         var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(x-hx,y-10,z-hz,x+hx,y+mh,z+hz);
         for(var pos:area){
             var c=l.getChunk(pos.x,pos.z);
-            if(c.getInhabitedTime()>100||c.getBlockEntities().keySet().stream().anyMatch(box::isInside))return 0;
+            if(c.getInhabitedTime()>100||c.getBlockEntities().entrySet().stream().anyMatch(en->
+                box.isInside(en.getKey())&&!(en.getValue() instanceof net.minecraft.world.level.block.entity.BeehiveBlockEntity)))return 0;
             for(var st:l.structureManager().startsForStructure(pos,ignored->true))
                 if(st.isValid()&&st.getBoundingBox().intersects(box))return 0;
         }
         for(int dx=-1;dx<=1;dx++){
-            var b=new BlockPos(x+dx,y,end+1);
-            if(!l.getBlockState(b).isFaceSturdy(l,b,net.minecraft.core.Direction.UP)
-                || l.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS))return 0;
-            for(int h=1;h<=3;h++)
-                if(!l.getBlockState(b.above(h)).canBeReplaced()||!l.getFluidState(b.above(h)).isEmpty())return 0;
+            boolean ok=false;
+            for(int dy:new int[]{0,1,-1}){
+                var b=new BlockPos(x+dx,y+dy,end+1);
+                var st=l.getBlockState(b);
+                if(!st.isFaceSturdy(l,b,net.minecraft.core.Direction.UP)||st.is(net.minecraft.tags.BlockTags.LOGS))continue;
+                boolean clear=true;
+                for(int h=1;h<=3;h++){
+                    var above=l.getBlockState(b.above(h));
+                    if(!above.getFluidState().isEmpty()||(!above.canBeReplaced()&&!above.is(net.minecraft.tags.BlockTags.LOGS)&&!above.is(net.minecraft.tags.BlockTags.LEAVES))){
+                        clear=false;break;
+                    }
+                }
+                if(clear){ok=true;break;}
+            }
+            if(!ok)return 0;
         }
+        int slopeLo=attempts[index]>40?y-11:y-9;
+        int slopeHi=attempts[index]>40?y+16:y+14;
         for(int dx=-hx;dx<=hx;dx+=2)for(int dz=-hz;dz<=hz;dz+=2){
             int h=l.getHeight(Heightmap.Types.OCEAN_FLOOR,x+dx,z+dz)-1;
-            if(h>y+14||h<y-9)return 0;
-            if(l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz)>y+15)return 0;
+            if(h>slopeHi||h<slopeLo)return 0;
         }
         return y;
     }
@@ -158,7 +176,7 @@ public final class Sites {
         for(int cx=cx0;cx<=cx1;cx++)for(int cz=cz0;cz<=cz1;cz++){
             var pos=new ChunkPos(cx,cz);
             area[k++]=pos;
-            chunks.addRegionTicket(SEARCH,pos,2,pos);
+            chunks.addRegionTicket(SEARCH,pos,1,pos);
         }
     }
 
@@ -168,7 +186,7 @@ public final class Sites {
 
     private static void release(ServerChunkCache chunks){
         if(pending==null)return;
-        for(var pos:area)if(pos!=null)chunks.removeRegionTicket(SEARCH,pos,2,pos);
+        for(var pos:area)if(pos!=null)chunks.removeRegionTicket(SEARCH,pos,1,pos);
         pending=null;
     }
 
@@ -204,10 +222,12 @@ public final class Sites {
         if(l==null)return;
         int x=Routes.x(i),y=Courts.ground(i)-1;
         if(score(s,"p"+i,null)!=1){
-            if(!range(l,x-96,-176,x+95,i==8?127:31))return;
+
             var board=s.getScoreboard();
             int batch=Math.max(0,board.getOrCreatePlayerScore(ScoreHolder.forNameOnly("#p"+i),board.getObjective("bell")).get()-1);
             int part=score(s,"sliceP"+i,null);
+            if(i==7&&EarthTree.build(p,l,batch,part))return;
+            if(!range(l,x-96,-176,x+95,i==8?127:31))return;
             String id="sol:build/p"+i+"_"+batch+(part==0?"":"_s"+part);
             run(s,"execute in "+l.dimension().location()+" positioned "+x+" "+y+" 0 run function "+id);
             if(score(s,"p"+i,null)==1)System.out.println("PREP planet "+i);
@@ -241,6 +261,15 @@ public final class Sites {
         var s=e.getServer();
         if(s.getScoreboard().getObjective("td")==null)return;
         var l=s.overworld();
+        if(owner==s){
+            long nowTick=l.getGameTime();
+            for(int i=0;i<8;i++){
+                if(postCleanTick[i]>0&&nowTick>=postCleanTick[i]){
+                    postCleanTick[i]=0;
+                    Routes.clearNaturalDrops(l,shrineBox(i,Sol.RUINS[i][0],Sol.RUINS[i][1]));
+                }
+            }
+        }
         if(!loaded){
             loaded=true;
             if(!enabled(s)){
@@ -285,7 +314,7 @@ public final class Sites {
             }
             if(t<0||t>=80)continue;
             int target=-1,rank=0;
-            if((t==1||k<=2)&&enabled(s)&&!built[i]){
+            if((t==1||k<=3)&&enabled(s)&&!built[i]){
                 target=i;rank=t==1?4:8;
             }else if(k>=2&&k<=5&&(score(s,"p"+i,null)!=1||Routes.world(i,"spot").get()!=1)){
                 target=8+i;rank=k>=4?7:5;
@@ -306,12 +335,13 @@ public final class Sites {
         if(job<0)return;
         // Never compete with a fight for speculative next-chapter builds.
         if(priority<=5&&busy)return;
-        if(priority<10&&busy&&s.getTickCount()%10!=0)return;
+        boolean noiseSearch=job<8&&pending==null&&score(s,"v2building",null)-1<0;
+        if(!noiseSearch&&priority<8&&busy&&s.getTickCount()%10!=0)return;
         if(priority<=5){
             int interval=s.getAverageTickTimeNanos()>40000000L?8:2;
             if(s.getTickCount()%interval!=0)return;
         }
-        if(s.getAverageTickTimeNanos()>55000000L&&s.getTickCount()%4!=0)return;
+        if(!noiseSearch&&s.getAverageTickTimeNanos()>55000000L&&s.getTickCount()%(priority>=8?2:4)!=0)return;
         if(job==25){ArenaPlan.tick(driver);return;}
         if(job==24){planet(driver,8,false);return;}
         if(job>=16){court(driver,job-16);return;}
@@ -324,26 +354,29 @@ public final class Sites {
             int x=score(s,"rx"+index,null),z=score(s,"rz"+index,null);
             Sol.RUINS[index]=new int[]{x,z};
             if(pending==null)reserve(chunks,x,z);
-            if(!range(l,x-halfX[index],z-halfZ[index],x+halfX[index],z+halfZ[index]))return;
+            for(var pos:area)if(chunks.getChunkNow(pos.x,pos.z)==null)return;
             int batch=score(s,"v2batch",null);
             int part=score(s,"sliceR",null);String id="sol:conquest/v2/r"+index+"_"+batch+(part==0?"":"_s"+part);
             if(s.getFunctions().get(net.minecraft.resources.ResourceLocation.parse(id)).isEmpty())return;
             run(s,"execute in minecraft:overworld positioned "+x+" "+heights[index]+" "+z+" run function "+id);
+            Routes.clearNaturalDrops(l,shrineBox(index,x,z));
             if(score(s,"sliceR",null)!=0)return;
             if(score(s,"r"+index,null)!=1){score(s,"v2batch",batch+1);return;}
+            Routes.clearNaturalDrops(l,shrineBox(index,x,z));
+            postCleanTick[index]=l.getGameTime()+40;
             l.setChunkForced(x>>4,z>>4,true);
-            System.out.println("SOL V2 shrine "+index+" "+x+" "+z+" attempts "+attempt);
+            System.out.println("SOL V2 shrine "+index+" "+x+" "+z+" attempts "+attempts[index]);
             built[index]=true;
             score(s,"v2building",0);
             for(var p:s.getPlayerList().getPlayers())
                 if(chapter(Sol.score(p,"td").get())==index)
                     p.displayClientMessage(net.minecraft.network.chat.Component.literal("Phế tích đã sẵn sàng. Dùng Ấn ở Overworld để dẫn đường."),true);
-            release(chunks);clearTickets();index=-1;attempt=0;
+            release(chunks);clearTickets();attempts[index]=0;index=-1;
             return;
         }
         if(requested!=index){
             release(chunks);
-            index=requested;attempt=0;
+            index=requested;
         }
         if(index<0)return;
         if(pending==null){
@@ -352,14 +385,16 @@ public final class Sites {
                 village=l.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE,BlockPos.ZERO,100,false);
                 if(village==null)village=BlockPos.ZERO;
             }
-            do {
-                pending=Relief.candidate(l.getSeed(),index,attempt++);
-            }while(!Relief.separated(pending[0],pending[1],spawn.getX(),spawn.getZ(),Sol.RUINS,8));
-            if(Math.hypot(pending[0]-village.getX(),pending[1]-village.getZ())<1024 ||
-                    !dryPlateau(l,pending[0],pending[1])){
-                pending=null;return;
+            for(int tries=0;tries<24;tries++){
+                int[] cand;
+                do {
+                    cand=Relief.candidate(l.getSeed(),index,attempts[index]++);
+                }while(!Relief.separated(cand[0],cand[1],spawn.getX(),spawn.getZ(),Sol.RUINS,8));
+                if(Math.hypot(cand[0]-village.getX(),cand[1]-village.getZ())<1024 ||
+                        !dryPlateau(l,cand[0],cand[1]))continue;
+                reserve(chunks,cand[0],cand[1]);
+                return;
             }
-            reserve(chunks,pending[0],pending[1]);
             return;
         }
         for(var pos:area)if(chunks.getChunkNow(pos.x,pos.z)==null)return;

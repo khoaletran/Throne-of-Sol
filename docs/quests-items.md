@@ -81,3 +81,11 @@ Phẩm chất và danh mục 128 món giữ nguyên. Chỉ thay phân phối ở
 ## Nghi thức • sol-rituals
 
 tools/ritual_overlay.py giữ khóa nhiệm vụ, phụ thuộc và thưởng, đổi văn bản FTB và hàm gợi ý cho datapack chiến dịch có sẵn. Gói riêng cho profile thử dùng định dạng lang/en_us.snbt tách khỏi chapters. Mỗi dấu tích là chứng cứ tại chỗ, không xóa thư Miên, trang bị hoặc di vật của người chơi. Không dùng ba console cũ để mở ấn.
+
+### Soulslike V2 · ứng viên kiểm thử
+
+Khi server khởi động, SoulBudget dùng các mốc cấp cuối chương 6, 11, 16, 22, 28, 34, 40, 47, 50. Dành 20% mỗi chương cho Chủ Điện, 10% cho Hộ Vệ và 20% tuyến chính ở chương 1–8. Chương cuối dùng hai thưởng hiện hữu vào Mặt Trời và ấn. Khám phá tối đa 10% mỗi vùng trước bonus tộc. Các nguồn còn lại phụ thuộc hành trình, không giới hạn cứng XP diệt quái. Thưởng boss và advancement dùng chung khóa. Không đổi bảng rơi, thần khí, nguyên liệu hoặc công thức.
+
+### Loot & Mythic V2 · bản thử fcd4fca2
+
+Tỷ lệ cơ sở 1% Bảo Kiếm, 1% jackpot mod, 4% thần khí, 16% Hộ Vệ, 31% trang bị và phụ kiện, 30% nguyên liệu và RPG, 17% khoáng. Bảo hiểm 5/15/30 không đổi Mythic. Chọn lại tối đa ba lần trong cùng nhóm khi trùng. Cúi để mở chồng, dừng ở Mythic hoặc khi không còn ô trống. 13 công thức thay đổi, dùng vật liệu nén và phôi, phân giải hoàn một vật liệu. Giữ BossLoot.

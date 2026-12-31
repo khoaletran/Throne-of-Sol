@@ -28,6 +28,10 @@ public final class SolPlayerMagic {
         float mana = 150.0f;
         float manaMax = 150.0f;
         float manaRegenPerSec = 9.0f;
+        int vitPoints = 0;
+        int powerPoints = 0;
+        int shellPoints = 0;
+        int swiftPoints = 0;
         int mindPoints = 0;
         int magicPoints = 0;
         long lastSpendTick = 0L;
@@ -36,7 +40,9 @@ public final class SolPlayerMagic {
         float abilityPower = 1.0f;
         CompoundTag mastery=new CompoundTag();
         boolean masteryDirty;
+        double v2Fraction;
         final int[] cooldowns = new int[5];
+        final long[] castNumber = new long[5];
         boolean infiniteMana = false;
         boolean firstSealGranted = false;
         boolean pendingSealReward = false;
@@ -50,6 +56,9 @@ public final class SolPlayerMagic {
         String retiredPower="";
         int sentIcons;
         boolean dirty = true;
+        boolean diskDirty = false;
+        boolean gravityFlight = false;
+        long lastSaveTick = 0;
     }
 
     private static final Map<UUID, Data> CACHE = new HashMap<>();
@@ -100,6 +109,10 @@ public final class SolPlayerMagic {
             d.activeSlot = Math.clamp(root.getInt("activeSlot"), 0, 4);
             if(d.powerId.isEmpty()||d.activeSlot==4&&BeastPowersServer.POWER_IDS.contains(d.powerId))d.activeSlot=0;
             d.mana = root.getFloat("mana");
+            d.vitPoints = root.getInt("vitPoints");
+            d.powerPoints = root.getInt("powerPoints");
+            d.shellPoints = root.getInt("shellPoints");
+            d.swiftPoints = root.getInt("swiftPoints");
             d.mindPoints = root.getInt("mindPoints");
             d.magicPoints = root.getInt("magicPoints");
             d.rpgLevel = Math.max(1, root.getInt("rpgLevel"));
@@ -117,6 +130,7 @@ public final class SolPlayerMagic {
             d.debtSourceUuid = root.getString("debtSourceUuid");
             String sample = root.getString("diChatSample");
             d.diChatSample = (sample == null || sample.isEmpty()) ? "WOOD" : sample;
+            d.gravityFlight = root.getBoolean("gravityFlight");
         } else {
             d.rpgLevel = Math.max(1, readScore(p, "rank", 1));
         }
@@ -146,6 +160,10 @@ public final class SolPlayerMagic {
         root.put("mastery",d.mastery.copy());
         root.putInt("activeSlot", d.activeSlot);
         root.putFloat("mana", d.mana);
+        root.putInt("vitPoints", d.vitPoints);
+        root.putInt("powerPoints", d.powerPoints);
+        root.putInt("shellPoints", d.shellPoints);
+        root.putInt("swiftPoints", d.swiftPoints);
         root.putInt("mindPoints", d.mindPoints);
         root.putInt("magicPoints", d.magicPoints);
         root.putInt("rpgLevel", d.rpgLevel);
@@ -158,11 +176,39 @@ public final class SolPlayerMagic {
         root.putInt("debtInstallments", d.debtInstallments);
         root.putString("debtSourceUuid", d.debtSourceUuid == null ? "" : d.debtSourceUuid);
         root.putString("diChatSample", d.diChatSample == null ? "WOOD" : d.diChatSample);
+        root.putBoolean("gravityFlight", d.gravityFlight);
         try {
             Path file = dataFile(p);
             Files.createDirectories(file.getParent());
-            NbtIo.writeCompressed(root, file);
-        } catch (Throwable ignored) {}
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            NbtIo.writeCompressed(root, tmp);
+            try {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ex) {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            d.diskDirty = false;
+            d.lastSaveTick = p.serverLevel().getGameTime();
+        } catch (Throwable ex) {
+            System.err.println("[SOL Magic] Failed to save " + p.getUUID() + ": " + ex.getMessage());
+        }
+    }
+
+    public static void setGravityFlight(ServerPlayer p, boolean val) {
+        Data d = get(p);
+        if (d.gravityFlight == val) return;
+        d.gravityFlight = val;
+        d.diskDirty = true;
+        save(p, d);
+    }
+
+    public static boolean consumeStaleGravityFlight(ServerPlayer p) {
+        Data d = get(p);
+        if (!d.gravityFlight) return false;
+        d.gravityFlight = false;
+        d.diskDirty = true;
+        save(p, d);
+        return true;
     }
 
     private static void recomputeDerived(ServerPlayer p, Data d) {
@@ -170,10 +216,11 @@ public final class SolPlayerMagic {
         try {
             bonus = sol.Sol.bonusMana(p);
         } catch (Throwable ignored) {}
-        d.manaMax = 150.0f + d.rpgLevel * 3.0f + d.mindPoints * 8.0f + bonus;
+        int masteryLv = Mastery.level(d.mastery.getInt(d.powerId));
+        d.manaMax = 150.0f + d.rpgLevel * 3.0f + d.mindPoints * 8.0f + masteryLv * 2.2f + bonus;
         float baseRegen = 9.0f + d.mindPoints * 0.5f;
         d.manaRegenPerSec = (bonus >= 55) ? baseRegen * 1.5f : baseRegen;
-        d.abilityPower = (1.0f+d.magicPoints*.04f)*(1+.01f*masteryAboveUnlock(d,d.activeSlot));
+        d.abilityPower = (1.0f + d.magicPoints * 0.04f + secondaryDamageBonus(d.powerId, d.vitPoints, d.powerPoints, d.swiftPoints, d.mindPoints)) * (1 + .01f * masteryAboveUnlock(d, d.activeSlot));
         if (d.mana > d.manaMax) d.mana = d.manaMax;
     }
 
@@ -200,7 +247,17 @@ public final class SolPlayerMagic {
 
     public static void updateStats(ServerPlayer p, int mindPoints, int magicPoints) {
         Data d = get(p);
-        if (d.mindPoints != mindPoints || d.magicPoints != magicPoints) {
+        updateStats(p, d.vitPoints, d.powerPoints, d.shellPoints, d.swiftPoints, mindPoints, magicPoints);
+    }
+
+    public static void updateStats(ServerPlayer p, int vitPoints, int powerPoints, int shellPoints, int swiftPoints, int mindPoints, int magicPoints) {
+        Data d = get(p);
+        if (d.vitPoints != vitPoints || d.powerPoints != powerPoints || d.shellPoints != shellPoints
+                || d.swiftPoints != swiftPoints || d.mindPoints != mindPoints || d.magicPoints != magicPoints) {
+            d.vitPoints = vitPoints;
+            d.powerPoints = powerPoints;
+            d.shellPoints = shellPoints;
+            d.swiftPoints = swiftPoints;
             d.mindPoints = mindPoints;
             d.magicPoints = magicPoints;
             recomputeDerived(p, d);
@@ -209,6 +266,64 @@ public final class SolPlayerMagic {
             sync(p);
         }
     }
+
+    /** Secondary stat contribution to skill damage (always smaller than Ma Luc +4%/pt). */
+    public static float secondaryDamageBonus(String id, int vit, int power, int swift, int mind) {
+        if (id == null) id = "";
+        float bonus;
+        if (id.equals("sol_fenrir") || id.equals("sol_nemea") || id.equals("sol_cu_the")
+                || id.equals("sol_kiem_linh") || id.equals("sol_thach")
+                || id.startsWith("katana_") || id.startsWith("guardian_")
+                || id.startsWith("mercurios_") || id.startsWith("ares_")
+                || id.startsWith("kronar_") || id.startsWith("nereion_") || id.startsWith("sol_eclipse_")) {
+            bonus = Math.max(0, power) * 0.012f;
+        } else if (id.equals("sol_gio") || id.equals("sol_loi") || id.equals("sol_roc")
+                || id.equals("sol_dich_chuyen") || id.equals("sol_cat_khong_gian")
+                || id.equals("sol_phan_than") || id.equals("sol_to_tuyen")) {
+            bonus = Math.max(0, swift) * 0.010f;
+        } else {
+            bonus = Math.max(0, mind) * 0.010f;
+        }
+        if (id.equals("sol_thach") || id.equals("sol_moc") || id.equals("sol_thuy")) {
+            bonus += Math.max(0, vit) * 0.006f;
+        }
+        return bonus;
+    }
+
+    public static float healPowerRaw(int magic, int mind) {
+        return Math.min(2.6f, 1.0f + Math.max(0, magic) * 0.035f + Math.max(0, mind) * 0.012f);
+    }
+
+    public static float healPower(ServerPlayer p) {
+        Data d = get(p);
+        return healPowerRaw(d.magicPoints, d.mindPoints);
+    }
+
+    public static float shieldReductionRaw(float baseMitigation, int magic, float bonusMaxHp, int shell, float cap) {
+        float val = baseMitigation + Math.max(0, magic) * 0.0045f + Math.max(0f, bonusMaxHp) * 0.0025f + Math.max(0, shell) * 0.0030f;
+        return Math.clamp(val, baseMitigation, cap);
+    }
+
+    public static float shieldReduction(ServerPlayer p, float baseMitigation, float cap) {
+        Data d = get(p);
+        return shieldReductionRaw(baseMitigation, d.magicPoints, p.getMaxHealth() - 20f, d.shellPoints, cap);
+    }
+
+    public static float shieldHpRaw(float baseShield, int magic, float bonusMaxHp) {
+        return Math.min(24f, baseShield * (1.0f + Math.max(0, magic) * 0.03f) + Math.max(0f, bonusMaxHp) * 0.12f);
+    }
+
+    public static float shieldHp(ServerPlayer p, float baseShield) {
+        Data d = get(p);
+        return shieldHpRaw(baseShield, d.magicPoints, p.getMaxHealth() - 20f);
+    }
+
+    public static void grantShieldHp(ServerPlayer p, float baseShield) {
+        p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), shieldHp(p, baseShield)));
+    }
+
+    static void beginChannel(ServerPlayer p,int slot){get(p).castNumber[slot]++;}
+    public static long castNumber(ServerPlayer p,int slot){return get(p).castNumber[slot];}
 
     public static String getPowerId(ServerPlayer p) { return get(p).powerId; }
 
@@ -314,7 +429,7 @@ public final class SolPlayerMagic {
         Data d = get(p);
         if (d.powerId == null || d.powerId.isEmpty()) return false;
         SolMagicRegistry.PowerSpec ps = SolMagicRegistry.power(d.powerId);
-        if (ps == null || ps.skills().isEmpty()) return false;
+        if (ps == null || ps.skills().size() != 5) return false;
         for (SolMagicRegistry.SkillSpec s : ps.skills()) {
             if (mastery(p) < s.unlockLevel()) return false;
         }
@@ -323,7 +438,7 @@ public final class SolPlayerMagic {
 
     public static void checkAndGrantFirstSeal(ServerPlayer p) {
         Data d = get(p);
-        if (d.firstSealGranted) return;
+        if (d.firstSealGranted || d.pendingSealReward) return;
         if (!hasPower(p) || !isCurrentPowerComplete(p)) return;
         d.firstSealGranted = true;
         d.pendingSealReward = true;
@@ -343,11 +458,11 @@ public final class SolPlayerMagic {
                 d.pendingSealReward = false;
                 d.dirty = true;
                 save(p, d);
-                p.displayClientMessage(Component.literal("§d✦ Hoàn tất trọn bộ năng lực lần đầu — đã nhận 1 §fẤn Chuyển Mệnh§d!"), false);
+                p.displayClientMessage(Component.translatable("solrpg.magic.first_complete"), true);
                 System.out.printf("[SOL FateSeal] FIRST_COMPLETION reward delivered player=%s%n", p.getScoreboardName());
             }
         } else {
-            p.displayClientMessage(Component.literal("§e[Ấn Chuyển Mệnh] Túi đồ đầy — thưởng 1 Ấn Chuyển Mệnh đang chờ trong kho thưởng."), true);
+            p.displayClientMessage(Component.translatable("solrpg.magic.fate_full"), true);
         }
     }
 
@@ -379,7 +494,7 @@ public final class SolPlayerMagic {
     }
 
     public static double xpForNext(int level) {
-        return 50.0 * Math.max(1, level);
+        return 45.0 * Math.max(1, level);
     }
 
     public static double awardXp(ServerPlayer p, double amount) {
@@ -426,7 +541,7 @@ public final class SolPlayerMagic {
     private static int masteryAboveUnlock(Data d,int slot){
         int m=Mastery.level(d.mastery.getInt(d.powerId));
         SolMagicRegistry.PowerSpec ps=SolMagicRegistry.power(d.powerId);
-        int unlock=(ps!=null&&slot>=0&&slot<ps.skills().size())?ps.skills().get(slot).unlockLevel():0;
+        int unlock=(ps!=null&&slot>=0&&slot<ps.skills().size())?ps.skills().get(slot).scalingLevel():0;
         return Math.clamp(m-unlock,0,20);
     }
     static int masteryAboveUnlock(ServerPlayer p,int slot){return masteryAboveUnlock(get(p),slot);}
@@ -443,7 +558,26 @@ public final class SolPlayerMagic {
     static double reach(ServerPlayer p,int slot){return 1+.01*masteryAboveUnlock(p,slot);}
     static int duration(ServerPlayer p,int base){return duration(p,selected(p),base);}
     static int duration(ServerPlayer p,int slot,int base){return (int)(base*Math.min(1.20,1.0+0.005*Math.max(0,masteryAboveUnlock(p,slot))));}
-    static void train(ServerPlayer p,int xp){award(get(p),xp);}
+    public static int masteryTotal(ServerPlayer p){
+        var d=get(p);
+        return d.mastery.getInt(d.powerId);
+    }
+    public static int encounterAward(ServerPlayer p,int amount){
+        if(!hasPower(p)||amount<=0)return 0;
+        int before=masteryTotal(p);
+        award(get(p),amount);
+        return masteryTotal(p)-before;
+    }
+    static void train(ServerPlayer p,int xp){
+        // Active story encounters have one capped pool. Do not stack generic practice XP on top.
+        if(xp<=0||!hasPower(p)||sol.SoulProgress.budgeted(p))return;
+        var d=get(p);
+        int best=0;
+        for(var k:d.mastery.getAllKeys())best=Math.max(best,Mastery.level(d.mastery.getInt(k)));
+        double scaled=xp*sol.SoulBudget.catchup(best,mastery(p))+d.v2Fraction;
+        d.v2Fraction=scaled-Math.floor(scaled);
+        award(d,(int)scaled);
+    }
     private static void award(Data d,int amount){
         int current=d.mastery.getInt(d.powerId);
         if(amount<=0||current>=Mastery.start(50))return;
@@ -455,7 +589,10 @@ public final class SolPlayerMagic {
     }
     public static float abilityPower(ServerPlayer p, int slot) {
         Data d = get(p);
-        return (1.0f + d.magicPoints * 0.04f) * (1.0f + 0.01f * masteryAboveUnlock(d, slot));
+        return (1.0f + d.magicPoints * 0.04f + secondaryDamageBonus(d.powerId, d.vitPoints, d.powerPoints, d.swiftPoints, d.mindPoints)) * (1.0f + 0.01f * masteryAboveUnlock(d, slot));
+    }
+    public static float weaponPower(ServerPlayer p) {
+        return sol.MythicRules.skillScale(get(p).powerPoints);
     }
 
     public static boolean trySpendMana(ServerPlayer p, float cost) {
@@ -471,7 +608,6 @@ public final class SolPlayerMagic {
         recomputeDerived(p, d);
         d.mana = Math.clamp(d.mana + delta, 0f, d.manaMax);
         d.dirty = true;
-        save(p, d);
         sync(p);
     }
 
@@ -496,7 +632,7 @@ public final class SolPlayerMagic {
         d.mana -= cost;
         d.lastSpendTick = p.serverLevel().getGameTime();
         d.dirty = true;
-        save(p, d);
+        sync(p);
         sync(p);
         return true;
     }
@@ -551,7 +687,7 @@ public final class SolPlayerMagic {
     }
 
     public static int cooldownTicks(int ticks,int aboveUnlock){
-        return ticks<=0?0:Math.max(1,Math.round(ticks*Math.max(.70f,1-.008f*Math.max(0,aboveUnlock))));
+        return ticks<=0?0:Math.max(1,Math.round(ticks*Math.max(.85f,1-.005f*Math.max(0,aboveUnlock))));
     }
     public static void startCooldown(ServerPlayer p, int slot, int ticks) {
         if (slot < 0 || slot >= 5) return;
@@ -621,10 +757,13 @@ public final class SolPlayerMagic {
 
         var before=p.position();
 
+        // Synchronous hits must see the same number as later pulses from this cast.
+        d.castNumber[slot]++;
         boolean success=SolCasts.handles(skill.slug())?SolCasts.cast(p,skill):skill.slug().equals("che_chu")?Companions.castWard(p,skill,Companions.spirit(p),shift)
             :"sol_kiem_linh".equals(ps.id())?V3BodyNuclearSwordServer.castKiemLinh(p,skill,slot,shift)
             :"sol_cat_khong_gian".equals(ps.id())
             ? CutSpaceServer.activate(p,skill,slot,anchor) : dispatch(p,ps,skill,slot);
+        if(!success)d.castNumber[slot]--;
         if(success)SolPassives.cast(p,skill);
         if(success&&!SolCasts.handles(skill.slug()))TempTerrainManager.cast(p,skill.slug(),switch(skill.slug()){
             case "tru_bazan","re_neo","luoi_to"->p.pick(13,0,false).getLocation();
@@ -658,7 +797,7 @@ public final class SolPlayerMagic {
             return V3BodyNuclearSwordServer.activate(p, ps.id(), skill, slot);
         }
 
-        p.displayClientMessage(Component.literal("§7[SOL Magic] §f" + skill.name() + " §7mới đăng ký dữ liệu (chưa hoàn thiện)."), true);
+        p.displayClientMessage(Component.translatable("solrpg.magic.wip_skill", skill.name()), true);
         return false;
     }
 
@@ -743,8 +882,11 @@ public final class SolPlayerMagic {
                 changed = true;
             }
             if (d.masteryDirty || d.dirty || (changed && gameTick % 4 == 0)) {
-                save(p, d);
-                d.masteryDirty=false;
+                if (d.masteryDirty || d.diskDirty || (gameTick - d.lastSaveTick) >= 200) {
+                    save(p, d);
+                }
+                d.masteryDirty = false;
+                d.dirty = false;
                 sync(p);
             } else if (d.sentIcons!=SkillIcons.state(p,d.powerId)) sync(p);
             if (gameTick % 20 == 0) {

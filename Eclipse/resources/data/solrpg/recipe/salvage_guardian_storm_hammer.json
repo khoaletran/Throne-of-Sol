@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:guardian_storm_hammer"
+    }
+  ],
+  "result": {
+    "id": "solrpg:mat_jupiter_anvil_core",
+    "count": 1
+  }
+}

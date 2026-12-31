@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -66,14 +67,37 @@ STRIP_CLASS_PREFIXES = (
 )
 
 UNIT_TESTS = [
+    ("sol.BossReviveTest", ECLIPSE / "BossReviveTest.java"),
+    ("sol.magic.LowHealthTest", ECLIPSE / "LowHealthTest.java"),
+    ("sol.magic.CineTimelineTest", ECLIPSE / "CineTimelineTest.java"),
+    ("sol.MythicStageTest", ECLIPSE / "MythicStageTest.java"),
+    ("sol.SoulV2Test", ECLIPSE / "SoulV2Test.java"),
+    ("sol.SoulRulesTest", ECLIPSE / "SoulRulesTest.java"),
     ("sol.BossPatternTest", ECLIPSE / "BossPatternTest.java"),
     ("sol.magic.MasteryTest", ECLIPSE / "MasteryTest.java"),
     ("sol.CampaignXpTest", ECLIPSE / "CampaignXpTest.java"),
     ("sol.ConquestWorldgenTest", ECLIPSE / "ConquestWorldgenTest.java"),
+    ("sol.Campaign116Test", ECLIPSE / "Campaign116Test.java"),
+    ("sol.MobBalanceTest", ECLIPSE / "MobBalanceTest.java"),
+    ("sol.RaceFormsTest", ECLIPSE / "RaceFormsTest.java"),
+    ("sol.TrainingGroundTest", ECLIPSE / "TrainingGroundTest.java"),
+    ("sol.StaminaFoodRulesTest", ECLIPSE / "StaminaFoodRulesTest.java"),
+    ("sol.BossLootTest", ECLIPSE / "BossLootTest.java"),
+    ("sol.BossGearTest", ECLIPSE / "BossGearTest.java"),
+    ("sol.PlanetaryKatanasTest", ECLIPSE / "PlanetaryKatanasTest.java"),
+    ("sol.RealmProgressionTest", ECLIPSE / "RealmProgressionTest.java"),
+    ("sol.magic.SkillBalanceTest", ECLIPSE / "SkillBalanceTest.java"),
+    ("sol.ExplorerMapGuardTest", ECLIPSE / "ExplorerMapGuardTest.java"),
+    ("sol.AnimalRetaliationTest", ECLIPSE / "AnimalRetaliationTest.java"),
+    ("sol.PartyQuestSyncTest", ECLIPSE / "PartyQuestSyncTest.java"),
+    ("sol.BossSpecialEffectsTest", ECLIPSE / "BossSpecialEffectsTest.java"),
+    ("sol.BossMinionsTest", ECLIPSE / "BossMinionsTest.java"),
 ]
 
 REQUIRED_ENTRIES = [
     "sol/Ritual.class",
+    "sol/EarthTree.class",
+    "data/solrpg/architecture/earth5.bin",
     "sol/PartyProtection.class",
     "sol/Courts.class",
     "sol/Trial5.class",
@@ -85,6 +109,7 @@ REQUIRED_ENTRIES = [
     "sol/Conquest.class",
     "sol/Routes.class",
     "sol/ShrineTrials.class",
+    "sol/BossMinions.class",
     "sol/Climate.class",
     "sol/LocalWeather.class",
     "sol/PlanetSky.class",
@@ -105,6 +130,12 @@ REQUIRED_ENTRIES = [
     "sol/ArenaDraw.class",
     "sol/SolParty.class",
     "sol/mixin/SolMixinPlugin.class",
+    "sol/ExplorerMapGuard.class",
+    "sol/mixin/SafeExplorerMap.class",
+    "sol/mixin/SafeStructureSearch.class",
+    "sol/AnimalRetaliation.class",
+    "sol/PartyQuestSync.class",
+    "sol/BossSpecialEffects.class",
     "sol/FtbCompat.class",
     "sol/mixin/BowHands.class",
     "data/sol/structure/main6-drive.nbt",
@@ -175,8 +206,13 @@ def discover_sources() -> list[pathlib.Path]:
     return sources
 
 
-def build_compile_args(classes_dir: pathlib.Path) -> pathlib.Path:
+def build_compile_args(classes_dir: pathlib.Path, mods_dir: str | None = None) -> pathlib.Path:
     args = COMPILE_ARGS_SRC.read_text(encoding="utf-8").split(" -d ")[0]
+    if mods_dir:
+        args = args.replace(
+            "C:/Users/Hi/curseforge/minecraft/Instances/Throne Of Sol/mods",
+            pathlib.Path(mods_dir).as_posix().rstrip("/"),
+        )
     args = args.replace("Eclipse/Throne-Of-Sol-1.1.8/solrpg.jar", BASE_JAR.as_posix())
     extra_jars = [
         EXTRA_MODS_DIR / "create-1.21.1-6.0.10.jar",
@@ -222,6 +258,11 @@ def main() -> int:
         default=os.environ.get("SOL_AGENT", "local"),
         help="Agent or developer label recorded inside META-INF/sol-build.txt.",
     )
+    parser.add_argument(
+        "--mods-dir",
+        default=os.environ.get("SOL_MODS_DIR"),
+        help="Optional override path for the NeoForge mods directory in compile.args.",
+    )
     cli = parser.parse_args()
 
     for path in (BASE_JAR, KAEL_JAR, COMPILE_ARGS_SRC, STAGING_JAR):
@@ -239,7 +280,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         classes = pathlib.Path(tmp)
-        args_path = build_compile_args(classes)
+        args_path = build_compile_args(classes, cli.mods_dir)
         cmd = [javac, f"@{args_path}", *[str(p) for p in sources], *[str(p) for p in test_files]]
         res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         if res.returncode != 0:
@@ -257,7 +298,7 @@ def main() -> int:
         for main_cls, src_path in UNIT_TESTS:
             if not src_path.exists():
                 raise SystemExit(f"ERROR: Missing unit test {src_path}")
-            t = subprocess.run([java, "-cp", test_cp, main_cls], cwd=ROOT, capture_output=True, text=True)
+            t = subprocess.run([java, "-ea", "-cp", test_cp, main_cls], cwd=ROOT, capture_output=True, text=True)
             if t.returncode != 0:
                 print(f"TEST FAIL ({main_cls}):\n{t.stdout}\n{t.stderr}", file=sys.stderr)
                 return t.returncode
@@ -267,11 +308,12 @@ def main() -> int:
         with zipfile.ZipFile(STAGING_JAR, "r") as z:
             data = {k: z.read(k) for k in z.namelist() if not k.endswith("/")}
 
-        # Remove stale test classes and deleted classes if any ever crept in
+        # Remove stale test classes, deleted classes, and all sol/ classes rebuilt from Eclipse/
         for k in list(data.keys()):
             if k.endswith(".class") and (
                 "Test.class" in k
                 or "Test$" in k
+                or k.startswith("sol/")
                 or any(k.startswith(pref) for pref in STRIP_CLASS_PREFIXES)
             ):
                 del data[k]
@@ -282,6 +324,11 @@ def main() -> int:
             if "Test.class" in rel or "Test$" in rel:
                 continue
             data[rel] = f.read_bytes()
+
+        # The staging JAR can contain the old shared C2/C3 atlases.
+        for arc in list(data):
+            if arc.startswith("assets/solrpg/textures/cine40/"):
+                del data[arc]
 
         # Auto-pack all resources under Eclipse/resources/assets and Eclipse/resources/data
         packed_resources: dict[str, bytes] = {}
@@ -298,6 +345,20 @@ def main() -> int:
                     json.loads(raw)
                 data[arc] = raw
                 packed_resources[arc] = raw
+
+        # Pack sol-archive.txt and Eclipse/resources/sol/* (excluding sky/ mapped above)
+        archive_txt = ECLIPSE / "resources" / "sol-archive.txt"
+        if archive_txt.exists():
+            data["sol-archive.txt"] = archive_txt.read_bytes()
+        sol_res_dir = ECLIPSE / "resources" / "sol"
+        if sol_res_dir.exists():
+            for f in sorted(sol_res_dir.rglob("*")):
+                if not f.is_file():
+                    continue
+                rel = f.relative_to(sol_res_dir).as_posix()
+                if rel.startswith("sky/"):
+                    continue
+                data[f"sol/{rel}"] = f.read_bytes()
 
         # Sky clouds cloud1..8.png
         for i in range(1, 9):
@@ -330,11 +391,16 @@ def main() -> int:
         if logo_path.exists():
             data["logo.png"] = logo_path.read_bytes()
         data["solhub.mixins.json"] = (ECLIPSE / "solhub.mixins.json").read_bytes()
-        data["META-INF/neoforge.mods.toml"] = (
-            (ECLIPSE / "resources" / "META-INF" / "neoforge.mods.toml")
-            .read_bytes()
-            .replace(b'version="0.9.0"', f'version="{MOD_VERSION}"'.encode("utf-8"))
+        toml_raw = (ECLIPSE / "resources" / "META-INF" / "neoforge.mods.toml").read_bytes()
+        toml_patched, toml_count = re.subn(
+            rb'(?m)^version="[^"]*"',
+            f'version="{MOD_VERSION}"'.encode("utf-8"),
+            toml_raw,
+            count=1,
         )
+        if toml_count != 1:
+            raise SystemExit("ERROR: Could not patch version in META-INF/neoforge.mods.toml")
+        data["META-INF/neoforge.mods.toml"] = toml_patched
 
         # Build metadata
         branch, commit = git_info()

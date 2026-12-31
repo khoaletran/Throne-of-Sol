@@ -32,9 +32,39 @@ public final class SolVfxEngine {
     public static final ResourceLocation RIBBON_CRACK_DASHED = ResourceLocation.parse("solrpg:textures/solmagic/ribbons/crack_dashed.png");
 
     private static final class DebrisChunk {
-        double x, y, z, vx, vy, vz;
+        double x, y, z, vx, vy, vz, groundY;
         float yaw, pitch, vyaw, vpitch, scale;
         int age, life;
+        boolean bounced;
+    }
+
+    /** Velocity-aligned 3D streak particle backed by a zero-GC ring buffer pool. */
+    private static final class StretchedSpark {
+        boolean active;
+        double x, y, z, vx, vy, vz, gravity, drag, groundY;
+        float width, lengthMult;
+        int rgb, age, life;
+        boolean bounced;
+    }
+
+    private static final int SPARK_POOL_SIZE = 320;
+    private static final StretchedSpark[] SPARK_POOL = new StretchedSpark[SPARK_POOL_SIZE];
+    private static int sparkCursor = 0;
+    private static int activeSparks = 0;
+    static int sparkCount() { return activeSparks; }
+    static int liveCount() { return activeSparks + MOTES.size() + DEBRIS.size() + SPRITES.size(); }
+    static {
+        for (int i = 0; i < SPARK_POOL_SIZE; i++) SPARK_POOL[i] = new StretchedSpark();
+    }
+
+    private static StretchedSpark allocSpark() {
+        StretchedSpark sp = SPARK_POOL[sparkCursor];
+        sparkCursor = (sparkCursor + 1) % SPARK_POOL_SIZE;
+        if (!sp.active) activeSparks++;
+        sp.active = true;
+        sp.age = 0;
+        sp.bounced = false;
+        return sp;
     }
 
     private static final class SteeredMote {
@@ -81,6 +111,9 @@ public final class SolVfxEngine {
 
     public static void reset() {
         DEBRIS.clear();
+        for (int i = 0; i < SPARK_POOL_SIZE; i++) SPARK_POOL[i].active = false;
+        activeSparks = 0;
+        sparkCursor = 0;
         MOTES.clear();
         SPRITES.clear();
         shakeAmp = 0f;
@@ -251,6 +284,7 @@ public final class SolVfxEngine {
             c.x = center.x + Math.cos(ang) * (0.4 + RNG.nextDouble() * 0.8);
             c.y = center.y + 0.15;
             c.z = center.z + Math.sin(ang) * (0.4 + RNG.nextDouble() * 0.8);
+            c.groundY = center.y + 0.05;
             c.vx = Math.cos(ang) * spd;
             c.vy = (0.32 + RNG.nextDouble() * 0.34) * power;
             c.vz = Math.sin(ang) * spd;
@@ -296,6 +330,88 @@ public final class SolVfxEngine {
             m.life = 14 + RNG.nextInt(12);
             m.inward = inward;
             MOTES.add(m);
+        }
+    }
+
+    /** Layer 4B: Velocity-aligned stretched spark streaks biased along a primary direction vector (Zero-GC pool). */
+    public static void spawnStretchedBurst(Vec3 pos, Vec3 dir, int rgb, int count, float speed, float spread) {
+        if (FxOptions.Layer.SPARK.value == 0) return;
+        int n = (SolMagicClient.reducedFlash || SpellMotion.quality() == 0) ? Math.max(2, count / 2) : count;
+        Vec3 baseDir = dir.lengthSqr() > 1e-5 ? dir.normalize() : new Vec3(0, 1, 0);
+        for (int i = 0; i < n; i++) {
+            double rx = (RNG.nextDouble() - 0.5) * 2.0 * spread;
+            double ry = (RNG.nextDouble() - 0.35) * 2.0 * spread;
+            double rz = (RNG.nextDouble() - 0.5) * 2.0 * spread;
+            Vec3 v = baseDir.add(rx, ry, rz);
+            if (v.lengthSqr() < 1e-5) v = new Vec3(0, 1, 0);
+            v = v.normalize().scale(speed * (0.65 + RNG.nextDouble() * 0.70));
+            StretchedSpark sp = allocSpark();
+            sp.x = pos.x; sp.y = pos.y; sp.z = pos.z;
+            sp.groundY = pos.y - 0.45;
+            sp.vx = v.x; sp.vy = v.y; sp.vz = v.z;
+            sp.gravity = 0.024;
+            sp.drag = 0.93;
+            sp.width = 0.032f + RNG.nextFloat() * 0.026f;
+            sp.lengthMult = 2.2f + RNG.nextFloat() * 1.1f;
+            sp.rgb = rgb;
+            sp.life = 10 + RNG.nextInt(10);
+        }
+    }
+
+    /** Layer 4A: Inward-accelerating Kepler spiral motes converging on a weapon socket or core. */
+    public static void spawnSpiralPull(Vec3 center, int rgb, int count, double radius, double height) {
+        if (FxOptions.Layer.SPARK.value == 0 || MOTES.size() >= 480) return;
+        int n = (SolMagicClient.reducedFlash || SpellMotion.quality() == 0) ? Math.max(4, count / 2) : count;
+        for (int i = 0; i < n && MOTES.size() < 480; i++) {
+            SteeredMote m = new SteeredMote();
+            m.angle = RNG.nextDouble() * Math.PI * 2.0;
+            m.radius = Math.max(0.6, radius * (0.65 + RNG.nextDouble() * 0.55));
+            m.yOff = (RNG.nextDouble() - 0.25) * height;
+            m.targetX = center.x;
+            m.targetY = center.y + height * 0.35;
+            m.targetZ = center.z;
+            m.x = center.x + Math.cos(m.angle) * m.radius;
+            m.y = center.y + m.yOff;
+            m.z = center.z + Math.sin(m.angle) * m.radius;
+            m.speed = 0.22 + RNG.nextDouble() * 0.24;
+            m.size = 0.048f + RNG.nextFloat() * 0.048f;
+            m.rgb = rgb;
+            m.life = 12 + RNG.nextInt(8);
+            m.inward = true;
+            MOTES.add(m);
+        }
+    }
+
+    /** Layer 4C: Floor-skimming radial burst (y <= 1.05m) keeping eye-level sightlines clear. */
+    public static void spawnBossFloorShock(Vec3 center, double radius, int rgb, String spriteName, int count) {
+        if (FxOptions.Layer.SPARK.value == 0) return;
+        int n = (SolMagicClient.reducedFlash || SpellMotion.quality() == 0) ? Math.max(4, count / 2) : count;
+        double rBase = Math.clamp(radius * 0.28, 0.35, 3.2);
+        for (int i = 0; i < n; i++) {
+            double ang = (Math.PI * 2.0 * i) / n + (RNG.nextDouble() - 0.5) * 0.22;
+            double spd = 0.22 + RNG.nextDouble() * 0.28;
+            StretchedSpark sp = allocSpark();
+            sp.x = center.x + Math.cos(ang) * rBase;
+            sp.y = center.y + 0.14 + RNG.nextDouble() * 0.26;
+            sp.z = center.z + Math.sin(ang) * rBase;
+            sp.groundY = center.y + 0.06;
+            sp.vx = Math.cos(ang) * spd;
+            sp.vy = 0.02 + RNG.nextDouble() * 0.07;
+            sp.vz = Math.sin(ang) * spd;
+            sp.gravity = 0.010;
+            sp.drag = 0.88;
+            sp.width = 0.042f + RNG.nextFloat() * 0.025f;
+            sp.lengthMult = 2.6f;
+            sp.rgb = rgb;
+            sp.life = 11 + RNG.nextInt(7);
+        }
+        int smokeN = Math.max(2, n / 4);
+        for (int i = 0; i < smokeN; i++) {
+            double ang = (Math.PI * 2.0 * i) / smokeN + RNG.nextDouble() * 0.4;
+            spawnSprite(spriteName,
+                new Vec3(center.x + Math.cos(ang) * rBase, center.y + 0.20, center.z + Math.sin(ang) * rBase),
+                new Vec3(Math.cos(ang) * 0.15, 0.015, Math.sin(ang) * 0.15),
+                0.55f, 1.35f, 14 + RNG.nextInt(8), 0.001, false);
         }
     }
 
@@ -363,17 +479,19 @@ public final class SolVfxEngine {
         if (pts.size() < 2 || alpha <= 0.02f) return;
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(tex));
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
-        for (int i = 0; i < pts.size() - 1; i++) {
+        int segments = pts.size() - 1;
+        float t1 = 0f, a1 = segments == 1 ? alpha : 0f;
+        for (int i = 0; i < segments; i++) {
+            float t0 = t1, a0 = a1;
+            // Advance even for skipped segments so UVs stay aligned.
+            t1 = (i + 1) / (float) segments;
+            a1 = segments == 1 ? alpha : alpha * (float) Math.sin(t1 * Math.PI);
             Vec3 a = pts.get(i), c = pts.get(i + 1);
             Vec3 dir = c.subtract(a);
             if (dir.lengthSqr() < 1e-6) continue;
             Vec3 side = dir.cross(new Vec3(0, 1, 0));
             if (side.lengthSqr() < 1e-5) side = dir.cross(new Vec3(1, 0, 0));
             side = side.normalize().scale(halfWidth);
-            float t0 = i / (float) (pts.size() - 1);
-            float t1 = (i + 1) / (float) (pts.size() - 1);
-            float a0 = pts.size()==2?alpha:alpha * (float) Math.sin(t0 * Math.PI);
-            float a1 = pts.size()==2?alpha:alpha * (float) Math.sin(t1 * Math.PI);
             int c0 = ((int) (a0 * 255) << 24) | (r << 16) | (g << 8) | b;
             int c1 = ((int) (a1 * 255) << 24) | (r << 16) | (g << 8) | b;
             vc.addVertex(mat, (float) (a.x - side.x), (float) (a.y - side.y), (float) (a.z - side.z)).setColor(c0).setUv(t0 + uvScroll, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
@@ -400,14 +518,49 @@ public final class SolVfxEngine {
             c.vz *= 0.96;
             c.yaw += c.vyaw;
             c.pitch += c.vpitch;
+            if (!c.bounced && c.vy < 0 && c.y <= c.groundY) {
+                c.y = c.groundY;
+                c.vy = -c.vy * 0.30;
+                c.vx *= 0.68;
+                c.vz *= 0.68;
+                c.bounced = true;
+                if (SpellMotion.quality() >= 1 && FxOptions.Layer.SPARK.value != 0) {
+                    spawnStretchedBurst(new Vec3(c.x, c.y + 0.06, c.z), new Vec3(c.vx, 0.6, c.vz), 0xFFD9A6, 2, 0.18f, 0.8f);
+                    spawnSprite("earth_dust_4f", new Vec3(c.x, c.y + 0.12, c.z), new Vec3(0, 0.03, 0), 0.36f, 0.82f, 12, 0.0, false);
+                }
+            }
             if (c.age >= c.life) dit.remove();
+        }
+        if (activeSparks > 0) {
+            for (int i = 0; i < SPARK_POOL_SIZE; i++) {
+                StretchedSpark sp = SPARK_POOL[i];
+                if (!sp.active) continue;
+                sp.age++;
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.z += sp.vz;
+                sp.vy -= sp.gravity;
+                sp.vx *= sp.drag;
+                sp.vz *= sp.drag;
+                if (!sp.bounced && sp.vy < 0 && sp.y <= sp.groundY) {
+                    sp.y = sp.groundY;
+                    sp.vy = -sp.vy * 0.35;
+                    sp.vx *= 0.65;
+                    sp.vz *= 0.65;
+                    sp.bounced = true;
+                }
+                if (sp.age >= sp.life) {
+                    sp.active = false;
+                    activeSparks--;
+                }
+            }
         }
         Iterator<SteeredMote> mit = MOTES.iterator();
         while (mit.hasNext()) {
             SteeredMote m = mit.next();
             m.age++;
             float p = m.age / (float) m.life;
-            m.angle += m.inward ? 0.36 : 0.14;
+            m.angle += m.inward ? (0.24 + 0.42 / (0.35 + m.radius)) : 0.14;
             if (m.inward) {
                 m.radius *= 0.86;
                 m.x = m.targetX + Math.cos(m.angle) * m.radius;
@@ -444,21 +597,31 @@ public final class SolVfxEngine {
         float y = (float) center.y + 0.08f;
         int aOuter = Math.clamp(Math.round(alpha * 235f), 0, 255);
         int colOuter = (aOuter << 24) | (rgb & 0x00FFFFFF);
-        drawFlatRing(vc, mat, (float) center.x, y, (float) center.z, Math.max(0.1f, radius - 0.22f), radius, 48, colOuter);
+        drawFlatRing(vc, mat, (float) center.x, y, (float) center.z, Math.max(0.1f, radius - 0.22f), radius, colOuter);
         float innerR = radius * (1f - Mth.clamp(progress, 0f, 1f));
         if (innerR > 0.25f) {
             int aInner = Math.clamp(Math.round(alpha * 0.75f * 235f), 0, 255);
             int colInner = (aInner << 24) | (rgb & 0x00FFFFFF);
-            drawFlatRing(vc, mat, (float) center.x, y + 0.02f, (float) center.z, Math.max(0.05f, innerR - 0.14f), innerR, 48, colInner);
+            drawFlatRing(vc, mat, (float) center.x, y + 0.02f, (float) center.z, Math.max(0.05f, innerR - 0.14f), innerR, colInner);
         }
     }
 
-    private static void drawFlatRing(VertexConsumer vc, Matrix4f mat, float cx, float y, float cz, float rIn, float rOut, int segs, int argb) {
-        for (int i = 0; i < segs; i++) {
-            double a0 = (Math.PI * 2.0 * i) / segs;
-            double a1 = (Math.PI * 2.0 * (i + 1)) / segs;
-            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
-            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+    private static final int RING_SEGMENTS = 48;
+    private static final float[] RING_COS = new float[RING_SEGMENTS + 1];
+    private static final float[] RING_SIN = new float[RING_SEGMENTS + 1];
+    static {
+        // Keep the original endpoint at 2*pi, including its rounding.
+        for (int i = 0; i <= RING_SEGMENTS; i++) {
+            double angle = (Math.PI * 2.0 * i) / RING_SEGMENTS;
+            RING_COS[i] = (float) Math.cos(angle);
+            RING_SIN[i] = (float) Math.sin(angle);
+        }
+    }
+
+    private static void drawFlatRing(VertexConsumer vc, Matrix4f mat, float cx, float y, float cz, float rIn, float rOut, int argb) {
+        for (int i = 0; i < RING_SEGMENTS; i++) {
+            float c0 = RING_COS[i], s0 = RING_SIN[i];
+            float c1 = RING_COS[i + 1], s1 = RING_SIN[i + 1];
             vc.addVertex(mat, cx + c0 * rIn, y, cz + s0 * rIn).setColor(argb).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
             vc.addVertex(mat, cx + c0 * rOut, y, cz + s0 * rOut).setColor(argb).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
             vc.addVertex(mat, cx + c1 * rOut, y, cz + s1 * rOut).setColor(argb).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
@@ -481,7 +644,7 @@ public final class SolVfxEngine {
     }
 
     public static void render(PoseStack ps, Vec3 cam, float pt) {
-        if (DEBRIS.isEmpty() && MOTES.isEmpty() && SPRITES.isEmpty()) return;
+        if (DEBRIS.isEmpty() && activeSparks == 0 && MOTES.isEmpty() && SPRITES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buf = SolBlockModel.spellBuffers();
         org.joml.Quaternionf camRot = mc.gameRenderer.getMainCamera().rotation();
@@ -491,11 +654,57 @@ public final class SolVfxEngine {
 
         // 1) Tumbling 3D earth/stone chunks using Dot's `manh_vo_dat` model
         for (DebrisChunk c : DEBRIS) {
+            if (cam.distanceToSqr(c.x, c.y, c.z) > 64 * 64) continue;
             float fade = 1f - Math.max(0f, (c.age - c.life * 0.65f) / (c.life * 0.35f));
             ps.pushPose();
             ps.translate(c.x, c.y, c.z);
             SolBlockModel.render("manh_vo_dat", ps, buf, c.scale * fade, c.yaw, c.pitch, 0f, fade, LightTexture.FULL_BRIGHT, false);
             ps.popPose();
+        }
+
+        // 1b) Velocity-aligned 3D stretched sparks (sheath + core, Zero-GC ring buffer)
+        if (activeSparks > 0) {
+            VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(RIBBON_SLASH_WHITE));
+            Matrix4f mat = ps.last().pose();
+            boolean drawCore = SpellMotion.quality() >= 1 && !SolMagicClient.reducedFlash;
+            for (int i = 0; i < SPARK_POOL_SIZE; i++) {
+                StretchedSpark sp = SPARK_POOL[i];
+                if (!sp.active) continue;
+                double px = sp.x + sp.vx * pt, py = sp.y + sp.vy * pt, pz = sp.z + sp.vz * pt;
+                if (cam.distanceToSqr(px, py, pz) > 56 * 56) continue;
+                Vec3 vel = new Vec3(sp.vx, sp.vy, sp.vz);
+                double spd = vel.length();
+                if (spd < 1e-4) continue;
+                Vec3 vDir = vel.scale(1.0 / spd);
+                Vec3 toCam = new Vec3(cam.x - px, cam.y - py, cam.z - pz);
+                Vec3 side = vDir.cross(toCam);
+                if (side.lengthSqr() < 1e-5) side = vDir.cross(new Vec3(0, 1, 0));
+                if (side.lengthSqr() < 1e-5) side = new Vec3(1, 0, 0);
+                side = side.normalize();
+                float fade = 1f - (sp.age + pt) / sp.life;
+                fade = Math.clamp(fade * fade * SolBlockModel.sightlineFade(new Vec3(px, py, pz), 0.55), 0f, 1f);
+                int aHead = Math.clamp(Math.round(fade * 245f), 0, 255);
+                if (aHead <= 4) continue;
+                float len = (float) Math.clamp(0.18 + spd * sp.lengthMult, 0.16, 1.65);
+                float hx = (float) (vDir.x * len * 0.5), hy = (float) (vDir.y * len * 0.5), hz = (float) (vDir.z * len * 0.5);
+                float sx = (float) (side.x * sp.width), sy = (float) (side.y * sp.width), sz = (float) (side.z * sp.width);
+                int colHead = (aHead << 24) | (sp.rgb & 0x00FFFFFF);
+                int colTail = (Math.max(4, aHead / 5) << 24) | (sp.rgb & 0x00FFFFFF);
+                float x0 = (float) px - hx, y0 = (float) py - hy, z0 = (float) pz - hz;
+                float x1 = (float) px + hx, y1 = (float) py + hy, z1 = (float) pz + hz;
+                vc.addVertex(mat, x0 - sx * 0.35f, y0 - sy * 0.35f, z0 - sz * 0.35f).setColor(colTail).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                vc.addVertex(mat, x0 + sx * 0.35f, y0 + sy * 0.35f, z0 + sz * 0.35f).setColor(colTail).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                vc.addVertex(mat, x1 + sx, y1 + sy, z1 + sz).setColor(colHead).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                vc.addVertex(mat, x1 - sx, y1 - sy, z1 - sz).setColor(colHead).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                if (drawCore) {
+                    int coreCol = (aHead << 24) | 0x00F4FBFF;
+                    float cx = sx * 0.38f, cy = sy * 0.38f, cz = sz * 0.38f;
+                    vc.addVertex(mat, x0 - cx * 0.35f, y0 - cy * 0.35f, z0 - cz * 0.35f).setColor((colTail & 0xFF000000) | 0x00FFFFFF).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    vc.addVertex(mat, x0 + cx * 0.35f, y0 + cy * 0.35f, z0 + cz * 0.35f).setColor((colTail & 0xFF000000) | 0x00FFFFFF).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    vc.addVertex(mat, x1 + cx, y1 + cy, z1 + cz).setColor(coreCol).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    vc.addVertex(mat, x1 - cx, y1 - cy, z1 - cz).setColor(coreCol).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                }
+            }
         }
 
         // 2) Micro-pixel camera-billboarded SteeredMotes (0.04–0.10b crisp squares)

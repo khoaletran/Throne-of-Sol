@@ -1,0 +1,99 @@
+package sol;
+
+import java.util.Map;
+
+/** Effective HP before directional guard. Native HP backs the bar, saves and phase transitions. */
+final class BossBalance {
+    private static final Map<String,Integer> SOLO=Map.ofEntries(
+        Map.entry("mercury_door_keeper",520),Map.entry("venus_breath_counter",680),
+        Map.entry("mars_war_boar",880),Map.entry("jupiter_cyclops",1150),
+        Map.entry("saturn_ember_guard",1520),Map.entry("uranus_dawnless_stag",1920),
+        Map.entry("neptune_black_tide_guard",2400),Map.entry("earth_root_guard",2950),
+        Map.entry("anulus",1780),Map.entry("typhon",3600),Map.entry("aethon",4480),
+        Map.entry("mercurios",820),Map.entry("vespera",1080),Map.entry("ares_varkhan",1420),
+        Map.entry("jovian",1850),Map.entry("kronar",2400),Map.entry("ourion",3080),
+        Map.entry("nereion",3850),Map.entry("gaia",4800),Map.entry("sol_aureon",6100));
+    private static final double[] STAGE_HP={1.15,1.25,1.35,1.45,1.55,1.65,1.78,1.90,2.00};
+    static int chapterOf(String id){
+        return switch(id){
+            case "mercury_door_keeper","mercurios" -> 0;
+            case "venus_breath_counter","vespera" -> 1;
+            case "mars_war_boar","ares_varkhan" -> 2;
+            case "jupiter_cyclops","jovian" -> 3;
+            case "saturn_ember_guard","anulus","kronar" -> 4;
+            case "uranus_dawnless_stag","ourion" -> 5;
+            case "neptune_black_tide_guard","nereion" -> 6;
+            case "earth_root_guard","typhon","gaia" -> 7;
+            case "aethon","sol_aureon" -> 8;
+            default -> 0;
+        };
+    }
+    static double stageHpMult(String id){return STAGE_HP[chapterOf(id)];}
+    static int peak(int previous,int present){return SoulScale.size(Math.max(previous,present));}
+    static double outgoing(double difficulty,int party){
+        return difficulty*SoulScale.attack(party);
+    }
+    static double health(String id,int n){return SOLO.getOrDefault(id,1000)*stageHpMult(id)*SoulScale.hp(SoulScale.rank(id),n);}
+    static float incoming(float hit,float maximum,double effective){
+        return (float)(hit*maximum/effective);
+    }
+    static final int BRACE=13;
+    static final int GUARD_BRACE=15;
+    static final int KING_BRACE=18;
+    static int braceDuration(boolean king){return king?KING_BRACE:GUARD_BRACE;}
+    /**
+     * Elden Ring-style two-layer stat & defense scaling:
+     * 1) Flat DEF from RPG level + soft-capped shell stat (ATK/DEF curve).
+     * 2) Multiplicative Negation % from Armor, Toughness, and Resistance (hard cap 72%).
+     */
+    static double softCap(double stat,double soft1,double soft2){
+        if(stat<=0.0)return 0.0;
+        if(stat<=soft1)return stat;
+        if(stat<=soft2)return soft1+(stat-soft1)*0.55;
+        return soft1+(soft2-soft1)*0.55+(stat-soft2)*0.25;
+    }
+    static double playerFlatDef(int rpgLevel,int shellStat,boolean sundered){
+        double def=8.0+0.60*Math.clamp(rpgLevel,1,50)+1.10*softCap(shellStat,25.0,45.0);
+        if(sundered)def*=0.75;
+        return Math.max(4.0,def);
+    }
+    static double eldenDefenseRatio(double atk,double def){
+        if(atk<=0.0)return 0.0;
+        double r=atk/Math.max(1.0,def);
+        if(r<0.125)return 0.10;
+        if(r<1.0)return 0.10+0.35*Math.pow((r-0.125)/0.875,1.4);
+        if(r<2.5)return 0.45+0.30*Math.pow((r-1.0)/1.5,0.85);
+        if(r<8.0)return 0.75+0.15*((r-2.5)/5.5);
+        return 0.90;
+    }
+    static double negation(double armor,double toughness,int resistanceAmplifier){
+        double negArmor=Math.clamp(armor*0.020+toughness*0.008,0.0,0.52);
+        double negRes=resistanceAmplifier>=0?Math.clamp((resistanceAmplifier+1)*0.18,0.0,0.55):0.0;
+        double total=1.0-(1.0-negArmor)*(1.0-negRes);
+        return Math.min(0.72,total);
+    }
+    private static final double[] GUARD_ATK={22,28,34,40,46,54,62,70,76};
+    private static final double[] MINOR_ATK={28,35,42,50,58,66,76,86,94};
+    private static final double[] KING_ATK ={32,42,50,58,68,78,90,102,115};
+    static double moveMotionValue(int moveHit){
+        return moveHit>=40?1.75:moveHit>=25?1.15:0.75;
+    }
+    static double bossAttackRating(String id,boolean king,boolean minor,int moveHit,int phase,boolean enraged,boolean counterStrike,boolean charged,int party,double worldDifficulty){
+        int ch=chapterOf(id);
+        double base=king?KING_ATK[ch]:minor?MINOR_ATK[ch]:GUARD_ATK[ch];
+        double atk=base*moveMotionValue(moveHit);
+        if(phase>=3)atk*=1.15;
+        if(enraged)atk*=1.15;
+        if(counterStrike)atk*=1.20;
+        if(charged)atk*=1.12;
+        atk*=SoulScale.attack(party);
+        atk*=Math.max(0.5,worldDifficulty);
+        return atk;
+    }
+    static float computeEldenBossDamage(double bossAtk,double flatDef,double totalNegation,boolean frozenShatter){
+        double postDef=bossAtk*eldenDefenseRatio(bossAtk,flatDef);
+        double postNeg=postDef*(1.0-Math.clamp(totalNegation,0.0,0.72));
+        if(frozenShatter)postNeg*=1.25;
+        return (float)Math.max(1.0,postNeg);
+    }
+}

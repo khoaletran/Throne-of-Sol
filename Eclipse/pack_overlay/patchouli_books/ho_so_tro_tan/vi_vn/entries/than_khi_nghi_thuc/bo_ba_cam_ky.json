@@ -1,0 +1,38 @@
+{
+  "name": "Bộ Ba Cấm Kỵ (Too Many Bows)",
+  "icon": "minecraft:nether_star",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Bộ Ba Cấm Kỵ",
+      "text": "Ba cây cung tối thượng của $(bold)Too Many Bows$() không rơi trực tiếp từ rương thường hoặc rương SOL.$(br2)$(li)$(bold)Eventide$(): Nghi thức Sao Băng.$(li)$(bold)Worldeater$(): Tái đấu Ender Dragon.$(li)$(bold)Godsplitter$(): Ba thử thách thiện xạ.$(br2)Cả ba đều mang phẩm chất $(bold)Thần thoại (5)$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "1. Eventide (Sao Băng)",
+      "text": "$(bold)Bước 1:$() Tìm 3 mảnh Thiên Thể trong rương $(italic)End City Treasure$(), $(italic)Ancient City$() và $(italic)Stronghold Library$():$(li)Celestial Limb$(li)Celestial String$(li)Celestial Grip$(br2)$(bold)Bước 2:$() Ghép 3 mảnh trên bàn chế tạo để nhận $(bold)Dormant Celestial Bow$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "1. Eventide (Nghi thức)",
+      "text": "$(bold)Bước 3:$() Lên $(bold)trần thế giới$() (độ cao cực đại) vào lúc $(bold)nửa đêm$(), phía dưới là vùng đất trống đã khám phá.$(br2)Kéo $(bold)Dormant Celestial Bow$() và bắn thẳng lên trời sao. Một $(bold)Falling Star$() sẽ rơi xuống kèm tọa độ — chạy tới điểm rơi để nhận $(bold)Eventide$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "2. Worldeater (Tái đấu Rồng)",
+      "text": "$(bold)Bước 1:$() Hạ $(bold)Ender Dragon$() lần đầu.$(br2)$(bold)Bước 2:$() Chế tạo $(bold)Wyrm Effigy$() gồm:$(li)Dragon's Breath$(li)Nether Star$(li)End Crystal$(li)Echo Shard$(br2)$(bold)Bước 3:$() Dùng Wyrm Effigy liên kết trận tái đấu rồi triệu hồi lại Rồng."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "2. Worldeater (Kết ấn)",
+      "text": "$(bold)Bước 4:$() Khi Ender Dragon đang $(bold)đậu trên bệ cổng$() và máu dưới $(bold)20%$(), bắn trúng để nhận $(bold)Heart of the Wyrm$().$(br2)$(bold)Bước 5:$() Ghép không theo hình:$(li)Heart of the Wyrm$(li)Bow (cung thường)$(li)Dragon's Breath$(br2)→ Nhận $(bold)Worldeater$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3. Godsplitter (3 Thử thách)",
+      "text": "$(bold)Bước 1:$() Tìm cung phôi $(bold)The Blunted Edge$() trong rương $(italic)Ancient City$() hoặc $(italic)Trial Chambers Reward$().$(br2)$(bold)Bước 2:$() Cầm phôi hoàn thành đủ 3 thử thách:$(li)Hạ 1 quái thù địch từ ≥ 100 block.$(li)3 mũi tên liên tiếp hạ 3 quái (không trượt).$(li)Hạ mục tiêu khi cả hai đang ở trên không."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Three Realms & Leyline Shards",
+  "icon": "solrpg:void_solar_seal",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Two Main Gate Seals",
+      "text": "Your journey across the 9 chapters now ties together $(c)The Nether$(), $(5)The End$(), and the $(b)8 Planets$():$(br2)• $(6)Nether Hearth Core$() (unlocks Ch.5 Saturn): 4x Blaze Rod + 2x Netherite Scrap + 2x Crying Obsidian + 1x Ghast Tear + 1x Nether Wart Block.$(br)• $(6)Void Solar Seal$() (unlocks Ch.9 Sun): 1x Dragon's Breath + 2x Shulker Shell + 2x Popped Chorus Fruit + 1x Nether Star + 2x Corona Catalyst + 1x Eye of Ender."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "8 Planetary Leyline Shards",
+      "text": "Each planet exclusively drops its own $(b)Leyline Shard$() from mining ores ($(a)20%$()), opening planet chests ($(a)45%$(), 1-3 shards), and slaying mobs ($(a)15%$()) or elites ($(a)100%$()).$(br2)• $(6)Tier 2 (upg_*_t2):$() 2x Ch.1-3 Shards (Mercury/Venus/Mars) + Nether material.$(br)• $(6)Tier 3 (upg_*_t3):$() 2x Ch.5-8 Shards (Saturn/Uranus/Neptune/Earth) + End material."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Structures & External Bosses",
+      "text": "Use the $(6)Explorer's Compass$() to locate:$(br)• $(c)Nether:$() Incendium structures, $(4)gauntlet_arena$(), $(4)geburah_arena$(), ancient_cities_nether.$(br)• $(5)The End:$() End Cities, $(4)obsidilith_arena$(), $(4)cataclysm:ruined_citadel$(), ancient_cities_end.$(br2)Major external mod bosses drop $(6)SOL Reward Chests$() directly into every participant's inventory: Tier 1 ($(a)15%$()), Tier 2 ($(a)35%$()), Tier 3 ($(a)65%$()), Tier 4 ($(a)100%$())."
+    }
+  ]
+}

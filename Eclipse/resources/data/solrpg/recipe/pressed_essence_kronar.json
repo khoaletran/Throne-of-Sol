@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:essence_kronar"
+    },
+    {
+      "item": "solrpg:essence_kronar"
+    },
+    {
+      "item": "solrpg:essence_kronar"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_essence_kronar",
+    "count": 1
+  }
+}

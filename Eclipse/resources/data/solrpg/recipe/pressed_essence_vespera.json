@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:essence_vespera"
+    },
+    {
+      "item": "solrpg:essence_vespera"
+    },
+    {
+      "item": "solrpg:essence_vespera"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_essence_vespera",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_mat_venus_bell_shard"
+    },
+    {
+      "item": "solrpg:pressed_mat_venus_bell_shard"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "minecraft:gold_block"
+    }
+  ],
+  "result": {
+    "id": "solrpg:guardian_venom_bell",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "solrpg:item/nereion_abyss_trident"
+  }
+}

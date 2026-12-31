@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:dawn_cluster"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:eclipse_core",
+    "count": 1
+  }
+}

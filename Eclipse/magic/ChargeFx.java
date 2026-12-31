@@ -89,10 +89,23 @@ final class ChargeFx {
     }
     static void hud(GuiGraphics g){
         var mc=Minecraft.getInstance();
+        if(mc.player==null)return;
         var state=active.get(mc.player.getId());
-        if(state==null)return;
-        var m=state.msg;
         int x=g.guiWidth()/2,y=g.guiHeight()/2;
+        if(state==null){
+            if(mc.level==null)return;
+            float rp=RelicV2.chargeProgress(mc.level.getGameTime());
+            if(rp<0f)return;
+            for(int i=0;i<=36;i++){
+                double a=Math.PI*(.15+.7*i/36.);
+                int u=x+(int)(Math.cos(a)*22),v=y+(int)(Math.sin(a)*22);
+                int n=i==8||i==20||i==36?3:1;
+                g.fill(u,v,u+n,v+n,i<=36*rp?0xffffda73:0x99645a57);
+            }
+            g.drawCenteredString(mc.font,rp>=1f?"Sẵn sàng · Thả":"Tụ lực · "+Math.round(100*rp)+"%",x,y+28,0xffffdf97);
+            return;
+        }
+        var m=state.msg;
         if(m.slot()==0 && m.powerId().equals("sol_cat_khong_gian")){
             g.drawCenteredString(mc.font,"A → B   ·   Thả để chém",x,y+26,0xffe7efff);
             return;
@@ -115,11 +128,11 @@ final class ChargeFx {
     }
     static String material(String power){
         return switch(power){
-            case "hoa"->"fire_0";case "hat_nhan"->"magma";case "bang"->"blue_ice";case "moc"->"oak_log";
+            case "hoa"->"fire_0";case "hat_nhan"->"blue_ice";case "bang"->"blue_ice";case "moc"->"oak_log";
             case "thuy"->"water_still";case "thach"->"basalt_side";case "ho_linh"->"prismarine_bricks";
             case "loi","khe_gio","dich_chuyen"->"amethyst_block";case "trong_luc","bong_toi","cat_khong_gian"->"crying_obsidian";
-            case "anh_sang","nemea","luat_an"->"glowstone";case "tu_cuc","kiem_linh","cu_the"->"iron_block";
-            case "di_chat"->"copper_block";case "doi_no"->"redstone_block";case "to_tuyen"->"cobweb";
+            case "anh_sang","nemea"->"glowstone";case "kiem_linh","cu_the"->"iron_block";
+            case "to_tuyen"->"cobweb";
             default->"sea_lantern";
         };
     }
@@ -256,7 +269,7 @@ final class ChargeFx {
                     for(int j=1;j<=6;j++){
                         double a=j*Math.PI/12;
                         Vec3 v=o.add(d.scale(Math.cos(a)*1.7*r)).add(0,.1+Math.sin(a)*1.7*r,0);
-                        b.timber("red_stained_glass",q,v,.05*r,.05*r,i,0xff6f33,.79f);q=v;
+                        b.timber("light_blue_stained_glass",q,v,.05*r,.05*r,i,0x7ad8ff,.79f);q=v;
                     }
                 }
             }
@@ -286,7 +299,7 @@ final class ChargeFx {
             var m=state.msg;var e=mc.level.getEntity(m.caster());
             if(e==null)continue;
             var p=SolMagicRegistry.power(m.powerId());
-            var sk=SolMagicClient.display(p,m.slot());
+            var sk=SolMagicClient.display(p,m.slot(),e);
             var tile=material(p.slug());
             double t=m.ticks()+Math.clamp(mc.level.getGameTime()-state.when+pt,0,2);
             double f=Math.min(1,t/m.maxTicks()),scale=ChargeSystem.scale(f);
@@ -294,6 +307,26 @@ final class ChargeFx {
             Vec3 palm=origin.add(0,e.getEyeHeight()-.19,0).add(dir.scale(.96)).add(side.scale(.49));
             Vec3 c=m.slot()==4?origin.add(0,3.12,0):palm;
             Vec3 mark=new Vec3(m.x(),m.y(),m.z());
+            if(!sk.slug().equals("rung_thuc")&&sk.castMode().equals("CHARGE")){
+                Vec3 socket=m.slot()==4?c:palm;
+                var fx=Ultra.open(new MagicScene(pose,buf,.91f,(float)t,m.maxTicks()),socket,4,m.caster());
+                if(fx!=null){
+                    var draw=new MasterFx(fx,p.slug());
+                    double size=(.18+.57*f)*(m.slot()<2?1:Sculpt.squeeze((m.maxTicks()-t)*(m.slot()==4?1:2.5)));
+                    double remaining=m.maxTicks()-t;
+                    boolean heavy=m.slot()==4;
+                    double squeeze=heavy?Sculpt.squeeze(remaining):m.slot()>=2?Sculpt.squeeze(remaining*2.5):1;
+                    draw.spiral(socket,(1.18+1.32*f)*squeeze,1.71*squeeze,.024+.026*f,6+(int)(9*f));
+                    if(heavy&&f>.24){
+                        double r=(.38+.64*f)*squeeze;
+                        draw.rim(socket,side,dir.cross(side),r,.12,-t*.082,4.82,0x08060e,.73);
+                        draw.rim(socket,side,dir.cross(side),r*.92,.054,-t*.082,4.37,draw.skin,remaining<3?.25:.83);
+                        Afterglow.bounce(draw,origin,2.16*f,remaining<3?.25:f);
+                    }
+                    if(m.slot()!=4&&f>.06)fx.shell(socket,size*.61,size*.73,draw.core,draw.skin,.31);
+                    if(m.slot()==4&&sk.slug().equals("doan_gioi"))fx.prepare(origin,f);
+                }
+            }
             if(sk.slug().equals("luoi_to")){
                 var scene=new MagicScene(pose,buf,.95f);
                 scene.clip("ong_phong_to",palm.subtract(dir.scale(.24)),.48f,MagicScene.yaw(dir),

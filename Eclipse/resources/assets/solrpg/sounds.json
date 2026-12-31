@@ -1210,5 +1210,1045 @@
     "sounds": [
       "solrpg:magic/rift_drag_hold"
     ]
+  },
+  "boss.aethon_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/aethon_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.aethon_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/aethon_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.aethon_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/aethon_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.anulus_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/anulus_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.anulus_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/anulus_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.anulus_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/anulus_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ares_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ares_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ares_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ares_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ares_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ares_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ares_varkhan_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ares_varkhan_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_earth_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_earth_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_earth_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_earth_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_earth_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_earth_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_jupiter_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_jupiter_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_jupiter_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_jupiter_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_jupiter_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_jupiter_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mars_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mars_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mars_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mars_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mars_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mars_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mercury_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mercury_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mercury_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mercury_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_mercury_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_mercury_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_neptune_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_neptune_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_neptune_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_neptune_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_neptune_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_neptune_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_saturn_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_saturn_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_saturn_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_saturn_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_saturn_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_saturn_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_sun_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_sun_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_sun_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_sun_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_sun_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_sun_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_uranus_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_uranus_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_uranus_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_uranus_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_uranus_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_uranus_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_venus_charge": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_venus_charge",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_venus_lock": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_venus_lock",
+        "stream": false
+      }
+    ]
+  },
+  "boss.cue_venus_recovery": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/cue_venus_recovery",
+        "stream": false
+      }
+    ]
+  },
+  "boss.earth_root_guard_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/earth_root_guard_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.earth_root_guard_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/earth_root_guard_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.earth_root_guard_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/earth_root_guard_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.gaia_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/gaia_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.gaia_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/gaia_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.gaia_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/gaia_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.gaia_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/gaia_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.guard_abyss_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/guard_abyss_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.guard_beast_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/guard_beast_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.guard_steel_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/guard_steel_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jovian_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jovian_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jovian_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jovian_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jovian_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jovian_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jovian_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jovian_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jupiter_cyclops_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jupiter_cyclops_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jupiter_cyclops_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jupiter_cyclops_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.jupiter_cyclops_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/jupiter_cyclops_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.kronar_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/kronar_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.kronar_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/kronar_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.kronar_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/kronar_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.kronar_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/kronar_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mars_war_boar_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mars_war_boar_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mars_war_boar_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mars_war_boar_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mars_war_boar_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mars_war_boar_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercurios_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercurios_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercurios_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercurios_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercurios_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercurios_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercurios_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercurios_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercury_door_keeper_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercury_door_keeper_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercury_door_keeper_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercury_door_keeper_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.mercury_door_keeper_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/mercury_door_keeper_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.neptune_black_tide_guard_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/neptune_black_tide_guard_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.neptune_black_tide_guard_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/neptune_black_tide_guard_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.neptune_black_tide_guard_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/neptune_black_tide_guard_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.nereion_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/nereion_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.nereion_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/nereion_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.nereion_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/nereion_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.nereion_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/nereion_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ourion_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ourion_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ourion_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ourion_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ourion_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ourion_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.ourion_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/ourion_strike",
+        "stream": false
+      }
+    ]
+  },
+  "boss.saturn_ember_guard_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/saturn_ember_guard_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.saturn_ember_guard_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/saturn_ember_guard_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.saturn_ember_guard_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/saturn_ember_guard_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.sol_aureon_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_aureon_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.sol_beam": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_beam",
+        "stream": false
+      }
+    ]
+  },
+  "boss.sol_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_death",
+        "stream": true
+      }
+    ]
+  },
+  "boss.sol_p1_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_p1_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.sol_p2_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_p2_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.sol_p3_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/sol_p3_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.typhon_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/typhon_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.typhon_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/typhon_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.typhon_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/typhon_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.uranus_dawnless_stag_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/uranus_dawnless_stag_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.uranus_dawnless_stag_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/uranus_dawnless_stag_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.uranus_dawnless_stag_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/uranus_dawnless_stag_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v008_feather_release": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v008_feather_release",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v011_black_disc": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v011_black_disc",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v015_total_eclipse": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v015_total_eclipse",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v022_glass_shards": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v022_glass_shards",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v026_porcelain_possession": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v026_porcelain_possession",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v030_mirror_echo": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v030_mirror_echo",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v037_spear_pierce": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v037_spear_pierce",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v039_shield_slam": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v039_shield_slam",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v045_legion_chariot": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v045_legion_chariot",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v046_anvil_impact": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v046_anvil_impact",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v052_thunder_staff": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v052_thunder_staff",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v055_storm_eye": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v055_storm_eye",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v060_heaven_judgment": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v060_heaven_judgment",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v075_epoch_scythe": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v075_epoch_scythe",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v077_time_chain_break": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v077_time_chain_break",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v083_epoch_collapse": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v083_epoch_collapse",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v091_constellation_link": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v091_constellation_link",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v094_meteor_frost": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v094_meteor_frost",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v098_sky_collapse": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v098_sky_collapse",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v105_trident_thrust": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v105_trident_thrust",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v109_abyss_vortex": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v109_abyss_vortex",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v113_ocean_rage": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v113_ocean_rage",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v121_triple_jaw": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v121_triple_jaw",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v129_branch_smash": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v129_branch_smash",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v130_thorn_eruption": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v130_thorn_eruption",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v136_world_bloom": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v136_world_bloom",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v145_solar_slash": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v145_solar_slash",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v155_eclipse_beam": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v155_eclipse_beam",
+        "stream": false
+      }
+    ]
+  },
+  "boss.v156_final_sun_impact": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/v156_final_sun_impact",
+        "stream": false
+      }
+    ]
+  },
+  "boss.venus_breath_counter_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/venus_breath_counter_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.venus_breath_counter_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/venus_breath_counter_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.venus_breath_counter_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/venus_breath_counter_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.vespera_death": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/vespera_death",
+        "stream": false
+      }
+    ]
+  },
+  "boss.vespera_hurt": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/vespera_hurt",
+        "stream": false
+      }
+    ]
+  },
+  "boss.vespera_roar": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/vespera_roar",
+        "stream": false
+      }
+    ]
+  },
+  "boss.vespera_strike": {
+    "sounds": [
+      {
+        "name": "solrpg:boss/vespera_strike",
+        "stream": false
+      }
+    ]
   }
 }

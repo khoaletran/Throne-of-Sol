@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class ChargeSystem {
     private static final Map<UUID,Session> sessions=new HashMap<>();
     static float progress=1;
-    private static int castingTier=-1;
+    static int castingTier=-1;
     static int tier(){return castingTier<0?2:castingTier;}
     static float factor(){return switch(castingTier){case 0->.60f;case 2->1.35f;case 3->1.75f;default->1f;};}
     static double scale(double progress){return .35+2.25*(1-Math.pow(1-Math.clamp(progress,0,1),2.1));}
@@ -56,38 +56,6 @@ final class ChargeSystem {
                 new SolMagicNet.MagicChargeStatePayload(player.getId(),power,skill.slot(),ticks,max,tier(),v.x,v.y,v.z));
             if(ticks%8==0||ticks==8||ticks==20||ticks==36)
                 level.playSound(null,player.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.48f,.7f+.9f*Math.min(1,ticks/(float)max));
-        }
-        boolean cut(){
-            Vec3 end=limit(target,player.pick(20,1,false).getLocation());
-            if(target.distanceToSqr(end)<.04||player.getEyePosition().distanceToSqr(target)>400||
-                !SolPlayerMagic.trySpendMana(player,skill.manaCost()))return false;
-            SolPlayerMagic.startCooldown(player,skill.slot(),skill.cooldownTicks());
-            boolean web=skill.slug().equals("dan_cheo");
-            for(var e:MagicDamage.targets(level,new AABB(target,end).inflate(1.35),e->NaturalPowersServer.validTarget(player,e)&&player.hasLineOfSight(e))){
-                if(MagicDamage.contact(e,target,end,.75)==null)continue;
-                if(MagicDamage.hit(player,e,(web?25:24)*SolPlayerMagic.abilityPower(player))){
-                    SolMagicNet.hit(player,e);
-                    if(web)e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,SolPlayerMagic.duration(player,50),2));
-                    else e.push(.28, .18, -.28);
-                }
-            }
-            var axis=end.subtract(target).normalize();
-            PacketDistributor.sendToPlayersNear(level,null,target.x,target.y,target.z,96,
-                new SolMagicNet.NaturalVfxPayload(player.getId(),player.tickCount,power,(byte)(skill.slot()+1),
-                    target.x,target.y,target.z,end.x,end.y,end.z,(float)axis.x,(float)axis.z,.75f,1.2f,44,level.random.nextLong()));
-            for(int i=0;i<=40;i++){
-                Vec3 v=target.lerp(end,i/40.);
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,v.x,v.y,v.z,2,.04,.04,.04,.03);
-                if(web){
-                    if(i%2==0)level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,v.x,v.y,v.z,1,.03,.03,.03,.01);
-                }else{
-                    if(i%6==0)level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,v.x,v.y,v.z,1,.05,.05,.05,0);
-                    if(i%3==0)level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,v.x,v.y,v.z,1,.04,.04,.04,.02);
-                }
-            }
-            PacketDistributor.sendToPlayersNear(level,null,player.getX(),player.getY(),player.getZ(),96,
-                new SolMagicNet.Motion(player.getId(),power,skill.slot()+1,0));
-            return true;
         }
         void pulse(boolean finish){
             if(travel){
@@ -233,6 +201,7 @@ final class ChargeSystem {
     }
     static void start(ServerPlayer p,int slot){start(p,slot,p.isShiftKeyDown());}
     static void start(ServerPlayer p,int slot,boolean shift){
+        if(sol.BossRevive.busy(p))return;
         var ps=SolMagicRegistry.power(SolPlayerMagic.getPowerId(p));
         if(ps==null||slot<0||slot>=ps.skills().size()||slot!=SolPlayerMagic.selected(p)||sessions.containsKey(p.getUUID()))return;
         var s=SolMagicRegistry.variant(ps.skills().get(slot),V3BodyNuclearSwordServer.giant(p));
@@ -279,7 +248,6 @@ final class ChargeSystem {
         if(release){
             if(a.channel)a.pulse(true);
             else if(a.drag&&a.skill.slug().equals("vet_rach"))release=SolPlayerMagic.activateSlot(p,a.skill.slot(),a.target);
-            else if(a.drag&&a.skill.slug().equals("dan_cheo"))release=a.cut();
             else {
                 castingTier=a.bodyHold?1:a.tier();progress=Math.min(1,a.ticks/(float)a.max);
                 try{release=SolPlayerMagic.activateSlot(p,a.skill.slot());}
@@ -300,6 +268,7 @@ final class ChargeSystem {
             }
             if(a.channel){
                 if(a.ticks==1){
+                    SolPlayerMagic.beginChannel(p,a.skill.slot());
                     SolPlayerMagic.startCooldown(p,a.skill.slot(),a.skill.cooldownTicks());
                     PacketDistributor.sendToPlayersNear(a.level,null,p.getX(),p.getY(),p.getZ(),96,
                         new SolMagicNet.Motion(p.getId(),a.power,a.skill.slot()+1,0));

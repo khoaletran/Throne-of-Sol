@@ -46,7 +46,7 @@ final class Relief {
     // Keep all placements outside the entire Earth landing / village envelope.
     static int[] candidate(long seed,int index,int attempt) {
         Random rng=new Random(seed ^ (index+1)*0x9E3779B97F4A7C15L ^ attempt*0xD1B54A32D192ED03L);
-        int radius=6+min(30,attempt/20);
+        int radius=6+min(10,attempt/30);
         return new int[]{384*rng.nextInt(-radius,radius+1),384*rng.nextInt(-radius,radius+1)};
     }
 

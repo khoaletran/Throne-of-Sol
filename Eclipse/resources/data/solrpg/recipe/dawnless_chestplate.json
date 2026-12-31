@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "N I",
+    "MCM",
+    "BBB"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_uranus_aurora_antler"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "minecraft:blue_ice"
+    },
+    "C": {
+      "item": "solrpg:corona_catalyst"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "solrpg:dawnless_chestplate",
+    "count": 1
+  }
+}

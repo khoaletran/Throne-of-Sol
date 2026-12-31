@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:forge_flux"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    }
+  ],
+  "result": {
+    "id": "solrpg:relic_blank",
+    "count": 1
+  }
+}

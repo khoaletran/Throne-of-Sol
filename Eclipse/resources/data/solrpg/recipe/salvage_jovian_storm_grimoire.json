@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:jovian_storm_grimoire"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_jovian",
+    "count": 1
+  }
+}

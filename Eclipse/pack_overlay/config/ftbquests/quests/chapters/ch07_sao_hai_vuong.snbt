@@ -1,0 +1,507 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch07_sao_hai_vuong"
+	group: "6100000000000004"
+	icon: {
+		id: "minecraft:dark_prismarine"
+	}
+	id: "6200000000000008"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5100000000000127"]
+			icon: {
+				id: "solrpg:seal_neptune"
+			}
+			id: "5100000000000133"
+			rewards: [
+				{
+					count: 6
+					id: "5100000000000135"
+					item: {
+						count: 1
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000136"
+					item: {
+						count: 1
+						id: "waystones:warp_scroll"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q63"
+				criterion: ""
+				icon: {
+					id: "solrpg:seal_neptune"
+				}
+				id: "5100000000000134"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5100000000000133"]
+			icon: {
+				id: "solrpg:key_neptune"
+			}
+			id: "5100000000000137"
+			rewards: [
+				{
+					id: "5100000000000139"
+					item: {
+						count: 1
+						id: "cataclysm:crystallized_coral"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000013A"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q64"
+				criterion: ""
+				icon: {
+					id: "solrpg:key_neptune"
+				}
+				id: "5100000000000138"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5100000000000137"]
+			icon: {
+				id: "minecraft:dark_prismarine"
+			}
+			id: "510000000000013B"
+			rewards: [
+				{
+					count: 6
+					id: "510000000000013D"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000013E"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q65"
+				criterion: ""
+				icon: {
+					id: "minecraft:dark_prismarine"
+				}
+				id: "510000000000013C"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["510000000000013B"]
+			icon: {
+				id: "minecraft:lectern"
+			}
+			id: "510000000000013F"
+			rewards: [{
+				count: 2
+				id: "5100000000000141"
+				item: {
+					count: 1
+					id: "minecraft:diamond"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "sol:q66"
+				criterion: ""
+				icon: {
+					id: "minecraft:lectern"
+				}
+				id: "5100000000000140"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["510000000000013F"]
+			icon: {
+				id: "minecraft:anvil"
+			}
+			id: "5100000000000143"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000145"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000146"
+					item: {
+						count: 1
+						id: "artifacts:snorkel"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q67"
+				criterion: ""
+				icon: {
+					id: "minecraft:anvil"
+				}
+				id: "5100000000000144"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000143"]
+			icon: {
+				id: "minecraft:prismarine_crystals"
+			}
+			id: "5100000000000147"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000149"
+					item: {
+						count: 1
+						id: "minecraft:ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000014A"
+					item: {
+						count: 1
+						id: "cataclysm:essence_of_the_storm"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q68"
+				criterion: ""
+				icon: {
+					id: "minecraft:prismarine_crystals"
+				}
+				id: "5100000000000148"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["5100000000000147"]
+			icon: {
+				id: "minecraft:ladder"
+			}
+			id: "510000000000014B"
+			rewards: [
+				{
+					count: 2
+					id: "510000000000014D"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					count: 16
+					id: "510000000000014E"
+					item: {
+						count: 1
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q69"
+				criterion: ""
+				icon: {
+					id: "minecraft:ladder"
+				}
+				id: "510000000000014C"
+				type: "advancement"
+			}]
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["510000000000014B"]
+			icon: {
+				id: "cataclysm:tidal_claws"
+			}
+			id: "510000000000014F"
+			rewards: [
+				{
+					id: "5100000000000151"
+					item: {
+						count: 1
+						id: "artifacts:flippers"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000152"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000153"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				advancement: "sol:q70"
+				criterion: ""
+				icon: {
+					id: "cataclysm:tidal_claws"
+				}
+				id: "5100000000000150"
+				type: "advancement"
+			}]
+			x: 12.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["510000000000014F"]
+			icon: {
+				id: "solrpg:medal_neptune"
+			}
+			id: "5100000000000154"
+			rewards: [{
+				count: 6
+				id: "5100000000000156"
+				item: {
+					count: 1
+					id: "minecraft:golden_carrot"
+				}
+				type: "item"
+			}]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q72"
+				criterion: ""
+				icon: {
+					id: "solrpg:medal_neptune"
+				}
+				id: "5100000000000155"
+				type: "advancement"
+			}]
+			x: 14.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["510000000000013B"]
+			icon: {
+				id: "solrpg:mien_letter_7"
+			}
+			id: "5100000000000158"
+			rewards: [
+				{
+					count: 6
+					id: "510000000000015A"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000015B 200"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000015B"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "pentagon"
+			tasks: [{
+				advancement: "sol:side6"
+				criterion: ""
+				icon: {
+					id: "solrpg:mien_letter_7"
+				}
+				id: "5100000000000159"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["510000000000013B"]
+			icon: {
+				id: "solrpg:ritual_abyss_lantern"
+			}
+			id: "510000000000015C"
+			rewards: [
+				{
+					id: "510000000000015E"
+					item: {
+						count: 1
+						id: "solrpg:primordial_dawn_core"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000015F 200"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000015F"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:relic6"
+				criterion: ""
+				icon: {
+					id: "solrpg:ritual_abyss_lantern"
+				}
+				id: "510000000000015D"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["510000000000013B"]
+			icon: {
+				id: "solrpg:memory_abyss_echo"
+			}
+			id: "5100000000000160"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000162"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000163 200"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000163"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:vault6"
+				criterion: ""
+				icon: {
+					id: "solrpg:memory_abyss_echo"
+				}
+				id: "5100000000000161"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 4.0d
+		}
+		{
+			icon: {
+				id: "minecraft:oak_boat"
+			}
+			id: "7A16000000000700"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hai/undead_pirate_ship"
+				criterion: ""
+				id: "7A16000000000701"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:prismarine"
+			}
+			id: "7A16000000000702"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hai/conduit_ruin"
+				criterion: ""
+				id: "7A16000000000703"
+				type: "advancement"
+			}]
+			x: 1.6d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:compass"
+			}
+			id: "7A16000000000704"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/hai/palm_island"
+				criterion: ""
+				id: "7A16000000000705"
+				type: "advancement"
+			}]
+			x: 3.3d
+			y: -1.8d
+		}
+	]
+}

@@ -1,0 +1,789 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch11_trang_bi"
+	group: "6100000000000005"
+	icon: {
+		id: "cataclysm:the_incinerator"
+	}
+	id: "620000000000000C"
+	images: [ ]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "sophisticatedbackpacks:gold_backpack"
+			}
+			id: "51000000000001FA"
+			rewards: [
+				{
+					count: 4
+					id: "51000000000001FC"
+					item: {
+						count: 1
+						id: "minecraft:leather"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 51000000000001FD 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "51000000000001FD"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				id: "51000000000001FB"
+				item: { count: 1, id: "sophisticatedbackpacks:gold_backpack" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["51000000000001FA"]
+			icon: {
+				id: "sophisticatedbackpacks:pickup_upgrade"
+			}
+			id: "51000000000001FE"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000200"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000201 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000201"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "51000000000001FF"
+				item: { count: 1, id: "sophisticatedbackpacks:pickup_upgrade" }
+				type: "item"
+			}]
+			x: 2.4d
+			y: 0.0d
+		}
+		{
+			dependencies: ["51000000000001FE"]
+			icon: {
+				id: "sophisticatedbackpacks:feeding_upgrade"
+			}
+			id: "5100000000000202"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000204"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000205 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000205"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000203"
+				item: { count: 1, id: "sophisticatedbackpacks:feeding_upgrade" }
+				type: "item"
+			}]
+			x: 4.8d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "waystones:waystone"
+			}
+			id: "5100000000000206"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000208"
+					item: {
+						count: 1
+						id: "waystones:warp_scroll"
+					}
+					type: "item"
+				}
+				{
+					count: 4
+					id: "5100000000000209"
+					item: {
+						count: 1
+						id: "waystones:warp_dust"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [{
+				id: "5100000000000207"
+				item: { count: 1, id: "waystones:waystone" }
+				type: "item"
+			}]
+			x: 7.2d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "minecraft:smithing_table"
+			}
+			id: "510000000000020A"
+			rewards: [
+				{
+					id: "510000000000020C"
+					item: {
+						count: 1
+						id: "epicfight:bokken"
+					}
+					type: "item"
+				}
+				{
+					count: 4
+					id: "510000000000020D"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "510000000000020B"
+				item: { count: 1, id: "minecraft:smithing_table" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 2.2d
+		}
+		{
+			dependencies: ["510000000000020A"]
+			icon: {
+				id: "minecraft:diamond"
+			}
+			id: "510000000000020E"
+			rewards: [
+				{
+					id: "5100000000000210"
+					table_id: 65538L
+					type: "choice"
+				}
+				{
+					command: "/solreward 5100000000000211 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000211"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				count: 4L
+				id: "510000000000020F"
+				item: { count: 1, id: "minecraft:diamond" }
+				type: "item"
+			}]
+			x: 2.4d
+			y: 2.2d
+		}
+		{
+			dependencies: ["510000000000020E"]
+			icon: {
+				id: "epicfight:uchigatana"
+			}
+			id: "5100000000000212"
+			rewards: [
+				{
+					id: "5100000000000214"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000215 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000215"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000213"
+				item: { count: 1, id: "epicfight:uchigatana" }
+				type: "item"
+			}]
+			x: 4.8d
+			y: 2.2d
+		}
+		{
+			dependencies: ["5100000000000212"]
+			icon: {
+				id: "minecraft:netherite_upgrade_smithing_template"
+			}
+			id: "5100000000000216"
+			rewards: [
+				{
+					id: "5100000000000218"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5100000000000219"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				id: "5100000000000217"
+				item: { count: 1, id: "minecraft:netherite_upgrade_smithing_template" }
+				type: "item"
+			}]
+			x: 7.2d
+			y: 2.2d
+		}
+		{
+			icon: {
+				id: "artifacts:crystal_heart"
+			}
+			id: "510000000000021A"
+			rewards: [
+				{
+					id: "510000000000021C"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000021D 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000021D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "510000000000021B"
+				item: { count: 1, id: "artifacts:crystal_heart" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 4.4d
+		}
+		{
+			dependencies: ["510000000000021A"]
+			icon: {
+				id: "minecraft:netherite_ingot"
+			}
+			id: "510000000000021E"
+			rewards: [
+				{
+					id: "5100000000000220"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5100000000000221"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "510000000000021F"
+				item: { count: 1, id: "minecraft:netherite_ingot" }
+				type: "item"
+			}]
+			x: 2.4d
+			y: 4.4d
+		}
+		{
+			dependencies: ["510000000000021E"]
+			icon: {
+				id: "minecraft:netherite_chestplate"
+			}
+			id: "5100000000000222"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000224"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000225 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000225"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000223"
+				item: { count: 1, id: "minecraft:netherite_chestplate" }
+				type: "item"
+			}]
+			x: 4.8d
+			y: 4.4d
+		}
+		{
+			dependencies: ["5100000000000222"]
+			icon: {
+				id: "minecraft:mace"
+			}
+			id: "5100000000000226"
+			rewards: [
+				{
+					id: "5100000000000228"
+					item: {
+						count: 1
+						id: "solrpg:primordial_dawn_core"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000229"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "5100000000000227"
+				item: { count: 1, id: "minecraft:mace" }
+				type: "item"
+			}]
+			x: 7.2d
+			y: 4.4d
+		}
+		{
+			dependencies: ["5100000000000226"]
+			icon: {
+				id: "solrpg:kiem_linh_sword"
+			}
+			id: "510000000000022A"
+			rewards: [
+				{
+					id: "510000000000022C"
+					item: {
+						count: 1
+						id: "artifacts:fire_gauntlet"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "510000000000022D"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				id: "510000000000022B"
+				item: { count: 1, id: "solrpg:kiem_linh_sword" }
+				type: "item"
+			}]
+			x: 9.6d
+			y: 4.4d
+		}
+		{
+			icon: {
+				id: "cataclysm:black_steel_ingot"
+			}
+			id: "510000000000022E"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000230"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000231 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000231"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "510000000000022F"
+				item: { count: 1, id: "cataclysm:black_steel_ingot" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 6.6d
+		}
+		{
+			dependencies: ["510000000000022E"]
+			icon: {
+				id: "cataclysm:ancient_metal_ingot"
+			}
+			id: "5100000000000232"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000234"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000235 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000235"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000233"
+				item: { count: 1, id: "cataclysm:ancient_metal_ingot" }
+				type: "item"
+			}]
+			x: 2.4d
+			y: 6.6d
+		}
+		{
+			dependencies: ["5100000000000232"]
+			icon: {
+				id: "cataclysm:cursium_ingot"
+			}
+			id: "5100000000000236"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000238"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000239 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000239"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000237"
+				item: { count: 1, id: "cataclysm:cursium_ingot" }
+				type: "item"
+			}]
+			x: 4.8d
+			y: 6.6d
+		}
+		{
+			dependencies: ["5100000000000236"]
+			icon: {
+				id: "cataclysm:ignitium_ingot"
+			}
+			id: "510000000000023A"
+			rewards: [
+				{
+					id: "510000000000023C"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000023D"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "510000000000023B"
+				item: { count: 1, id: "cataclysm:ignitium_ingot" }
+				type: "item"
+			}]
+			x: 7.2d
+			y: 6.6d
+		}
+		{
+			dependencies: ["510000000000023A"]
+			icon: {
+				id: "cataclysm:void_forge"
+			}
+			id: "510000000000023E"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000240"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5100000000000241"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				id: "510000000000023F"
+				item: { count: 1, id: "cataclysm:void_forge" }
+				type: "item"
+			}]
+			x: 9.6d
+			y: 6.6d
+		}
+		{
+			icon: {
+				id: "mowziesmobs:naga_fang_dagger"
+			}
+			id: "5100000000000242"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000244"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000245 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000245"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "5100000000000243"
+				item: { count: 1, id: "mowziesmobs:naga_fang_dagger" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 8.8d
+		}
+		{
+			icon: {
+				id: "mowziesmobs:ice_crystal"
+			}
+			id: "5100000000000246"
+			rewards: [
+				{
+					id: "5100000000000248"
+					item: {
+						count: 1
+						id: "artifacts:thorn_pendant"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000249"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "5100000000000247"
+				item: { count: 1, id: "mowziesmobs:ice_crystal" }
+				type: "item"
+			}]
+			x: 2.4d
+			y: 8.8d
+		}
+		{
+			icon: {
+				id: "mowziesmobs:geomancer_robe"
+			}
+			id: "510000000000024A"
+			rewards: [
+				{
+					count: 4
+					id: "510000000000024C"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000024D 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000024D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				id: "510000000000024B"
+				item: { count: 1, id: "mowziesmobs:geomancer_robe" }
+				type: "item"
+			}]
+			x: 4.8d
+			y: 8.8d
+		}
+		{
+			icon: {
+				id: "bosses_of_mass_destruction:earthdive_spear"
+			}
+			id: "510000000000024E"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000250"
+					item: {
+						count: 1
+						id: "bosses_of_mass_destruction:charged_ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5100000000000251"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "510000000000024F"
+				item: { count: 1, id: "bosses_of_mass_destruction:earthdive_spear" }
+				type: "item"
+			}]
+			x: 7.2d
+			y: 8.8d
+		}
+		{
+			icon: {
+				id: "bosses_of_mass_destruction:void_lily"
+			}
+			id: "5100000000000252"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000254"
+					item: {
+						count: 1
+						id: "bosses_of_mass_destruction:crystal_fruit"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000255"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "5100000000000253"
+				item: { count: 1, id: "bosses_of_mass_destruction:void_lily" }
+				type: "item"
+			}]
+			x: 9.6d
+			y: 8.8d
+		}
+	]
+}

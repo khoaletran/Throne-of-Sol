@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_nereion"
+    },
+    {
+      "item": "solrpg:pressed_essence_nereion"
+    },
+    {
+      "item": "solrpg:pressed_essence_nereion"
+    },
+    {
+      "item": "solrpg:essence_nereion"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:diamond_sword"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:nereion_abyss_trident",
+    "count": 1
+  }
+}

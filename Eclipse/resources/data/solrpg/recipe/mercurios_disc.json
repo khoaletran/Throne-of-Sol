@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_mercurios"
+    },
+    {
+      "item": "solrpg:pressed_essence_mercurios"
+    },
+    {
+      "item": "solrpg:essence_mercurios"
+    },
+    {
+      "item": "solrpg:essence_mercurios"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "solrpg:mercurios_disc",
+    "count": 1
+  }
+}

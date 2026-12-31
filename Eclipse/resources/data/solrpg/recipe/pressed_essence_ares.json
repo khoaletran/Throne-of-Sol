@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:essence_ares"
+    },
+    {
+      "item": "solrpg:essence_ares"
+    },
+    {
+      "item": "solrpg:essence_ares"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_essence_ares",
+    "count": 1
+  }
+}

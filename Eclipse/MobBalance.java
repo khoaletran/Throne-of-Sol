@@ -68,4 +68,50 @@ final class MobBalance {
     static double partyDamage(int count,boolean boss,boolean ranked){
         return 1+Math.clamp(count-1,0,5)*(boss?.05:ranked?.03:0);
     }
+
+    static final double PLAYER_CAP_RATIO=0.80;
+
+    static int playerCapLevel(int playerLevel){
+        return Math.clamp((int)Math.floor(Math.max(1,playerLevel)*PLAYER_CAP_RATIO),1,50);
+    }
+
+    static int effectiveLevel(int baseMobLevel,int playerLevel){
+        return Math.max(Math.clamp(baseMobLevel,1,50),playerCapLevel(playerLevel));
+    }
+
+    static int externalBossEffectiveLevel(int baseLevel,int playerLevel){
+        return Math.max(Math.clamp(baseLevel,1,50),Math.clamp(playerLevel,1,50));
+    }
+
+    static int zoneForLevel(int level){
+        int z=-1;
+        for(int i=0;i<=8;i++){
+            if(LEVEL[i+1]<=level)z=i;
+            else break;
+        }
+        return z;
+    }
+
+    static Stats scaleToPlayerCap(Stats base,int playerLevel,int row){
+        int target=effectiveLevel(base.level(),playerLevel);
+        if(target<=base.level())return base;
+        int r=Math.clamp(row,0,HP.length-1);
+        double frac=(target-1.0)/49.0;
+        double maxHp=switch(r){case 3->6.5;case 2->4.8;case 1->4.0;default->3.4;};
+        double maxDmg=switch(r){case 3->2.60;case 2->2.35;case 1->2.15;default->1.95;};
+        double baseHpRow=HP[r][0];
+        double baseDmgRow=DAMAGE[r][0];
+        double curveHp=baseHpRow+(maxHp-baseHpRow)*Math.pow(frac,1.25);
+        double curveDmg=baseDmgRow+(maxDmg-baseDmgRow)*frac;
+        return new Stats(target,Math.max(base.hp(),curveHp),Math.max(base.damage(),curveDmg));
+    }
+
+    static Stats scaleExternalBoss(Stats base,int playerLevel){
+        int target=externalBossEffectiveLevel(base.level(),playerLevel);
+        if(target<=base.level())return base;
+        double extra=target-base.level();
+        double hpMult=Math.max(base.hp(),base.hp()*(1.0+0.032*extra));
+        double dmgMult=Math.max(base.damage(),base.damage()*(1.0+0.020*extra));
+        return new Stats(target,hpMult,dmgMult);
+    }
 }

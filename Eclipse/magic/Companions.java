@@ -28,12 +28,13 @@ final class Companions {
             if(ev.getEntity() instanceof ServerPlayer p&&"sol_ho_linh".equals(SolPlayerMagic.getPowerId(p))&&ev.getNewDamage()>0&&!ev.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)){
                 var spirit=spirit(p);
                 if(spirit!=null&&spirit.guard>0&&p.distanceToSqr(spirit.anchor)<=49){
-                    if(spirit.impact==0){
+                    if(spirit.impact==0&&spirit.wardProcs<4){
+                        spirit.wardProcs++;
                         if(ev.getSource().getEntity() instanceof Mob enemy)enemy.knockback(.6,p.getX()-enemy.getX(),p.getZ()-enemy.getZ());
-                        SolPlayerMagic.restoreMana(p,10.0f);
-                        SolPlayerMagic.reduceCooldown(p,3,40);
+                        SolPlayerMagic.restoreMana(p,5.0f);
+                        SolPlayerMagic.reduceCooldown(p,3,20);
                     }
-                    spirit.impact=8;ev.setNewDamage(ev.getNewDamage()*.60f);
+                    spirit.impact=8;ev.setNewDamage(ev.getNewDamage()*.75f);
                 }
             }
         });
@@ -76,7 +77,7 @@ final class Companions {
     static void endWard(ServerPlayer p,SolCloneEntity unit){
         if(!unit.stationed)return;
         SupernaturalPowersServer.wardFx(p,unit.anchor,0);
-        unit.anchor=null;unit.anchorTicks=unit.guard=unit.impact=0;unit.stationed=false;
+        unit.anchor=null;unit.anchorTicks=unit.guard=unit.impact=unit.wardProcs=0;unit.stationed=false;
     }
     static boolean castWard(ServerPlayer p,SolMagicRegistry.SkillSpec s,SolCloneEntity unit,boolean shift){
         if(unit==null){SolPlayerMagic.fail(p,"Hãy gọi Hộ Linh trước");return false;}
@@ -102,7 +103,7 @@ final class Companions {
         Vec3 dest=destination(p,16);
         if(dest==null){SolPlayerMagic.fail(p,"Hãy ngắm vào mặt đất trống");return false;}
         if(!SolPlayerMagic.consumeMana(p,s.manaCost()))return false;
-        unit.stationed=true;unit.anchor=dest;unit.guard=unit.anchorTicks=200;unit.impact=unit.flurryTicks=0;
+        unit.stationed=true;unit.anchor=dest;unit.guard=unit.anchorTicks=200;unit.impact=unit.flurryTicks=unit.wardProcs=0;
         unit.getNavigation().stop();unit.setDeltaMovement(Vec3.ZERO);unit.setPos(dest);
         SupernaturalPowersServer.wardFx(p,dest,200);
         SolPlayerMagic.startCooldown(p,s.slot(),s.cooldownTicks());
@@ -113,7 +114,7 @@ final class Companions {
         if(k.equals("goi_linh")&&spirit(p)!=null){spirit(p).vanish(false);return true;}
         if(k.equals("hop_linh")&&SupernaturalPowersServer.isMerged(p)){
             SupernaturalPowersServer.unmerge(p);
-            p.displayClientMessage(net.minecraft.network.chat.Component.literal("§7[Hộ Linh] Đã tách hợp thể."),true);
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("solrpg.magic.spirit.detach"),true);
             return true;
         }
 
@@ -124,7 +125,7 @@ final class Companions {
             if(g!=null){
                 if(g.fuse>0)return false;
                 g.prime(6);
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("§c[Phân Thân] Kích nổ Cự Ảnh!"),true);
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("solrpg.magic.clone.detonate"),true);
                 return true;
             }
         }
@@ -159,7 +160,7 @@ final class Companions {
             }
             if(dest==null){SolPlayerMagic.fail(p,"Không có chỗ đứng an toàn cạnh đồng hành");return false;}
         }
-        if(!SolPlayerMagic.consumeMana(p,k.equals("goi_linh")?.125f:s.manaCost()))return false;
+        if(!SolPlayerMagic.consumeMana(p,s.manaCost()))return false;
         if(!clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());
         if(clone&&slot!=4)SolPlayerMagic.startCooldown(p,slot,s.cooldownTicks());
         if(clone&&slot==0){
@@ -194,14 +195,27 @@ final class Companions {
                     .min(java.util.Comparator.comparingDouble(e->e.position().distanceToSqr(aimed))).orElse(null);
                 var at=target==null?aimed:target.position();
                 var group=all.stream().filter(c->c.giantCooldown==0&&c.mode!=DECOY&&c.fuse<=0).limit(3).toList();
+                int existingReal=(int)all.stream().filter(c->c.giantCooldown==0&&c.mode==ATTACK&&c.fuse<=0).count();
                 for(int i=0;i<3;i++){
                     double angle=i*2*Math.PI/3;
                     var v=at.add(Math.cos(angle)*1.95,0,Math.sin(angle)*1.95);
-                    var c=i<group.size()?group.get(i):spawn(p,FLANK,i,v,100);
+                    var c=i<group.size()?group.get(i):spawn(p,FLANK,i,v,140);
                     if(c==null)continue;
+                    if(i>=group.size()){
+                        var hpAttr=c.getAttribute(Attributes.MAX_HEALTH);
+                        if(hpAttr!=null){hpAttr.setBaseValue(28);c.setHealth(28);}
+                    }
                     if(p.level().noCollision(c,c.getBoundingBox().move(v.subtract(c.position()))))c.setPos(v);
-                    c.formationTarget=target;c.formationEnd=c.tickCount+80;
+                    c.formationTarget=target;c.formationEnd=c.tickCount+100;
                 }
+                float formationMul=Math.min(1.45f,1.0f+0.15f*existingReal);
+                var strikeDmg=new MagicDamage();
+                for(var e:MagicDamage.targets(p.level(),new AABB(at,at).inflate(3.5),ev->NaturalPowersServer.validTarget(p,ev))){
+                    if(MagicDamage.horizontalSq(e,at)>3.5*3.5)continue;
+                    if(strikeDmg.pulse(p,e,4,formationMul))SolMagicNet.hit(p,e);
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,1));
+                }
+                p.serverLevel().playSound(null,at.x,at.y,at.z,net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,net.minecraft.sounds.SoundSource.PLAYERS,1.0f,1.15f);
                 SupernaturalPowersServer.companionFx(p,slot,start,at);
                 return true;
             }
@@ -232,7 +246,6 @@ final class Companions {
         if(slot==4){
             clear(p);SupernaturalPowersServer.merge(p);
             p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED,40,2,true,false));
-            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,40,0,true,false));
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(p.serverLevel(),null,p.getX(),p.getY(),p.getZ(),96.0,
                 new SolMagicNet.NaturalVfxPayload(p.getId(),p.tickCount,SolPlayerMagic.getPowerId(p),(byte)5,start.x,start.y,start.z,start.x,start.y,start.z,0,1,2,3,85,p.serverLevel().getRandom().nextLong()));
             return true;
@@ -243,7 +256,7 @@ final class Companions {
             for(var e:MagicDamage.targets(p.serverLevel(),new AABB(eye,end).inflate(2.5),ev->NaturalPowersServer.validTarget(p,ev))){
                 if(MagicDamage.contact(e,eye,end,2.5)==null)continue;
                 float execMul=e.getHealth()<e.getMaxHealth()*0.5f?1.35f:1.0f;
-                if(MagicDamage.hit(p,e,34f*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor()*execMul))SolMagicNet.hit(p,e);
+                if(MagicDamage.hit(p,e,34f*SolPlayerMagic.abilityPower(p)*ChargeSystem.factor()*execMul,4))SolMagicNet.hit(p,e);
             }
             for(int i=3;i<=14;i+=3)TempTerrainManager.crater(p,p.position().add(dir.scale(i)),1.2,1,120,TempTerrainManager.CraterStyle.STONE);
             p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,net.minecraft.sounds.SoundSource.PLAYERS,1.2f,0.65f);

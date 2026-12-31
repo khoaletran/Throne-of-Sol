@@ -38,7 +38,7 @@ final class FrostStep {
         }
     }
     static boolean toggle(ServerPlayer p){
-        if(active.containsKey(p)){off(p);p.displayClientMessage(Component.literal("§7Băng Bộ • TẮT"),true);return true;}
+        if(active.containsKey(p)){off(p);p.displayClientMessage(Component.translatable("solrpg.magic.froststep.off"),true);return true;}
         if(SolPlayerMagic.cooldownLeft(p,2)>0){SolPlayerMagic.fail(p,"Băng Bộ đang hồi.");return false;}
         if(!SolPlayerMagic.isInfiniteMana(p)&&SolPlayerMagic.getMana(p)<.1f){SolPlayerMagic.fail(p,"Không đủ Mana");return false;}
         var state=new FrostStep();
@@ -47,7 +47,7 @@ final class FrostStep {
         var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
         speed.removeModifier(SPEED);
         speed.addTransientModifier(new AttributeModifier(SPEED,.20,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        p.displayClientMessage(Component.literal("§bBăng Bộ • BẬT"),true);
+        p.displayClientMessage(Component.translatable("solrpg.magic.froststep.on"),true);
         state.tick(p);
         return true;
     }

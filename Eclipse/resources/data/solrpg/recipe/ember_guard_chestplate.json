@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "N N",
+    "MCM",
+    "BBB"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_saturn_ember_ash"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "C": {
+      "item": "solrpg:corona_catalyst"
+    }
+  },
+  "result": {
+    "id": "solrpg:ember_guard_chestplate",
+    "count": 1
+  }
+}

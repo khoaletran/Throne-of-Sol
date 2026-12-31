@@ -1,0 +1,23 @@
+{
+  "name": "Thần Khí Boss & WoM",
+  "icon": "minecraft:netherite_sword",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Cataclysm (Rơi từ Boss)",
+      "text": "Không có công thức chế tạo, bắt buộc hạ Boss:$(li)$(bold)Gauntlet of Guard$() ← Ender Guardian.$(li)$(bold)Infernal Forge$() ← Netherite Monstrosity.$(li)$(bold)Tidal Claws$() ← The Leviathan.$(br2)$(italic)Lưu ý:$() $(bold)Final Fractal$() hiện không có công thức lẫn bảng rơi sinh tồn mặc định."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cataclysm (Chế từ Boss)",
+      "text": "Có công thức trong JEI nhưng đòi hỏi nguyên liệu từ Boss/endgame:$(li)$(bold)Cursed Bow$() & $(bold)Wrath of the Desert$().$(li)Astrape, Bulwark of the Flame, Gauntlet of Bulwark, Gauntlet of Maelstrom, The Incinerator, Void Forge.$(br2)Tất cả đã khóa $(italic)fixed$() khỏi rương SOL."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Weapons of Miracles",
+      "text": "$(bold)Chế tạo được qua JEI:$() Antitheus, Solar, Satsujin.$(br2)$(bold)Không có công thức JEI / Rương SOL:$() Blackstar, Gesetz, Herrscher, Agony, Ender Blaster, Moonless, Ruine, Tormented Mind.$(br2)Một số vũ khí bậc cao này chỉ có thể mở qua cơ chế riêng của mod hoặc sự kiện máy chủ."
+    }
+  ]
+}

@@ -59,9 +59,14 @@ final class BossRites {
     static final int[] levels={77,55,33};
     static String key(int n){return "solArchive2_"+n;}
     static int bits(ServerPlayer p,int n){return persistent(p).getInt(key(n));}
+    static boolean isTeamMate(ServerPlayer p,ServerPlayer q){
+        return SolParty.sameParty(p,q)||(net.neoforged.fml.ModList.get().isLoaded("ftbteams")&&FtbCompat.sameTeam(p,q));
+    }
     static List<ServerPlayer> party(ServerPlayer p,int n){
-        return p.serverLevel().players().stream().filter(q->q==p||SolParty.sameParty(p,q)&&Threat.active(q)
-            &&stage(q)==stage(p)&&(n<8?q.blockPosition().closerThan(Sites.anchor(n),64):Courts.inCourt(q,n-8))).toList();
+        BlockPos anchor=n<8?Sites.anchor(n):null;
+        return p.serverLevel().players().stream().filter(q->q==p||(isTeamMate(p,q)&&Threat.active(q)
+            &&stage(q)==stage(p)&&(n<8?(anchor!=null&&q.blockPosition().closerThan(anchor,64)):Courts.inCourt(q,n-8))
+            &&(n!=16||persistent(q).getInt(Trial5.key(8))==15))).toList();
     }
     static void record(ServerPlayer p,int n,int mask){
         for(var q:party(p,n))persistent(q).putInt(key(n),bits(q,n)|mask);
@@ -71,8 +76,170 @@ final class BossRites {
         persistent(p).putBoolean("ritualSneak",p.isShiftKeyDown());
         return !was&&p.isShiftKeyDown();
     }
+    static String objective(ServerPlayer p,int n){
+        if(n!=15||!EarthTree.active())return task[n];
+        return switch(stage(p)){
+            case 75 -> "Tìm Sổ bên cầu gỗ dẫn vào gốc Đại Thụ.";
+            case 76 -> "Theo cầu xoắn lên cao. Bia nằm ở vòng đầu tiên khi cầu trở lại phía nam.";
+            case 77 -> "Đi tiếp lên ngã ba hai cánh cầu. Tìm đá Giếng giữa hai nhánh.";
+            case 78 -> "Đối chiếu hai vết nhựa sáng trên cầu phía tây và đông. Trở vào lõi, nhìn xuống tám gân rễ.";
+            default -> "Tại cửa đồng, chạm trụ gọi Typhon. Sau khi giữ ấn, gọi Gaia tại cùng trụ.";
+        };
+    }
+    static String dirLabel(ServerPlayer p,BlockPos target){
+        double dx=target.getX()+.5-p.getX(),dz=target.getZ()+.5-p.getZ();
+        int dist=(int)Math.round(Math.hypot(dx,dz));
+        String d=Math.abs(dz)>Math.abs(dx)?(dz<0?"Bắc":"Nam"):(dx<0?"Tây":"Đông");
+        return d+" • "+dist+"m";
+    }
+    static String shortName(String inscription){
+        int sep=inscription.indexOf('·');
+        return sep>0?inscription.substring(0,sep).trim():inscription;
+    }
+    static List<Mark> allMarks(int n){
+        var marks=new ArrayList<>(List.of(clues[n]));
+        if(n==15&&EarthTree.active()){
+            marks.set(0,at(-69,-83,"Cầu tây · Nhựa nuôi cây chảy về tim. Rễ siết hút nhựa ra ngoài."));
+            marks.set(1,at(69,-83,"Cầu đông · Ba rễ hút nhựa. Cúi nhìn chiều chảy ở chân từng rễ trong lõi."));
+        }
+        if(n==8||n==12||n==15||n==16){
+            int total=n==12?6:8;
+            for(int j=0;j<total;j++){
+                double angle=2*Math.PI*j/total;
+                int r=n==16?13:n==8?9:17;
+                String title=switch(n){
+                    case 8->"Bát đồng "+(j+1);
+                    case 12->"Cung "+(j+1);
+                    case 15->"Gân rễ "+(j+1);
+                    default->relics[solarOrder[j]];
+                };
+                marks.add(at((int)Math.round(r*Math.sin(angle)),(n==16?66:-107)-(int)Math.round(r*Math.cos(angle)),title));
+            }
+        }
+        return marks;
+    }
+    static BlockPos originOf(ServerPlayer p,int n){
+        if(n<8)return Sites.anchor(n);
+        if(n==15&&EarthTree.active())return new BlockPos(1600,EarthTree.FLOOR,0);
+        return new BlockPos(Courts.x(n-8),Courts.ground(n-8),0);
+    }
+    static String objectiveKey(ServerPlayer p,int n){
+        if(n!=15||!EarthTree.active())return "$solrpg.rite.task."+n;
+        return switch(stage(p)){
+            case 75 -> "$solrpg.rite.tree.75";
+            case 76 -> "$solrpg.rite.tree.76";
+            case 77 -> "$solrpg.rite.tree.77";
+            case 78 -> "$solrpg.rite.tree.78";
+            default -> "$solrpg.rite.tree.79";
+        };
+    }
+    static String dirLabelKey(ServerPlayer p,BlockPos target){
+        double dx=target.getX()+.5-p.getX(),dz=target.getZ()+.5-p.getZ();
+        int dist=(int)Math.round(Math.hypot(dx,dz));
+        String d=Math.abs(dz)>Math.abs(dx)?(dz<0?"north":"south"):(dx<0?"west":"east");
+        return "$solrpg.rite.dir_fmt|$solrpg.dir."+d+"|"+dist;
+    }
+    static String markKey(int n,int j){
+        if(n==15&&EarthTree.active()&&j<2)return "$solrpg.rite.clue_tree."+j;
+        return "$solrpg.rite.clue."+n+"_"+j;
+    }
+    static String titleKey(int n){return n<8?"$solrpg.rite.shrine."+n:BossCombat.titles[n-8];}
     static void bookPage(ServerPlayer p,int n){
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync("@ritual|"+(n<8?names[n]:BossCombat.titles[n-8])+"|"+task[n]+"|Dấu tích "+Integer.bitCount(bits(p,n))+"|0|Quan sát các nét khắc.|Đứng cạnh dấu, nhấn cúi một lần.|Đọc lại bất cứ lúc nào."));
+        var origin=originOf(p,n);
+        var marks=allMarks(n);
+        int base=clues[n].length,v=bits(p,n),done=0;
+        var entries=new ArrayList<BossArt.RitualEntry>();
+        String next=objectiveKey(p,n);
+        for(int j=0;j<base;j++){
+            boolean found=(v&(1<<j))!=0;
+            if(found)done++;
+            String where=origin!=null?dirLabelKey(p,origin.offset(marks.get(j).x,marks.get(j).y,marks.get(j).z)):"";
+            String mk=markKey(n,j);
+            entries.add(new BossArt.RitualEntry(mk+".short",mk,found,where));
+        }
+        if(done<base){
+            for(int j=0;j<base;j++)if((v&(1<<j))==0){
+                String mk=markKey(n,j)+".short";
+                String where=origin!=null?dirLabelKey(p,origin.offset(marks.get(j).x,marks.get(j).y,marks.get(j).z)):"";
+                next=where.isEmpty()?"$solrpg.rite.next_find_plain|"+mk:"$solrpg.rite.next_find|"+mk+"|"+where;
+                break;
+            }
+        }
+        var payload=new BossArt.RitualPayload(titleKey(n),objectiveKey(p,n),done,base,next,entries);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync("@ritual|"+BossArt.JSON.toJson(payload)));
+    }
+    static void grantTool(ServerPlayer p,int n){
+        var item=switch(n){
+            case 0->SolItems.RITUAL_BELL_MOULD.get();
+            case 8->SolItems.RITUAL_BLACK_MIRROR.get();
+            case 9->SolItems.RITUAL_CLOUD_LENS.get();
+            case 10->SolItems.RITUAL_BRIDGE_BANNER.get();
+            case 13->SolItems.RITUAL_FROST_LENS.get();
+            case 14->SolItems.RITUAL_ABYSS_LANTERN.get();
+            case 15->SolItems.RITUAL_MOSS_ASTROLABE.get();
+            default->null;
+        };
+        if(item==null||p.getInventory().countItem(item)>0)return;
+        var st=new net.minecraft.world.item.ItemStack(item);
+        Component itemName=st.getHoverName();
+        if(!p.getInventory().add(st))p.drop(st,false);
+        p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+            net.minecraft.sounds.SoundSource.PLAYERS,0.85f,1.2f);
+        bannerTr(p,Component.empty(),Component.translatable("solrpg.rite.got_tool",itemName).withStyle(net.minecraft.ChatFormatting.GOLD));
+    }
+    static void clearTools(ServerPlayer p){
+        var inv=p.getInventory();
+        for(int k=0;k<inv.getContainerSize();k++){
+            if(inv.getItem(k).getItem() instanceof SolItems.RitualToolItem)inv.setItem(k,net.minecraft.world.item.ItemStack.EMPTY);
+        }
+    }
+    static void useTool(ServerPlayer p,int kind){
+        if(kind==6)return; // passive bell mould
+        int n=switch(kind){case 0->8;case 1->9;case 2->10;case 3->13;case 4->14;default->15;};
+        if(stage(p)!=((n-8)*10+8)||!Courts.inCourt(p,n-8)){sayTr(p,"solrpg.rite.tool_wrong_place");return;}
+        var origin=originOf(p,n);
+        if(origin==null)return;
+        // Banner plants directly at bridge center (idx=2)
+        if(kind==2){
+            var bridge=origin.offset(0,0,-43);
+            if(!bridge.closerThan(p.blockPosition(),10)){sayTr(p,"solrpg.rite.banner_bridge");return;}
+            if((bits(p,10)&7)!=7){sayTr(p,"solrpg.rite.banner_need");return;}
+            record(p,10,1<<2);
+            triggerCourtWave(p,10,origin);
+            return;
+        }
+        // Lantern reveals nearby dry-ink clue on Right-Click
+        if(kind==4){
+            int v=bits(p,14);
+            var marks=allMarks(14);
+            for(int j=0;j<marks.size();j++){
+                if((v&(1<<j))!=0)continue;
+                var b=origin.offset(marks.get(j).x,marks.get(j).y,marks.get(j).z);
+                if(b.closerThan(p.blockPosition(),8)){
+                    record(p,14,1<<j);
+                    notifyClueTr(p,Component.translatable(markKey(14,j).substring(1)+".short"),Integer.bitCount(bits(p,14)),marks.size());
+                    if((bits(p,14)&3)==3)grant(p,6);
+                    return;
+                }
+            }
+            sayTr(p,"solrpg.rite.lantern_hint");
+        }
+    }
+    static void banner(ServerPlayer p,String title,String subtitle){
+        bannerTr(p,Component.literal(title),Component.literal(subtitle));
+    }
+    static void bannerTr(ServerPlayer p,Component title,Component subtitle){
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(6,46,12));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(subtitle));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title));
+    }
+    static void notifyClue(ServerPlayer p,String name,int done,int total){
+        notifyClueTr(p,Component.literal(name),done,total);
+    }
+    static void notifyClueTr(ServerPlayer p,Component name,int done,int total){
+        p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+            net.minecraft.sounds.SoundSource.PLAYERS,0.9f,1.2f);
+        bannerTr(p,Component.empty(),Component.translatable("solrpg.rite.clue_found",name,done,total).withStyle(net.minecraft.ChatFormatting.GREEN));
     }
     static boolean unlocked(ServerPlayer p,int i){
         return i==8?persistent(p).getBoolean("solar5"):stage(p)==i*10+9&&
@@ -93,80 +260,129 @@ final class BossRites {
             default -> j==0?"nether_star":emblems[solarOrder[j-start]];
         };
     }
+    static void sendGuide(ServerPlayer p,int n,BlockPos origin){
+        var marks=allMarks(n);
+        int base=clues[n].length,v=bits(p,n);
+        int foundBase=Integer.bitCount(v&((1<<base)-1));
+        var lines=new ArrayList<String>();
+        if(foundBase<base){
+            lines.add("$solrpg.rite.guide.follow");
+            lines.add("$solrpg.rite.guide.clues|"+foundBase+"|"+base);
+        }else if(n<8){
+            int pv=persistent(p).getInt("solPuzzle"+n);
+            lines.add("$solrpg.rite.guide.done|"+base+"|"+base);
+            switch(n){
+                case 0->{lines.add("$solrpg.rite.guide.p0");lines.add("$solrpg.rite.guide.p0_sub");}
+                case 1->{lines.add("$solrpg.rite.guide.p1");lines.add("$solrpg.rite.guide.p1_sub|"+pv);}
+                case 2->{lines.add("$solrpg.rite.guide.p2");lines.add("$solrpg.rite.guide.p2_sub|"+Integer.bitCount(pv));}
+                case 3->{lines.add("$solrpg.rite.guide.p3");lines.add("$solrpg.rite.guide.p3_sub|"+pv);}
+                case 4->{lines.add("$solrpg.rite.guide.p4");}
+                case 5->{lines.add("$solrpg.rite.guide.p5");lines.add("$solrpg.rite.guide.p5_sub|"+pv);}
+                case 6->{int tide=(pv&1)*2+((pv>>1)&1)*3+((pv>>2)&1)*4+((pv>>3)&1)*8;lines.add("$solrpg.rite.guide.p6");lines.add("$solrpg.rite.guide.p6_sub|"+tide);}
+                default->{lines.add("$solrpg.rite.guide.p7");lines.add("$solrpg.rite.guide.p7_sub|"+Integer.bitCount(pv));}
+            }
+        }else{
+            lines.add("$solrpg.rite.guide.done|"+base+"|"+base);
+            lines.add("$solrpg.rite.guide.c"+n);
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
+            new Sol.Sync("@ritual_guide|"+titleKey(n)+"|"+String.join("\n",lines)));
+    }
     static void inspect(ServerPlayer p,int n,BlockPos origin){
         boolean pressed=edge(p);
-        var marks=new ArrayList<>(List.of(clues[n]));
+        var marks=allMarks(n);
+        int count=clues[n].length;
+        int v=bits(p,n);
+        boolean usingLens=p.isUsingItem()&&p.getUseItem().getItem() instanceof SolItems.RitualToolItem;
+        int toolKind=usingLens?((SolItems.RitualToolItem)p.getUseItem().getItem()).kind:-1;
 
-        int count=marks.size();
-        if(n==8||n==12||n==15||n==16){
-            int total=n==12?6:8;
-            for(int j=0;j<total;j++){
-                double angle=2*Math.PI*j/total;
-                int r=n==16?13:n==8?9:17;
-                String title=switch(n){
-                    case 8->"Bát đồng "+(j+1);
-                    case 12->"Cung "+(j+1);
-                    case 15->(j==1||j==4||j==6?"Nhựa tỏa ra khỏi tâm":"Nhựa trở về tâm");
-                    default->relics[solarOrder[j]];
-                };
-                marks.add(at((int)Math.round(r*Math.sin(angle)),(n==16?66:-107)-(int)Math.round(r*Math.cos(angle)),title));
-            }
-        }
         int idx=-1;double nearest=Double.MAX_VALUE;
         var evidence=new ArrayList<BossArt.Evidence>();
         for(int j=0;j<marks.size();j++){
             var a=marks.get(j);var b=origin.offset(a.x,a.y,a.z);
             double dist=b.distToCenterSqr(p.position());
-            if(dist>28*28)continue;
-            if(p.tickCount%20==0){
-                boolean read=(bits(p,n)&1<<j)!=0;
+            if(dist>110*110)continue;
+            boolean read=(v&(1<<j))!=0;
+            boolean locked=(j<count)&&((n==8&&j>0&&(v&1)==0)||(n==9&&j==3&&(v&7)!=7)||(n==10&&j>=3&&(v&7)!=7)||(n==11&&j>=2&&(v&3)!=3)||(n==13&&j>=1&&(v&1)==0))
+                ||(j>=count&&(v&((1<<count)-1))!=(1<<count)-1);
+            if(p.tickCount%10==0){
                 int flow=n==15&&j>=count?(Set.of(1,4,6).contains(j-count)?1:-1):n==7?(j<3?-1:1):0;
-                evidence.add(new BossArt.Evidence(b.getX()+.5,b.getY()+1.3,b.getZ()+.5,token(n,j,count),read,flow,Math.atan2(a.x,a.z+(n==15?107:0))));
-                glint(p,b,read);
+                String lbl=j<count?shortName(a.inscription):a.inscription;
+                String hint=read?"✓ Đã khảo sát":locked?"Cần lấy dấu trước":switch(n){
+                    case 8->j>0&&j<count?"↑ Giơ Gương Đen soi mái":"[Shift] Khảo sát";
+                    case 9->"↑ Giơ Kính Lọc Mây / [Shift]";
+                    case 10->j==2?"Cầm Chiến Kỳ / [Shift]":"[Shift] Khảo sát";
+                    case 13->j>=1?"↑ Giơ Mảnh Băng / [Shift]":"[Shift] Khảo sát";
+                    case 14->"Cầm Đèn Vực Sâu / [Shift]";
+                    case 15->j>=count?"Nhìn xuống + [Shift]":"[Shift] Khảo sát";
+                    default->"[Shift] Khảo sát";
+                };
+                int st=read?1:locked?2:0;
+                evidence.add(new BossArt.Evidence(b.getX()+.5,b.getY()+1.3,b.getZ()+.5,token(n,j,count),read,flow,
+                    Math.atan2(a.x,a.z+(n==15?107:0)),lbl,hint,st,j));
+                if(dist<=32*32)glint(p,b,read);
             }
             if(dist<nearest){nearest=dist;idx=j;}
         }
-        if(p.tickCount%20==0)BossCombat.send(p,"@marks|",evidence);
-        if(idx<0||nearest>25){
-            if(p.tickCount%140==0)say(p,task[n]+" • Cúi cạnh dấu khắc");
-            return;
+        if(p.tickCount%10==0){
+            BossCombat.send(p,"@marks|",evidence);
+            if(n>=8)BossCombat.send(p,"@puzzle|",new BossArt.PuzzleState(n,origin.getX()+.5,origin.getY(),origin.getZ()+.5,v,0,count,0,true));
+            if(p.tickCount%20==0)sendGuide(p,n,origin);
         }
+        if(idx<0||nearest>30)return;
+        // Auto-trigger only for aimed spyglass lenses with look checks.
+        boolean autoTrigger=(v&(1<<idx))==0&&((n==8&&toolKind==0&&idx>0&&idx<count&&p.getLookAngle().y>.32)
+            ||(n==13&&toolKind==3&&idx>=1));
+        if(!pressed&&!autoTrigger)return;
         var mark=marks.get(idx);
-        if(!pressed){
-            if(p.tickCount%40==0)say(p,mark.inscription+" • Cúi để khảo sát");
-            return;
-        }
-        int v=bits(p,n);
-        if(n==15&&idx>=count&&p.getLookAngle().y>-.15){say(p,"Nhìn xuống để phân biệt hướng chảy của nhựa.");return;}
+        if(n==15&&idx>=count&&p.getLookAngle().y>-.15){sayTr(p,"solrpg.rite.look_sap");return;}
         if(idx<count){
             if(n==16&&idx==0){
-                p.sendSystemMessage(Component.literal("§eLò và hơi thở • Cờ và sét • Lịch và băng • Triều và rễ"));
+                StoryStations.openCard(p,"$solrpg.rite.sun_card.badge","$solrpg.rite.sun_card.title",
+                    "$solrpg.rite.sun_card.story",
+                    "$solrpg.rite.sun_card.clue",
+                    "$solrpg.rite.sun_card.footer");
             }
             if(n==7&&idx>=3&&persistent(p).getInt("solPuzzle7")!=0){
                 persistent(p).putInt("solPuzzle7",0);
-                say(p,"Rễ sống phản ứng. Dây siết đã liền lại.");
+                sayTr(p,"solrpg.rite.root_regrow");
             }
             if(n==9&&idx==3){
-                if((v&7)!=7){say(p,"Kính còn mờ. Tìm bộ lọc và so hai dấu tay.");return;}
-                if(p.getLookAngle().x>-.5){say(p,"Dấu tay trượt khỏi mặt gương.");return;}
+                if((v&7)!=7){sayTr(p,"solrpg.rite.need_lens_hands");return;}
+                if(p.getLookAngle().x>-.5){sayTr(p,"solrpg.rite.face_mirror");return;}
             }
             if(n==10&&idx>=3){
-                if((v&7)!=7){say(p,"Còn thiếu bằng chứng ở hai bờ hoặc trên cầu.");return;}
-                if(idx==3){say(p,"Cờ này mang chính dấu triện mẻ.");return;}
+                if((v&7)!=7){sayTr(p,"solrpg.rite.need_bridge_proof");return;}
+                if(idx==3){sayTr(p,"solrpg.rite.flag_chipped");return;}
             }
             if(n==8&&idx>0){
-                if((v&1)==0){say(p,"Cần mặt gương ở bệ di vật để soi bóng mái.");return;}
-                if(p.getLookAngle().y<.32){say(p,"Ngước lên mặt kính phía trên để soi dấu.");return;}
+                if((v&1)==0){sayTr(p,"solrpg.rite.need_black_mirror");return;}
+                if(p.getLookAngle().y<.32){sayTr(p,"solrpg.rite.look_roof");return;}
             }
-            if(n==11&&idx>=2&&(p.getLookAngle().z>-.6||(v&3)!=3)){say(p,"Tìm hai đầu dây rồi nhìn về nguồn sét.");return;}
+            if(n==11&&idx>=2&&(p.getLookAngle().z>-.6||(v&3)!=3)){sayTr(p,"solrpg.rite.need_wires_north");return;}
             if(n==13&&idx>=1&&((v&1)==0||idx==1&&p.getLookAngle().x<.7||idx==2&&((v&2)==0||p.getLookAngle().x>-.7))){
-                say(p,"Chưa thấy bàn tay bên kia qua tâm băng.");return;
+                sayTr(p,"solrpg.rite.look_arch");return;
             }
+            boolean isNew=(v&(1<<idx))==0;
             record(p,n,1<<idx);
-            if(n==10&&idx==4)p.sendSystemMessage(Component.literal("§6Đưa lá cờ trở về mặt cầu giữa hai bờ."));
-            p.sendSystemMessage(Component.literal("§6✧ "+mark.inscription));
+            if(n==0&&idx==1)grantTool(p,0);
+            if((n==8||n==9||n==13||n==14||n==15)&&idx==0)grantTool(p,n);
+            if(n==10&&idx==4){grantTool(p,10);if(isNew)sayTr(p,"solrpg.rite.got_banner");}
+            if(isNew){
+                notifyClueTr(p,Component.translatable(markKey(n,idx).substring(1)),Integer.bitCount(bits(p,n)&((1<<count)-1)),count);
+                sendGuide(p,n,origin);
+            }else if(n==0&&idx<2){
+                sayTr(p,idx==1?"solrpg.rite.holding_bronze":"solrpg.rite.holding_silver");
+            }else{
+                sayTr(p,"solrpg.rite.already_inspected");
+            }
         }else{
-            if((v&((1<<count)-1))!=(1<<count)-1){say(p,"Thiếu dấu tích để đọc vành khắc.");return;}
+            if((v&((1<<count)-1))!=(1<<count)-1){sayTr(p,"solrpg.rite.need_all_marks");return;}
+            if(n==16&&persistent(p).getInt("solSunW1_n")>0){
+                int w1=BossMinions.remainingTrial(p,"solSunW1");
+                if(w1>0){sayTr(p,"solrpg.trial.guards_left",w1);return;}
+                BossMinions.clearTrialWave(party(p,16),"solSunW1");
+            }
             int j=idx-count;
             boolean correct=switch(n){
                 case 8->j==7;
@@ -176,11 +392,15 @@ final class BossRites {
             };
             if(!correct){
                 if(n==15)for(var q:party(p,n))persistent(q).putInt(key(n),bits(q,n)&3);
-                say(p,n==15?"Chạm nhầm rễ sống. Mạch ký sinh liền lại.":"Dấu này không khớp ký ức.");return;}
-            if(n==16&&solarOrder[j]%2==1)
-                p.sendSystemMessage(Component.literal("§eVọng âm "+(solarOrder[j]/2+1)+" đã trọn vẹn."));
+                sayTr(p,n==15?"solrpg.rite.wrong_root":"solrpg.rite.wrong_mark");return;}
+            if(n==16&&solarOrder[j]%2==1){
+                bannerTr(p,Component.empty(),Component.translatable("solrpg.rite.echo_complete",(solarOrder[j]/2+1)).withStyle(net.minecraft.ChatFormatting.YELLOW));
+                if(solarOrder[j]==3){
+                    BossMinions.spawnTrialWave(p,party(p,16),2,"solSunW1",4,origin.offset(0,0,66));
+                }
+            }
             record(p,n,1<<idx);
-            say(p,"Dấu đã khớp • "+mark.inscription);
+            notifyClue(p,mark.inscription,Integer.bitCount(bits(p,n)),count+1);
         }
         if(n<8){if(n==0&&idx<2)persistent(p).putInt("mould",idx+1);return;}
         v=bits(p,n);
@@ -193,10 +413,34 @@ final class BossRites {
             default->(1<<count)-1;
         };
         if((v&required)==required){
-            if(n==10&&idx!=2){say(p,"Mang chiến kỳ trở lại mặt cầu.");return;}
-            if(n==11&&idx!=3){say(p,"Dòng sét chưa khép ở nhánh phía Đông.");return;}
+            if(n==10&&idx!=2){sayTr(p,"solrpg.rite.banner_bridge");return;}
+            if(n==11&&idx!=3){sayTr(p,"solrpg.rite.close_east_wire");return;}
+            if(n==8||n==10||n==11||n==12||n==15||n==16){
+                triggerCourtWave(p,n,origin);
+                return;
+            }
             grant(p,n-8);
         }
+    }
+    private static void triggerCourtWave(ServerPlayer p,int n,BlockPos origin){
+        String wk="solCourtW"+n;
+        var members=party(p,n);
+        if(persistent(p).getBoolean("solCourtWave"+n)){
+            int rem=BossMinions.remainingTrial(p,wk);
+            if(rem>0){sayTr(p,"solrpg.trial.guards_left",rem);return;}
+            if(rem==0){
+                for(var q:members)persistent(q).remove("solCourtWave"+n);
+                BossMinions.clearTrialWave(members,wk);
+                grant(p,n-8);
+                return;
+            }
+            BossMinions.clearTrialWave(members,wk);
+            for(var q:members)persistent(q).remove("solCourtWave"+n);
+        }
+        int ch=n==16?7:n-8;
+        BlockPos spawnAt=n==16?origin.offset(0,0,66):origin.offset(0,0,-66);
+        BossMinions.spawnTrialWave(p,members,ch,wk,4,spawnAt);
+        for(var q:members)persistent(q).putBoolean("solCourtWave"+n,true);
     }
     static void glint(ServerPlayer p,BlockPos b,boolean read){
         p.serverLevel().sendParticles(p,read?ParticleTypes.HAPPY_VILLAGER:ParticleTypes.ENCHANT,false,
@@ -205,13 +449,17 @@ final class BossRites {
     static void grant(ServerPlayer p,int i){
         for(var q:party(p,i+8)){
             if(i==8&&persistent(q).getInt(Trial5.key(8))!=15)continue;
-            if(i==8){persistent(q).putBoolean("solar5",true);say(q,"Tám dấu đã về ngai. Đến trụ phía Bắc.");continue;}
+            clearTools(q);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(q,new Sol.Sync("@ritual_guide|"));
+            if(i==8){persistent(q).putBoolean("solar5",true);sayTr(q,"solrpg.rite.solar_ready");continue;}
             Sol.cmd(q,"function sol:unlock"+i);
             if(i==1||i==6){
                 persistent(q).putBoolean("newDepth"+i,true);
                 Sol.cmd(q,"function sol:shaft/resume"+i);
             }
-            q.sendSystemMessage(Component.literal("§6"+(i==1||i==6?"Thang mở. Đọc bia giữa mỗi tầng rồi cúi bên vật chứng.":"Ấn đã mở. Chạm trụ triệu hồi ở cửa bắc.")));
+            bannerTr(q,
+                Component.translatable(i==1||i==6?"solrpg.rite.shaft_open":"solrpg.rite.seal_open").withStyle(net.minecraft.ChatFormatting.GOLD),
+                Component.translatable(i==1||i==6?"solrpg.rite.shaft_open_sub":"solrpg.rite.seal_open_sub").withStyle(net.minecraft.ChatFormatting.WHITE));
         }
     }
     static void shaft(ServerPlayer p,int i){
@@ -220,21 +468,65 @@ final class BossRites {
         boolean press=edge(p);int y=levels[floor];
         int k=i==1?0:1;
         var clue=new BlockPos(0,y,-85);
-        glint(p,clue,false);
+        if(p.tickCount%10==0)glint(p,clue,false);
         if(Math.abs(p.getY()-y)>5)return;
+        if(p.tickCount%10==0)BossCombat.send(p,"@puzzle|",new BossArt.PuzzleState(100+i,0.5,y,-123.5,floor,0,3,0,true));
+        boolean readClue=(bits(p,i+8)&1<<(12+floor))!=0;
+        if(p.tickCount%20==0){
+            String gTitle="$solrpg.rite.shaft_title|"+BossCombat.titles[i]+"|"+(floor+1);
+            String gBody=readClue
+                ? "$solrpg.rite.shaft_read_1\n$solrpg.rite.shaft_read_2|"+(floor+1)
+                : "$solrpg.rite.shaft_unread_1|"+(floor+1)+"\n$solrpg.rite.shaft_unread_2";
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Sol.Sync("@ritual_guide|"+gTitle+"|"+gBody));
+        }
         if(p.blockPosition().closerThan(clue,5)){
-            say(p,deep[k][floor]);
+            sayTr(p,"solrpg.rite.deep."+k+"_"+floor);
             record(p,i+8,1<<(12+floor));
         }
+        String shaftWk="solShaftW"+i;
+        if(floor==2&&persistent(p).getBoolean("solShaftWave"+i)){
+            int rem=BossMinions.remainingTrial(p,shaftWk);
+            if(rem>0){
+                if(p.tickCount%20==0)sayTr(p,"solrpg.trial.guards_left",rem);
+                return;
+            }else if(rem==0){
+                BossMinions.clearTrialWave(party(p,i+8),shaftWk);
+                for(var q:party(p,i+8)){
+                    persistent(q).remove("solShaftWave"+i);
+                    if(persistent(q).getInt("vaultProof"+i)==2){
+                        persistent(q).putInt("vaultProof"+i,3);
+                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(q,new Sol.Sync("@ritual_guide|"));
+                        Sol.cmd(q,"function sol:shaft/pass"+i+"_2");
+                        sayTr(q,"solrpg.rite.shaft_pass");
+                    }
+                }
+                return;
+            }else{
+                var members=party(p,i+8);
+                BossMinions.clearTrialWave(members,shaftWk);
+                for(var q:members)persistent(q).remove("solShaftWave"+i);
+                sayTr(p,"solrpg.trial.guards_reset");
+            }
+        }
         for(int x:new int[]{-18,18}){
-            var b=new BlockPos(x,y,-105);glint(p,b,false);
+            var b=new BlockPos(x,y,-105);
+            if(p.tickCount%10==0)glint(p,b,false);
             if(!press||!p.blockPosition().closerThan(b,5))continue;
-            if((bits(p,i+8)&1<<(12+floor))==0){say(p,"Cúi cạnh bia tầng này để đối chiếu dấu.");return;}
-            if((x>0)!=(k==0?floor==1:floor!=1)){say(p,"Dấu trên mặt đá không trùng.");return;}
+            if((bits(p,i+8)&1<<(12+floor))==0){sayTr(p,"solrpg.rite.shaft_read_first");return;}
+            if((x>0)!=(k==0?floor==1:floor!=1)){
+                BossMinions.spawnAmbush(p,i,2);
+                sayTr(p,"solrpg.rite.shaft_wrong");return;
+            }
+            if(floor==2){
+                BossMinions.spawnTrialWave(p,party(p,i+8),i,shaftWk,3,b);
+                for(var q:party(p,i+8))persistent(q).putBoolean("solShaftWave"+i,true);
+                return;
+            }
             for(var q:party(p,i+8))if(persistent(q).getInt("vaultProof"+i)==floor){
                 persistent(q).putInt("vaultProof"+i,floor+1);
+                if(floor+1>=3)net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(q,new Sol.Sync("@ritual_guide|"));
                 Sol.cmd(q,"function sol:shaft/pass"+i+"_"+floor);
-                say(q,"Đã mở thang phía bắc.");
+                sayTr(q,"solrpg.rite.shaft_pass");
             }
         }
     }
@@ -243,11 +535,31 @@ final class BossRites {
         var origin=guard?Sites.anchor(i):new BlockPos(Courts.x(i),Courts.ground(i),0);
         if(guard?(origin==null||p.level().dimension()!=Level.OVERWORLD||!origin.closerThan(p.blockPosition(),70)):!Courts.inCourt(p,i))return;
         int n=guard?i:i+8;
+        if(n==15&&EarthTree.active())origin=new BlockPos(1600,EarthTree.FLOOR,0);
         boolean done=guard?p.getTags().contains("sol_clear"+i):unlocked(p,i);
         if(!done){
-            if(!guard&&s%10==9)shaft(p,i);
-            else if(i!=8||persistent(p).getInt(Trial5.key(8))==15)inspect(p,n,origin);
-            else if(p.tickCount%100==0)say(p,"Tìm bốn Vọng âm, từ kho chuông đến thư Miên.");
+            if(!guard&&s%10==9){
+                shaft(p,i);
+            }else if(persistent(p).getBoolean("solCourtWave"+n)){
+                String wk="solCourtW"+n;
+                var members=party(p,n);
+                int rem=BossMinions.remainingTrial(p,wk);
+                if(rem>0){
+                    if(p.tickCount%20==0)sayTr(p,"solrpg.trial.guards_left",rem);
+                }else if(rem==0){
+                    for(var q:members)persistent(q).remove("solCourtWave"+n);
+                    BossMinions.clearTrialWave(members,wk);
+                    grant(p,n-8);
+                }else{
+                    BossMinions.clearTrialWave(members,wk);
+                    for(var q:members)persistent(q).remove("solCourtWave"+n);
+                    sayTr(p,"solrpg.trial.guards_reset");
+                }
+            }else if(i!=8||persistent(p).getInt(Trial5.key(8))==15){
+                inspect(p,n,origin);
+            }else if(p.tickCount%100==0){
+                sayTr(p,"solrpg.rite.find_echoes");
+            }
         }
         if(p.tickCount%10!=0)return;
 
@@ -255,5 +567,26 @@ final class BossRites {
         if(c==null||!c.closerThan(p.blockPosition(),65)||BossCombat.occupied(p.serverLevel(),c,i,guard))return;
         BossCombat.send(p,"@altar|",new BossArt.Shrine(BossCombat.model(p,i,guard),c.getX()+.5,c.getY()+(guard?1:0),c.getZ()+.5,
             done?100:Math.min(90,Integer.bitCount(bits(p,n))*12),pending.containsKey(s)));
+    }
+    static void rematchAltar(ServerPlayer p){
+        if(p.tickCount%10!=0)return;
+        var l=p.serverLevel();
+        int st=stage(p);
+        if(l.dimension()==Level.OVERWORLD){
+            for(int ch=0;ch<8;ch++){
+                if(st<=ch*10+3)continue;
+                var c=BossCombat.center(p,ch,true);
+                if(c==null||!c.closerThan(p.blockPosition(),65)||BossCombat.occupied(l,c,ch,true))continue;
+                BossCombat.send(p,"@altar|",new BossArt.Shrine(BossCombat.guards[ch],c.getX()+.5,c.getY()+1,c.getZ()+.5,100,pending.containsKey(1000+ch)));
+                return;
+            }
+        }
+        for(int ch=0;ch<=8;ch++){
+            if(st<=(ch==8?80:ch*10+9)||!Courts.inCourt(p,ch))continue;
+            var c=BossCombat.center(p,ch,false);
+            if(c==null||!c.closerThan(p.blockPosition(),65)||BossCombat.occupied(l,c,ch,false))continue;
+            BossCombat.send(p,"@altar|",new BossArt.Shrine(BossCombat.kings[ch],c.getX()+.5,c.getY(),c.getZ()+.5,100,pending.containsKey(1010+ch)));
+            return;
+        }
     }
 }

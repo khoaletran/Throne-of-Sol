@@ -27,6 +27,9 @@ public final class NearDeathAwakening {
         NeoForge.EVENT_BUS.addListener(NearDeathAwakening::onDamagePost);
     }
 
+    static void clear(UUID id) { PRE_HP.remove(id); }
+    static void reset() { PRE_HP.clear(); }
+
     // Supplied by the campaign datapack, absent from the standalone mod.
     private static final net.minecraft.resources.ResourceLocation KAEL_LESSON =
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sol", "function/learn.mcfunction");
@@ -87,7 +90,9 @@ public final class NearDeathAwakening {
 
         SolMagicRegistry.PowerSpec chosen = pool.get(p.serverLevel().getRandom().nextInt(pool.size()));
         // Save IMMEDIATELY before emitting any FX so death/disconnect cannot reroll
-        SolPlayerMagic.setPower(p, chosen.id());
+        if (!SolPlayerMagic.setPower(p, chosen.id())) return;
+        // Only the successful nonlethal transition grants health. Preview and reroll bypass this path.
+        if (p.isAlive()) p.setHealth(p.getMaxHealth());
         long seed = p.serverLevel().getRandom().nextLong();
 
         broadcastFx(p, chosen.id(), seed);

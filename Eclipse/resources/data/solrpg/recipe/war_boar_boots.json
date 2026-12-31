@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BMB"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_mars_boar_tusk"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "solrpg:war_boar_boots",
+    "count": 1
+  }
+}

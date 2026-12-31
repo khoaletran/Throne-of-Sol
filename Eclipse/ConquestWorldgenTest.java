@@ -47,6 +47,12 @@ public final class ConquestWorldgenTest {
         int largeGap = Conquest.separationBlocks("cataclysm:acropolis", acropolis, "sol:expedition/tho/castle_ruin", fortress);
         check(largeGap >= 300, "large structures must keep >=300b, got " + largeGap);
 
+        // 4b. Verify tuned 1.25x-1.75x hostile structure density targets
+        check(Conquest.density.get("betterdungeons:small_dungeons")[1] == 540, "small_dungeons target");
+        check(Conquest.density.get("iceandfire:dragon_roost")[1] == 575, "dragon_roost target");
+        check(Conquest.density.get("cataclysm:abandoned_structures")[1] == 820, "abandoned_structures target");
+        check(Conquest.density.get("cataclysm:acropolis")[1] == 1320, "acropolis target");
+
         // 5. Simulate density on a 3,000-block surface walk (spacing 19 + 32 + 44 chunks)
         // Average hits in a 3000m x 600m visual corridor (~1.8M m^2)
         double[] areas = { 304.0 * 304.0, 512.0 * 512.0, 704.0 * 704.0 };

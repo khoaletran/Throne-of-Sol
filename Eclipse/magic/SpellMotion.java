@@ -33,6 +33,22 @@ public final class SpellMotion {
         final String key, skill;
         final int slot, color, length, peak;
         int age;
+        boolean skipped,interrupted;
+        int race,tier;
+        double arcScale=-1,returnTurn=Double.NaN;
+        CineTimeline film=CineTimeline.POWER;
+        Action(int race,int tier){
+            this.race=race;this.tier=tier;film=CineTimeline.tier(tier);
+            key="race_"+race;skill="";slot=0;color=RaceEvolveClientFx.color(race);
+            length=film.length();peak=film.peak();
+        }
+        float filmFrame(float t){
+            return race==0?CineTimeline.modelTime(t):t<peak?17*t/peak:
+                t<film.returnAt()?17+51*(t-peak)/(film.returnAt()-peak):68+8*(t-film.returnAt())/(length-film.returnAt());
+        }
+        int hurt=-1;
+        float facing;
+        net.minecraft.client.CameraType initial;
         Action(SolMagicRegistry.PowerSpec spec,int slot,int length,int peak){
             this.key=spec.slug(); this.skill=slot==0?"":spec.skills().get(slot-1).slug(); this.slot=slot; this.color=spec.themeColor();
             this.length=length; this.peak=peak;
@@ -84,6 +100,8 @@ public final class SpellMotion {
         static void install(){
             yesman.epicfight.api.client.event.EpicFightClientEventHooks.Render.VALIDATE_PLAYER_MODEL_TO_RENDER.registerEvent(event->{
                 var p=event.getPlayerPatch().getOriginal();
+                var cinematic=awakening(p.getId());
+                if(cinematic!=null&&!cinematic.interrupted){event.setShouldRender(false);return;}
                 var scale=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
                 if(scale!=null)for(String key:BeastPowersServer.POWER_IDS)
                     if(scale.getModifier(BeastPowersServer.formId(key))!=null){event.setShouldRender(false);break;}
@@ -93,6 +111,7 @@ public final class SpellMotion {
     private static final java.nio.file.Path FX_FILE=net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("sol-magic-fx.properties");
     public static int quality(){return quality;}
     public static boolean shaking(){return shake;}
+    static boolean zooming(){return zoom;}
     public static boolean reduced(){return SolMagicClient.reducedFlash;}
     private static void loadOptions(){
         if(!java.nio.file.Files.isRegularFile(FX_FILE))return;
@@ -100,6 +119,7 @@ public final class SpellMotion {
         try(var in=java.nio.file.Files.newInputStream(FX_FILE)){
             opts.load(in);
             FxOptions.read(opts);
+            AwakenFilm.enabled=Boolean.parseBoolean(opts.getProperty("camera","true"));
             quality=Math.clamp(Integer.parseInt(opts.getProperty("quality","1")),0,2);
             shake=Boolean.parseBoolean(opts.getProperty("shake","true"));
             zoom=Boolean.parseBoolean(opts.getProperty("fov","true"));
@@ -108,10 +128,14 @@ public final class SpellMotion {
     }
     public static String change(String opt){
         String result=switch(opt){
+            case "camera" -> "Camera thức tỉnh "+((AwakenFilm.enabled=!AwakenFilm.enabled)?"bật":"tắt");
             case "shake" -> "Rung camera "+((shake=!shake)?"bật":"tắt");
             case "fov" -> "Thay đổi FOV "+((zoom=!zoom)?"bật":"tắt");
             case "flash" -> "Giảm chớp sáng "+((SolMagicClient.reducedFlash=!SolMagicClient.reducedFlash)?"bật":"tắt");
-            default -> {quality=List.of("low","standard","cinematic").indexOf(opt);yield "SOL FX · "+opt;}
+            default -> {
+                quality=List.of("low","standard","cinematic").indexOf(opt);
+                yield "SOL FX · "+opt;
+            }
         };
         saveOptions();
         return result;
@@ -120,6 +144,7 @@ public final class SpellMotion {
     static void saveOptions(){
         Properties props=new Properties();
         FxOptions.write(props);
+        props.setProperty("camera",String.valueOf(AwakenFilm.enabled));
         props.setProperty("quality",String.valueOf(quality));
         props.setProperty("shake",String.valueOf(shake));
         props.setProperty("fov",String.valueOf(zoom));
@@ -130,11 +155,14 @@ public final class SpellMotion {
     }
     static void install(){
         loadOptions();
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e)->{
+            if(AwakenFilm.playing())e.setCanceled(true);
+        });
         if(net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicAnimation.install();
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((RegisterClientCommandsEvent e)->{
             var root=net.minecraft.commands.Commands.literal("solfx");
-            for(String opt:List.of("low","standard","cinematic","shake","fov","flash")){
+            for(String opt:List.of("low","standard","cinematic","shake","fov","flash","camera")){
                 root.then(net.minecraft.commands.Commands.literal(opt).executes(ctx->{
                     String result=change(opt);
                     Minecraft.getInstance().player.displayClientMessage(net.minecraft.network.chat.Component.literal(result),true);
@@ -144,17 +172,23 @@ public final class SpellMotion {
             e.getDispatcher().register(root);
         });
         bus.addListener((ViewportEvent.ComputeCameraAngles e)->{
-            if(quality==0||!shake||force<.01||world==null||SolMagicClient.reducedFlash)return;
-            double t=world.getGameTime()+e.getPartialTick();
-            double rate=switch(impulse){case "loi","cat_khong_gian"->2.68;case "thuy","gio","moc"->.46;default->1.42;};
-            float yaw=(float)Math.sin(rate*t)*force,pitch=(float)Math.cos(rate*1.58*t)*force;
-            e.setYaw(e.getYaw()+yaw*(impulse.equals("cat_khong_gian")?1.4f:.55f));
-            e.setPitch(e.getPitch()+(impulse.equals("trong_luc")?force:pitch*.6f));
-            if(impulse.equals("gio")||impulse.equals("roc")) e.setRoll(e.getRoll()+yaw*.85f);
+            if(quality==0||!shake||force<.01||world==null||SolMagicClient.reducedFlash||AwakenFilm.detached())return;
+            var mc=Minecraft.getInstance();
+            if(mc.player==null)return;
+            Action action=actions.get(mc.player.getId());
+            if(action==null||action.slot<3||!action.key.equals(impulse))return;
+            double f=(action.age+e.getPartialTick()-action.peak)/8;
+            if(f<0||f>=1)return;
+            float spring=(float)(Math.cos(f*5.87)*(1-f)*(1-f)*Math.min(.89,force));
+            switch(impulse){
+                case "cat_khong_gian","kiem_linh","gio","roc","fenrir" -> e.setRoll(e.getRoll()+spring*(action.slot==5?2.45f:1.42f));
+                case "trong_luc","thach","hat_nhan","cu_the" -> e.setPitch(e.getPitch()+spring);
+                default -> e.setPitch(e.getPitch()-.56f*spring);
+            }
         });
         bus.addListener((ViewportEvent.ComputeFov e)->{
-            if(quality!=0 && zoom && !SolMagicClient.reducedFlash && force>.01 && e.usedConfiguredFov())
-                e.setFOV(e.getFOV()*(1+force*(impulse.equals("trong_luc")?-.042:.027)));
+            if(world!=null&&quality!=0&&zoom&&!SolMagicClient.reducedFlash&&e.usedConfiguredFov()&&!AwakenFilm.detached())
+                e.setFOV(e.getFOV()+Afterglow.punch(world.getGameTime()+e.getPartialTick()));
         });
     }
     static int budget(int n){return SolMagicClient.reducedFlash||quality==0?Math.max(2,n/2):quality==2?n*3/2:n;}
@@ -162,9 +196,10 @@ public final class SpellMotion {
         if(amount>force){force=amount;impulse=name;}
     }
     static Action action(int id){return actions.get(id);}
+    static void endPreview(int id){awakenings.remove(id);}
     static Action awakening(int id){return awakenings.get(id);}
-    static void awaken(int id,SolMagicRegistry.PowerSpec power,boolean brief) {
-        awakenings.put(id,new Action(power,0,brief?14:21,brief?7:17));
+    static void beginFilm(int id,Action a,boolean self) {
+        a.skipped=!self;awakenings.put(id,a);
     }
     static void accept(SolMagicNet.Motion m) {
         var mc=Minecraft.getInstance();
@@ -173,8 +208,15 @@ public final class SpellMotion {
         if(m.slot()==0){
             var victim=mc.level.getEntity(m.victim());
             if(victim==null||hits.getOrDefault(m.victim(),-100L)+3>mc.level.getGameTime())return;
+            if(mc.player.getId()==m.caster())Accents.hitAt=mc.player.tickCount;
             hits.put(m.victim(),mc.level.getGameTime());
             Vec3 p=victim.position().add(0,victim.getBbHeight()*.55,0);
+            var attacker=mc.level.getEntity(m.caster());
+            if(attacker!=null&&spec.awakeningPool()&&spec.slug().equals("kiem_linh")){
+                boolean blocking=victim instanceof LivingEntity guard&&guard.isBlocking();
+                Vec3 at=blocking?p.add(victim.getLookAngle().scale(.65)):p;
+                Afterglow.add(at,attacker.getEyePosition(),spec.slug(),m.caster(),1,blocking?2:1);
+            }
             burst(mc.level,p,spec.themeColor(),spec.slug(),14);
             if(victim instanceof LivingEntity living && living.isBlocking())
                 burst(mc.level,p.add(living.getLookAngle().scale(.65)),0xfff5b5,"loi",8);
@@ -199,7 +241,7 @@ public final class SpellMotion {
     }
     static void tick(Minecraft mc){
         if(mc.level!=world){
-            world=mc.level; SolLayers.history.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
+            Afterglow.clear();Accents.reset();world=mc.level; SolLayers.history.clear(); lastAudio.clear(); models.clear(); actions.clear();awakenings.clear();history.clear();hits.clear();hitAudio.clear();force=0;
             NaturalPowersRenderer.reset();AwakenClientFx.reset();FateRerollClientFx.reset();
             CutSpaceRenderer.reset();GravityRenderer.reset();
             V3PowersRenderer.reset();BeastModel.reset();ChargeFx.reset();SolVfxEngine.reset();
@@ -214,6 +256,7 @@ public final class SpellMotion {
             frames.addFirst(new Frame(p.position(),p.yBodyRot,p.walkAnimation.position(),p.walkAnimation.speed()));
             if(frames.size()>48)frames.removeLast();
         }
+        Accents.tick(mc);
         advance(actions,mc);
         advance(awakenings,mc);
     }
@@ -222,32 +265,25 @@ public final class SpellMotion {
             var e=world.getEntity(entry.getKey()); var a=entry.getValue();
             if(e==null||!e.isAlive()||++a.age>a.length)return true;
             if(e.isInvisibleTo(mc.player))return false;
-            boolean wake=a.slot==0;
+            if(a.slot==0)return false;
             Vec3 chest=e.position().add(0,e.getBbHeight()*.64,0);
             Vec3 hand=chest.add(e.getLookAngle().scale(.92));
-            if(!wake && !a.hasMeleeModel() && a.age<=3 && e.distanceToSqr(mc.player)<32*32)
+            if(!a.hasMeleeModel() && a.age<=3 && e.distanceToSqr(mc.player)<32*32)
                 castTrace(a,chest,e.getLookAngle());
             if(!a.hasMeleeModel() && a.age<a.peak) {
-                int count=budget(wake?5:2);
+                int count=budget(2);
                 for(int i=0;i<count;i++){
                     double theta=a.age*.32+Math.PI*2*i/count;
                     Vec3 off=new Vec3(Math.cos(theta),.55*Math.sin(theta*3),Math.sin(theta))
-                        .scale((wake?2.9:.6)*(1.-a.age/(double)a.peak));
-                    mote(world,(wake?chest:hand).add(off),a.color,.62f);
+                        .scale(.6*(1.-a.age/(double)a.peak));
+                    mote(world,hand.add(off),a.color,.62f);
                 }
-                if(a.age==1 && wake)MagicAudio.layer("rise",a.key,chest,wake?.65f:.28f);
             }
             if(a.age==a.peak){
-                if(!a.hasMeleeModel() && (wake || !a.key.equals("cat_khong_gian")))burst(world,wake?chest:hand,a.color,a.key,wake?42:4+a.slot*2);
-                if(e==mc.player) kick(a.key,(wake?1.15f:.13f*a.slot)*switch(a.key){
+                if(!a.hasMeleeModel() && !a.key.equals("cat_khong_gian"))burst(world,hand,a.color,a.key,4+a.slot*2);
+                if(e==mc.player) kick(a.key,(.13f*a.slot)*switch(a.key){
                     case "moc","thuy","anh_sang"->.36f; case "thach","trong_luc","nemea"->1.3f;default->1;
                 });
-                if(wake)MagicAudio.layer("release",a.key,chest,.6f);
-            }
-            if(wake && a.age==a.peak+14)MagicAudio.layer("tail",a.key,chest,.45f);
-            if(wake && a.age>a.peak && a.age%3==0) {
-                double angle=a.age*.52;
-                mote(world,chest.add(1.4*Math.cos(angle),Math.sin(angle*.55),1.4*Math.sin(angle)),a.color,.72f);
             }
             return false;
         });
@@ -300,7 +336,7 @@ public final class SpellMotion {
 
     public static void hand(AbstractClientPlayer p,net.minecraft.world.InteractionHand hand,PoseStack ps,float pt){
         Action a=actions.get(p.getId());
-        if(a==null)a=awakenings.get(p.getId());
+        if(a==null&&AwakenFilm.detached())a=awakenings.get(p.getId());
         if(a==null||p.isUsingItem()||SolMagicClient.reducedFlash)return;
         boolean main=hand==net.minecraft.world.InteractionHand.MAIN_HAND;
         int sign=main==(p.getMainArm()==net.minecraft.world.entity.HumanoidArm.RIGHT)?1:-1;
@@ -329,15 +365,11 @@ public final class SpellMotion {
         if(a==null)a=awakenings.get(e.getId());
         if(a==null)return;
         float t=a.age+Mth.clamp(time-e.tickCount,0,1);
+        if(a.slot==0){if(!a.interrupted)AwakenFilm.pose(model,a.filmFrame(t));return;}
         float k=a.envelope(t-a.age);
         float release=Mth.clamp((t-a.peak+2)/4,0,1);
         float right=-1.7f,left=-.46f,spread=.28f,lean=.14f,twist=0;
-        if(a.slot==0){
-            right=left=-.3f-release*1.32f;
-            spread=.12f+1.22f*release;
-            lean=.52f-.67f*release;
-            model.head.xRot+=k*(.54f-release*1.04f);
-        }else if(a.slot==5){
+        if(a.slot==5){
             right=left=-3.05f+1.5f*release;
             spread=.7f-.52f*release;
         }else if(a.key.equals("cat_khong_gian")||a.key.equals("to_tuyen")){
@@ -414,16 +446,18 @@ public final class SpellMotion {
         }
     }
     static void render(PoseStack ps,Vec3 camera,float pt){
-        if(world==null||awakenings.isEmpty())return;
+        if(world==null||Minecraft.getInstance().player==null)return;
         var buffers=SolBlockModel.spellBuffers();
         ps.pushPose();ps.translate(-camera.x,-camera.y,-camera.z);
+        Afterglow.render(new MagicScene(ps,buffers,1,0,0),pt);
+        Accents.extras(new MagicScene(ps,buffers,1,world.getGameTime()%12000+pt,0),pt);
         for(var en:awakenings.entrySet()){
             if(!(world.getEntity(en.getKey()) instanceof AbstractClientPlayer p)||p.isInvisible())continue;
             Action a=en.getValue();
-            if(a.age<a.peak-8||a.age>a.peak+32)continue;
-            double q=(a.age+pt-a.peak+8)/40;
+            if(a.age<a.peak||a.age>a.peak+53)continue;
+            double q=(a.age+pt-a.peak)/54;
             float e=(float)Math.sin(q*Math.PI);
-            Vec3 pos=p.getPosition(pt);
+            Vec3 pos=p.getPosition(pt).add(0,AwakenFilm.lift(p,pt),0);
             if(a.key.equals("phan_than")){
                 int n=budget(8);
                 for(int i=0;i<n;i++){
@@ -431,9 +465,6 @@ public final class SpellMotion {
                     echo(ps,buffers,p,pos.add(3*e*Math.cos(theta),0,3*e*Math.sin(theta)),90+(float)Math.toDegrees(theta),
                         i+(float)q*8,.61f,1,((int)(e*152)<<24)|0xbedcff,false);
                 }
-            }else if(a.key.equals("ho_linh")){
-                echo(ps,buffers,p,pos.subtract(p.getLookAngle().multiply(1,0,1).scale(1.6)),p.yBodyRot,0,0,3*e,
-                    ((int)(e*147)<<24)|0xecffca,true);
             }
         }
         ps.popPose();buffers.endBatch();
@@ -443,7 +474,7 @@ public final class SpellMotion {
         if(p==null||SolMagicClient.reducedFlash)return;
         var a=awakenings.get(p.getId());
         if(a==null)a=actions.get(p.getId());
-        if(a==null)return;
+        if(a==null||a.slot==0)return;
         // CutSpace owns its world-space accents. Avoid the generic screen-wide
         // flash and edge gradients writing over the gauges at the cast peak.
         if(a.slot!=0 && a.key.equals("cat_khong_gian"))return;

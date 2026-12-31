@@ -1,0 +1,28 @@
+{
+  "name": "Unique Bows & Upgrades",
+  "icon": "minecraft:bow",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Simply Bows (8 Bows)",
+      "text": "No crafting recipe — find them in exploration chests or $(bold)SOL Tier 3–6 chests$():$(li)$(bold)Epic (3):$() Buzzkill, Petalwind, Bubbleveil, Everbloom.$(li)$(bold)Legendary (4):$() Tremorstrike, Echo, Winterfang.$(li)$(bold)Mythic (5):$() Starweave.$(br2)Upgrade with String/Frame (up to 5 total) and 1 Rune: $(italic)Bounty, Chaos, Grace, Pain$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Expanded Combat",
+      "text": "Craftable baseline bow & crossbow progression (check JEI):$(li)Iron, Golden, Diamond, Netherite Bow/Crossbow.$(li)$(bold)Quivers$() and Iron/Diamond/Netherite arrows.$(br2)Selected bows and crossbows also roll in SOL chests to smooth out early progression."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Twilight Forest (4 Bows)",
+      "text": "No crafting recipe:$(li)$(bold)Tri-Bow$() & $(bold)Seeker Bow$(): Dropped by the $(bold)Snow Queen$() (Aurora Palace).$(li)$(bold)Ice Bow$(): Found in Aurora Palace chests.$(li)$(bold)Ender Bow$(): Found in Dark Tower chests.$(br2)Tri-Bow and Seeker Bow are locked out of random SOL chests."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Aether & Ice and Fire",
+      "text": "$(bold)Phoenix Bow (The Aether)$(): No recipe. Claimed from the $(bold)Gold Dungeon$() treasure chest after defeating the $(bold)Sun Spirit$().$(br2)$(bold)Dragon Bone Bow (Ice & Fire)$(): Crafted from Dragon Bones (check JEI). Both are excluded from random SOL chests to preserve boss progression."
+    }
+  ]
+}

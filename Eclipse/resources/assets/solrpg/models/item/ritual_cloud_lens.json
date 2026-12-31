@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "solrpg:item/ritual_cloud_lens"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_sol_aureon"
+    },
+    {
+      "item": "solrpg:pressed_essence_sol_aureon"
+    },
+    {
+      "item": "solrpg:pressed_essence_sol_aureon"
+    },
+    {
+      "item": "solrpg:pressed_essence_sol_aureon"
+    },
+    {
+      "item": "solrpg:pressed_essence_sol_aureon"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:netherite_sword"
+    },
+    {
+      "item": "solrpg:eclipse_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:sol_eclipse_blade",
+    "count": 1
+  }
+}

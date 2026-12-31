@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:guardian_key_mace"
+    }
+  ],
+  "result": {
+    "id": "solrpg:mat_mercury_keytooth",
+    "count": 1
+  }
+}

@@ -22,10 +22,10 @@ import net.neoforged.neoforge.registries.*;
 public final class Finds  {
     public interface Context { ResourceLocation sol$lootId(); }
     static final String[] NAME={"Thường","Tinh xảo","Hiếm","Sử thi","Huyền thoại","Thần thoại"};
-    static final int[] COLOR={0xffffff,0x60ed70,0x559aff,0xc577ff,0xffa52e,0xff5050};
-    static final int[] CHANCE={15,25,35,50,60,70};
-    static final int[][] WEIGHTS={{800,180,20,0,0,0},{550,350,90,10,0,0},{300,400,250,45,5,0},
-        {100,300,400,170,30,0},{0,150,400,350,90,10},{0,50,250,450,220,30}};
+    static final int[] COLOR={0xc8c2b8,0x89c997,0x7caee6,0xb894dc,0xe09f5a,0xffd185};
+    static final int[] CHANCE={15,25,40,60,75,90};
+    static final int[][] WEIGHTS={{800,180,20,0,0,0},{550,350,90,10,0,0},{250,400,280,60,10,0},
+        {50,250,420,230,50,0},{0,100,350,400,140,10},{0,30,220,450,270,30}};
     static final int[] TYPES={10,7,3,2};
     static final Map<String,Integer> ranks=new HashMap<>(),tiers=new HashMap<>();
     static final List<List<Item>> bins=new ArrayList<>();
@@ -57,6 +57,18 @@ public final class Finds  {
     public static int grade(ItemStack s){
         if(s.isEmpty()||!Loaded.READY)return -1;
         var id=BuiltInRegistries.ITEM.getKey(s.getItem());
+        if(id.getNamespace().equals("solrpg")){
+            String p=id.getPath();
+            if(p.startsWith("mat_")||p.startsWith("essence_"))return -1;
+            if(p.equals("mercurios_disc")||p.equals("ares_warbanner_spear")||p.equals("kronar_chrono_scythe")
+                ||p.equals("nereion_abyss_trident")||p.equals("sol_eclipse_blade")
+                ||p.equals("vespera_mirror_grimoire")||p.equals("jovian_storm_grimoire")
+                ||p.equals("ourion_star_grimoire")||p.equals("gaia_root_grimoire"))return 4;
+            if(p.startsWith("katana_"))return 5;
+            if(p.equals("sol_reward_chest"))return 4;
+            if(p.startsWith("guardian_")||p.startsWith("war_boar_")||p.startsWith("ember_guard_")
+                ||p.startsWith("dawnless_")||p.startsWith("worldroot_guard_"))return 3;
+        }
         Integer fixed=ranks.get(id.toString());
         if(fixed!=null)return fixed;
         var i=s.getItem();
@@ -81,9 +93,17 @@ public final class Finds  {
     static void tooltip(ItemTooltipEvent ev){
         var list=ev.getToolTip();
         if(list.isEmpty())return;
-        int r=grade(ev.getItemStack());
-        if(r<0)return;
-        list.add(1,Component.literal("Phẩm chất • "+NAME[r]).withColor(COLOR[r]));
+        var stack=ev.getItemStack();
+        int r=grade(stack);
+        if(r>=0){
+            String slug=SolItems.planetaryKatanaSlug(stack);
+            String tagKey=slug!=null?"tooltip.solrpg.planet."+slug.substring(7):null;
+            GearTooltip.metaLine(list,r,COLOR[r],tagKey);
+        }
+        if(stack.getItem() instanceof SolItems.BossArmorItem bi){
+            int equipped=ev.getEntity()!=null?BossGear.armorPieces(ev.getEntity(),bi.setId):0;
+            GearTooltip.armorSetBlock(list,bi.setId,equipped);
+        }
     }
     public static int tier(ResourceLocation id,boolean chest){
         if(id==null||!Loaded.READY)return 0;
@@ -184,11 +204,20 @@ public final class Finds  {
         var rng=ctx.getRandom();
         // Gear is handled once per chest. Normalize the remaining 78 points.
         int v=rng.nextInt(78);
-        if(rng.nextInt(3)==0)v=switch(site){
+        int theme=rng.nextInt(10);
+        var at=ctx.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        if(theme>=5&&theme<8&&at!=null){
+            var level=ctx.getLevel();
+            var biome=level.getBiome(net.minecraft.core.BlockPos.containing(at)).unwrapKey().map(k->k.location().getPath()).orElse("");
+            if(biome.matches(".*(forest|jungle|swamp|mangrove|grove).*"))v=55;
+            else if(biome.matches(".*(volcan|desert|mountain|badlands|basalt|peak).*"))v=40;
+            else if(biome.matches(".*(frost|ice|snow|ocean|sky|storm).*"))v=65;
+            else v=switch(level.dimension().location().getPath()){case "hoa","thuy","tho"->40;case "kim","overworld"->55;default->65;};
+        }
+        if(theme<5)v=switch(site){
             case HOUSE -> 25;case SMITH,MINE,FACTORY -> 40;case LIBRARY -> 65;case TEMPLE -> 55;
             case SKY,BOSS -> rng.nextBoolean()?65:40;default -> v;
         };
-        if(v>=75&&tier>=4)return SolItems.BLOODLINE_ESSENCE.get().getDefaultInstance();
         if(v>=65&&v<75){
             var key=switch(rng.nextInt(8)){
                 case 0->Enchantments.SHARPNESS;case 1->Enchantments.PROTECTION;
@@ -211,6 +240,23 @@ public final class Finds  {
         var item=pool[rng.nextInt(pool.length)];
         return new ItemStack(item,group>2?1:1+rng.nextInt(1+(tier+1)/2));
     }
+    private static boolean allowCase(LootContext ctx,int tier){
+        var who=ctx.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY);
+        var at=ctx.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        if(!(who instanceof net.minecraft.server.level.ServerPlayer p)||at==null)return true;
+        var pos=net.minecraft.core.BlockPos.containing(at);
+        var l=ctx.getLevel();
+        for(var st:l.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(pos),ignored->true)){
+            if(!st.isValid()||!st.getBoundingBox().isInside(pos))continue;
+            var root=Conquest.persistent(p);var book=root.getCompound("PlayerPersisted");
+            String key="solCase_"+l.dimension().location()+"_"+st.getChunkPos().toLong()+"_"+st.getBoundingBox().minY();
+            if(book.getInt(key)>=tier-3)return false;
+            book.putInt(key,book.getInt(key)+1);
+            root.put("PlayerPersisted",book);
+            break;
+        }
+        return true;
+    }
     public static void finish(ObjectArrayList<ItemStack> loot,LootContext context,boolean chest){
         ResourceLocation id=((Context)(Object)context).sol$lootId();
         int tier=tier(id,chest);
@@ -230,6 +276,23 @@ public final class Finds  {
                 if(item!=null){used.add(item);loot.add(item.getDefaultInstance());}
             }
         }
+        // Rare dungeon chests (Tier 4/5/6) have 6% / 12% / 20% chance to contain 1 Reward Chest.
+        if(chest&&tier>=4&&site!=Site.HOUSE&&site!=Site.SMITH&&site!=Site.MINE&&site!=Site.FACTORY&&loot.size()<27){
+            int chestChance=tier==4?6:tier==5?12:20;
+            if(rng.nextInt(100)<chestChance&&allowCase(context,tier)){
+                int ch=chapterForDimension(context.getLevel().dimension().location(),tier,rng);
+                loot.add(PlanetaryKatanas.makeChest(ch,""));
+            }
+        }
+        // Planetary Leyline Shards inside chests within the 8 planet realms (45%, 1-3 shards)
+        if(chest&&loot.size()<27){
+            var origin=context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+            var bpos=origin!=null?net.minecraft.core.BlockPos.containing(origin):null;
+            int pIdx=RealmProgression.planetIndex(context.getLevel(),bpos);
+            if(pIdx>=0&&rng.nextInt(100)<45){
+                loot.add(new ItemStack(SolItems.planetShardByChapter(pIdx),1+rng.nextInt(3)));
+            }
+        }
         while(loot.size()<target){
             ItemStack stack=supply(context,tier,site);
             for(int tries=0;tries<3&&used.contains(stack.getItem())&&stack.getItem()!=Items.ENCHANTED_BOOK&&stack.getItem()!=Items.POTION;tries++)
@@ -237,5 +300,20 @@ public final class Finds  {
             used.add(stack.getItem());
             loot.add(stack);
         }
+    }
+
+    static int chapterForDimension(ResourceLocation dim,int tier,RandomSource rng){
+        if(dim!=null&&"sol".equals(dim.getNamespace())){
+            return switch(dim.getPath()){
+                case "thuy"->0; case "kim"->1; case "hoa"->2; case "moc"->3;
+                case "tho"->4; case "bang"->5; case "hai"->6; case "dia"->7;
+                case "nhat"->8; default->Math.clamp(tier+rng.nextInt(3),0,8);
+            };
+        }
+        if(dim!=null&&"minecraft".equals(dim.getNamespace())){
+            if("the_nether".equals(dim.getPath()))return 3+rng.nextInt(3);
+            if("the_end".equals(dim.getPath()))return 6+rng.nextInt(3);
+        }
+        return tier==4?2+rng.nextInt(3):tier==5?4+rng.nextInt(3):6+rng.nextInt(3);
     }
 }

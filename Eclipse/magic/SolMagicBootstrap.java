@@ -27,8 +27,26 @@ public final class SolMagicBootstrap {
             SupernaturalPowersServer.reset();
             BeastPowersServer.reset();
             V3BodyNuclearSwordServer.reset();
+            NearDeathAwakening.reset();
         });
-        NeoForge.EVENT_BUS.addListener(Training::damage);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event)->{
+            // A Z/relic hit can have a vanilla playerAttack source even in an awakened form.
+            boolean weapon=sol.SolItems.castingWeapon()&&!Training.isAbility(event.getSource())
+                &&event.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer;
+            if(event.getNewDamage()>0&&event.getEntity() instanceof net.minecraft.world.entity.Mob m
+               &&sol.SoulProgress.campaign(m)&&event.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer p){
+                boolean power=Training.isAbility(event.getSource())||!weapon&&switch(SolPlayerMagic.getPowerId(p)){
+                    case "sol_kiem_linh" -> V3BodyNuclearSwordServer.isBoundSword(p.getMainHandItem(),p.getUUID(),"");
+                    case "sol_cu_the" -> V3BodyNuclearSwordServer.enlarged(p);
+                    case "sol_ho_linh" -> SupernaturalPowersServer.isMerged(p);
+                    case "sol_fenrir","sol_nemea","sol_roc" -> BeastPowersServer.hasActiveForm(p);
+                    default -> false;
+                };
+                if(power)sol.SoulProgress.damage(m,p,event.getNewDamage());
+                else sol.SoulProgress.physical(m,p,event.getNewDamage());
+            }
+            if(!weapon)Training.damage(event);
+        });
         TempTerrainManager.install();
         Companions.register(modBus);
         SolPassives.install();
@@ -57,7 +75,10 @@ public final class SolMagicBootstrap {
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent ev) -> {
-            if (ev.getEntity() instanceof ServerPlayer p) SolPlayerMagic.sync(p);
+            if (ev.getEntity() instanceof ServerPlayer p) {
+                GravityServer.onLogin(p);
+                SolPlayerMagic.sync(p);
+            }
         });
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent ev) -> {
             if (ev.getEntity() instanceof ServerPlayer p) {
@@ -83,6 +104,7 @@ public final class SolMagicBootstrap {
                 SupernaturalPowersServer.cancelPlayer(p);
                 BeastPowersServer.revert(p);
                 V3BodyNuclearSwordServer.cancelPlayer(p);
+                NearDeathAwakening.clear(p.getUUID());
                 SolPlayerMagic.onLogout(p);
             }
         });

@@ -13,7 +13,8 @@ public final class SkillIcons {
             case "sol_bang" -> FrostStep.active.containsKey(p)?4:0;
             case "sol_trong_luc" -> GravityServer.airborne(p)?4:0;
             case "sol_gio" -> ChargeSystem.busy(p)&&SolPlayerMagic.selected(p)==2?4:0;
-            case "sol_thuy","sol_moc","sol_thach","sol_bong_toi" -> NaturalPowersServer.shielding(p)?4:0;
+            case "sol_thuy","sol_moc","sol_thach" -> NaturalPowersServer.shielding(p)?4:0;
+            case "sol_bong_toi" -> (NaturalPowersServer.shielding(p)?4:0)|(SkillMarks.hasLink(p)?8:0);
             case "sol_to_tuyen","sol_dich_chuyen","sol_khe_gio" -> SupernaturalPowersServer.icons(p,power);
             case "sol_ho_linh" -> {
                 var unit=Companions.spirit(p);

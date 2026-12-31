@@ -196,11 +196,12 @@ public final class SolSkillWheel {
 
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            if(count<=0)return;
             int cx = width / 2, cy = height / 2;
             int outer = Math.clamp(Math.min(width,height)/6,46,60), radius=outer-16;
             int hov=hoveredIndex(), cur=SolMagicClientState.activeSlot();
             int focus=hov<0?cur:hov;
-            var sk=sol.magic.SolMagicClient.display(power,Math.clamp(focus,0,count-1));
+            var sk=sol.magic.SolMagicClient.display(power,Math.clamp(focus,0,Math.max(0,count-1)));
             int lv=SolMagicClientState.mastery;
 
             for(int i=0;i<SECTORS;i++){
@@ -238,8 +239,8 @@ public final class SolSkillWheel {
                 case "TOGGLE"->sol.SolText.tr("solrpg.ui.mode.toggle","Bật/tắt");
                 default->sol.SolText.tr("solrpg.ui.mode.tap","Nhấn");
             };
-            var baseSk = power.skills().get(Math.clamp(focus,0,count-1));
-            int effCd = SolPlayerMagic.cooldownTicks(sk.cooldownTicks(), Math.max(0, lv - baseSk.unlockLevel()));
+            var baseSk = power.skills().get(Math.clamp(focus,0,Math.max(0,count-1)));
+            int effCd = SolPlayerMagic.cooldownTicks(sk.cooldownTicks(), Math.max(0, lv - baseSk.scalingLevel()));
             String info=lv<sk.unlockLevel()
                 ?sol.SolText.tr("solrpg.ui.wheel_need_mastery","Cần Thông thạo %s",sk.unlockLevel())
                 :sol.SolText.tr("solrpg.ui.wheel_info","%s · %s Ma lực · %ss",mode,(int)sk.manaCost(),(effCd/20f));

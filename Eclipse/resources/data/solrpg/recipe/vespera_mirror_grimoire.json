@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_vespera"
+    },
+    {
+      "item": "solrpg:pressed_essence_vespera"
+    },
+    {
+      "item": "solrpg:essence_vespera"
+    },
+    {
+      "item": "solrpg:essence_vespera"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:book"
+    }
+  ],
+  "result": {
+    "id": "solrpg:vespera_mirror_grimoire",
+    "count": 1
+  }
+}

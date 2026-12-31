@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["EAE","BCB","EAE"],"key":{"E":{"item":"minecraft:gold_ingot"},"A":{"item":"minecraft:nautilus_shell"},"B":{"item":"minecraft:prismarine_shard"},"C":{"item":"minecraft:diamond"}},"result":{"id":"solrpg:upg_tide_t2","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "GDG",
+    "ATA"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_venus"
+    },
+    "N": {
+      "item": "minecraft:magma_cream"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "A": {
+      "item": "minecraft:nautilus_shell"
+    },
+    "T": {
+      "item": "minecraft:prismarine_shard"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_tide_t2",
+    "count": 1
+  }
+}

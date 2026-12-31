@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_mat_jupiter_anvil_core"
+    },
+    {
+      "item": "solrpg:pressed_mat_jupiter_anvil_core"
+    },
+    {
+      "item": "solrpg:mat_jupiter_anvil_core"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "minecraft:diamond_axe"
+    }
+  ],
+  "result": {
+    "id": "solrpg:guardian_storm_hammer",
+    "count": 1
+  }
+}

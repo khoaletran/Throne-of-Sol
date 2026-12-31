@@ -9,15 +9,15 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.*;
 
 final class SolPassives {
-    private static final Map<ServerPlayer,SolPassives> states=new HashMap<>();
-    private static SolPassives of(ServerPlayer p){return states.computeIfAbsent(p,key->new SolPassives());}
-    static void clear(ServerPlayer p){states.remove(p);}
+    private static final Map<java.util.UUID,SolPassives> states=new HashMap<>();
+    private static SolPassives of(ServerPlayer p){return states.computeIfAbsent(p.getUUID(),key->new SolPassives());}
+    static void clear(ServerPlayer p){SolPassives s=states.remove(p.getUUID());if(s!=null)s.bleeding.clear();}
     static void reset(){states.clear();}
     private int next,phase,charge,blade,shieldUntil;
     private float shield;
     private Vec3 last;
     private final Map<LivingEntity,Integer> bleeding=new HashMap<>();
-    static void bleed(ServerPlayer p,LivingEntity target){of(p).bleeding.put(target,p.tickCount+60);}
+    static void bleed(ServerPlayer p,LivingEntity target){of(p).bleeding.put(target,p.tickCount+80);}
     static void cast(ServerPlayer p,SolMagicRegistry.SkillSpec s){
         var state=of(p);
         switch(SolPlayerMagic.getPowerId(p)){
@@ -44,6 +44,7 @@ final class SolPassives {
     }
     static void aid(ServerPlayer p,LivingEntity ally,float actual){
         if(p==ally||actual<=0)return;
+        if(ally instanceof ServerPlayer q)sol.SoulProgress.assist(p,q);
         String power=SolPlayerMagic.getPowerId(p);
         if(power.equals("sol_moc"))p.heal(Math.min(2,actual*.2f));
         if(power.equals("sol_anh_sang")){
@@ -77,7 +78,7 @@ final class SolPassives {
             if(p.tickCount%20==0)state.bleeding.entrySet().removeIf(entry->{
                 var e=entry.getKey();
                 if(e.level()!=p.level()||!NaturalPowersServer.validTarget(p,e)||e.distanceToSqr(p)>48*48)return true;
-                MagicDamage.hit(p,e,1.2f*SolPlayerMagic.abilityPower(p,1),2);
+                MagicDamage.hit(p,e,1.8f*SolPlayerMagic.abilityPower(p,1),2);
                 return entry.getValue()<=p.tickCount;
             });
         }
@@ -105,7 +106,13 @@ final class SolPassives {
                 ev.setNewDamage(ev.getNewDamage()*.9f);
             if(!(ev.getSource().getEntity() instanceof ServerPlayer p)||p==victim||MagicDamage.isAlly(p,victim))return;
             var state=of(p);boolean melee=ev.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK);
-            switch(SolPlayerMagic.getPowerId(p)){
+            boolean weaponHit=melee||ev.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow;
+            String pid=SolPlayerMagic.getPowerId(p);
+            if(weaponHit){
+                float markBonus=SkillMarks.onWeaponHit(p,victim);
+                if(markBonus>0)ev.setNewDamage(ev.getNewDamage()+markBonus);
+            }
+            switch(pid){
                 case "sol_hoa" -> {if(victim.isOnFire()&&ev.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC))ev.setNewDamage(ev.getNewDamage()*1.08f);}
                 case "sol_loi" -> {
                     if(state.next<=p.tickCount){
@@ -121,6 +128,13 @@ final class SolPassives {
                     if(slow!=null&&slow.getDuration()<100&&state.next<=p.tickCount){
                         state.next=p.tickCount+20;
                         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,slow.getDuration()+8,slow.getAmplifier()));
+                        victim.setTicksFrozen(Math.max(victim.getTicksFrozen(),Math.min(180,victim.getTicksFrozen()+20)));
+                    }
+                }
+                case "sol_to_tuyen" -> {
+                    if(state.next<=p.tickCount&&ev.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)){
+                        state.next=p.tickCount+60;
+                        victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20,0));
                     }
                 }
                 case "sol_cu_the" -> {

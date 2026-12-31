@@ -1,0 +1,710 @@
+{
+	chapter.6200000000000001.title: "00 • Tu Viện Quang Miện"
+	chapter.6200000000000002.title: "I • Sao Thủy | Thành Nhật Thực"
+	chapter.6200000000000003.title: "II • Sao Kim | Địa Cung Hổ Phách"
+	chapter.6200000000000004.title: "III • Sao Hỏa | Hạm Điện Sa Phong"
+	chapter.6200000000000005.title: "IV • Sao Mộc | Pháo Đài Lôi Tích"
+	chapter.6200000000000006.title: "V • Sao Thổ | Vương Điện Vành Đai"
+	chapter.6200000000000007.title: "VI • Sao Thiên Vương | Cung Tuyết Tâm"
+	chapter.6200000000000008.title: "VII • Sao Hải Vương | Điện Triều Thẳm"
+	chapter.6200000000000009.title: "VIII • Trái Đất | Thánh Đường Mộc Tâm"
+	chapter.620000000000000A.title: "IX • Mặt Trời | Đài Thiêu Nhật"
+	chapter.620000000000000B.title: "Ngoại Truyện • Tháp Đèn và Đảo Hầm"
+	chapter.620000000000000C.title: "Trang Bị • Mod Chế Tạo và Sưu Tập"
+	chapter.620000000000000D.title: "Ngoại Truyện • Săn Boss Thế Giới"
+	chapter_group.6100000000000001.title: "KHỞI ĐẦU • TU VIỆN QUANG MIỆN"
+	chapter_group.6100000000000002.title: "HỒI I • LÒNG TIN VÀ VẾT LỆCH"
+	chapter_group.6100000000000003.title: "HỒI II • VẾT NỨT VÀ NGHI NGỜ"
+	chapter_group.6100000000000004.title: "HỒI III • SỰ THẬT VÀ NGAI MẶT TRỜI"
+	chapter_group.6100000000000005.title: "NGOẠI TRUYỆN • TRANG BỊ, BOSS VÀ THÁP ĐÈN"
+	quest.510000000000000C.quest_desc: [
+		"Bạn tỉnh dậy giữa Tu Viện Quang Miện trên tầng mây với hai bàn tay trắng."
+		"Hãy chọn 1 vũ khí khởi đầu ở phần thưởng bên phải, sau đó chốt Khế Ước và nói chuyện với Hộ Vệ Dẫn Đường để nhận 16 Thịt và Đá Dịch Chuyển (Warp Stone)."
+	]
+	quest.510000000000000C.title: "Đặt chân tới Tu Viện Quang Miện"
+	quest.510000000000000F.quest_desc: [
+		"Mở giao diện Khế Ước để chọn 1 trong 9 chủng tộc: Người, Điểu Tộc, Người Lùn, Tộc Băng, Thạch Tộc, Triều Tộc, Tinh Linh, Ác Quỷ hoặc Long Tộc."
+		"Chọn tộc ở Tu Viện để mở cả 3 công thức Thánh Vật và 2 công thức vật phẩm nâng tộc. Bạn có thể chế trước bằng nguyên liệu vanilla. C1 cần 3 hạt sắt, 1 que và nguyên liệu riêng của tộc. Nội tại tự áp dụng theo cấp tộc."
+	]
+	quest.510000000000000F.title: "Khế Ước Cửu Tộc"
+	quest.5100000000000012.quest_desc: [
+		"Ghép Thánh Vật C1 với vật phẩm nâng tộc C2 trên bàn chế tạo. Mang Thánh Vật C2 trong túi rồi mở K → Chủng tộc để tiến hóa. Giữ món này cho C3."
+		"Bạn có thể chế C2 ngay. Để tiến hóa, hãy vượt Sao Hỏa và đạt cấp RPG 15."
+		"Mở sách Hồ Sơ Tro Tàn (mục Cửu Tộc) hoặc tra JEI để xem công thức và nơi săn tìm nguyên liệu."
+	]
+	quest.5100000000000012.title: "Tiến Hóa Huyết Thống • Cấp 2"
+	quest.5100000000000015.quest_desc: [
+		"Ghép Thánh Vật C2 với vật phẩm nâng tộc C3. Mang Thánh Vật C3 trong túi rồi chọn Tiến hóa trong K → Chủng tộc."
+		"Bạn có thể chế C3 ngay. Để tiến hóa từ C2, hãy vượt Sao Thiên Vương và đạt cấp RPG 28."
+		"Mở sách Hồ Sơ Tro Tàn (mục Cửu Tộc) hoặc tra JEI để xem công thức và nơi săn Boss/tàn tích."
+	]
+	quest.5100000000000015.title: "Thức Tỉnh Huyết Thống • Cấp 3"
+	quest.5100000000000018.quest_desc: [
+		"Nói chuyện với Hộ Vệ Dẫn Đường giữa đại sảnh và chọn Lập lời thề."
+		"Mặt Trời đang tắt dần và tám chiếc chuông neo đã im tiếng. Hắn trao cho bạn 16 Thịt và Đá Dịch Chuyển (Warp Stone)."
+	]
+	quest.5100000000000018.title: "Lời Thề Dưới Mái Quang Miện"
+	quest.510000000000001B.quest_desc: [
+		"Dùng Đá Dịch Chuyển (Warp Stone) hoặc Waystone Tu Viện để xuống Làng Hạ giới tại Overworld."
+		"Từ Làng Hạ giới, đi theo chỉ đường tới Võ Đài Tro Tàn gặp Thầy Kael để tập đỡ 3 đòn (giữ Chuột Phải khi cầm kiếm hoặc khiên), lướt 3 lần (Alt trái + WASD) khi phân thân đứng yên rồi đấu thử."
+		"Hoàn tất huấn luyện để nhận Ấn Sao Thủy."
+	]
+	quest.510000000000001B.title: "Giữ Thế Cùng Kael"
+	quest.510000000000001F.quest_desc: [
+		"Cấp đề nghị 3–6. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Dùng ấn tại Overworld để lần theo đốm sáng và cột lửa tới phế tích."
+	]
+	quest.510000000000001F.title: "Hầm Tro Xưởng Đúc"
+	quest.5100000000000023.quest_desc: [
+		"Tìm khuôn khớp vết khuyết trên chuông. Lửa phải gặp đồng ở cả hai gian."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.5100000000000023.title: "Lò Chuông Câm"
+	quest.5100000000000027.quest_desc: [
+		"Nắng thiêu chính ngọ cố định; luôn bám mái đá theo cầu bắc."
+		"Nhánh đầu tiên rẽ trái tới Sổ Bà Giữ Lò."
+	]
+	quest.5100000000000027.title: "Đặt chân tới Thành Nhật Thực"
+	quest.510000000000002B.quest_desc: [
+		"Nhánh tây 1: thợ đúc vẫn đang rót vàng lúc chuông kêu, có người áo trắng đứng sau ống khói."
+		"Trở ra cầu, nhánh thứ hai rẽ phải tới Bia Xưởng Đúc."
+	]
+	quest.510000000000002B.title: "Sổ Bà Giữ Lò"
+	quest.510000000000002F.quest_desc: [
+		"Nhánh đông: chuông sắt chỉ được kéo lên sau khi khuôn vàng đã nguội."
+		"Tìm đường xuống giếng tại nhánh thứ ba phía tây."
+	]
+	quest.510000000000002F.title: "Bia Xưởng Đúc"
+	quest.5100000000000033.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.5100000000000033.title: "Lời chứng cuối • Bóng trên tám bát đồng"
+	quest.5100000000000037.quest_desc: [
+		"Mượn bóng gương ở bệ di vật. Dùng bóng mái che để tìm bát đồng của ngày mai."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.5100000000000037.title: "Bóng trên tám bát đồng"
+	quest.510000000000003B.quest_desc: [
+		"Đánh bại Mercurios. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.510000000000003B.title: "Mercurios"
+	quest.5100000000000040.quest_desc: ["Về Tu Viện đọc Hồi Âm, nghe Dẫn Đường giải thích. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Kim."]
+	quest.5100000000000040.title: "Hồi Âm I • Lưỡi Chuông Mất Tích"
+	quest.5100000000000044.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận bức thư đầu tiên của Miên."]
+	quest.5100000000000044.title: "Thư của Miên (1/8) • Hai Cái Bóng"
+	quest.5100000000000048.quest_desc: ["Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.5100000000000048.title: "Cổ vật • Gương Đen"
+	quest.510000000000004C.quest_desc: [
+		"Cấp đề nghị 7–11. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Dùng ấn Sao Kim để tìm đền đồng bị sương vàng ăn mòn."
+	]
+	quest.510000000000004C.title: "Đền Đồng Gỉ"
+	quest.5100000000000050.quest_desc: [
+		"Cô lập ống hồi khí trước khi thông gió hai xưởng."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.5100000000000050.title: "Thánh Đường Hơi Độc"
+	quest.5100000000000054.quest_desc: [
+		"Bầu trời mưa axit; ghé bệ lọc gần bia để hạ nhiệt độc."
+		"Theo cầu bắc, rẽ trái tới Sổ Thợ Van."
+	]
+	quest.5100000000000054.title: "Bước vào Địa Cung Hổ Phách"
+	quest.5100000000000058.quest_desc: [
+		"Sứ giả Tu Viện khuyên khóa van trên để tránh nước bẩn."
+		"Trở ra cầu, rẽ phải tới Bia Nhà Trẻ."
+	]
+	quest.5100000000000058.title: "Sổ Thợ Van"
+	quest.510000000000005C.quest_desc: [
+		"Bể nước sạch ở đáy vẫn vơi đi từng đêm dù chẳng ai dùng."
+		"Đi nhánh thứ ba phía tây xuống giếng."
+	]
+	quest.510000000000005C.title: "Bia Nhà Trẻ"
+	quest.5100000000000060.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.5100000000000060.title: "Lời chứng cuối • Dấu tay trong hổ phách"
+	quest.5100000000000064.quest_desc: [
+		"Tìm dấu tay thật giữa các ảnh hổ phách. Lần theo đường khí bên dưới xưởng."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.5100000000000064.title: "Dấu tay trong hổ phách"
+	quest.5100000000000068.quest_desc: [
+		"Đọc bia mỗi tầng, kiểm tra vật chứng và tìm thang phía bắc."
+		"Đánh bại Vespera. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.5100000000000068.title: "Vespera"
+	quest.510000000000006D.quest_desc: ["Về Tu Viện đọc Hồi Âm. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Hỏa."]
+	quest.510000000000006D.title: "Hồi Âm II • Nước Bốc Hơi"
+	quest.5100000000000071.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ hai của Miên."]
+	quest.5100000000000071.title: "Thư của Miên (2/8) • Bể Nước Lại Vơi"
+	quest.5100000000000075.quest_desc: ["Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.5100000000000075.title: "Cổ vật • Vườn Lọc Mây"
+	quest.5100000000000079.quest_desc: [
+		"Cấp đề nghị 12–16. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Dùng ấn Sao Hỏa tìm doanh trại trinh sát cũ."
+	]
+	quest.5100000000000079.title: "Doanh Trại Cát Đỏ"
+	quest.510000000000007D.quest_desc: [
+		"Đọc quân lệnh hai chòi. Dựng lại thứ tự rút quân trên thành."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.510000000000007D.title: "Thành Lũy Cờ Rách"
+	quest.5100000000000081.quest_desc: [
+		"Bão bụi đỏ gây mù từng đợt; giữ đèn và bám cầu."
+		"Nhánh thứ nhất rẽ trái tới Sổ Trinh Sát."
+	]
+	quest.5100000000000081.title: "Đặt chân tới Hạm Điện Sa Phong"
+	quest.5100000000000085.quest_desc: [
+		"Người về nhà buộc cờ đỏ ở tay trái; cổng bắc đã bị cát chôn."
+		"Rẽ phải tới Bia Đội Cứu Hộ."
+	]
+	quest.5100000000000085.title: "Sổ Trinh Sát"
+	quest.5100000000000089.quest_desc: [
+		"Hàng cờ mới bị khâu ngược, chỉ thẳng về một mái nhà duy nhất."
+		"Tìm đường xuống giếng tại nhánh thứ ba phía tây."
+	]
+	quest.5100000000000089.title: "Bia Đội Cứu Hộ"
+	quest.510000000000008D.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.510000000000008D.title: "Lời chứng cuối • Triện mẻ trên cầu"
+	quest.5100000000000091.quest_desc: [
+		"Đối chiếu hai bản lệnh với triện trên cầu. Trao cờ cho phía bảo vệ cầu."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.5100000000000091.title: "Triện mẻ trên cầu"
+	quest.5100000000000095.quest_desc: [
+		"Đánh bại Ares Varkhan. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.5100000000000095.title: "Ares Varkhan"
+	quest.510000000000009B.quest_desc: ["Kết thúc Hồi I; về Tu Viện nghe Dẫn Đường. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Mộc."]
+	quest.510000000000009B.title: "Hồi Âm III • Lá Cờ Một Mái"
+	quest.510000000000009F.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ ba của Miên."]
+	quest.510000000000009F.title: "Thư của Miên (3/8) • Cờ Phía Đông Khâu Trái"
+	quest.51000000000000A3.quest_desc: ["Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.51000000000000A3.title: "Cổ vật • Hành Lang Xương"
+	quest.51000000000000A7.quest_desc: [
+		"Cấp đề nghị 17–22. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Phế tích mang mùi tro lửa từ lò Tu Viện — kẻ thù đang đi trước một bước."
+	]
+	quest.51000000000000A7.title: "Đỉnh Sét Cháy"
+	quest.51000000000000AB.quest_desc: [
+		"Dõi vết sét qua hai đảo. Khi điện đầy, chạy về nơi bốn trụ gặp nhau."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.51000000000000AB.title: "Điện Tro Sấm"
+	quest.51000000000000AF.quest_desc: [
+		"Gió tây–đông đẩy mạnh và trọng lực nhẹ."
+		"Theo cầu bắc rẽ trái tới Sổ Thợ Sét."
+	]
+	quest.51000000000000AF.title: "Bước vào Pháo Đài Lôi Tích"
+	quest.51000000000000B3.quest_desc: [
+		"Vị khách Tu Viện ghi tên từng người còn sống vào sổ đồng."
+		"Rẽ phải tới Bia Tháp Sấm."
+	]
+	quest.51000000000000B3.title: "Sổ Thợ Sét"
+	quest.51000000000000B7.quest_desc: [
+		"Tên ai vừa được đọc lên thì cột thu sét cạnh nhà người ấy tắt ngấm."
+		"Xuống giếng nhánh tây đọc mạch khóa chéo."
+	]
+	quest.51000000000000B7.title: "Bia Tháp Sấm"
+	quest.51000000000000BB.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.51000000000000BB.title: "Lời chứng cuối • Dây sét đứt"
+	quest.51000000000000BF.quest_desc: [
+		"Tìm dây bị cắt ở hai cánh. Đứng đúng chỗ gấp của tia sét, nhìn về nơi nó sinh ra."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.51000000000000BF.title: "Dây sét đứt"
+	quest.51000000000000C3.quest_desc: [
+		"Đánh bại Jovian. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.51000000000000C3.title: "Jovian"
+	quest.51000000000000C8.quest_desc: ["Về Tu Viện hỏi kín Dẫn Đường về nét chữ khắc trên chuông. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Thổ."]
+	quest.51000000000000C8.title: "Hồi Âm IV • Tên Bị Đọc Lên"
+	quest.51000000000000CC.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ tư của Miên."]
+	quest.51000000000000CC.title: "Thư của Miên (4/8) • Kẻ Hỏi Tên Người Sống"
+	quest.51000000000000D0.quest_desc: ["Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.51000000000000D0.title: "Cổ vật • Cuộn Thu Sét"
+	quest.51000000000000D4.quest_desc: [
+		"Cấp đề nghị 23–28. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Quanh trụ đá xếp hình vành đai bị khoét khuyết một cung tròn."
+	]
+	quest.51000000000000D4.title: "Hầm Mộ Tro Vàng"
+	quest.51000000000000D8.quest_desc: [
+		"Tìm giờ mất trên hành lang lưỡi liềm. Xoay hai tia về hai mốc trên lịch."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.51000000000000D8.title: "Lăng Vành Khuyết"
+	quest.51000000000000DC.quest_desc: [
+		"Lối lát đá trắng tăng tốc chạy; bụi vành đai dày đặc."
+		"Nhánh đầu rẽ trái tới Sổ Người Gác Lăng."
+	]
+	quest.51000000000000DC.title: "Đặt chân tới Vương Điện Vành Đai"
+	quest.51000000000000E0.quest_desc: [
+		"Mộ đức vua nằm giữa mộ hai người con; bóng vành quét từ tây sang đông."
+		"Rẽ phải tới Bia Thợ Đá."
+	]
+	quest.51000000000000E0.title: "Sổ Người Gác Lăng"
+	quest.51000000000000E4.quest_desc: [
+		"Có một lỗ tròn bị khoét sạch giữa vành đai như bị lấy đi làm kính đèn."
+		"Xuống giếng nhánh tây đọc bia đồng hồ."
+	]
+	quest.51000000000000E4.title: "Bia Thợ Đá"
+	quest.51000000000000E8.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.51000000000000E8.title: "Lời chứng cuối • Ngày bị xóa"
+	quest.51000000000000EC.quest_desc: [
+		"Ghép hai nửa lịch và tìm cung bị xóa trên vành thiên văn."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.51000000000000EC.title: "Ngày bị xóa"
+	quest.51000000000000F0.quest_desc: [
+		"Hạ Anulus rồi chạm trụ một lần nữa. Đánh bại Kronar. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.51000000000000F0.title: "Kronar"
+	quest.51000000000000F5.quest_desc: ["Về Tu Viện đối chất Dẫn Đường về ngọn đèn trên trần. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Thiên Vương."]
+	quest.51000000000000F5.title: "Hồi Âm V • Lỗ Khuyết Đèn Tu Viện"
+	quest.51000000000000F9.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ năm của Miên."]
+	quest.51000000000000F9.title: "Thư của Miên (5/8) • Chiếc Vành Nhẹ Hẳn Đi"
+	quest.51000000000000FD.quest_desc: ["Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.51000000000000FD.title: "Cổ vật • Vườn Vành Đai"
+	quest.5100000000000101.quest_desc: ["Tìm mảnh vành trong tại X16 Z−96, trong điện lục giác trên mây."]
+	quest.5100000000000101.title: "Mảnh Vành Trong"
+	quest.5100000000000105.quest_desc: [
+		"Cấp đề nghị 29–34. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Tuyết rơi ngược chiều gió quanh trụ đá băng giá."
+	]
+	quest.5100000000000105.title: "Hầm Băng Lệch Trục"
+	quest.5100000000000109.quest_desc: [
+		"Ghép hai nửa lời nguyện giữa băng và đá trắng rồi chuyển lửa về đúng đài."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.5100000000000109.title: "Tu Viện Đêm Trắng"
+	quest.510000000000010D.quest_desc: [
+		"Đêm cực nghiêng trục: nửa đông lạnh chậm, nửa tây nhanh."
+		"Theo cầu bắc rẽ trái tới Sổ Đài Cực Quang."
+	]
+	quest.510000000000010D.title: "Bước vào Cung Tuyết Tâm"
+	quest.5100000000000111.quest_desc: [
+		"Đèn lam chỉ đường tắt đúng hôm ngọn đèn thứ năm ở Tu Viện bật sáng."
+		"Rẽ phải tới Bia Làng Tuyết."
+	]
+	quest.5100000000000111.title: "Sổ Đài Cực Quang"
+	quest.5100000000000115.quest_desc: [
+		"Người già bảo lửa trên kia đang hút ngược hơi ấm từ dưới này lên."
+		"Xuống giếng nhánh tây đọc vết khắc trong băng."
+	]
+	quest.5100000000000115.title: "Bia Làng Tuyết"
+	quest.5100000000000119.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.5100000000000119.title: "Lời chứng cuối • Hai bàn tay dưới băng"
+	quest.510000000000011D.quest_desc: [
+		"Tìm chữ dưới băng. Nối hai bàn tay bằng ánh nhìn qua tâm vòm."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.510000000000011D.title: "Hai bàn tay dưới băng"
+	quest.5100000000000121.quest_desc: [
+		"Đánh bại Ourion. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.5100000000000121.title: "Ourion"
+	quest.5100000000000127.quest_desc: ["Kết thúc Hồi II; về Tu Viện đọc Hồi Âm. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn Sao Hải Vương."]
+	quest.5100000000000127.title: "Hồi Âm VI • Làng Quên Bình Minh"
+	quest.510000000000012B.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ sáu của Miên."]
+	quest.510000000000012B.title: "Thư của Miên (6/8) • Người Cuối Cùng Nhớ Nắng"
+	quest.510000000000012F.quest_desc: ["Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.510000000000012F.title: "Cổ vật • Kim Băng"
+	quest.5100000000000133.quest_desc: [
+		"Cấp đề nghị 35–40. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Trụ đá ướt muối biển giữa rừng sâu báo hiệu cõi cuối cùng của ngoại hệ."
+	]
+	quest.5100000000000133.title: "Vòm Biển Cạn"
+	quest.5100000000000137.quest_desc: [
+		"Đưa triều về đúng vạch khắc. Van mở thêm một lần sẽ đóng."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.5100000000000137.title: "Thánh Điện Triều Đen"
+	quest.510000000000013B.quest_desc: [
+		"Áp suất nghiền nát và gió đổi nhịp 3 pha."
+		"Theo cầu bắc rẽ trái tới Sổ Thủy Triều."
+	]
+	quest.510000000000013B.title: "Đặt chân tới Điện Triều Thẳm"
+	quest.510000000000013F.quest_desc: [
+		"Bậc bốn ngập, bậc sáu gãy — chỉ còn bậc năm khô ráo để nghe tiếng vọng."
+		"Rẽ phải tới Danh Sách Đen."
+	]
+	quest.510000000000013F.title: "Sổ Thủy Triều"
+	quest.5100000000000143.quest_desc: [
+		"Mật lệnh rơi từ Tu Viện ghi rõ thứ tự ngắt lửa bảy cõi, kết thúc ở Trái Đất."
+		"Xuống giếng nhánh tây đọc bia cân áp."
+	]
+	quest.5100000000000143.title: "Danh Sách Đen"
+	quest.5100000000000147.quest_desc: [
+		"Đọc dấu tích dưới giếng, rồi tìm những vật chứng còn lại trong công trình."
+	]
+	quest.5100000000000147.title: "Lời chứng cuối • Lá thư chưa mở"
+	quest.510000000000014B.quest_desc: [
+		"Mang đèn xuống kho. Đối chiếu thư chưa mở với các bản lệnh theo mực nước."
+		"Cúi cạnh dấu khắc để đối chiếu. Đọc lại nhật ký nếu cần."
+	]
+	quest.510000000000014B.title: "Lá thư chưa mở"
+	quest.510000000000014F.quest_desc: [
+		"Đọc bia mỗi tầng, kiểm tra vật chứng và tìm thang phía bắc."
+		"Đánh bại Nereion. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.510000000000014F.title: "Nereion"
+	quest.5100000000000154.quest_desc: ["Về Tu Viện đọc Hồi Âm. Gặp Dẫn Đường và chọn Nhận ấn tiếp theo để lấy Ấn cuối cùng dẫn về Thánh Đường Trái Đất."]
+	quest.5100000000000154.title: "Hồi Âm VII • Bảy Tiếng Không Về"
+	quest.5100000000000158.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận thư thứ bảy của Miên."]
+	quest.5100000000000158.title: "Thư của Miên (7/8) • Tiếng Thở Sau Lớp Kính"
+	quest.510000000000015C.quest_desc: ["Từ đài đến, rẽ trái theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.510000000000015C.title: "Cổ vật • Đèn Vực Sâu"
+	quest.5100000000000160.quest_desc: ["Tìm mảnh ký ức ở tầng ba tại X7 Z−113."]
+	quest.5100000000000160.title: "Ký Ức Vực Sâu"
+	quest.5100000000000164.quest_desc: [
+		"Cấp đề nghị 41–47. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Overworld theo Ấn dẫn đường. Trụ đá bị rễ cây cổ thụ quấn chặt thành lồng giam."
+	]
+	quest.5100000000000164.title: "Rễ Đá Cuối Cùng"
+	quest.5100000000000168.quest_desc: [
+		"Phân biệt rễ sống và rễ siết bằng chiều của nhựa cây. Chỉ chém rễ giam."
+		"Cúi cạnh dấu khắc để đọc. Dùng vật thể trong điện, rồi gọi Hộ Vệ ở trụ giữa. Mang chìa về Tu Viện."
+	]
+	quest.5100000000000168.title: "Đại Điện Rễ Tù"
+	quest.510000000000016C.quest_desc: [
+		"Tại X 1600 ở Trái Đất, tìm Sổ Thánh Đường bên lối vào gốc cây."
+	]
+	quest.510000000000016C.title: "Bước vào Thánh Đường Mộc Tâm"
+	quest.5100000000000170.quest_desc: [
+		"Chỉ cột giữa còn nguyên những rễ già ôm lấy lời thề đầu tiên."
+		"Trong Đại Thụ có cầu xoắn, theo cầu lên vòng đầu tiên để đọc Bia Lời Thề Gốc."
+	]
+	quest.5100000000000170.title: "Sổ Thánh Đường"
+	quest.5100000000000174.quest_desc: [
+		"Tám chiếc chuông có thể tự nuôi nhau — nếu có người dám cắt đứt ngai vàng cũ."
+		"Tìm Giếng ở ngã ba hai cánh cầu trên cao."
+	]
+	quest.5100000000000174.title: "Bia Lời Thề Gốc"
+	quest.5100000000000178.quest_desc: [
+		"Đối chiếu vết nhựa bên hai cánh cầu gỗ rồi trở lại lõi. Nếu sân cũ không có cầu xoắn, mở nhật ký để tìm vật chứng ở sân cũ."
+	]
+	quest.5100000000000178.title: "Bia Mùa Sinh Trưởng"
+	quest.510000000000017C.quest_desc: [
+		"Nhìn xuống từng gân rễ và cúi để khảo sát. Giữ nguyên mạch nuôi cây. Nếu rễ siết liền lại, hai lời chứng vẫn còn."
+	]
+	quest.510000000000017C.title: "Mạch nhựa ngược"
+	quest.5100000000000180.quest_desc: [
+		"Gọi Typhon ở cửa vào lõi. Khi đã nhận ấn, chạm lại cùng trụ để gọi Gaia. Phong ấn vẫn mở nếu cả đội gục."
+	]
+	quest.5100000000000180.title: "Gaia"
+	quest.5100000000000185.quest_desc: ["Rẽ đông tới mái xa cạnh đầu cầu nhận bức thư cuối cùng của Miên."]
+	quest.5100000000000185.title: "Thư của Miên (8/8) • Đừng Để Hắn Thắp Đủ Đèn"
+	quest.5100000000000189.quest_desc: ["Từ đài đến, rẽ phải theo cầu hẹp. Chạm lõi sáng trước khi xuống thành."]
+	quest.5100000000000189.title: "Cổ vật • Thiên Cầu Rêu"
+	quest.510000000000018D.quest_desc: [
+		"Cấp đề nghị 48–50. Có thể thử sớm khi đủ điều kiện cốt truyện."
+		"Tu Viện đã bị kéo sang cõi Mặt Trời (sol:nhat)."
+		"Nói chuyện với Bóng Cũ và đọc bốn Vọng Âm dọc lối bắc — kho lưỡi chuông, sổ quặng sống, gương không bóng và bức thư bỏ trống ngày về của Miên."
+		"Chuẩn bị giáp và đồ hồi phục trước khi bước vào Đài Thiêu Nhật."
+	]
+	quest.510000000000018D.title: "Cánh Cửa Thứ Tám • Tu Viện Bốc Cháy"
+	quest.5100000000000191.quest_desc: [
+		"Thu bốn vọng âm. Trên vòng ngai, ghép từng cặp di chứng theo lời vọng."
+		"Cúi cạnh mỗi phù điêu để ghép dấu tích."
+		"Hạ Aethon rồi chạm trụ một lần nữa. Đánh bại Sol-Aureon. Nếu cả đội gục, ấn vẫn mở."
+	]
+	quest.5100000000000191.title: "Tám phù điêu"
+	quest.5100000000000196.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.5100000000000196.title: "Sao Thủy • Đài quan trắc nhật thực"
+	quest.510000000000019B.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.510000000000019B.title: "Sao Thủy • Mỏ tinh thạch tro"
+	quest.51000000000001A0.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001A0.title: "Sao Kim • Vườn mây lưu huỳnh"
+	quest.51000000000001A5.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001A5.title: "Sao Kim • Bơm nhiệt dưới vòm"
+	quest.51000000000001AA.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001AA.title: "Sao Hỏa • Bến tàu gió đỏ"
+	quest.51000000000001AF.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001AF.title: "Sao Hỏa • Sông băng hóa thạch"
+	quest.51000000000001B4.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001B4.title: "Sao Mộc • Thành thu lôi"
+	quest.51000000000001B9.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001B9.title: "Sao Mộc • Buồng cộng hưởng sấm"
+	quest.51000000000001BE.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001BE.title: "Sao Thổ • Quần đảo vườn tím"
+	quest.51000000000001C3.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001C3.title: "Sao Thổ • Địa cung lục giác"
+	quest.51000000000001C8.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001C8.title: "Sao Thiên Vương • Thiên cầu cực quang"
+	quest.51000000000001CD.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001CD.title: "Sao Thiên Vương • Động cực đêm"
+	quest.51000000000001D2.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001D2.title: "Sao Hải Vương • Hải đăng cuồng phong"
+	quest.51000000000001D7.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001D7.title: "Sao Hải Vương • Thành phố dưới áp suất"
+	quest.51000000000001DC.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001DC.title: "Trái Đất • Tán rừng trên mây"
+	quest.51000000000001E1.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001E1.title: "Trái Đất • Mạch nước rễ cổ"
+	quest.51000000000001E6.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001E6.title: "Mặt Trời • Vương miện ban trưa"
+	quest.51000000000001EB.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001EB.title: "Mặt Trời • Hầm tro nhật miện"
+	quest.51000000000001F0.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có cột sáng vươn lên trời (Y232)."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001F0.title: "Tu viện • Thư viện thiên văn"
+	quest.51000000000001F5.quest_desc: [
+		"Rời sân chính đi xa hơn 320 khối tìm tháp đèn có thang tụt xuống Y−38."
+		"Kích hoạt hai cánh tây – đông rồi chạm lõi phía bắc để nhận tinh chất tộc và phần thưởng."
+	]
+	quest.51000000000001F5.title: "Tu viện • Hầm lưu trữ tám cõi"
+	quest.51000000000001FA.quest_desc: ["Nhận Balô Vàng khi đánh xong Kẻ Giữ Chìa Chương I và đặt chân lên Sao Thủy. Từ đây không có balô thưởng thêm."]
+	quest.51000000000001FA.title: "Balô Vàng (Duy Nhất)"
+	quest.51000000000001FE.quest_desc: ["Tự chế Mô-đun Thu Nhặt (Pickup Upgrade) gắn vào Balô Vàng của bạn."]
+	quest.51000000000001FE.title: "Mô-đun Thu Nhặt"
+	quest.5100000000000202.quest_desc: ["Tự chế Mô-đun Tự Ăn (Feeding Upgrade) để hỗ trợ chiến đấu dài hơi."]
+	quest.5100000000000202.title: "Mô-đun Tự Ăn"
+	quest.5100000000000206.quest_desc: ["Chế tạo hoặc kích hoạt Waystone để kết nối nhanh với Đá Dịch Chuyển (Warp Stone)."]
+	quest.5100000000000206.title: "Mạng Đá Dịch Chuyển"
+	quest.510000000000020A.quest_desc: ["Đặt Bàn Rèn (Smithing Table) để chuẩn bị chế tạo và nâng cấp vũ khí Epic Fight."]
+	quest.510000000000020A.title: "Lò Rèn Võ Học"
+	quest.510000000000020E.quest_desc: ["Thu thập 4 Kim Cương để chọn miễn phí 1 vũ khí Kim Cương Epic Fight phù hợp lối đánh của bạn."]
+	quest.510000000000020E.title: "Thăng Cấp Vũ Khí Kim Cương"
+	quest.5100000000000212.quest_desc: ["Sở hữu Uchigatana — thanh kiếm nổi tiếng với đòn chém rút kiếm cực nhanh của Epic Fight."]
+	quest.5100000000000212.title: "Kiếm Khách Phương Đông"
+	quest.5100000000000216.quest_desc: ["Tìm Khuôn Rèn Netherite để nâng cấp vũ khí và giáp lên bậc tối thượng."]
+	quest.5100000000000216.title: "Chuẩn Rèn Netherite"
+	quest.510000000000021A.quest_desc: ["Sở hữu Trái tim pha lê."]
+	quest.510000000000021A.title: "Trái tim pha lê"
+	quest.510000000000021E.quest_desc: ["Sở hữu Thỏi Netherite."]
+	quest.510000000000021E.title: "Thỏi Netherite"
+	quest.5100000000000222.quest_desc: ["Sở hữu Áo giáp Netherite."]
+	quest.5100000000000222.title: "Áo giáp Netherite"
+	quest.5100000000000226.quest_desc: ["Sở hữu Chùy."]
+	quest.5100000000000226.title: "Chùy"
+	quest.510000000000022A.quest_desc: ["Sở hữu Kiếm Linh."]
+	quest.510000000000022A.title: "Kiếm Linh"
+	quest.510000000000022E.quest_desc: ["Thu thập Thép Đen (Black Steel Ingot) để mở nhánh vũ khí và khiên Cataclysm."]
+	quest.510000000000022E.title: "Thép Đen Cataclysm"
+	quest.5100000000000232.quest_desc: ["Thu thập Ancient Metal Ingot từ tàn tích sa mạc để chế tác binh khí cổ."]
+	quest.5100000000000232.title: "Kim Loại Cổ Đại"
+	quest.5100000000000236.quest_desc: ["Thu thập Cursium Ingot để rèn bộ giáp băng nguyền của Maledictus."]
+	quest.5100000000000236.title: "Kim Loại Lời Nguyền Cursium"
+	quest.510000000000023A.quest_desc: ["Thu thập Ignitium Ingot — tinh hoa lửa rèn bộ giáp và vũ khí mạnh bậc nhất Cataclysm."]
+	quest.510000000000023A.title: "Lửa Rèn Ignitium"
+	quest.510000000000023E.quest_desc: ["Sở hữu Void Forge hoặc tiến tới đỉnh cao công nghệ rèn của Cataclysm."]
+	quest.510000000000023E.title: "Lò Rèn Hư Không"
+	quest.5100000000000242.quest_desc: ["Chế tạo Dao Nanh Naga tẩm độc từ nanh rắn bay trên đỉnh núi đá."]
+	quest.5100000000000242.title: "Dao Nanh Naga"
+	quest.5100000000000246.quest_desc: ["Đoạt Tinh Thể Băng từ Frostmaw để thi triển luồng băng giá."]
+	quest.5100000000000246.title: "Tinh Thể Băng Frostmaw"
+	quest.510000000000024A.quest_desc: ["Thu thập trang phục Địa Thuật Sư (Geomancer) của Mowzie's Mobs."]
+	quest.510000000000024A.title: "Áo Địa Thuật Sư"
+	quest.510000000000024E.quest_desc: ["Chế tạo Earthdive Spear từ chiến lợi phẩm của Bosses of Mass Destruction."]
+	quest.510000000000024E.title: "Thương Xuyên Đất"
+	quest.5100000000000252.quest_desc: ["Thu thập Void Lily từ Hang Hoa (Void Blossom) để nhận trái cây pha lê."]
+	quest.5100000000000252.title: "Bông Huệ Hư Không"
+	quest.5100000000000256.quest_desc: ["Săn Mutant Zombie lang thang ban đêm ở Overworld. Cẩn thận cú đập chấn động mặt đất."]
+	quest.5100000000000256.title: "Xác Sống Đột Biến"
+	quest.510000000000025A.quest_desc: ["Hạ Mutant Skeleton — xạ thủ khổng lồ với loạt tên xuyên giáp."]
+	quest.510000000000025A.title: "Xương Đột Biến"
+	quest.510000000000025E.quest_desc: ["Tiêu diệt Mutant Creeper và né cú nhảy nổ diện rộng."]
+	quest.510000000000025E.title: "Creeper Đột Biến"
+	quest.5100000000000262.quest_desc: ["Đối đầu Mutant Enderman — cẩn thận đòn ném khối và phân thân."]
+	quest.5100000000000262.title: "Enderman Đột Biến"
+	quest.5100000000000266.quest_desc: ["Hạ Foliaath ẩn mình trong rừng rậm nhiệt đới (Jungle)."]
+	quest.5100000000000266.title: "Foliaath • Hoa Ăn Thịt"
+	quest.510000000000026A.quest_desc: ["Săn Naga bay lượn ở vùng núi cao (Stony Peaks / Windswept Hills)."]
+	quest.510000000000026A.title: "Naga • Rắn Bay Núi Đá"
+	quest.510000000000026E.quest_desc: ["Hạ Amethyst Crab trong các hang động thạch anh tím (Lush / Amethyst Geode)."]
+	quest.510000000000026E.title: "Cua Thạch Anh Tím"
+	quest.5100000000000272.quest_desc: ["Hạ Coralssus canh giữ tàn tích dưới đáy đại dương."]
+	quest.5100000000000272.title: "Cự Thú San Hô Coralssus"
+	quest.5100000000000276.quest_desc: ["Đánh bại Evoker."]
+	quest.5100000000000276.title: "Evoker"
+	quest.510000000000027A.quest_desc: ["Đánh bại Ravager."]
+	quest.510000000000027A.title: "Ravager"
+	quest.510000000000027E.quest_desc: ["Hạ The Prowler trong nhà máy cổ (Ancient Factory) ở Overworld."]
+	quest.510000000000027E.title: "The Prowler • Lưỡi Cưa Thép"
+	quest.5100000000000282.quest_desc: ["Đánh bại Kobolediator trong lăng mộ sa mạc Cataclysm."]
+	quest.5100000000000282.title: "Kobolediator • Chiến Binh Cổ Mộ"
+	quest.5100000000000286.quest_desc: ["Chinh phục Đền Đại Dương và hạ Elder Guardian."]
+	quest.5100000000000286.title: "Elder Guardian • Thần Đền Biển"
+	quest.510000000000028A.quest_desc: ["Đối đầu Warden tại Deep Dark / Ancient City. Mang theo nhiều hồi phục và khiên tốt."]
+	quest.510000000000028A.title: "Warden • Kẻ Gác Thành Cổ"
+	quest.510000000000028F.quest_desc: ["Triệu hồi và hạ gục Wither để lấy Nether Star."]
+	quest.510000000000028F.title: "Wither • Tử Thần Ba Đầu"
+	quest.5100000000000294.quest_desc: ["Bước qua End Portal và đánh bại Rồng End."]
+	quest.5100000000000294.title: "Ender Dragon • Rồng Tận Thế"
+	quest.5100000000000299.quest_desc: ["Thử thách tối thượng dưới đáy Sunken City của Cataclysm: hạ gục Abyssal Leviathan thật sự!"]
+	quest.5100000000000299.title: "Abyssal Leviathan • Thủy Quái Vực Thẳm"
+
+	quest.7A16000000000100.title: "Lò rèn tàn lửa"
+	quest.7A16000000000100.quest_desc: ["Lửa trong xưởng đã tắt nhưng những kho vật liệu vẫn còn. Tiếng kim loại từ tầng dưới có thể báo hiệu một toán canh gác."]
+	quest.7A16000000000102.title: "Trạm thợ mỏ"
+	quest.7A16000000000102.quest_desc: ["Những giàn gỗ trên đá đánh dấu một mạch khai thác cũ. Hòm tiếp tế của thợ mỏ thường nằm gần nơi họ nghỉ ca."]
+	quest.7A16000000000104.title: "Trạm đá lơ lửng"
+	quest.7A16000000000104.quest_desc: ["Một mái nhà đá giữa trời là điểm quan sát hiếm hoi. Hãy để ý khoảng trống giữa sàn và vách."]
+	quest.7A16000000000200.title: "Đền hoang"
+	quest.7A16000000000200.quest_desc: ["Rêu che kín lối vào của những căn phòng nhỏ. Vài gian vẫn còn đồ tế lễ và bẫy cũ."]
+	quest.7A16000000000202.title: "Phế tích dây leo"
+	quest.7A16000000000202.quest_desc: ["Các bức tường đổ tạo thành nơi trú chân. Những khoảng tối sát nền đá đáng để soi đuốc."]
+	quest.7A16000000000204.title: "Vườn cây trên mây"
+	quest.7A16000000000204.quest_desc: ["Bóng cây hiện ra trên tầng sương báo hiệu một đảo xanh. Trên cao có thể tìm thấy gỗ và chỗ đặt trại."]
+	quest.7A16000000000300.title: "Pháo đài đỏ"
+	quest.7A16000000000300.quest_desc: ["Quân cướp giữ các kho quân nhu sau tường dày. Tháp canh cũng là nơi quan sát những con đường quanh thành."]
+	quest.7A16000000000302.title: "Doanh trại tiền tiêu"
+	quest.7A16000000000302.quest_desc: ["Lửa trại và cờ hiệu thường lộ vị trí của lính gác. Đồ tiếp tế nằm rải rác giữa các lều."]
+	quest.7A16000000000304.title: "Đảo cát đỏ"
+	quest.7A16000000000304.quest_desc: ["Các tầng cát trên cao là điểm nghỉ khi vượt vực. Cẩn thận với nền cát thiếu đá đỡ."]
+	quest.7A16000000000400.title: "Chiến hạm giữa mây"
+	quest.7A16000000000400.quest_desc: ["Boong tàu nằm cao hơn những đỉnh cây. Khoang hàng hứa hẹn chiến lợi phẩm cho ai tìm được đường lên và đường về."]
+	quest.7A16000000000402.title: "Tháp thử thách"
+	quest.7A16000000000402.quest_desc: ["Các tầng tháp chia thành những khoảng chiến đấu hẹp. Tiếng động phía trên cho biết nơi lính canh đang chờ."]
+	quest.7A16000000000404.title: "Tháp đảo nổi"
+	quest.7A16000000000404.quest_desc: ["Từ tháp cao có thể quan sát địa hình và tìm nơi đáp gần nhất. Đừng quên nhìn xuống các ban công."]
+	quest.7A16000000000500.title: "Thành Kayra"
+	quest.7A16000000000500.quest_desc: ["Thành cổ bảo vệ những kho sâu phía trong. Cầu thang và lối đi trên tường thành thường dẫn đến các tầng khác nhau."]
+	quest.7A16000000000502.title: "Hầm mộ rêu phủ"
+	quest.7A16000000000502.quest_desc: ["Căn hầm giữ lại cả của cải lẫn những kẻ canh mộ. Tiếng vọng có thể tiết lộ một hành lang khuất."]
+	quest.7A16000000000504.title: "Thành vỡ trên trời"
+	quest.7A16000000000504.quest_desc: ["Các vòm tường hở là chỗ ngắm địa hình lý tưởng. Cần chọn điểm đáp vững trước khi thám hiểm."]
+	quest.7A16000000000600.title: "Tu viện băng giá"
+	quest.7A16000000000600.quest_desc: ["Sân trong che gió cho người lữ hành. Những gian phòng quanh hành lang có thể cất giữ vật tư còn sót lại."]
+	quest.7A16000000000602.title: "Đồn cung thủ băng"
+	quest.7A16000000000602.quest_desc: ["Đồn đá có tầm bắn xa và nhiều góc khuất. Phần thưởng nằm sau hàng phòng thủ của những cung thủ lạc lối."]
+	quest.7A16000000000604.title: "Hồ băng lơ lửng"
+	quest.7A16000000000604.quest_desc: ["Mặt hồ trên cao phản chiếu ánh sáng từ xa. Băng trơn sát mép đảo là mối nguy lớn nhất."]
+	quest.7A16000000000700.title: "Tàu của thủy thủ chết"
+	quest.7A16000000000700.quest_desc: ["Một xác tàu còn được canh giữ. Những khoang thấp là nơi đáng tìm hàng hóa của chuyến đi cuối cùng."]
+	quest.7A16000000000702.title: "Di tích thủy triều"
+	quest.7A16000000000702.quest_desc: ["Đá lăng trụ báo hiệu một kiến trúc dưới nước. Hãy dự trù dưỡng khí cho những gian phòng ngập sâu."]
+	quest.7A16000000000704.title: "Đảo cọ trên không"
+	quest.7A16000000000704.quest_desc: ["Tán cọ nhìn từ mặt biển là một dấu mốc tốt để định hướng. Đây cũng là chỗ dừng chân khi băng qua vùng nước lớn."]
+	quest.7A16000000000800.title: "Quán trọ ven đường"
+	quest.7A16000000000800.quest_desc: ["Quán trọ là nơi tiếp tế, nghỉ đêm và gặp người qua đường. Các biến thể kiến trúc thay đổi theo vùng."]
+	quest.7A16000000000802.title: "Thị trấn bỏ hoang"
+	quest.7A16000000000802.quest_desc: ["Tường đổ và nền móng cũ hé lộ nghề nghiệp của cư dân. Xưởng thợ thường có vật tư khác với nhà ở."]
+	quest.7A16000000000804.title: "Hầm mộ dưới lòng đất"
+	quest.7A16000000000804.quest_desc: ["Lối mộ dẫn xuống những hành lang đầy xác sống. Đồ tùy táng có thể nằm ngoài căn phòng lớn nhất."]
+	quest.7A16000000000806.title: "Tháp cướp"
+	quest.7A16000000000806.quest_desc: ["Tháp cao của bọn cướp có thể nhìn thấy từ xa. Hãy quan sát các cửa sổ trước khi tiếp cận."]
+	quest.7A16000000000808.title: "Tổ hợp khai khoáng"
+	quest.7A16000000000808.quest_desc: ["Nhiều tầng hầm nối với nhà kho và nơi làm việc. Xe goòng và đường ray có thể gợi ra hướng vận chuyển quặng."]
+	quest.7A1600000000080A.title: "Đại thành Kayra"
+	quest.7A1600000000080A.quest_desc: ["Các tháp và sân trong tạo thành nhiều tuyến phòng thủ. Hãy để ý những cánh phụ quanh kho quân nhu."]
+	quest.7A1600000000080C.title: "Chiến thuyền ngoài khơi"
+	quest.7A1600000000080C.quest_desc: ["Boong tàu đầy lính gác, còn khoang dưới là nơi cất hàng. Dòng nước quanh tàu có thể giúp tiếp cận kín đáo."]
+	quest.7A1600000000080E.title: "Thành trên đảo bay"
+	quest.7A1600000000080E.quest_desc: ["Một pháo đài giữa mây có thể trở thành điểm quan sát cả vùng. Bờ tường thấp thường có chỗ đáp."]
+	quest.7A16000000000810.title: "Võ đài trên mây"
+	quest.7A16000000000810.quest_desc: ["Đảo rộng thích hợp để thử sức chiến đấu. Lưu ý mép vực khi gặp kẻ địch biết đẩy lùi."]
+	quest.7A16000000000900.title: "Cung điện tro vàng"
+	quest.7A16000000000900.quest_desc: ["Những phòng nối quanh sân lớn từng cất giữ của cải. Các lối khuất bên hông đáng chú ý hơn cổng chính."]
+	quest.7A16000000000902.title: "Điện thử thách cuối"
+	quest.7A16000000000902.quest_desc: ["Không gian chật khiến các đợt giao tranh nối nhau rất nhanh. Hãy cân nhắc lượng vật tư trước khi bước vào."]
+	quest.7A16000000000904.title: "Miệng núi lửa trên trời"
+	quest.7A16000000000904.quest_desc: ["Vầng sáng giữa không trung để lộ một đảo nóng. Đá quanh vành ngoài cho tầm nhìn xuống vùng dung nham."]
+	chapter.620000000000000E.title: "Hành Trình Tam Giới"
+	quest.5200000000000001.title: "Lửa Địa Ngục"
+	quest.5200000000000001.quest_subtitle: "Mở khóa Hồi II · Cổng Sao Thổ (Ch.5)"
+	quest.5200000000000001.quest_desc: [
+		"Xuống **The Nether**, săn Pháo Đài & Bastion lấy `Blaze Rod`, `Netherite Scrap`, `Crying Obsidian` và `Ghast Tear`."
+		"Chế **Hạt Nhân Địa Ngục** (`solrpg:nether_hearth_core`) để mở khóa ổ khóa Sao Thổ tại Tu Viện."
+	]
+	quest.5200000000000002.title: "Thợ Săn Địa Mạch Sơ Cấp"
+	quest.5200000000000002.quest_subtitle: "Nguyên liệu Tiến Hóa Cửu Tộc Cấp 2"
+	quest.5200000000000002.quest_desc: [
+		"Quay lại **Sao Thủy, Sao Kim, Sao Hỏa** đào quặng, dọn rương & tinh anh để thu thập **Mảnh Địa Mạch**."
+		"Kết hợp nguyên liệu Nether để chế vật phẩm nâng cấp Tộc **Cấp 2** (`upg_*_t2`)."
+	]
+	quest.5200000000000003.title: "Chinh Phục Đấu Trường Nether"
+	quest.5200000000000003.quest_subtitle: "Dùng La Bàn Thám Hiểm dò đấu trường Nether"
+	quest.5200000000000003.quest_desc: [
+		"Hạ **Nether Gauntlet** (BOMD) & **Geburah** (FD Bosses) ở The Nether."
+		"Các boss lớn mod ngoài cũng tự động rơi **Rương Chiến Lợi Phẩm SOL** thẳng vào balo!"
+	]
+	quest.5200000000000004.title: "Bến Hư Không & Rồng Cuối"
+	quest.5200000000000004.quest_subtitle: "Mở khóa Hồi III · Cõi Mặt Trời (Ch.9)"
+	quest.5200000000000004.quest_desc: [
+		"Sang **The End** hạ Ender Dragon, càn End City & đánh Wither lấy `Dragon Breath`, `Shulker Shell`, `Popped Chorus`, `Nether Star`."
+		"Chế **Ấn Hư Không Thái Dương** (`solrpg:void_solar_seal`) để vào đánh Sol-Aureon."
+	]
+	quest.5200000000000005.title: "Thợ Săn Địa Mạch Thượng Cấp"
+	quest.5200000000000005.quest_subtitle: "Nguyên liệu Tiến Hóa Cửu Tộc Cấp 3"
+	quest.5200000000000005.quest_desc: [
+		"Thu thập **Mảnh Địa Mạch** ở **Sao Thổ, Thiên Vương, Hải Vương, Trái Đất** (quanh Đại Thụ)."
+		"Kết hợp nguyên liệu The End để tiến hóa Tộc lên **Cấp 3** (`upg_*_t3`)."
+	]
+	quest.5200000000000006.title: "Trùm Hư Không The End"
+	quest.5200000000000006.quest_subtitle: "Đấu trường Obsidilith & Ruined Citadel"
+	quest.5200000000000006.quest_desc: [
+		"Dùng La Bàn Thám Hiểm dò `obsidilith_arena` và `cataclysm:ruined_citadel` tại **The End**."
+		"Hạ **Obsidilith** & **Ender Guardian** để nhận thưởng lớn & Rương Chiến Lợi Phẩm."
+	]
+	quest.5200000000000007.title: "Bậc Thầy Tam Giới"
+	quest.5200000000000007.quest_subtitle: "Hoàn tất Hành Trình Tam Giới"
+	quest.5200000000000007.quest_desc: [
+		"Đã chinh phục cả **Nether**, **The End** và **8 Hành Tinh**!"
+	]
+	task.5200000000000314.title: "Chinh phục Tam Giới"
+}

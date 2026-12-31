@@ -164,7 +164,7 @@ final class SpellMaterials {
                 block("sea_lantern",core,.52*k,t*.2,0xffffff,1);
                 for(int i=0;i<36;i++){
                     double a=t*.16+i*.524;
-                    block("magma",core.add(ray(i/12*2.094).scale(Math.cos(a)*size)).add(0,Math.sin(a)*size,0),.115,a,0xffffff,1);
+                    block("blue_ice",core.add(ray(i/12*2.094).scale(Math.cos(a)*size)).add(0,Math.sin(a)*size,0),.115,a,0xffffff,1);
                 }
             }
             case "kiem_linh" -> {
@@ -172,41 +172,6 @@ final class SpellMaterials {
                     Vec3 p=base.add(ray(i*.698+t*.03).scale(size)).add(0,1.4+Math.sin(t*.25+i)*.55,0);
                     crystal(p,UP.scale(2.1),.23,i,1);
                     timber("gold_block",p.subtract(side.scale(.5)),p.add(side.scale(.5)),.08,.08,i,0xffffff,1);
-                }
-            }
-            case "tu_cuc" -> {
-                for(int sign:new int[]{-1,1}){
-                    Vec3 p=base.add(side.scale(sign*size));
-                    timber(sign>0?"copper_block":"oxidized_copper",p,p.add(0,2.4,0),.33,.33,t*.08,0xffffff,1);
-                    for(int i=0;i<15;i++){
-                        double a=(i/15.+t*.05)%1;
-                        block("iron_block",p.subtract(side.scale(sign*2*size*a)).add(0,1.4+sign*Math.sin(Math.PI*a),0),.09,i+t,0xffffff,1);
-                    }
-                }
-            }
-            case "di_chat" -> {
-                for(int i=0;i<12;i++){
-                    Vec3 p=base.add(ray(i*.524+t*.04).scale(size));
-                    timber(i%3==0?"oak_log":i%3==1?"iron_block":"light_blue_stained_glass",p,p.add(0,.85+1.4*k,0),.22,.39,i,0xffffff,.9f);
-                }
-            }
-            case "luat_an" -> {
-                for(int i=0;i<3;i++){
-                    Vec3 p=base.add(ray(i*2.094).scale(size));
-                    Vec3 off=ray(i*2.094+Math.PI/2).scale(.76);
-                    String tile=i==2?"emerald_block":"calcite";
-                    for(int sign:new int[]{1,-1})timber(tile,p.add(off.scale(sign)),p.add(off.scale(sign)).add(0,k*3,0),.11,.11,0,0xffffff,1);
-                    timber(tile,p.add(off).add(0,k*3,0),p.subtract(off).add(0,k*3,0),.12,.12,0,0xffffff,1);
-                }
-            }
-            case "doi_no" -> {
-                Vec3 p=base.add(0,3,0),arm=side.scale(size).add(0,Math.sin(t*.2)*.48,0);
-                timber("gold_block",p.subtract(arm),p.add(arm),.11,.11,0,0xffffff,1);
-                for(int sign:new int[]{1,-1}){
-                    Vec3 tray=p.add(arm.scale(sign)).add(0,-1.36,0);
-                    timber("iron_block",tray,tray.add(0,1.36,0),.05,.05,0,0xffffff,1);
-                    timber("gold_block",tray,tray.add(0,.13,0),.63,.63,.78,0xffffff,1);
-                    block(sign>0?"redstone_block":"emerald_block",tray.add(0,.45,0),.29,t*.09,0xffffff,1);
                 }
             }
         }

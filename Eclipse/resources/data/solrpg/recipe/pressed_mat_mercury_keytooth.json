@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:mat_mercury_keytooth"
+    },
+    {
+      "item": "solrpg:mat_mercury_keytooth"
+    },
+    {
+      "item": "solrpg:mat_mercury_keytooth"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_mat_mercury_keytooth",
+    "count": 1
+  }
+}

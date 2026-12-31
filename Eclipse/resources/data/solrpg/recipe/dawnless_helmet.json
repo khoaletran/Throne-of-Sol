@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IMI",
+    "B B"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_uranus_aurora_antler"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "minecraft:blue_ice"
+    }
+  },
+  "result": {
+    "id": "solrpg:dawnless_helmet",
+    "count": 1
+  }
+}

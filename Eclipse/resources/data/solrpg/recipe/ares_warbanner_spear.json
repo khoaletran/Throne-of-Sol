@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_ares"
+    },
+    {
+      "item": "solrpg:pressed_essence_ares"
+    },
+    {
+      "item": "solrpg:pressed_essence_ares"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:diamond_sword"
+    }
+  ],
+  "result": {
+    "id": "solrpg:ares_warbanner_spear",
+    "count": 1
+  }
+}

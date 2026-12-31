@@ -92,8 +92,9 @@ class ArenaPlan {
                 if(op.pos.getY()<y&&state.isFaceSturdy(l,op.pos,Direction.UP)&&state.getFluidState().isEmpty())stop=true;
                 if(stop)continue;
             }
-            l.setBlockAndUpdate(op.pos,op.block);
+            l.setBlock(op.pos,op.block,18);
         }
+        Routes.clearNaturalDrops(l,new net.minecraft.world.phys.AABB(c).inflate(28,16,28));
         score("#arenaStep").set(j);
         if(j==plan.steps.size()){
             var gate=c.offset(0,2,12);
@@ -110,7 +111,7 @@ class ArenaPlan {
             score("#tr_kael_built").set(2);plan=null;planCenter=null;
             System.out.println("SOL Kael arena ready "+c.toShortString());
             for(var p:l.players())if(Routes.val(p,"td")==1)
-                p.sendSystemMessage(net.minecraft.network.chat.Component.literal("§aVõ Đài Tro Tàn đã sẵn sàng. Theo chỉ đường đến gặp Kael tại "+c.toShortString()+"."));
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("solrpg.chat.arena_ready", c.toShortString()), true);
         }
     }
 }

@@ -19,9 +19,15 @@ public final class Training {
         Vec3 anchor,dash;long deadline;
         Object level;
     }
-    private record Participant(long until,String power){}
+    private static final class Participant {
+        long until;
+        String power="";
+        float totalDmg, powerDmg;
+        boolean assisted;
+    }
     private static final Map<ServerPlayer,State> states=new WeakHashMap<>();
     private static final Map<Mob,Map<UUID,Participant>> fights=new WeakHashMap<>();
+    private static final Map<Mob,Map<UUID,Integer>> bossMilestones=new WeakHashMap<>();
     private static final Set<Mob> paid=Collections.newSetFromMap(new WeakHashMap<>());
     private static long now(ServerPlayer p){return p.serverLevel().getGameTime();}
     private static State state(ServerPlayer p){
@@ -36,16 +42,24 @@ public final class Training {
     private static int rank(Mob m){
         var tags=m.getTags();
         if(m instanceof SolCloneEntity||tags.contains("sol_trainer")||m instanceof OwnableEntity o&&o.getOwnerUUID()!=null)return 0;
-        int xp=Mastery.killXp(tags,MagicDamage.hostile(m),MagicDamage.nativeBoss(m));
+        int xp=Mastery.killXp(tags,MagicDamage.hostile(m),MagicDamage.nativeBoss(m),m.getMaxHealth());
         if(sol.Conquest.persistent(m).getInt("solXpSource")!=0&&
            !tags.stream().anyMatch(t->t.matches("(keeper|warden|keyboss)[0-8]|sol_(chief|elite|force|raider|keeper)")))return 0;
         return xp==0&&MagicDamage.trainingAnimal(m)?2:xp;
     }
-    private static void join(Mob m,ServerPlayer p,boolean powered){
+    private static Participant join(Mob m,ServerPlayer p,boolean powered,float dmg,boolean boss,boolean assisted){
         var group=fights.computeIfAbsent(m,k->new HashMap<>());
-        var old=group.get(p.getUUID());
-        String power=powered?SolPlayerMagic.getPowerId(p):old!=null&&old.until>now(p)?old.power:"";
-        group.put(p.getUUID(),new Participant(now(p)+1200,power));
+        var c=group.computeIfAbsent(p.getUUID(),k->new Participant());
+        c.until=now(p)+(boss?2400L:600L);
+        if(dmg>0f)c.totalDmg+=dmg;
+        if(powered){
+            c.power=SolPlayerMagic.getPowerId(p);
+            if(dmg>0f)c.powerDmg+=dmg;
+        }else if(assisted){
+            c.power=SolPlayerMagic.getPowerId(p);
+            c.assisted=true;
+        }
+        return c;
     }
     private static boolean melee(ServerPlayer p){
         return switch(SolPlayerMagic.getPowerId(p)){
@@ -87,21 +101,40 @@ public final class Training {
         s.combat=now(p)+200;
         boolean powered=SolPlayerMagic.hasPower(p)&&(src==ability||
             src.getDirectEntity()==p&&src.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)&&melee(p));
-        if(xp>=40)join(m,p,powered);
+        boolean boss=Mastery.isBossXp(xp);
+        Participant part=null;
+        if(xp>=5)part=join(m,p,powered,event.getNewDamage(),boss,false);
         if(!powered)return;
-        if(m.isDeadOrDying()){
-            if(xp<40&&paid.add(m)){
+        if(boss&&part!=null){
+            var paidMap=bossMilestones.computeIfAbsent(m,k->new HashMap<>());
+            int reached=Mastery.bossMilestonesReached(part.powerDmg,m.getMaxHealth());
+            int prev=paidMap.getOrDefault(p.getUUID(),0);
+            if(reached>prev){
+                paidMap.put(p.getUUID(),reached);
+                double factor=Mastery.masteryFactor(SolPlayerMagic.mastery(p),sol.Sol.mobTier(m),true);
+                giveScaled(p,xp*((reached-prev)*0.08)*factor);
+            }
+            if(!m.isDeadOrDying())hit(p,m,1);
+        }else if(m.isDeadOrDying()){
+            if(xp==2&&paid.add(m)){
                 double scaled=Mastery.scaledKillXpExact(xp,sol.Sol.mobZone(m),sol.Sol.mobTier(m),SolPlayerMagic.mastery(p),false);
                 giveScaled(p,scaled);
             }
-        }else hit(p,m,xp>=40?3:1);
+        }else hit(p,m,1);
     }
     private static net.minecraft.world.damagesource.DamageSource ability;
     public static boolean isAbility(net.minecraft.world.damagesource.DamageSource src){return src!=null&&src==ability;}
+    private static int abilitySlot=-1;
+    public static int abilitySlot(net.minecraft.world.damagesource.DamageSource src){
+        return isAbility(src)?abilitySlot:-1;
+    }
     static boolean hurt(LivingEntity e,net.minecraft.world.damagesource.DamageSource src,float amount){
+        return hurt(e,src,amount,-1);
+    }
+    static boolean hurt(LivingEntity e,net.minecraft.world.damagesource.DamageSource src,float amount,int slot){
         if(src!=null && src.getEntity() instanceof ServerPlayer attacker && MagicDamage.isAlly(attacker,e))return false;
-        var previous=ability;ability=src;
-        try{return e.hurt(src,amount);}finally{ability=previous;}
+        var previous=ability;int priorSlot=abilitySlot;ability=src;abilitySlot=slot;
+        try{return e.hurt(src,amount);}finally{ability=previous;abilitySlot=priorSlot;}
     }
     static void give(ServerPlayer p,int xp){
         if(valid(p)&&SolPlayerMagic.hasPower(p))SolPlayerMagic.train(p,xp);
@@ -117,15 +150,20 @@ public final class Training {
         }
     }
     static void hit(ServerPlayer p,LivingEntity e,int amount){
-        if(!e.isAlive()||!(e instanceof Mob m)||rank(m)<5||p.isAlliedTo(m)||!valid(p))return;
-        boolean boss=rank(m)>=40;
-        if(boss)join(m,p,true);
-        double factor=Mastery.masteryFactor(SolPlayerMagic.mastery(p),sol.Sol.mobTier(m),boss);
+        if(!e.isAlive()||!(e instanceof Mob m)||p.isAlliedTo(m)||!valid(p))return;
+        int xp=rank(m);
+        if(xp<5)return;
+        boolean boss=Mastery.isBossXp(xp);
+        if(boss)join(m,p,true,0f,true,false);
+        int pLv=SolPlayerMagic.getLevel(p);
+        int baseTier=sol.Sol.mobTier(m);
+        int effTier=boss?sol.Sol.externalBossEffectiveTier(m,pLv,baseTier):sol.Sol.effectiveMobTier(m,pLv);
+        double factor=Mastery.playerScaledMasteryFactor(SolPlayerMagic.mastery(p),effTier,pLv,boss);
         if(factor<=0.0)return;
         var s=state(p);long t=now(p);
         if(s.mobHits.size()>128)s.mobHits.clear();
         int count=s.mobHits.getOrDefault(m.getUUID(),0);
-        int cap=boss?12:2;
+        int cap=boss?8:2;
         if(count>=cap)return;
         if(s.targets.getOrDefault(m.getUUID(),0L)>t)return;
         s.targets.values().removeIf(v->v<=t);
@@ -139,16 +177,35 @@ public final class Training {
     }
     public static boolean finish(Mob m){
         int xp=rank(m);
-        if(xp<40)return false;
-        if(!paid.add(m))return true;
+        if(xp<5)return false;
         var group=fights.remove(m);
-        if(group!=null)group.forEach((id,c)->{
+        if(group==null||group.isEmpty())return false;
+        if(!paid.add(m))return true;
+        boolean boss=Mastery.isBossXp(xp);
+        var paidMap=boss?bossMilestones.remove(m):null;
+        float minDmg=boss?Math.min(10f,m.getMaxHealth()*0.05f):Math.min(3f,m.getMaxHealth()*0.10f);
+        int zone=sol.Sol.mobZone(m),tier=sol.Sol.mobTier(m);
+        double diffMult=boss?1.0:Mastery.mobDifficultyMult(m.getTags(),m.getMaxHealth());
+        group.forEach((id,c)->{
             var p=m.getServer().getPlayerList().getPlayer(id);
             if(p==null||!valid(p)||c.until<=now(p))return;
+            if(!c.assisted&&c.totalDmg<minDmg)return;
             sol.Sol.killXp(p,m);
-            if(!c.power.isEmpty()&&c.power.equals(SolPlayerMagic.getPowerId(p))){
-                double scaled=Mastery.scaledKillXpExact(xp,sol.Sol.mobZone(m),sol.Sol.mobTier(m),SolPlayerMagic.mastery(p),true);
-                giveScaled(p,scaled);
+            if(!c.power.isEmpty()&&c.power.equals(SolPlayerMagic.getPowerId(p))&&(c.assisted||c.powerDmg>0f)){
+                if(boss){
+                    int pLv=SolPlayerMagic.getLevel(p);
+                    int effTier=sol.Sol.externalBossEffectiveTier(m,pLv,tier);
+                    int paidM=paidMap!=null?paidMap.getOrDefault(id,0):0;
+                    double rem=Math.max(0.0,1.0-paidM*0.08);
+                    double factor=Mastery.masteryFactor(SolPlayerMagic.mastery(p),effTier,true);
+                    giveScaled(p,xp*rem*factor);
+                }else{
+                    int pLv=SolPlayerMagic.getLevel(p);
+                    int effTier=sol.Sol.effectiveMobTier(m,pLv);
+                    int effZone=sol.Sol.effectiveMobZone(m,effTier);
+                    double scaled=Mastery.scaledPlayerMobKillXpExact(xp,effZone,effTier,SolPlayerMagic.mastery(p),pLv,false,diffMult);
+                    giveScaled(p,scaled);
+                }
             }
         });
         return true;
@@ -162,9 +219,12 @@ public final class Training {
         s.blocked+=amount;
         if(s.blocked>=4){
             s.blocked=0;s.nextDefense=now(p)+40;
-            boolean boss=rank(m)>=40;
-            if(boss)join(m,p,true);
-            double factor=Mastery.masteryFactor(SolPlayerMagic.mastery(p),sol.Sol.mobTier(m),boss);
+            boolean boss=Mastery.isBossXp(rank(m));
+            join(m,p,false,0f,boss,true);
+            int pLv=SolPlayerMagic.getLevel(p);
+            int baseTier=sol.Sol.mobTier(m);
+            int effTier=boss?sol.Sol.externalBossEffectiveTier(m,pLv,baseTier):sol.Sol.effectiveMobTier(m,pLv);
+            double factor=Mastery.playerScaledMasteryFactor(SolPlayerMagic.mastery(p),effTier,pLv,boss);
             giveScaled(p,2*factor);
         }
     }
@@ -189,7 +249,7 @@ public final class Training {
         if("sol_anh_sang".equals(SolPlayerMagic.getPowerId(p)))SolPassives.aid(p,ally,1);
         fights.forEach((m,g)->{
             var c=g.get(a.getUUID());
-            if(c!=null&&c.until>now(p)&&m.level()==p.level()&&m.isAlive())join(m,p,true);
+            if(c!=null&&c.until>now(p)&&m.level()==p.level()&&m.isAlive())join(m,p,false,0f,Mastery.isBossXp(rank(m)),true);
         });
         give(p,xp);
     }

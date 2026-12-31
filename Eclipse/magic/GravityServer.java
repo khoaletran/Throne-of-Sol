@@ -72,6 +72,7 @@ public final class GravityServer {
     private static void land(ServerPlayer p){
         Platform base=platforms.remove(p.getUUID());
         if(base!=null){
+            SolPlayerMagic.setGravityFlight(p, false);
             p.getAbilities().setFlyingSpeed(0.05f);
             if(!p.isCreative()&&!p.isSpectator()){
                 p.getAbilities().mayfly=base.hadMayfly();
@@ -84,6 +85,17 @@ public final class GravityServer {
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,50,0,true,false));
         }
     }
+    public static void onLogin(ServerPlayer p) {
+        if (SolPlayerMagic.consumeStaleGravityFlight(p) && !platforms.containsKey(p.getUUID())) {
+            p.getAbilities().setFlyingSpeed(0.05f);
+            if (!p.isCreative() && !p.isSpectator()) {
+                p.getAbilities().mayfly = false;
+                p.getAbilities().flying = false;
+            }
+            p.onUpdateAbilities();
+        }
+    }
+
     public static void cancelPlayer(ServerPlayer p) {
         land(p);
         ACTIVE.removeIf(g -> g.casterId.equals(p.getUUID()));
@@ -143,6 +155,7 @@ public final class GravityServer {
             case 3 -> { // Bước Nhẹ — Fujitora floating rock platform flight (ON/OFF)
                 boolean hadMayfly = p.getAbilities().mayfly;
                 platforms.put(p.getUUID(), new Platform(level, hadMayfly));
+                SolPlayerMagic.setGravityFlight(p, true);
                 p.teleportTo(p.getX(), p.getY() + 0.8, p.getZ());
                 p.getAbilities().mayfly = true;
                 p.getAbilities().flying = true;
@@ -154,11 +167,11 @@ public final class GravityServer {
                 broadcast(level, p.position(), p.getId(), 3, p.getY(), 1.5f, 2.5f, 22);
                 System.out.printf("[SOL Gravity] S3 Bước Nhẹ cast=%d%n", castId);
             }
-            case 4 -> { // Đảo Trọng — Ø22 radial lift + repel
+            case 4 -> { // Đảo Trọng — Ø22 radial lift + repel (faster 28t)
                 Vec3 c = ground;
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.65f, 1.3f);
-                ACTIVE.add(new ActiveGrav(castId, p.getUUID(), level, 4, c, c.y, 11.0, 56));
-                broadcast(level, c, castId, 4, c.y, 11.0f, 13.0f, 56);
+                ACTIVE.add(new ActiveGrav(castId, p.getUUID(), level, 4, c, c.y, 11.0, 44));
+                broadcast(level, c, castId, 4, c.y, 11.0f, 13.0f, 44);
                 System.out.printf("[SOL Gravity] S4 Đảo Trọng cast=%d center=(%.1f,%.1f,%.1f) r=11%n", castId, c.x, c.y, c.z);
             }
             case 5 -> { // Thiên Thạch Giáng — R8–18, fall from Y+95
@@ -196,12 +209,10 @@ public final class GravityServer {
             if(p.tickCount%12==0)broadcast(base.level,p.position(),p.getId(),3,p.getY(),1.5f,2.5f,16);
         }
         if (ACTIVE.isEmpty()) return;
-        Iterator<ActiveGrav> it = ACTIVE.iterator();
-        while (it.hasNext()) {
-            ActiveGrav g = it.next();
+        for (ActiveGrav g : List.copyOf(ACTIVE)) {
             ServerPlayer caster = server.getPlayerList().getPlayer(g.casterId);
             if (caster == null || !caster.isAlive() || caster.serverLevel() != g.level) {
-                it.remove();
+                ACTIVE.remove(g);
                 continue;
             }
             g.age++;
@@ -224,17 +235,19 @@ public final class GravityServer {
                         }
                     }
                 }
-                case 4 -> { // Đảo Trọng: lift at tick 8, violent outward blast at tick 40
+                case 4 -> { // Đảo Trọng: lift + 30% dmg at tick 6, violent slam + 85% at tick 28
                     AABB box = new AABB(g.center.x - g.radius, g.center.y - 4, g.center.z - g.radius,
                                         g.center.x + g.radius, g.center.y + 6, g.center.z + g.radius);
-                    if (g.age == 8) {
+                    if (g.age == 6) {
                         for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
-                            if(!MagicDamage.boss(le)){
-                                le.setDeltaMovement(le.getDeltaMovement().x, 0.82+.13*g.tier, le.getDeltaMovement().z);
+                            if (g.damage.pulseShare(caster, le, 4, 0.30f)) SolMagicNet.hit(caster, le);
+                            le.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 1));
+                            if (!MagicDamage.boss(le)) {
+                                le.setDeltaMovement(le.getDeltaMovement().x, 0.82 + 0.13 * g.tier, le.getDeltaMovement().z);
                                 le.hurtMarked = true;
                             }
                         }
-                    } else if (g.age == 40 && !g.impacted) {
+                    } else if (g.age == 28 && !g.impacted) {
                         g.impacted = true;
                         g.level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.85f, 0.55f);
                         for (LivingEntity le : MagicDamage.targets(g.level, box, e -> validTarget(caster, e))) {
@@ -242,11 +255,8 @@ public final class GravityServer {
                             double hLen = Math.hypot(away.x, away.z);
                             double nx = hLen > 0.1 ? away.x / hLen : 1.0;
                             double nz = hLen > 0.1 ? away.z / hLen : 0.0;
-                            if(g.damage.pulse(caster,le,4,1)) SolMagicNet.hit(caster,le);
-                            if(!MagicDamage.boss(le)){
-                                le.setDeltaMovement(nx * .24, -1.95, nz * .24);
-                                le.hurtMarked = true;
-                            }
+                            if (g.damage.pulseShare(caster, le, 4, 0.85f)) SolMagicNet.hit(caster, le);
+                            MagicDamage.pushOrSlow(le, new Vec3(nx * .24, -1.95, nz * .24), 30);
                         }
                     }
                 }
@@ -274,7 +284,7 @@ public final class GravityServer {
                     }
                 }
             }
-            if (g.age >= g.durationTicks) it.remove();
+            if (g.age >= g.durationTicks) ACTIVE.remove(g);
         }
     }
 }

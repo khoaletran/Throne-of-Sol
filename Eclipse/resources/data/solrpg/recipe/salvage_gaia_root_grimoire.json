@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:gaia_root_grimoire"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_gaia",
+    "count": 1
+  }
+}

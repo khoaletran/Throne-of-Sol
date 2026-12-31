@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:essence_ourion"
+    },
+    {
+      "item": "solrpg:essence_ourion"
+    },
+    {
+      "item": "solrpg:essence_ourion"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_essence_ourion",
+    "count": 1
+  }
+}

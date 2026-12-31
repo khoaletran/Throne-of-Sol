@@ -69,3 +69,19 @@ Campaign116 lưu sol_earth_progress riêng cho thế giới. Số phiếu cần 
 ### Chuyển dữ liệu năng lực standalone party 22 bộ
 
 Lần nạp người chơi còn giữ Từ Cực, Dị Chất, Luật Ấn hoặc Dời Nợ tạo bản sao cạnh tệp sol_magic/<UUID>.nbt với đuôi .pre22 trước khi lưu thay đổi. Giữ retiredPower, Mastery của từng ID, XP và cấp RPG. Bỏ trang bị bộ cũ, xếp Ấn Chuyển Mệnh vào hàng chờ để chọn lại từ danh sách hoạt động. Không sửa dữ liệu party hay sol-landscape-v1. Quá trình này chỉ xảy ra lúc người chơi nạp dữ liệu trong thế giới đó.
+
+
+### Cine40 — tiến hóa tộc trong menu K
+
+RaceEvolveEvents theo dõi yêu cầu 41 của menu K trước và sau Sol.tick trên máy chủ. Trong giao tranh yêu cầu bị từ chối. Phim chỉ phát khi cùng tộc, epoch tăng một và cấp tăng đúng một sau kiểm tra gốc. Không phát lại khi chỉ đăng nhập hoặc đồng bộ diện mạo. Chỉ số, vật phẩm, điều kiện tiến hóa, thời gian miễn sát thương và save giữ nguyên.
+
+Gói solrpg:race_evolve_fx mang ID nhân vật, tộc, cấp, seed, cờ chính chủ và cờ xem thử. Phạm vi 48 block cùng dimension cho người xem. Người xem chỉ nhận âm thanh và VFX thế giới. Cần cùng bản mod ở hai phía. Tên lấy từ solrpg.race.<race>.t<tier>.title. Các tộc theo ID 1–9 là Nhân Tộc, Điểu Tộc, Người Lùn, Băng Tộc, Thạch Tộc, Hải Tộc, Tinh Linh, Ác Quỷ và Long Tộc.
+
+Lệnh OP cấp 2 trong thế giới test
+- /sol evolvefx <1..9> <2..3> xem riêng một cảnh tiến hóa.
+- /sol cine40 chạy thử 22 hệ rồi 18 lần tiến hóa. Mỗi cảnh bắt đầu cách nhau 8 giây. Đứng yên ngoài giao tranh và bật camera ở mức Trung bình hoặc Cao.
+- /sol cine40 stop dừng hàng đợi. Di chuyển để thoát camera hiện tại. Các lệnh xem thử chỉ gửi hiệu ứng cho chính người gọi, không cấp sức mạnh hay thay đổi cấp tộc thật.
+
+### Soulslike V2 · ứng viên kiểm thử
+
+Giữ XP lên cấp bằng 45 × cấp, tổng 55.125 XP từ 1 đến 50. Mỗi năng lực giữ bảng 1.980 XP. Khi đang trong trận chiến dịch đầu, Mastery luyện thường tạm nhường cho quỹ 40/80/150. Sát thương năng lực 40%, né/đỡ chuẩn 10%, phá thế 10%, điểm yếu 10%, hỗ trợ/cơ chế 10%, thắng 20%. Hành động dư có thể bù trong mức trần. Lưu mức đã phát theo boss trong PlayerPersisted, khi thử lại chỉ phát phần vượt mốc. Ngoài trận, luyện hệ phụ được ×1,15/1,30/1,50/1,75 ở đỉnh 20/30/40/50, giảm dần trong 10 cấp cuối trước khi bắt kịp.

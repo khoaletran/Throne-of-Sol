@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:mat_neptune_claw_shell"
+    },
+    {
+      "item": "solrpg:mat_neptune_claw_shell"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_mat_neptune_claw_shell",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_ourion"
+    },
+    {
+      "item": "solrpg:pressed_essence_ourion"
+    },
+    {
+      "item": "solrpg:pressed_essence_ourion"
+    },
+    {
+      "item": "solrpg:essence_ourion"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:ourion_star_grimoire",
+    "count": 1
+  }
+}

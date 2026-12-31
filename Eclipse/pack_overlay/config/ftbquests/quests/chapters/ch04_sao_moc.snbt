@@ -1,0 +1,467 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch04_sao_moc"
+	group: "6100000000000003"
+	icon: {
+		id: "minecraft:amethyst_block"
+	}
+	id: "6200000000000005"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["510000000000009B"]
+			icon: {
+				id: "solrpg:seal_jupiter"
+			}
+			id: "51000000000000A7"
+			rewards: [
+				{
+					count: 4
+					id: "51000000000000A9"
+					item: {
+						count: 1
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+				{
+					id: "51000000000000AA"
+					item: {
+						count: 1
+						id: "waystones:warp_scroll"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q33"
+				criterion: ""
+				icon: {
+					id: "solrpg:seal_jupiter"
+				}
+				id: "51000000000000A8"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["51000000000000A7"]
+			icon: {
+				id: "solrpg:key_jupiter"
+			}
+			id: "51000000000000AB"
+			rewards: [
+				{
+					id: "51000000000000AD"
+					item: {
+						count: 1
+						id: "cataclysm:monstrous_horn"
+					}
+					type: "item"
+				}
+				{
+					count: 6
+					id: "51000000000000AE"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q34"
+				criterion: ""
+				icon: {
+					id: "solrpg:key_jupiter"
+				}
+				id: "51000000000000AC"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["51000000000000AB"]
+			icon: {
+				id: "minecraft:amethyst_block"
+			}
+			id: "51000000000000AF"
+			rewards: [
+				{
+					count: 4
+					id: "51000000000000B1"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+				{
+					id: "51000000000000B2"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q35"
+				criterion: ""
+				icon: {
+					id: "minecraft:amethyst_block"
+				}
+				id: "51000000000000B0"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["51000000000000AF"]
+			icon: {
+				id: "minecraft:lectern"
+			}
+			id: "51000000000000B3"
+			rewards: [{
+				id: "51000000000000B5"
+				item: {
+					count: 1
+					id: "minecraft:diamond"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "sol:q36"
+				criterion: ""
+				icon: {
+					id: "minecraft:lectern"
+				}
+				id: "51000000000000B4"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000B3"]
+			icon: {
+				id: "minecraft:anvil"
+			}
+			id: "51000000000000B7"
+			rewards: [
+				{
+					id: "51000000000000B9"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					count: 24
+					id: "51000000000000BA"
+					item: {
+						count: 1
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "sol:q37"
+				criterion: ""
+				icon: {
+					id: "minecraft:anvil"
+				}
+				id: "51000000000000B8"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000B7"]
+			icon: {
+				id: "minecraft:lightning_rod"
+			}
+			id: "51000000000000BB"
+			rewards: [
+				{
+					count: 2
+					id: "51000000000000BD"
+					item: {
+						count: 1
+						id: "minecraft:ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					id: "51000000000000BE"
+					item: {
+						count: 1
+						id: "artifacts:running_shoes"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q38"
+				criterion: ""
+				icon: {
+					id: "minecraft:lightning_rod"
+				}
+				id: "51000000000000BC"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000BB"]
+			icon: {
+				id: "minecraft:bow"
+			}
+			id: "51000000000000BF"
+			rewards: [
+				{
+					count: 32
+					id: "51000000000000C1"
+					item: {
+						count: 1
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+				{
+					id: "51000000000000C2"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:q39"
+				criterion: ""
+				icon: {
+					id: "minecraft:bow"
+				}
+				id: "51000000000000C0"
+				type: "advancement"
+			}]
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000BF"]
+			icon: {
+				id: "bosses_of_mass_destruction:soul_star"
+			}
+			id: "51000000000000C3"
+			rewards: [
+				{
+					id: "51000000000000C5"
+					item: {
+						count: 1
+						id: "bosses_of_mass_destruction:soul_star"
+					}
+					type: "item"
+				}
+				{
+					id: "51000000000000C6"
+					item: {
+						count: 1
+						id: "artifacts:onion_ring"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "51000000000000C7"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				advancement: "sol:q40"
+				criterion: ""
+				icon: {
+					id: "bosses_of_mass_destruction:soul_star"
+				}
+				id: "51000000000000C4"
+				type: "advancement"
+			}]
+			x: 12.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000C3"]
+			icon: {
+				id: "solrpg:medal_jupiter"
+			}
+			id: "51000000000000C8"
+			rewards: [{
+				count: 5
+				id: "51000000000000CA"
+				item: {
+					count: 1
+					id: "minecraft:golden_carrot"
+				}
+				type: "item"
+			}]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:q42"
+				criterion: ""
+				icon: {
+					id: "solrpg:medal_jupiter"
+				}
+				id: "51000000000000C9"
+				type: "advancement"
+			}]
+			x: 14.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["51000000000000AF"]
+			icon: {
+				id: "solrpg:mien_letter_4"
+			}
+			id: "51000000000000CC"
+			rewards: [
+				{
+					count: 5
+					id: "51000000000000CE"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 51000000000000CF 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "51000000000000CF"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "pentagon"
+			tasks: [{
+				advancement: "sol:side3"
+				criterion: ""
+				icon: {
+					id: "solrpg:mien_letter_4"
+				}
+				id: "51000000000000CD"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["51000000000000AF"]
+			icon: {
+				id: "solrpg:planet_seal_jupiter"
+			}
+			id: "51000000000000D0"
+			rewards: [
+				{
+					id: "51000000000000D2"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 51000000000000D3 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "51000000000000D3"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:relic3"
+				criterion: ""
+				icon: {
+					id: "solrpg:planet_seal_jupiter"
+				}
+				id: "51000000000000D1"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 4.0d
+		}
+		{
+			icon: {
+				id: "minecraft:spyglass"
+			}
+			id: "7A16000000000400"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/moc/heavenly_challenger"
+				criterion: ""
+				id: "7A16000000000401"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:bell"
+			}
+			id: "7A16000000000402"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/moc/shrine_tower"
+				criterion: ""
+				id: "7A16000000000403"
+				type: "advancement"
+			}]
+			x: 1.6d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:lightning_rod"
+			}
+			id: "7A16000000000404"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/moc/large_tower"
+				criterion: ""
+				id: "7A16000000000405"
+				type: "advancement"
+			}]
+			x: 3.3d
+			y: -1.8d
+		}
+	]
+}

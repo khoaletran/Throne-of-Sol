@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:mat_venus_bell_shard"
+    },
+    {
+      "item": "solrpg:mat_venus_bell_shard"
+    },
+    {
+      "item": "solrpg:mat_venus_bell_shard"
+    }
+  ],
+  "result": {
+    "id": "solrpg:pressed_mat_venus_bell_shard",
+    "count": 1
+  }
+}

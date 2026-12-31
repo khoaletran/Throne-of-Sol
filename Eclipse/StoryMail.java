@@ -26,7 +26,7 @@ public final class StoryMail {
             for(var t:list)if(ItemStack.parseOptional(p.registryAccess(),(CompoundTag)t).is(stack.getItem()))return;
         list.add(stack.save(p.registryAccess()));
         tag.put(KEY,list);
-        p.sendSystemMessage(Component.literal("§eTúi đầy. Hãy chừa một ô để nhận ").append(stack.getHoverName()));
+        p.displayClientMessage(Component.translatable("solrpg.mail.full", stack.getHoverName()), true);
     }
     // World-local, operator-supplied UUID -> chapter. No names or grants shipped in the mod.
     static final java.util.Map<ServerPlayer,Integer> recovery=new java.util.WeakHashMap<>();
@@ -54,7 +54,7 @@ public final class StoryMail {
         Sol.score(p,"td").set(stage+2);
         Sol.score(p,"nav").set(0);
         tag.putBoolean(key,true);
-        p.sendSystemMessage(Component.literal("§6Đã cấp bù chìa. Về Tu Viện, cầm chìa và chạm ổ khóa để tự mở cổng."));
+        p.displayClientMessage(Component.translatable("solrpg.mail.recovered_key"), true);
         return true;
     }
     private static final java.util.Set<ServerPlayer> checked=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -80,7 +80,7 @@ public final class StoryMail {
             }
             inbox(p).putBoolean("solArtifacts13",true);
             p.inventoryMenu.broadcastChanges();
-            p.sendSystemMessage(Component.literal("§6Đã cấp bù "+entries.size()+" món Artifacts thay cho Relics."));
+            p.displayClientMessage(Component.translatable("solrpg.mail.artifacts_migrated", entries.size()), true);
         }catch(java.io.IOException|IllegalArgumentException ex){System.err.println("Artifacts migration: "+ex);}
     }
     static void deliver(ServerPlayer p){
@@ -89,12 +89,12 @@ public final class StoryMail {
         var list=tag.getList(KEY,Tag.TAG_COMPOUND);
         if(list.isEmpty()){tag.remove(KEY);return;}
         var stack=ItemStack.parseOptional(p.registryAccess(),list.getCompound(0));
-        if(stack.isEmpty())return;
+        if(stack.isEmpty()){list.remove(0);if(list.isEmpty())tag.remove(KEY);return;}
         var name=stack.getHoverName();
         p.getInventory().add(stack);
         if(stack.isEmpty()){
             list.remove(0);
-            p.sendSystemMessage(Component.literal("§aĐã nhận ").append(name));
+            p.displayClientMessage(Component.translatable("solrpg.mail.received", name), true);
         }else list.set(0,stack.save(p.registryAccess()));
         if(list.isEmpty())tag.remove(KEY);
         p.inventoryMenu.broadcastChanges();

@@ -1,0 +1,38 @@
+{
+  "name": "The Forbidden Three (Too Many Bows)",
+  "icon": "minecraft:nether_star",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "The Forbidden Three",
+      "text": "The three ultimate bows of $(bold)Too Many Bows$() never drop directly from normal or SOL chests.$(br2)$(li)$(bold)Eventide$(): Falling Star ritual.$(li)$(bold)Worldeater$(): Ender Dragon rematch.$(li)$(bold)Godsplitter$(): Three marksman trials.$(br2)All three carry $(bold)Mythic (5)$() quality."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "1. Eventide (Fragments)",
+      "text": "$(bold)Step 1:$() Find all 3 Celestial pieces in $(italic)End City Treasure$(), $(italic)Ancient City$(), and $(italic)Stronghold Library$() chests:$(li)Celestial Limb$(li)Celestial String$(li)Celestial Grip$(br2)$(bold)Step 2:$() Combine them in a crafting table to make the $(bold)Dormant Celestial Bow$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "1. Eventide (Ritual)",
+      "text": "$(bold)Step 3:$() Climb to the $(bold)world ceiling$() at $(bold)midnight$() above open, explored terrain.$(br2)Draw the $(bold)Dormant Celestial Bow$() and fire straight up into the stars. A $(bold)Falling Star$() will land with coordinates — travel to the impact site to claim $(bold)Eventide$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "2. Worldeater (Rematch)",
+      "text": "$(bold)Step 1:$() Defeat the $(bold)Ender Dragon$() at least once.$(br2)$(bold)Step 2:$() Craft a $(bold)Wyrm Effigy$() from:$(li)Dragon's Breath$(li)Nether Star$(li)End Crystal$(li)Echo Shard$(br2)$(bold)Step 3:$() Bind the effigy to your rematch, then respawn the dragon."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "2. Worldeater (Crafting)",
+      "text": "$(bold)Step 4:$() Strike the dragon while it is $(bold)perched on the portal$() below $(bold)20% HP$() to receive the $(bold)Heart of the Wyrm$().$(br2)$(bold)Step 5:$() Shapeless craft:$(li)Heart of the Wyrm$(li)Bow (vanilla)$(li)Dragon's Breath$(br2)→ Grants $(bold)Worldeater$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3. Godsplitter (3 Trials)",
+      "text": "$(bold)Step 1:$() Find $(bold)The Blunted Edge$() in $(italic)Ancient City$() or $(italic)Trial Chambers Reward$() chests.$(br2)$(bold)Step 2:$() Complete all 3 trials with it:$(li)Kill a hostile mob from 100+ blocks away.$(li)3 consecutive arrows, 3 hostile kills.$(li)Kill while both you and the target are airborne."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_kronar"
+    },
+    {
+      "item": "solrpg:pressed_essence_kronar"
+    },
+    {
+      "item": "solrpg:pressed_essence_kronar"
+    },
+    {
+      "item": "solrpg:essence_kronar"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:netherite_sword"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    },
+    {
+      "item": "solrpg:primordial_dawn_core"
+    }
+  ],
+  "result": {
+    "id": "solrpg:kronar_chrono_scythe",
+    "count": 1
+  }
+}

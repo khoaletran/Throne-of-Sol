@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "KDK",
+    "PNP"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:shulker_shell"
+    },
+    "C": {
+      "item": "minecraft:ender_eye"
+    },
+    "K": {
+      "item": "solrpg:corona_catalyst"
+    },
+    "D": {
+      "item": "minecraft:dragon_breath"
+    },
+    "P": {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "solrpg:void_solar_seal",
+    "count": 1
+  }
+}

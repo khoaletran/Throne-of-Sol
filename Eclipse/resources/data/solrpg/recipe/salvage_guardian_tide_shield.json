@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:guardian_tide_shield"
+    }
+  ],
+  "result": {
+    "id": "solrpg:mat_neptune_claw_shell",
+    "count": 1
+  }
+}

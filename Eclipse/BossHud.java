@@ -54,24 +54,35 @@ final class BossHud {
         g.drawString(font,str,-width/2,-4,col);
         ps.popPose();
     }
+    record Layout(int start,int width,float scale){}
+    static Layout layout(int screen,int height){
+        boolean small=screen<430||height<275;
+        // Reserve the player's gauges on the left and the minimap on the right.
+        int left=small?141:188,right=screen-(small?78:106);
+        int avail=Math.max(40,right-left);
+        float scale=Math.min(1f,avail/178f);
+        int width=Math.min(262,Math.round(avail/scale));
+        int drawn=Math.round(width*scale);
+        int minStart=Math.max(0,Math.min(left,screen-drawn));
+        int maxStart=Math.max(minStart,Math.min(screen-drawn,right-drawn));
+        int start=Math.clamp((screen-drawn)/2,minStart,maxStart);
+        return new Layout(start,width,scale);
+    }
     static void draw(BossEventProgress event){
         var boss=event.getBossEvent();
         var name=boss.getName();
         String key=name.getStyle().getInsertion();
         if(key==null||!key.startsWith("solboss|"))return;
-        String[] parts=key.split("[|]",3);
-        if(parts.length!=3)return;
+        String[] parts=key.split("[|]",7);
+        if(parts.length<3)return;
         var t=themes.get(parts[1]);
         if(t==null)return;
         event.setCanceled(true);
+        if (NpcScreen.reading()) return;
         var g=event.getGuiGraphics();
-        int screen=g.guiWidth();
-        boolean small=screen<430||g.guiHeight()<275;
-        // Reserve the player's gauges on the left and the minimap on the right.
-        int left=small?141:188,right=screen-(small?78:106);
-        float scale=Math.min(1f,(right-left)/178f);
-        int width=Math.min(262,Math.round((right-left)/scale));
-        int start=Math.clamp((screen-Math.round(width*scale))/2,left,right-Math.round(width*scale));
+        var box=layout(g.guiWidth(),g.guiHeight());
+        float scale=box.scale();
+        int width=box.width(),start=box.start();
         var ps=g.pose();
         ps.pushPose();
         ps.translate(start,event.getY()-8,0);
@@ -79,7 +90,7 @@ final class BossHud {
         float hp=Math.clamp(boss.getProgress(),0,1);
         int percent=(int)Math.ceil(hp*100);
         int x=27,end=width-10,y=16;
-        String phase=hp>.66?"I":hp>.33?"II":"III";
+        String phase=parts.length==7?switch(parts[4]){case "3"->"III";case "2"->"II";default->"I";}:hp>.70?"I":hp>.40?"II":"III";
         g.fill(13,1,end,22,0xe8100d18);
         g.fill(17,0,end-4,1,t.rim);
         g.fill(15,12,end+3,21,t.rim);
@@ -110,16 +121,23 @@ final class BossHud {
         text(g,phase,35,3,15,t.rim);
         text(g,name.getString(),(43+end-30)/2,3,end-76,0xfffff4df);
         text(g,percent+"%",end-14,3,27,t.light);
-        if(!parts[2].isEmpty()){
-            int mid=(x+end)/2;
-            int half=Math.min((end-x)/2,Minecraft.getInstance().font.width(parts[2])/2+10);
-            g.fill(mid-half,22,mid+half,34,0xe8100d18);
-            g.fill(mid-half+3,34,mid+half-3,35,t.rim);
-            jewel(g,mid-half,27,2,t.rim);
-            jewel(g,mid+half,27,2,t.rim);
-            text(g,parts[2],mid,24,2*half-10,t.light);
+        String hint=parts[2];
+        int tint=t.light;
+        if(parts.length==7){
+            int posture=0;
+            try{
+                posture=Math.clamp(Integer.parseInt(parts[3]),0,100);
+                tint=SoulRules.Cue.values()[Math.clamp(Integer.parseInt(parts[6]),0,3)].color;
+            }catch(NumberFormatException ignored){}
+            g.fill(x,22,end,27,0xe8100d18);
+            g.fill(x+1,23,x+1+(end-x-2)*posture/100,26,posture>=85?0xffff653a:0xffffc456);
+            if(!parts[5].isEmpty())hint+=(hint.isEmpty()?"":" • ")+parts[5];
+        }
+        if(!hint.isEmpty()){
+            g.fill(x,28,end,40,0xe8100d18);
+            text(g,hint,(x+end)/2,30,end-x-4,tint);
         }
         ps.popPose();
-        event.setIncrement((int)Math.ceil(38*scale));
+        event.setIncrement((int)Math.ceil(43*scale));
     }
 }

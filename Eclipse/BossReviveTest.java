@@ -1,0 +1,16 @@
+package sol;
+import static sol.BossReviveRules.*;
+
+public class BossReviveTest {
+    public static void main(String[] args){
+        int n=0;
+        for(int i=0;i<100;i++){
+            assert waitTicks(n)==(i==0?200:i==1?300:400);
+            n=count(n);
+        }
+        assert !reset(5999,false)&&reset(6000,false)&&reset(0,true);
+        assert next(0,-1,3)==2&&next(2,1,3)==0&&next(0,1,1)==0;
+        assert SAVE==80&&GIVE_UP==40&&DOWN==400&&SHIELD==60;
+        System.out.println("Revival timers and camera cycling OK");
+    }
+}

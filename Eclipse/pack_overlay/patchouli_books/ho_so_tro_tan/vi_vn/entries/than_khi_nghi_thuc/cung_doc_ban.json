@@ -1,0 +1,28 @@
+{
+  "name": "Cung Độc Bản & Nâng Cấp",
+  "icon": "minecraft:bow",
+  "category": "patchouli:than_khi_nghi_thuc",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Simply Bows (8 Cung)",
+      "text": "Không có công thức chế tạo — tìm trong rương khám phá hoặc $(bold)rương SOL Hạng 3–6$():$(li)$(bold)Sử thi (3):$() Buzzkill, Petalwind, Bubbleveil, Everbloom.$(li)$(bold)Huyền thoại (4):$() Tremorstrike, Echo, Winterfang.$(li)$(bold)Thần thoại (5):$() Starweave.$(br2)Nâng cấp bằng Dây/Khung (tối đa 5) và 1 Rune: $(italic)Bounty, Chaos, Grace, Pain$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Expanded Combat",
+      "text": "Tuyến cung & nỏ cơ bản chế tạo được qua JEI:$(li)Iron, Golden, Diamond, Netherite Bow/Crossbow.$(li)Ống tên $(bold)Quiver$() và mũi tên sắt/kim cương/netherite.$(br2)Một số cung/nỏ bậc thường–huyền thoại cũng xuất hiện trong rương SOL để rút ngắn giai đoạn đầu."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Twilight Forest (4 Cung)",
+      "text": "Không có công thức chế tạo:$(li)$(bold)Tri-Bow$() & $(bold)Seeker Bow$(): Rơi từ Boss $(bold)Snow Queen$() (Aurora Palace).$(li)$(bold)Ice Bow$(): Rương tại Aurora Palace.$(li)$(bold)Ender Bow$(): Rương tại Dark Tower.$(br2)Tri-Bow và Seeker Bow được khóa $(italic)fixed$(), không rớt miễn phí từ rương SOL."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Aether & Ice and Fire",
+      "text": "$(bold)Phoenix Bow (The Aether)$(): Không có công thức. Nhận từ rương kho báu $(bold)Gold Dungeon$() sau khi hạ $(bold)Sun Spirit$().$(br2)$(bold)Dragon Bone Bow (Ice & Fire)$(): Chế tạo từ xương Rồng (xem JEI). Cả hai đều bị khóa khỏi vòng quay rương SOL để giữ giá trị săn Boss."
+    }
+  ]
+}

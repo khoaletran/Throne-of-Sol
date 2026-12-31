@@ -111,7 +111,7 @@ final class TempTerrainManager extends SavedData {
         BlockState old=l.getBlockState(pos);
         boolean ice=block==Blocks.BLUE_ICE||block==Blocks.PACKED_ICE;
         if(l.isOutsideBuildHeight(pos)||old.hasBlockEntity()||old.getDestroySpeed(l,pos)<0||!old.isAir()&&!(ice?freezableGround(old):ground(old))&&!water(old)&&!old.is(Blocks.FIRE))return false;
-        if(old.isAir()&&block!=Blocks.COBWEB&&!l.getEntitiesOfClass(LivingEntity.class,new AABB(pos)).isEmpty())return false;
+        if(old.isAir()&&!l.getEntitiesOfClass(LivingEntity.class,new AABB(pos),e->block!=Blocks.COBWEB||MagicDamage.isAlly(player,e)).isEmpty())return false;
         if(NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(l,pos,old,player)).isCanceled())return false;
         BlockState replacement=block.defaultBlockState();
         if(block==Blocks.OAK_LEAVES)replacement=replacement.setValue(LeavesBlock.PERSISTENT,true);
@@ -341,7 +341,7 @@ final class TempTerrainManager extends SavedData {
                     SupernaturalPowersServer.iceCage(p,e.position());
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,160,e.getMaxHealth()>120?2:6));
             }
-            if((key.equals("rung_thuc")||key.equals("re_neo"))&&p.isAlliedTo(e))e.addEffect(new MobEffectInstance(MobEffects.REGENERATION,160,0));
+            if((key.equals("rung_thuc")||key.equals("re_neo"))&&SolPassives.friend(p,e))e.addEffect(new MobEffectInstance(MobEffects.REGENERATION,160,0));
         }
     }
 }

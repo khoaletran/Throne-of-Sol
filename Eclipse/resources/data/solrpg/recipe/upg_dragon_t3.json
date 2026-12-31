@@ -1,1 +1,33 @@
-{"type":"minecraft:crafting_shaped","pattern":["ETE","SCS","EBE"],"key":{"E":{"item":"minecraft:diamond"},"T":{"item":"minecraft:dragon_breath"},"S":{"item":"minecraft:netherite_scrap"},"B":{"item":"minecraft:blaze_rod"},"C":{"item":"minecraft:nether_star"}},"result":{"id":"solrpg:upg_dragon_t3","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SES",
+    "DND",
+    "FTF"
+  ],
+  "key": {
+    "S": {
+      "item": "solrpg:shard_earth"
+    },
+    "E": {
+      "item": "minecraft:dragon_breath"
+    },
+    "F": {
+      "item": "minecraft:shulker_shell"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "solrpg:upg_dragon_t3",
+    "count": 1
+  }
+}

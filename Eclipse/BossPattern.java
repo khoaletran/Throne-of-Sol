@@ -5,13 +5,20 @@ import static java.lang.Math.*;
 
 /** World-space footprints, common to warning mesh and server damage. Angles face +Z. */
 public final class BossPattern {
-    private static final double[] PARTY={1,1.15,1.27,1.38,1.47,1.55,1.63,1.70};
+    private static final double[] PARTY={1.0,1.10,1.19,1.27,1.34,1.40,1.45,1.50};
     public static double body(double base,int count){
-        double multiple=base<2?3:base<3?3.5:4;
-        return min(16,base*multiple*PARTY[Math.clamp(count,1,8)-1]);
+        return min(8.0,base*PARTY[Math.clamp(count,1,8)-1]);
     }
     public static double reachScale(double body,double base){
         return sqrt(max(1,body/base));
+    }
+    public static double combatReach(double body,double base,boolean king){
+        return reachScale(body,base)*(king?1.45:1.32);
+    }
+    public static double moveReachScale(double baseScale,int moveHit,boolean king){
+        if(moveHit<25)return baseScale*0.88;
+        if(moveHit<40)return baseScale*(king?1.20:1.12);
+        return baseScale*(king?1.55:1.35);
     }
     public static List<Region> expand(List<Region> regions,String spec,double x,double z,double tx,double tz,double scale){
         if(scale==1)return regions;

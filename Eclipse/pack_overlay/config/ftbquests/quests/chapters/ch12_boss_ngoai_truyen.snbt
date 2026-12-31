@@ -1,0 +1,642 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch12_boss_ngoai_truyen"
+	group: "6100000000000005"
+	icon: {
+		id: "minecraft:wither_skeleton_skull"
+	}
+	id: "620000000000000D"
+	images: [ ]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "mutantmonsters:hulk_hammer"
+			}
+			id: "5100000000000256"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000258"
+					item: {
+						count: 1
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000259 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000259"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mutantmonsters:mutant_zombie"
+				id: "5100000000000257"
+				type: "kill"
+				value: 1L
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "mutantmonsters:mutant_skeleton_skull"
+			}
+			id: "510000000000025A"
+			rewards: [
+				{
+					count: 24
+					id: "510000000000025C"
+					item: {
+						count: 1
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000025D 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000025D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mutantmonsters:mutant_skeleton"
+				id: "510000000000025B"
+				type: "kill"
+				value: 1L
+			}]
+			x: 2.4d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "mutantmonsters:creeper_shard"
+			}
+			id: "510000000000025E"
+			rewards: [
+				{
+					id: "5100000000000260"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000261 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000261"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mutantmonsters:mutant_creeper"
+				id: "510000000000025F"
+				type: "kill"
+				value: 1L
+			}]
+			x: 4.8d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "mutantmonsters:endersoul_hand"
+			}
+			id: "5100000000000262"
+			rewards: [
+				{
+					count: 3
+					id: "5100000000000264"
+					item: {
+						count: 1
+						id: "minecraft:ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000265 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000265"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mutantmonsters:mutant_enderman"
+				id: "5100000000000263"
+				type: "kill"
+				value: 1L
+			}]
+			x: 7.2d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "mowziesmobs:foliaath_seed"
+			}
+			id: "5100000000000266"
+			rewards: [
+				{
+					id: "5100000000000268"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000269 100"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000269"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mowziesmobs:foliaath"
+				id: "5100000000000267"
+				type: "kill"
+				value: 1L
+			}]
+			x: 0.0d
+			y: 2.2d
+		}
+		{
+			icon: {
+				id: "mowziesmobs:naga_fang"
+			}
+			id: "510000000000026A"
+			rewards: [
+				{
+					count: 4
+					id: "510000000000026C"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000026D 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000026D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "mowziesmobs:naga"
+				id: "510000000000026B"
+				type: "kill"
+				value: 1L
+			}]
+			x: 2.4d
+			y: 2.2d
+		}
+		{
+			icon: {
+				id: "cataclysm:amethyst_crab_shell"
+			}
+			id: "510000000000026E"
+			rewards: [
+				{
+					id: "5100000000000270"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000271 125"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000271"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "cataclysm:amethyst_crab"
+				id: "510000000000026F"
+				type: "kill"
+				value: 1L
+			}]
+			x: 4.8d
+			y: 2.2d
+		}
+		{
+			icon: {
+				id: "cataclysm:coral_bardiche"
+			}
+			id: "5100000000000272"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000274"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000275 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000275"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "cataclysm:coralssus"
+				id: "5100000000000273"
+				type: "kill"
+				value: 1L
+			}]
+			x: 7.2d
+			y: 2.2d
+		}
+		{
+			icon: {
+				id: "minecraft:totem_of_undying"
+			}
+			id: "5100000000000276"
+			rewards: [
+				{
+					id: "5100000000000278"
+					item: {
+						count: 1
+						id: "solrpg:corona_catalyst"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000279 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000279"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "minecraft:evoker"
+				id: "5100000000000277"
+				type: "kill"
+				value: 1L
+			}]
+			x: 0.0d
+			y: 4.4d
+		}
+		{
+			icon: {
+				id: "minecraft:netherite_ingot"
+			}
+			id: "510000000000027A"
+			rewards: [
+				{
+					id: "510000000000027C"
+					item: {
+						count: 1
+						id: "artifacts:flame_pendant"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000027D 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000027D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "minecraft:ravager"
+				id: "510000000000027B"
+				type: "kill"
+				value: 1L
+			}]
+			x: 2.4d
+			y: 4.4d
+		}
+		{
+			icon: {
+				id: "cataclysm:meat_shredder"
+			}
+			id: "510000000000027E"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000280"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000281 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000281"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "cataclysm:the_prowler"
+				id: "510000000000027F"
+				type: "kill"
+				value: 1L
+			}]
+			x: 4.8d
+			y: 4.4d
+		}
+		{
+			icon: {
+				id: "cataclysm:ancient_metal_ingot"
+			}
+			id: "5100000000000282"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000284"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000285 150"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000285"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			tasks: [{
+				entity: "cataclysm:kobolediator"
+				id: "5100000000000283"
+				type: "kill"
+				value: 1L
+			}]
+			x: 7.2d
+			y: 4.4d
+		}
+		{
+			icon: {
+				id: "minecraft:heart_of_the_sea"
+			}
+			id: "5100000000000286"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000288"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000289 200"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000289"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				entity: "minecraft:elder_guardian"
+				id: "5100000000000287"
+				type: "kill"
+				value: 1L
+			}]
+			x: 0.0d
+			y: 6.6d
+		}
+		{
+			icon: {
+				id: "minecraft:echo_shard"
+			}
+			id: "510000000000028A"
+			rewards: [
+				{
+					id: "510000000000028C"
+					item: {
+						count: 1
+						id: "artifacts:lucky_scarf"
+					}
+					type: "item"
+				}
+				{
+					id: "510000000000028D"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000028E 200"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000028E"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				entity: "minecraft:warden"
+				id: "510000000000028B"
+				type: "kill"
+				value: 1L
+			}]
+			x: 2.4d
+			y: 6.6d
+		}
+		{
+			icon: {
+				id: "minecraft:wither_skeleton_skull"
+			}
+			id: "510000000000028F"
+			rewards: [
+				{
+					count: 2
+					id: "5100000000000291"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000292"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000293 250"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000293"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				entity: "minecraft:wither"
+				id: "5100000000000290"
+				type: "kill"
+				value: 1L
+			}]
+			x: 4.8d
+			y: 6.6d
+		}
+		{
+			icon: {
+				id: "minecraft:dragon_head"
+			}
+			id: "5100000000000294"
+			rewards: [
+				{
+					count: 4
+					id: "5100000000000296"
+					item: {
+						count: 1
+						id: "minecraft:dragon_breath"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000297"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 5100000000000298 250"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "5100000000000298"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				entity: "minecraft:ender_dragon"
+				id: "5100000000000295"
+				type: "kill"
+				value: 1L
+			}]
+			x: 7.2d
+			y: 6.6d
+		}
+		{
+			icon: {
+				id: "cataclysm:abyssal_egg"
+			}
+			id: "5100000000000299"
+			rewards: [
+				{
+					count: 2
+					id: "510000000000029B"
+					item: {
+						count: 1
+						id: "minecraft:netherite_scrap"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "510000000000029C"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					command: "/solreward 510000000000029D 300"
+					icon: {
+						id: "minecraft:experience_bottle"
+					}
+					id: "510000000000029D"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				entity: "cataclysm:the_leviathan"
+				id: "510000000000029A"
+				type: "kill"
+				value: 1L
+			}]
+			x: 9.6d
+			y: 6.6d
+		}
+	]
+}

@@ -1,0 +1,2166 @@
+{
+  "mercury_door_keeper/pounce_slam": {
+    "row": 1,
+    "mode": "mount",
+    "assets": [
+      "v3d_mercury_lock_jaw"
+    ],
+    "clips": [
+      "bite"
+    ],
+    "contact": 22,
+    "scale": 0.9,
+    "mounts": [
+      {
+        "bone": 8,
+        "xyz": [
+          0,
+          0.1,
+          0.16
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "mercury_door_keeper/key_sweep": {
+    "row": 2,
+    "mode": "mount",
+    "assets": [
+      "v3d_mercury_key_bunch"
+    ],
+    "clips": [
+      "swing"
+    ],
+    "contact": 16,
+    "scale": 0.65,
+    "mounts": [
+      {
+        "bone": 27,
+        "xyz": [
+          0,
+          -0.08,
+          0.1
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "mercury_door_keeper/lock_door": {
+    "row": 3,
+    "mode": "ground",
+    "assets": [
+      "v3d_mercury_gate"
+    ],
+    "clips": [
+      "close"
+    ],
+    "contact": 40,
+    "scale": 1
+  },
+  "mercurios/staff_swing": {
+    "row": 7,
+    "mode": "mount",
+    "assets": [
+      "v3d_mercurios_wings"
+    ],
+    "clips": [
+      "staff_flare"
+    ],
+    "contact": 18,
+    "scale": 0.47,
+    "mounts": [
+      {
+        "bone": 13,
+        "xyz": [
+          0,
+          2.6,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "mercurios/feathers": {
+    "row": 8,
+    "mode": "flight",
+    "assets": [
+      "v3d_mercurios_feather"
+    ],
+    "clips": [
+      "fly"
+    ],
+    "contact": 0,
+    "scale": 1
+  },
+  "mercurios/disc": {
+    "row": 11,
+    "mode": "ground",
+    "assets": [
+      "v3d_mercurios_recall_disc"
+    ],
+    "clips": [
+      "dark"
+    ],
+    "contact": 32,
+    "scale": 1.3
+  },
+  "mercurios/eclipse": {
+    "row": 15,
+    "mode": "high",
+    "assets": [
+      "v3d_mercurios_recall_disc"
+    ],
+    "clips": [
+      "eclipse"
+    ],
+    "contact": 60,
+    "scale": 3
+  },
+  "venus_breath_counter/incense": {
+    "row": 17,
+    "mode": "mount",
+    "assets": [
+      "v3d_venus_censer"
+    ],
+    "clips": [
+      "exhale"
+    ],
+    "contact": 32,
+    "scale": 0.65,
+    "mounts": [
+      {
+        "bone": 14,
+        "xyz": [
+          0,
+          0.18,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "venus_breath_counter/reflect": {
+    "row": 18,
+    "mode": "ground",
+    "assets": [
+      "v3d_venus_bell"
+    ],
+    "clips": [
+      "reflect"
+    ],
+    "contact": 36,
+    "scale": 1
+  },
+  "vespera/attack": {
+    "row": 22,
+    "mode": "flight",
+    "assets": [
+      "v3d_vespera_shard"
+    ],
+    "clips": [
+      "throw"
+    ],
+    "contact": 0,
+    "scale": 1
+  },
+  "vespera/silk": {
+    "row": 23,
+    "mode": "mount",
+    "assets": [
+      "v3d_vespera_silk"
+    ],
+    "clips": [
+      "sweep"
+    ],
+    "contact": 26,
+    "scale": 1.1,
+    "mounts": [
+      {
+        "bone": 13,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "vespera/nhap_hon": {
+    "row": 26,
+    "mode": "mount",
+    "assets": [
+      "v3d_vespera_porcelain_mask"
+    ],
+    "clips": [
+      "separate"
+    ],
+    "contact": 38,
+    "scale": 0.8,
+    "mounts": [
+      {
+        "bone": 6,
+        "xyz": [
+          0,
+          0.05,
+          0.5
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "vespera/van_anh": {
+    "row": 30,
+    "mode": "ground",
+    "assets": [
+      "v3d_vespera_hollow_echo"
+    ],
+    "clips": [
+      "fracture"
+    ],
+    "contact": 56,
+    "scale": 1.8
+  },
+  "mars_war_boar/charge": {
+    "row": 31,
+    "mode": "mount",
+    "assets": [
+      "v031_boar_tusk_latch"
+    ],
+    "clips": [
+      "lock_tusks"
+    ],
+    "contact": 26,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 4,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "mars_war_boar/stomp": {
+    "row": 32,
+    "mode": "ground",
+    "assets": [
+      "v032_mars_terrain_fracture"
+    ],
+    "clips": [
+      "stomp_break"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "mars_war_boar/roar": {
+    "row": 33,
+    "mode": "mount",
+    "assets": [
+      "v033_boar_neck_collar"
+    ],
+    "clips": [
+      "roar_raise"
+    ],
+    "contact": 34,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 5,
+        "xyz": [
+          0,
+          0.6,
+          0.28
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "ares_varkhan/spear_thrust": {
+    "row": 37,
+    "mode": "mount",
+    "assets": [
+      "v037_ares_articulated_spear"
+    ],
+    "clips": [
+      "barbs_open"
+    ],
+    "contact": 18,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 12,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "ares_varkhan/spear_arc": {
+    "row": 38,
+    "mode": "mount",
+    "assets": [
+      "v037_ares_articulated_spear"
+    ],
+    "clips": [
+      "sweep_bend"
+    ],
+    "contact": 23,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 12,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "ares_varkhan/shield_slam": {
+    "row": 39,
+    "mode": "mount",
+    "assets": [
+      "v039_ares_split_shield"
+    ],
+    "clips": [
+      "slam_rebound"
+    ],
+    "contact": 28,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 17,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "ares_varkhan/charge": {
+    "row": 41,
+    "mode": "mount",
+    "assets": [
+      "v039_ares_split_shield"
+    ],
+    "clips": [
+      "charge_split"
+    ],
+    "contact": 32,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 17,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "ares_varkhan/legion": {
+    "row": 45,
+    "mode": "flight",
+    "assets": [
+      "v045_ares_war_chariot"
+    ],
+    "clips": [
+      "roll"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "jupiter_cyclops/anvil_smash": {
+    "row": 46,
+    "mode": "ground",
+    "assets": [
+      "v046_cyclops_forge_anvil"
+    ],
+    "clips": [
+      "hammer_clamp"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "jupiter_cyclops/hammer_sweep": {
+    "row": 47,
+    "mode": "mount",
+    "assets": [
+      "v047_cyclops_chain_retract"
+    ],
+    "clips": [
+      "tension_release"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 23,
+        "xyz": [
+          0,
+          -0.21,
+          -1.25
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "jupiter_cyclops/thunder_roar": {
+    "row": 48,
+    "mode": "mount",
+    "assets": [
+      "v048_cyclops_furnace_harness"
+    ],
+    "clips": [
+      "roar_open"
+    ],
+    "contact": 40,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 17,
+        "xyz": [
+          0,
+          0,
+          0.46
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "jovian/staff_slam": {
+    "row": 52,
+    "mode": "mount",
+    "assets": [
+      "v052_jovian_split_prongs"
+    ],
+    "clips": [
+      "metal_open"
+    ],
+    "contact": 28,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 28,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "jovian/lightning_punishment": {
+    "row": 53,
+    "mode": "ground",
+    "assets": [
+      "v053_jovian_conductive_needle"
+    ],
+    "clips": [
+      "drop_lock"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "jovian/storm": {
+    "row": 55,
+    "mode": "center",
+    "assets": [
+      "v055_jovian_storm_mechanism"
+    ],
+    "clips": [
+      "eye"
+    ],
+    "contact": 18,
+    "scale": 1.7
+  },
+  "jovian/fork": {
+    "row": 56,
+    "mode": "ray",
+    "assets": [
+      "v056_jovian_fork_conductor"
+    ],
+    "clips": [
+      "fork_release"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "jovian/judgment": {
+    "row": 60,
+    "mode": "ground",
+    "assets": [
+      "v053_jovian_conductive_needle"
+    ],
+    "clips": [
+      "unlock_drop"
+    ],
+    "contact": 19,
+    "scale": 1
+  },
+  "saturn_ember_guard/charge": {
+    "row": 61,
+    "mode": "mount",
+    "assets": [
+      "ember_forge_spine_v061"
+    ],
+    "clips": [
+      "extend"
+    ],
+    "contact": 16,
+    "scale": 0.9,
+    "mounts": [
+      {
+        "bone": 12,
+        "xyz": [
+          0,
+          0.16,
+          1.37
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "saturn_ember_guard/blade_sweep": {
+    "row": 62,
+    "mode": "mount",
+    "assets": [
+      "ember_slag_scales_v062"
+    ],
+    "clips": [
+      "shed"
+    ],
+    "contact": 15,
+    "scale": 1.0,
+    "mounts": [
+      {
+        "bone": 12,
+        "xyz": [
+          0,
+          0.33,
+          1.85
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "saturn_ember_guard/fire_stomp": {
+    "row": 63,
+    "mode": "ring",
+    "assets": [
+      "ember_ash_plate_v063"
+    ],
+    "clips": [
+      "crack_stomp"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "anulus/stone_fists": {
+    "row": 68,
+    "mode": "body",
+    "action": "sol3d_knuckle_pressure",
+    "contact": 34.0
+  },
+  "anulus/cross": {
+    "row": 70,
+    "mode": "ray",
+    "assets": [
+      "anulus_obsidian_cross_v070"
+    ],
+    "clips": [
+      "join_fracture"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "anulus/golden_core_burst": {
+    "row": 72,
+    "mode": "body",
+    "action": "sol3d_shell_unseal",
+    "contact": 50.0
+  },
+  "kronar/heavy_scythe_sweep": {
+    "row": 75,
+    "mode": "mount",
+    "assets": [
+      "kronar_scythe_counterweight_v075"
+    ],
+    "clips": [
+      "swing_lag"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 13,
+        "xyz": [
+          0,
+          4.78,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "kronar/cleave": {
+    "row": 76,
+    "mode": "mount",
+    "assets": [
+      "kronar_scythe_counterweight_v075"
+    ],
+    "clips": [
+      "lock_straight"
+    ],
+    "contact": 15,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 13,
+        "xyz": [
+          0,
+          4.78,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "kronar/break_chain": {
+    "row": 77,
+    "mode": "chain",
+    "assets": [
+      "kronar_chain_hook_v077"
+    ],
+    "clips": [
+      "extend_anchor_release"
+    ],
+    "contact": 12,
+    "scale": 1.3
+  },
+  "kronar/orbit_time": {
+    "row": 79,
+    "mode": "ground",
+    "assets": [
+      "kronar_time_clock_v079"
+    ],
+    "clips": [
+      "slow_stop"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "kronar/planet": {
+    "row": 80,
+    "mode": "center",
+    "assets": [
+      "kronar_grinding_rings_v080"
+    ],
+    "clips": [
+      "counter_grind"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "kronar/epoch": {
+    "row": 83,
+    "mode": "ground",
+    "assets": [
+      "kronar_time_clock_v079"
+    ],
+    "clips": [
+      "epoch_collapse"
+    ],
+    "contact": 12,
+    "scale": 1.4
+  },
+  "uranus_dawnless_stag/antler_thrust": {
+    "row": 84,
+    "mode": "body",
+    "action": "sol3d_antler_flare",
+    "contact": 22.0
+  },
+  "uranus_dawnless_stag/gallop": {
+    "row": 85,
+    "mode": "mount",
+    "assets": [
+      "stag_hoof_ice_skate_v085"
+    ],
+    "clips": [
+      "deploy_retract"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 14,
+        "xyz": [
+          0,
+          0.15,
+          0.05
+        ],
+        "scale": 1
+      },
+      {
+        "bone": 17,
+        "xyz": [
+          0,
+          0.15,
+          0.05
+        ],
+        "scale": 1
+      },
+      {
+        "bone": 23,
+        "xyz": [
+          0,
+          0.17,
+          0.05
+        ],
+        "scale": 0.93
+      },
+      {
+        "bone": 27,
+        "xyz": [
+          0,
+          0.17,
+          0.05
+        ],
+        "scale": 0.93
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "uranus_dawnless_stag/ice_hoof_stomp": {
+    "row": 86,
+    "mode": "ray",
+    "assets": [
+      "uranus_connected_ice_cluster_v086"
+    ],
+    "clips": [
+      "emerge_stomp"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "ourion/shard": {
+    "row": 90,
+    "mode": "flight",
+    "assets": [
+      "ourion_folding_star_v090"
+    ],
+    "clips": [
+      "fold_release"
+    ],
+    "contact": 12,
+    "scale": 1.05
+  },
+  "ourion/constellation": {
+    "row": 91,
+    "mode": "triangle",
+    "assets": [
+      "ourion_articulated_star_link_v091",
+      "ourion_folding_star_v090"
+    ],
+    "clips": [
+      "swing_join",
+      "fold_release"
+    ],
+    "contact": 12,
+    "scale": 1.2
+  },
+  "ourion/frost": {
+    "row": 92,
+    "mode": "center",
+    "assets": [
+      "uranus_connected_ice_cluster_v086"
+    ],
+    "clips": [
+      "staggered_layers"
+    ],
+    "contact": 18,
+    "scale": 1
+  },
+  "ourion/meteor": {
+    "row": 94,
+    "mode": "ground",
+    "assets": [
+      "ourion_meteor_shell_v094"
+    ],
+    "clips": [
+      "fall_shell_break"
+    ],
+    "contact": 14,
+    "scale": 1
+  },
+  "ourion/pull": {
+    "row": 95,
+    "mode": "high",
+    "assets": [
+      "ourion_armillary_cage_v095"
+    ],
+    "clips": [
+      "draw_stars"
+    ],
+    "contact": 12,
+    "scale": 1.32
+  },
+  "ourion/collapse_sky": {
+    "row": 98,
+    "mode": "dome",
+    "assets": [
+      "ourion_cracked_dome_bay_v098",
+      "ourion_meteor_shell_v094"
+    ],
+    "clips": [
+      "crack_collapse_bay",
+      "fall_shell_break"
+    ],
+    "contact": 16,
+    "scale": 1
+  },
+  "neptune_black_tide_guard/crush": {
+    "row": 100,
+    "mode": "body",
+    "action": "v100_offset_claw_crush",
+    "contact": 30
+  },
+  "neptune_black_tide_guard/lantern_aura": {
+    "row": 101,
+    "mode": "mount",
+    "assets": [
+      "neptune_black_tide_guard_lantern_shutter_v101"
+    ],
+    "clips": [
+      "open_shutter"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 3,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "nereion/trident_thrust": {
+    "row": 105,
+    "mode": "mount",
+    "assets": [
+      "nereion_articulated_prongs_v105"
+    ],
+    "clips": [
+      "prong_open"
+    ],
+    "contact": 20,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 21,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": true,
+    "action": null
+  },
+  "nereion/wave": {
+    "row": 107,
+    "mode": "flight",
+    "assets": [
+      "sol3d_tidal_connected_wave"
+    ],
+    "clips": [
+      "wave_roll"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "nereion/vortex": {
+    "row": 109,
+    "mode": "ground",
+    "assets": [
+      "sol3d_tidal_hollow_vortex"
+    ],
+    "clips": [
+      "hollow_spin"
+    ],
+    "contact": 24,
+    "scale": 1
+  },
+  "nereion/geyser": {
+    "row": 110,
+    "mode": "ground",
+    "assets": [
+      "sol3d_tidal_pressure_column"
+    ],
+    "clips": [
+      "pressure_burst"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "nereion/rage": {
+    "row": 113,
+    "mode": "petal",
+    "assets": [
+      "sol3d_tidal_connected_wave"
+    ],
+    "clips": [
+      "rage_roll"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "earth_root_guard/quad_slam": {
+    "row": 114,
+    "mode": "body",
+    "action": "v114_quad_slam_wrist_curl",
+    "contact": 32
+  },
+  "earth_root_guard/earth_guard_slam": {
+    "row": 115,
+    "mode": "ground",
+    "assets": [
+      "earth_root_guard_earth_guard_slam_fx_v115"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "earth_root_guard/life_protection": {
+    "row": 116,
+    "mode": "ground",
+    "assets": [
+      "earth_root_guard_life_protection_v116"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "typhon/bud_bloom": {
+    "row": 120,
+    "mode": "ground",
+    "assets": [
+      "typhon_bud_bloom_five_petals_v3d"
+    ],
+    "clips": [
+      "bloom_stagger_five"
+    ],
+    "contact": 34,
+    "scale": 1
+  },
+  "typhon/spores": {
+    "row": 123,
+    "mode": "sac",
+    "assets": [
+      "typhon_spore_sac_v3d",
+      "typhon_spore_capsule_cluster_v3d"
+    ],
+    "clips": [
+      "swell_rupture_restore",
+      "release_unfurl_wilt"
+    ],
+    "contact": 36,
+    "scale": 1
+  },
+  "typhon/root_squeeze": {
+    "row": 125,
+    "mode": "ring",
+    "assets": [
+      "typhon_root_squeeze_arc_pair_v3d"
+    ],
+    "clips": [
+      "raise_interlock_retract"
+    ],
+    "contact": 46,
+    "scale": 1
+  },
+  "gaia/root_bind": {
+    "row": 128,
+    "mode": "ray",
+    "assets": [
+      "gaia_root_bind_fx_v128"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "gaia/branch_smash": {
+    "row": 129,
+    "mode": "body",
+    "action": "v3d_v129_branch_smash",
+    "contact": 36
+  },
+  "gaia/thorn": {
+    "row": 130,
+    "mode": "ray",
+    "assets": [
+      "gaia_thorn_fx_v130_hybrid_hook",
+      "gaia_thorn_fx_v130_hybrid_tusk",
+      "gaia_thorn_fx_v130_hybrid_sickle"
+    ],
+    "clips": [
+      "act",
+      "act",
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "gaia/seed": {
+    "row": 131,
+    "mode": "ground",
+    "assets": [
+      "gaia_seed_fx_v131_hybrid"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "gaia/release_curse": {
+    "row": 133,
+    "mode": "mount",
+    "assets": [
+      "gaia_curse_shell_v133"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 10,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "gaia/bloom": {
+    "row": 136,
+    "mode": "bloom",
+    "assets": [
+      "gaia_world_bloom_v136",
+      "gaia_bloom_bud_v136"
+    ],
+    "clips": [
+      "act",
+      "act"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "aethon/quills": {
+    "row": 138,
+    "mode": "flight",
+    "assets": [
+      "sol3d_aethon_charred_quill"
+    ],
+    "clips": [
+      "quill_split_release"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "aethon/rebirth": {
+    "row": 142,
+    "mode": "egg",
+    "assets": [
+      "sol3d_aethon_charcoal_egg_hatchling"
+    ],
+    "clips": [
+      "egg_crack_hatchling_fledge"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/solar_slash": {
+    "row": 145,
+    "mode": "mount",
+    "assets": [
+      "sol3d_solar_blade_spine_shutters"
+    ],
+    "clips": [
+      "spine_reveal"
+    ],
+    "contact": 18,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 23,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": "v3d_solar_slash_open_core"
+  },
+  "sol_aureon/vertical": {
+    "row": 146,
+    "mode": "endpoint",
+    "assets": [
+      "sol3d_solar_cracked_meteor"
+    ],
+    "clips": [
+      "sword_stone_drive"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/orbs": {
+    "row": 148,
+    "mode": "center",
+    "assets": [
+      "sol3d_solar_segmented_heart"
+    ],
+    "clips": [
+      "small_sun_open"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/fire_ring": {
+    "row": 150,
+    "mode": "center",
+    "assets": [
+      "sol3d_solar_segmented_ring"
+    ],
+    "clips": [
+      "ring_roll_out"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/brand": {
+    "row": 152,
+    "mode": "ground",
+    "assets": [
+      "sol3d_solar_imperial_brand"
+    ],
+    "clips": [
+      "brand_press"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/eclipse": {
+    "row": 153,
+    "mode": "eclipse",
+    "assets": [
+      "sol3d_solar_eclipse_black_disk"
+    ],
+    "clips": [
+      "eclipse_shutter_and_crack"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/rain": {
+    "row": 154,
+    "mode": "ground",
+    "assets": [
+      "sol3d_solar_cracked_meteor"
+    ],
+    "clips": [
+      "rain_descend_split"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "sol_aureon/beam": {
+    "row": 155,
+    "mode": "mount",
+    "assets": [
+      "sol3d_solar_aperture_lens"
+    ],
+    "clips": [
+      "align_and_open"
+    ],
+    "contact": 12,
+    "scale": 1,
+    "mounts": [
+      {
+        "bone": 21,
+        "xyz": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    ],
+    "replace": false,
+    "action": null
+  },
+  "sol_aureon/final_sun_eruption": {
+    "row": 156,
+    "mode": "high",
+    "assets": [
+      "sol3d_solar_segmented_heart",
+      "sol3d_solar_final_crown_shell"
+    ],
+    "clips": [
+      "final_sun_crown_burst",
+      "crown_open_and_fragment"
+    ],
+    "contact": 12,
+    "scale": 1
+  },
+  "mercury_door_keeper/v004": {
+    "row": 4,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercury_pin"
+    ],
+    "clips": [
+      "combat_v004_pin_return"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercury_door_keeper/v005": {
+    "row": 5,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercury_gate"
+    ],
+    "clips": [
+      "press"
+    ],
+    "contact": 25,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercury_door_keeper/v006": {
+    "row": 6,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercury_gate"
+    ],
+    "clips": [
+      "cascade"
+    ],
+    "contact": 27,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercurios/v010": {
+    "row": 10,
+    "mode": "throw",
+    "assets": [
+      "v3d_mercurios_recall_disc"
+    ],
+    "clips": [
+      "recall"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercurios/v012": {
+    "row": 12,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercurios_wings"
+    ],
+    "clips": [
+      "reverse"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercurios/v013": {
+    "row": 13,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercurios_wings"
+    ],
+    "clips": [
+      "double"
+    ],
+    "contact": 17,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mercurios/v014": {
+    "row": 14,
+    "mode": "combat",
+    "assets": [
+      "v3d_mercurios_bronze_canopy"
+    ],
+    "clips": [
+      "fracture"
+    ],
+    "contact": 23,
+    "scale": 1.0,
+    "replace": false
+  },
+  "venus_breath_counter/v019": {
+    "row": 19,
+    "mode": "combat",
+    "assets": [
+      "v3d_venus_bell"
+    ],
+    "clips": [
+      "stagger"
+    ],
+    "contact": 21,
+    "scale": 1.0,
+    "replace": false
+  },
+  "venus_breath_counter/v020": {
+    "row": 20,
+    "mode": "combat",
+    "assets": [
+      "v3d_venus_censer"
+    ],
+    "clips": [
+      "inhale"
+    ],
+    "contact": 23,
+    "scale": 1.0,
+    "replace": false
+  },
+  "venus_breath_counter/v021": {
+    "row": 21,
+    "mode": "combat",
+    "assets": [
+      "v3d_venus_bell"
+    ],
+    "clips": [
+      "mute"
+    ],
+    "contact": 26,
+    "scale": 1.0,
+    "replace": false
+  },
+  "vespera/v024": {
+    "row": 24,
+    "mode": "combat",
+    "assets": [
+      "v3d_vespera_hinged_mirror"
+    ],
+    "clips": [
+      "combat_v024_pass_hold"
+    ],
+    "contact": 31,
+    "scale": 1.0,
+    "replace": false
+  },
+  "vespera/v027": {
+    "row": 27,
+    "mode": "combat",
+    "assets": [
+      "v3d_vespera_silk"
+    ],
+    "clips": [
+      "knot"
+    ],
+    "contact": 23,
+    "scale": 1.0,
+    "replace": false
+  },
+  "vespera/v028": {
+    "row": 28,
+    "mode": "combat",
+    "assets": [
+      "v3d_vespera_hinged_mirror"
+    ],
+    "clips": [
+      "delay"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "vespera/v029": {
+    "row": 29,
+    "mode": "combat",
+    "assets": [
+      "v3d_vespera_hinged_mirror"
+    ],
+    "clips": [
+      "shatter"
+    ],
+    "contact": 29,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mars_war_boar/v034": {
+    "row": 34,
+    "mode": "combat",
+    "assets": [
+      "v032_mars_terrain_fracture"
+    ],
+    "clips": [
+      "tusk_lift"
+    ],
+    "contact": 17,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mars_war_boar/v035": {
+    "row": 35,
+    "mode": "combat",
+    "assets": [
+      "v035_boar_shoulder_reversal"
+    ],
+    "clips": [
+      "flip_counter"
+    ],
+    "contact": 15,
+    "scale": 1.0,
+    "replace": false
+  },
+  "mars_war_boar/v036": {
+    "row": 36,
+    "mode": "combat",
+    "assets": [
+      "v032_mars_terrain_fracture"
+    ],
+    "clips": [
+      "trench_flip"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ares_varkhan/v040": {
+    "row": 40,
+    "mode": "combat",
+    "assets": [
+      "v039_ares_split_shield"
+    ],
+    "clips": [
+      "reflect_rim"
+    ],
+    "contact": 15,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ares_varkhan/v043": {
+    "row": 43,
+    "mode": "combat",
+    "assets": [
+      "v043_ares_rain_lance_impact"
+    ],
+    "clips": [
+      "embed"
+    ],
+    "contact": 16.0,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ares_varkhan/v044": {
+    "row": 44,
+    "mode": "combat",
+    "assets": [
+      "phase/ares_varkhan_phase_shield_soldier",
+      "phase/ares_varkhan_phase_banner_broken",
+      "boss/ares_varkhan_raise_banners_fx"
+    ],
+    "clips": [
+      "march",
+      "break",
+      "act"
+    ],
+    "contact": 20,
+    "scale": 1.0
+  },
+  "jupiter_cyclops/v049": {
+    "row": 49,
+    "mode": "throw",
+    "assets": [
+      "v046_cyclops_forge_anvil"
+    ],
+    "clips": [
+      "unseat_throw"
+    ],
+    "contact": 28.0,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jupiter_cyclops/v050": {
+    "row": 50,
+    "mode": "combat",
+    "assets": [
+      "v047_cyclops_chain_retract"
+    ],
+    "clips": [
+      "retract"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jupiter_cyclops/v051": {
+    "row": 51,
+    "mode": "combat",
+    "assets": [
+      "v046_cyclops_forge_anvil"
+    ],
+    "clips": [
+      "fracture_core"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jovian/v054": {
+    "row": 54,
+    "mode": "combat",
+    "assets": [
+      "v054_jovian_electrode_tower"
+    ],
+    "clips": [
+      "charge"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jovian/v057": {
+    "row": 57,
+    "mode": "combat",
+    "assets": [
+      "v055_jovian_storm_mechanism"
+    ],
+    "clips": [
+      "reverse"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jovian/v058": {
+    "row": 58,
+    "mode": "combat",
+    "assets": [
+      "v058_jovian_ceramic_chain"
+    ],
+    "clips": [
+      "extend"
+    ],
+    "contact": 24.0,
+    "scale": 1.0,
+    "replace": false
+  },
+  "jovian/v059": {
+    "row": 59,
+    "mode": "combat",
+    "assets": [
+      "v055_jovian_storm_mechanism",
+      "v053_jovian_conductive_needle"
+    ],
+    "clips": [
+      "split",
+      "drop_lock"
+    ],
+    "contact": 30,
+    "scale": 1.0,
+    "replace": false
+  },
+  "saturn_ember_guard/v064": {
+    "row": 64,
+    "mode": "combat",
+    "assets": [
+      "ember_ash_plate_v063"
+    ],
+    "clips": [
+      "path_tilt"
+    ],
+    "contact": 20,
+    "scale": 1.0,
+    "replace": false
+  },
+  "saturn_ember_guard/v065": {
+    "row": 65,
+    "mode": "combat",
+    "assets": [
+      "ember_armor_striker_v065"
+    ],
+    "clips": [
+      "strike_release"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "saturn_ember_guard/v066": {
+    "row": 66,
+    "mode": "combat",
+    "assets": [
+      "ember_spiral_furnace_v066"
+    ],
+    "clips": [
+      "swirl_intake"
+    ],
+    "contact": 26,
+    "scale": 1.0,
+    "replace": false
+  },
+  "anulus/v071": {
+    "row": 71,
+    "mode": "throw",
+    "assets": [
+      "anulus_satellite_chunk_v071"
+    ],
+    "clips": [
+      "release_tumble"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "anulus/v073": {
+    "row": 73,
+    "mode": "combat",
+    "assets": [
+      "anulus_orbit_arc_v073"
+    ],
+    "clips": [
+      "slide_in"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "anulus/v074": {
+    "row": 74,
+    "mode": "combat",
+    "assets": [
+      "anulus_satellite_chunk_v071"
+    ],
+    "clips": [
+      "orbit_shatter"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "kronar/v078": {
+    "row": 78,
+    "mode": "combat",
+    "assets": [
+      "kronar_hollow_boot_v078"
+    ],
+    "clips": [
+      "retrace_step"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "kronar/v081": {
+    "row": 81,
+    "mode": "combat",
+    "assets": [
+      "kronar_time_clock_v079"
+    ],
+    "clips": [
+      "latch_stop"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "kronar/v082": {
+    "row": 82,
+    "mode": "combat",
+    "assets": [
+      "kronar_scythe_counterweight_v075"
+    ],
+    "clips": [
+      "reverse_lag"
+    ],
+    "contact": 15,
+    "scale": 1.0,
+    "replace": false
+  },
+  "uranus_dawnless_stag/v088": {
+    "row": 88,
+    "mode": "combat",
+    "assets": [
+      "stag_hoof_ice_plate_v088"
+    ],
+    "clips": [
+      "step_fracture"
+    ],
+    "contact": 6,
+    "scale": 1.0,
+    "replace": false
+  },
+  "uranus_dawnless_stag/v089": {
+    "row": 89,
+    "mode": "combat",
+    "assets": [
+      "stag_antler_ice_sheath_v089"
+    ],
+    "clips": [
+      "break_sheath"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ourion/v093": {
+    "row": 93,
+    "mode": "combat",
+    "assets": [
+      "ourion_articulated_star_link_v091",
+      "ourion_folding_star_v090"
+    ],
+    "clips": [
+      "draw_in",
+      "fold_release"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ourion/v096": {
+    "row": 96,
+    "mode": "combat",
+    "assets": [
+      "ourion_armillary_cage_v095"
+    ],
+    "clips": [
+      "orbit_break"
+    ],
+    "contact": 26,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ourion/v097": {
+    "row": 97,
+    "mode": "combat",
+    "assets": [
+      "ourion_crystal_curtain_v097"
+    ],
+    "clips": [
+      "open_high_veil"
+    ],
+    "contact": 28,
+    "scale": 1.0,
+    "replace": false
+  },
+  "neptune_black_tide_guard/v102": {
+    "row": 102,
+    "mode": "combat",
+    "assets": [
+      "sol3d_tidal_connected_wave"
+    ],
+    "clips": [
+      "push_across"
+    ],
+    "contact": 16,
+    "scale": 1.0,
+    "replace": false
+  },
+  "neptune_black_tide_guard/v103": {
+    "row": 103,
+    "mode": "combat",
+    "assets": [
+      "sol3d_tidal_connected_wave",
+      "neptune_black_tide_guard_retreat_shell_valve_v103"
+    ],
+    "clips": [
+      "retreat",
+      "rest"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "nereion/v108": {
+    "row": 108,
+    "mode": "combat",
+    "assets": [
+      "vfx156/nereion_phase_dive_fin"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 20,
+    "scale": 1.0
+  },
+  "nereion/v111": {
+    "row": 111,
+    "mode": "combat",
+    "assets": [
+      "sol3d_tidal_connected_wave"
+    ],
+    "clips": [
+      "channel_open"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "nereion/v112": {
+    "row": 112,
+    "mode": "combat",
+    "assets": [
+      "sol3d_tidal_connected_wave"
+    ],
+    "clips": [
+      "reverse_roll"
+    ],
+    "contact": 30,
+    "scale": 1.0,
+    "replace": false
+  },
+  "earth_root_guard/v117": {
+    "row": 117,
+    "mode": "combat",
+    "assets": [
+      "earth_root_guard_phase_anchor_v117"
+    ],
+    "clips": [
+      "v117_anchor_plant_forks"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "earth_root_guard/v118": {
+    "row": 118,
+    "mode": "combat",
+    "assets": [
+      "earth_root_guard_root_tether_v118",
+      "earth_root_guard_phase_anchor_v117"
+    ],
+    "clips": [
+      "act",
+      "planted_hold"
+    ],
+    "contact": 18,
+    "scale": 1.0,
+    "replace": false
+  },
+  "earth_root_guard/v119": {
+    "row": 119,
+    "mode": "combat",
+    "assets": [
+      "earth_root_guard_ground_lift_v119"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 14,
+    "scale": 1.0,
+    "replace": false
+  },
+  "typhon/v124": {
+    "row": 124,
+    "mode": "throw",
+    "assets": [
+      "typhon_pursuit_sprout_v3d"
+    ],
+    "clips": [
+      "grow_three_steps"
+    ],
+    "contact": 34,
+    "scale": 1.0,
+    "replace": false
+  },
+  "typhon/v126": {
+    "row": 126,
+    "mode": "combat",
+    "assets": [
+      "typhon_root_squeeze_arc_pair_v3d"
+    ],
+    "clips": [
+      "reverse_hook_roll"
+    ],
+    "contact": 40,
+    "scale": 1.0,
+    "replace": false
+  },
+  "typhon/v127": {
+    "row": 127,
+    "mode": "combat",
+    "assets": [
+      "typhon_spore_sac_v3d"
+    ],
+    "clips": [
+      "swell_rupture_restore"
+    ],
+    "contact": 17,
+    "scale": 1.0,
+    "replace": false
+  },
+  "gaia/v132": {
+    "row": 132,
+    "mode": "combat",
+    "assets": [
+      "gaia_canopy_ward_v132"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 16,
+    "scale": 1.0,
+    "replace": false
+  },
+  "gaia/v134": {
+    "row": 134,
+    "mode": "combat",
+    "assets": [
+      "gaia_root_transfer_v134"
+    ],
+    "clips": [
+      "act"
+    ],
+    "contact": 17,
+    "scale": 1.0,
+    "replace": false
+  },
+  "gaia/v135": {
+    "row": 135,
+    "mode": "combat",
+    "assets": [
+      "gaia_canopy_ward_v132"
+    ],
+    "clips": [
+      "season_clusters"
+    ],
+    "contact": 20,
+    "scale": 1.0,
+    "replace": false
+  },
+  "aethon/v141": {
+    "row": 141,
+    "mode": "combat",
+    "assets": [
+      "sol3d_aethon_charred_quill"
+    ],
+    "clips": [
+      "quill_whorl_unfurl"
+    ],
+    "contact": 24,
+    "scale": 1.0,
+    "replace": false
+  },
+  "aethon/v143": {
+    "row": 143,
+    "mode": "combat",
+    "assets": [
+      "sol3d_ash_sweep_slabs"
+    ],
+    "clips": [
+      "ash_lift"
+    ],
+    "contact": 20,
+    "scale": 1.0,
+    "replace": false
+  },
+  "aethon/v144": {
+    "row": 144,
+    "mode": "combat",
+    "assets": [
+      "sol3d_aethon_charred_quill"
+    ],
+    "clips": [
+      "quill_split_release"
+    ],
+    "contact": 29,
+    "scale": 1.0,
+    "replace": false
+  },
+  "sol_aureon/v149": {
+    "row": 149,
+    "mode": "combat",
+    "assets": [
+      "sol3d_solar_radiant_furnace"
+    ],
+    "clips": [
+      "open_radiant_shutters"
+    ],
+    "contact": 22,
+    "scale": 1.0,
+    "replace": false
+  },
+  "sol_aureon/v151": {
+    "row": 151,
+    "mode": "combat",
+    "assets": [
+      "sol3d_solar_crossed_stone_blades"
+    ],
+    "clips": [
+      "cross_then_split"
+    ],
+    "contact": 26,
+    "scale": 1.0,
+    "replace": false
+  },
+  "ares_varkhan/raise_banners": {
+    "row": 42,
+    "mode": "ground",
+    "assets": [
+      "boss/boss_vfx_v042_raise_banners"
+    ],
+    "clips": [
+      "plant_wave"
+    ],
+    "contact": 10,
+    "scale": 1.0
+  },
+  "neptune_black_tide_guard/claw_slam": {
+    "row": 99,
+    "mode": "boss_once",
+    "assets": [
+      "boss/boss_vfx_v099_claw_slam"
+    ],
+    "clips": [
+      "slam_split"
+    ],
+    "contact": 8,
+    "scale": 1.0
+  },
+  "neptune_black_tide_guard/v104": {
+    "row": 104,
+    "mode": "boss_once",
+    "assets": [
+      "boss/boss_vfx_v104_v104"
+    ],
+    "clips": [
+      "pincer_close"
+    ],
+    "contact": 11,
+    "scale": 1.0
+  },
+  "typhon/multibite": {
+    "row": 121,
+    "mode": "boss_once",
+    "assets": [
+      "boss/boss_vfx_v121_multibite"
+    ],
+    "clips": [
+      "triple_snap"
+    ],
+    "contact": 6,
+    "scale": 1.0
+  },
+  "aethon/fire_dive": {
+    "row": 137,
+    "mode": "ground",
+    "assets": [
+      "boss/boss_vfx_v137_fire_dive"
+    ],
+    "clips": [
+      "dive_impact"
+    ],
+    "contact": 10,
+    "scale": 1.0
+  },
+  "aethon/four_wing_beat": {
+    "row": 140,
+    "mode": "boss_once",
+    "assets": [
+      "boss/boss_vfx_v140_four_wing_beat"
+    ],
+    "clips": [
+      "four_fan"
+    ],
+    "contact": 9,
+    "scale": 1.0
+  },
+  "sol_aureon/dash": {
+    "row": 147,
+    "mode": "endpoint",
+    "assets": [
+      "boss/boss_vfx_v147_dash"
+    ],
+    "clips": [
+      "dash_stop"
+    ],
+    "contact": 7,
+    "scale": 1.0
+  }
+}

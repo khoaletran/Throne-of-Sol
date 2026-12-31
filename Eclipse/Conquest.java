@@ -39,11 +39,13 @@ public final class Conquest {
     }
     static {
         group(300,"iceandfire:pixie_village=8 terralith:underground=11");
-        group(500,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
-        group(700,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:gorgon_temple=32 iceandfire:dragon_roost=15 terralith:underground_dungeon=9 betterdungeons:small_dungeons=10 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
-        group(1000,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
-        group(1500,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
-        group(2000,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
+        group(440,"iceandfire:graveyard=28 iceandfire:siren_island=30 terralith:mage=28 terralith:regular=27 terralith:rubble=26");
+        group(540,"betterdungeons:small_dungeons=10 terralith:underground_dungeon=9");
+        group(575,"iceandfire:cyclops_cave=16 iceandfire:hydra_cave=16 iceandfire:dragon_roost=15 mowziesmobs:wrought_chambers=15 mowziesmobs:umvuthana_groves=25");
+        group(700,"iceandfire:gorgon_temple=32 betterdungeons:spider_dungeons=44 betterdungeons:zombie_dungeons=48 betterdungeons:skeleton_dungeons=46 bettermineshafts:mineshafts=18 repurposed_structures:mineshafts_overworld=29");
+        group(820,"terralith:rare_dungeon=36 iceandfire:dragon_cave=18 iceandfire:mausoleum=32 repurposed_structures:fortresses_overworld=50 mowziesmobs:monasteries=25 cataclysm:abandoned_structures=30 cataclysm:desert_structures=30");
+        group(1320,"cataclysm:acropolis=80 cataclysm:cursed_pyramid=80 cataclysm:frosted_prison=80 cataclysm:ancient_factory=112 bosses_of_mass_destruction:lich_tower=100");
+        group(1760,"cataclysm:sunken_city=100 repurposed_structures:ancient_cities_overworld=170");
     }
     public static boolean keep(String key,long seed,int x,int z){
         if(key.startsWith("sol:expedition/")||key.startsWith("nova_structures:")||key.startsWith("mss:")||key.startsWith("dungeons_arise:"))
@@ -380,7 +382,7 @@ public final class Conquest {
             PendingBuild pb=it.next();
             ServerLevel l=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,pb.dim));
             if(l==null){it.remove();continue;}
-            if(!l.isLoaded(new BlockPos(pb.cx,pb.y,pb.cz)))continue;
+            if(!l.isLoaded(new BlockPos(pb.cx,pb.y,pb.cz))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pb.cx>>4,pb.cz>>4)))continue;
             long age=l.getGameTime()-pb.startedAt;
             if(age<80)continue;
             boolean hasMarker=!l.getEntitiesOfClass(Marker.class,new AABB(pb.cx-64,pb.y-96,pb.cz-64,pb.cx+64,pb.y+128,pb.cz+64),
@@ -391,8 +393,9 @@ public final class Conquest {
                     BlockPos bp=new BlockPos(pb.cx,pb.y+dy,pb.cz+34);
                     var st=l.getBlockState(bp);
                     if(!st.isAir()&&st.getDestroySpeed(l,bp)>=0&&st.getFluidState().isEmpty()&&l.getBlockEntity(bp)==null)
-                        l.setBlock(bp,Blocks.AIR.defaultBlockState(),3);
+                        l.setBlock(bp,Blocks.AIR.defaultBlockState(),18);
                 }
+                Routes.clearNaturalDrops(l,new AABB(pb.cx,pb.y,pb.cz+34,pb.cx+1,pb.y+3,pb.cz+35).inflate(6,4,6));
                 status(l,pb.site,2);
                 it.remove();
             }else if(age>=200){
@@ -435,8 +438,10 @@ public final class Conquest {
         if(server.getTickCount()%10!=0)return;
         verifyBuilds(server);
         bars.entrySet().removeIf(entry->{
-            var mob=server.overworld().getEntity(entry.getKey());
-            var bar=entry.getValue();
+            var be=entry.getValue();
+            var lvl=server.getLevel(be.dim());
+            var mob=lvl==null?null:lvl.getEntity(entry.getKey());
+            var bar=be.bar();
             for(var p:List.copyOf(bar.getPlayers()))if(mob==null||!mob.isAlive()||p.level()!=mob.level()||p.distanceToSqr(mob)>40*40)bar.removePlayer(p);
             return bar.getPlayers().isEmpty();
         });
@@ -513,7 +518,7 @@ public final class Conquest {
                 }
                 if(WaystonesCompat.loaded())Routes.stone(l,b.offset(0,0,2),t.label()+" • "+b.getX()+", "+b.getZ());
             }
-            p.sendSystemMessage(Component.literal("§6Đã dọn sạch khu vực. Chạm lại bệ để nhận tiến trình."));
+            p.displayClientMessage(Component.translatable("solrpg.chat.area_cleared"), true);
             m.discard();return;
         }
         int count=rank-1;
@@ -534,7 +539,7 @@ public final class Conquest {
         }
         if(spawned>0){
             data.putInt("round",round+1);
-            p.displayClientMessage(Component.literal("§6"+t.label()+" • Đợt "+(round+1)+"/"+rounds),true);
+            p.displayClientMessage(Component.translatable("solrpg.chat.wave", t.label(), (round+1), rounds),true);
         }
     }
     static void death(LivingDeathEvent e){
@@ -566,7 +571,8 @@ public final class Conquest {
             default -> ParticleTypes.HAPPY_VILLAGER;
         };
     }
-    static final Map<UUID,ServerBossEvent> bars=new HashMap<>();
+    record BarEntry(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,ServerBossEvent bar){}
+    static final Map<UUID,BarEntry> bars=new HashMap<>();
     static int index(Entity mob){
         for(int i=0;i<8;i++)if(mob.getTags().contains("warden"+i))return i;
         return -1;
@@ -593,9 +599,9 @@ public final class Conquest {
             m.setHealth(m.getMaxHealth());m.setCustomName(Component.literal(titles[i]));
         }
         Vec3 center=new Vec3(d.getDouble("cx"),d.getDouble("cy"),d.getDouble("cz"));
-        var players=l.players().stream().filter(p->!p.isSpectator()&&p.isAlive()&&Courts.inside(m,p.position())).toList();
+        var players=l.players().stream().filter(p->!BossRevive.busy(p)&&!p.isSpectator()&&p.isAlive()&&Courts.inside(m,p.position())).toList();
         if(players.isEmpty())return;
-        var bar=bars.computeIfAbsent(m.getUUID(),id->new ServerBossEvent(m.getName(),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS));
+        var bar=bars.computeIfAbsent(m.getUUID(),id->new BarEntry(l.dimension(),new ServerBossEvent(m.getName(),BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.PROGRESS))).bar();
         players.forEach(bar::addPlayer);
         float ratio=m.getHealth()/m.getMaxHealth();
         bar.setProgress(Math.clamp(ratio,0,1));

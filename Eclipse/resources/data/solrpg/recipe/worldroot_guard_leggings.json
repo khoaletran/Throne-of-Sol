@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MBM",
+    "N N",
+    "B B"
+  ],
+  "key": {
+    "M": {
+      "item": "solrpg:mat_earth_sprout_core"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "solrpg:worldroot_guard_leggings",
+    "count": 1
+  }
+}

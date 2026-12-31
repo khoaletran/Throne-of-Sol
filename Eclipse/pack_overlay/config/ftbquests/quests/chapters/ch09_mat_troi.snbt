@@ -1,0 +1,136 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "ch09_mat_troi"
+	group: "6100000000000004"
+	icon: {
+		id: "solrpg:free_dawn"
+	}
+	id: "620000000000000A"
+	images: [ ]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5100000000000180"]
+			icon: {
+				id: "solrpg:void_solar_seal"
+			}
+			id: "510000000000018D"
+			rewards: [{
+				count: 2
+				id: "510000000000018F"
+				item: {
+					count: 1
+					id: "minecraft:golden_apple"
+				}
+				type: "item"
+			}]
+			shape: "rsquare"
+			tasks: [{
+				advancement: "sol:enter_sun"
+				criterion: ""
+				icon: {
+					id: "solrpg:void_solar_seal"
+				}
+				id: "510000000000018E"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["510000000000018D"]
+			icon: {
+				id: "solrpg:free_dawn"
+			}
+			id: "5100000000000191"
+			rewards: [
+				{
+					id: "5100000000000193"
+					item: {
+						count: 1
+						id: "solrpg:free_dawn"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000194"
+					item: {
+						count: 1
+						id: "minecraft:nether_star"
+					}
+					type: "item"
+				}
+				{
+					id: "5100000000000195"
+					item: {
+						count: 1
+						id: "mowziesmobs:sol_visage"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [{
+				advancement: "sol:q81"
+				criterion: ""
+				icon: {
+					id: "solrpg:free_dawn"
+				}
+				id: "5100000000000192"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "minecraft:gold_block"
+			}
+			id: "7A16000000000900"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/nhat/shiraz_palace"
+				criterion: ""
+				id: "7A16000000000901"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:blaze_powder"
+			}
+			id: "7A16000000000902"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/nhat/shrine_combat_tier_5"
+				criterion: ""
+				id: "7A16000000000903"
+				type: "advancement"
+			}]
+			x: 1.6d
+			y: -1.8d
+		}
+		{
+			icon: {
+				id: "minecraft:magma_block"
+			}
+			id: "7A16000000000904"
+			optional: true
+			shape: "diamond"
+			tasks: [{
+				advancement: "sol:expedition/nhat/volcano"
+				criterion: ""
+				id: "7A16000000000905"
+				type: "advancement"
+			}]
+			x: 3.3d
+			y: -1.8d
+		}
+	]
+}

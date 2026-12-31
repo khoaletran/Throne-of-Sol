@@ -108,27 +108,27 @@ public final class MagicDamage {
         return e.getType().is(BOSSES)||e instanceof net.minecraft.world.entity.boss.wither.WitherBoss||
             e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;
     }
-    static boolean boss(LivingEntity e){
+    public static boolean boss(LivingEntity e){
         return !(e instanceof Player)&&(nativeBoss(e)||e.getMaxHealth()>=100||
             e.getTags().stream().anyMatch(t->t.contains("boss")||t.matches("(court|king|seal)[0-9]+")));
     }
-    static float cap(LivingEntity e, float amount) { return cap(e, amount, 1, 8f); }
-    static float cap(LivingEntity e, float amount, int slot, float baseDmg) {
+    public static float cap(LivingEntity e, float amount) { return cap(e, amount, 1, 8f); }
+    public static float cap(LivingEntity e, float amount, int slot, float baseDmg) {
         if (!boss(e)) return amount;
         float pct = switch (slot) {
             case 1 -> 0.06f;
             case 2 -> 0.09f;
             case 3 -> 0.12f;
             case 4 -> 0.17f;
-            case 5 -> Math.clamp(0.18f + (baseDmg - 35f) * 0.0025f, 0.18f, 0.34f);
+            case 5 -> Math.clamp(0.20f + (baseDmg - 55f) * 0.0022f, 0.20f, 0.30f);
             default -> 0.10f;
         };
         return Math.min(amount, e.getMaxHealth() * pct);
     }
-    static void passive(Runnable action){action.run();}
-    static boolean hit(ServerPlayer p, LivingEntity e, float amount) {
-        int slot = Math.clamp(SolPlayerMagic.selected(p) + 1, 1, 5);
-        return hit(p, e, amount, slot);
+    static void passive(Runnable action){
+        int prev=ChargeSystem.castingTier;
+        ChargeSystem.castingTier=-1;
+        try{action.run();}finally{ChargeSystem.castingTier=prev;}
     }
     public static boolean isAlly(ServerPlayer caster, net.minecraft.world.entity.Entity e) {
         if (caster == null || e == null) return false;
@@ -136,13 +136,24 @@ public final class MagicDamage {
         if (e.isAlliedTo(caster) || caster.isAlliedTo(e)) return true;
         if (e instanceof ServerPlayer other) {
             if (!caster.server.isPvpAllowed()) return true;
-            if (sol.SolParty.blocksFriendlyFire(caster, other)) return true;
+            if (sol.SolParty.sameParty(caster, other)) return sol.SolParty.blocksFriendlyFire(caster, other);
             if (net.neoforged.fml.ModList.get().isLoaded("ftbteams") && sol.FtbCompat.sameTeam(caster, other)) return true;
+        }
+        if (e instanceof SolCloneEntity clone && clone.ownerUuid != null) {
+            if (caster.getUUID().equals(clone.ownerUuid)) return true;
+            var owner = clone.owner();
+            if (owner != null) return isAlly(caster, owner);
+            if (!caster.server.isPvpAllowed()) return true;
+            var party = sol.SolParty.partyOf(caster.server, caster.getUUID());
+            if (party != null && party.members.contains(clone.ownerUuid) && !party.friendlyFire) return true;
         }
         if (e instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID() != null) {
             if (caster.getUUID().equals(own.getOwnerUUID())) return true;
             var owner = own.getOwner();
-            if (owner != null && isAlly(caster, owner)) return true;
+            if (owner != null) return isAlly(caster, owner);
+            if (!caster.server.isPvpAllowed()) return true;
+            var party = sol.SolParty.partyOf(caster.server, caster.getUUID());
+            if (party != null && party.members.contains(own.getOwnerUUID()) && !party.friendlyFire) return true;
         }
         return false;
     }
@@ -152,9 +163,65 @@ public final class MagicDamage {
         if(amount<=0||!e.isAlive())return false;
         int immunity=e.invulnerableTime;
         e.invulnerableTime = 0;
-        boolean hit=Training.hurt(e,p.damageSources().indirectMagic(p, p), cap(e, amount, slot, base));
+        boolean hit=Training.hurt(e,p.damageSources().indirectMagic(p, p), cap(e, amount, slot, base),slot-1);
         if(!hit) e.invulnerableTime=immunity;
         return hit;
+    }
+
+    // ─── Standardized CC helpers (separate normal mobs vs bosses) ───
+    static void applyFreeze(LivingEntity e, int ticks, int bossAmp) {
+        if (e == null || !e.isAlive() || ticks <= 0) return;
+        boolean isBoss = boss(e);
+        e.setTicksFrozen(Math.max(e.getTicksFrozen(), isBoss ? 100 : 160));
+        if (isBoss) {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, Math.clamp(bossAmp, 1, 2)));
+        } else {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 6));
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN, ticks, 1));
+        }
+    }
+
+    static void applyRoot(LivingEntity e, int ticks) {
+        if (e == null || !e.isAlive() || ticks <= 0) return;
+        e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+            net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, boss(e) ? 1 : 6));
+    }
+
+    static void applyShock(LivingEntity e, int ticks) {
+        if (e == null || !e.isAlive() || ticks <= 0) return;
+        if (boss(e)) {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 1));
+        } else {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 4));
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.WEAKNESS, Math.max(ticks, 30), 0));
+        }
+    }
+
+    static void applyShadowWeaken(LivingEntity e, int ticks, boolean blind) {
+        if (e == null || !e.isAlive() || ticks <= 0) return;
+        e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+            net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 0));
+        if (blind) {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0));
+        }
+    }
+
+    static void pushOrSlow(LivingEntity e, Vec3 impulse, int bossSlowTicks) {
+        if (e == null || !e.isAlive()) return;
+        if (!boss(e)) {
+            e.push(impulse.x, impulse.y, impulse.z);
+            e.hurtMarked = true;
+        } else if (bossSlowTicks > 0) {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, bossSlowTicks, 1));
+        }
     }
     static float baseDamage(ServerPlayer p, int slot) {
         if (slot < 1 || slot > 5) return 8f;

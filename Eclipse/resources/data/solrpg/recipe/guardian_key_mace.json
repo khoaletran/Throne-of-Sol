@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_mat_mercury_keytooth"
+    },
+    {
+      "item": "solrpg:pressed_mat_mercury_keytooth"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "solrpg:corona_catalyst"
+    },
+    {
+      "item": "minecraft:diamond_axe"
+    }
+  ],
+  "result": {
+    "id": "solrpg:guardian_key_mace",
+    "count": 1
+  }
+}

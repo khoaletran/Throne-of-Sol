@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:mercurios_disc"
+    }
+  ],
+  "result": {
+    "id": "solrpg:essence_mercurios",
+    "count": 1
+  }
+}

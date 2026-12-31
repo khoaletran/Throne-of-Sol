@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "solrpg:pressed_essence_jovian"
+    },
+    {
+      "item": "solrpg:pressed_essence_jovian"
+    },
+    {
+      "item": "solrpg:pressed_essence_jovian"
+    },
+    {
+      "item": "solrpg:relic_blank"
+    },
+    {
+      "item": "minecraft:book"
+    }
+  ],
+  "result": {
+    "id": "solrpg:jovian_storm_grimoire",
+    "count": 1
+  }
+}

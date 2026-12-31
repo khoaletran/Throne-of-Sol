@@ -60,7 +60,7 @@ final class Ritual {
         installed=true;
         var bus=NeoForge.EVENT_BUS;
         Courts.install();
-        bus.addListener(Threat::observeBoss);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOW,Threat::observeBoss);
         bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e)->{
             if(e.getEntity() instanceof Mob m&&m.level() instanceof ServerLevel l&&m.getTags().contains("sol_managed")){
                 Courts.confine(m,l);

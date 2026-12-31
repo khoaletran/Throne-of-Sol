@@ -39,10 +39,18 @@ public class CampaignXpTest {
         double xp30=CampaignXp.mobForPlayer(-1,1,0,30,false);
         double xp40=CampaignXp.mobForPlayer(-1,1,0,40,false);
         double xp50=CampaignXp.mobForPlayer(-1,1,0,50,false);
-        assert xp10>0 && xp10<xp20 && xp20<xp30 && xp30<xp40 && xp40<xp50
-            : "xp must increase monotonically: "+xp10+","+xp20+","+xp30+","+xp40+","+xp50;
-        assert CampaignXp.mobForPlayer(5,35,0,10,false)>CampaignXp.mobForPlayer(-1,1,0,10,false)*2.0;
+        assert xp10>0 && xp20>0 && xp30>0 && xp40>0 && xp50>0;
+        assert CampaignXp.mobForPlayer(5,35,0,20,false)>CampaignXp.mobForPlayer(-1,1,0,20,false)*2.5;
+        assert CampaignXp.mobForPlayer(-1,1,0,20,false)<CampaignXp.mobForPlayer(3,17,0,20,false)*0.5;
         assert CampaignXp.externalBossForPlayer(2,12,2,40,false)>CampaignXp.externalBoss(2,2,28,false);
-        System.out.println("PASS: 9 chapters, 12 delta boundaries, human C2, spawner, Elden Ring monotonic XP");
+        assert Math.abs(CampaignXp.coopMobXpShare(1)-1.0)<1e-8;
+        assert Math.abs(CampaignXp.coopMobXpShare(2)-0.75)<1e-8;
+        assert Math.abs(CampaignXp.coopMobXpShare(4)-0.5625)<1e-8;
+        for(int n=2;n<=12;n++){
+            assert CampaignXp.coopMobXpShare(n)<=CampaignXp.coopMobXpShare(n-1);
+            assert n*CampaignXp.coopMobXpShare(n)>(n-1)*CampaignXp.coopMobXpShare(n-1);
+        }
+        assert Math.abs(CampaignXp.coopMobXpShare(20)-0.35)<1e-8;
+        System.out.println("PASS: 9 chapters, 12 delta boundaries, human C2, spawner, low-zone damp, co-op XP share");
     }
 }

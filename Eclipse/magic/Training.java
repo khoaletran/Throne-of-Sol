@@ -186,11 +186,19 @@ public final class Training {
         float minDmg=boss?Math.min(10f,m.getMaxHealth()*0.05f):Math.min(3f,m.getMaxHealth()*0.10f);
         int zone=sol.Sol.mobZone(m),tier=sol.Sol.mobTier(m);
         double diffMult=boss?1.0:Mastery.mobDifficultyMult(m.getTags(),m.getMaxHealth());
+        List<Map.Entry<ServerPlayer,Participant>> eligible=new ArrayList<>();
         group.forEach((id,c)->{
             var p=m.getServer().getPlayerList().getPlayer(id);
             if(p==null||!valid(p)||c.until<=now(p))return;
             if(!c.assisted&&c.totalDmg<minDmg)return;
-            sol.Sol.killXp(p,m);
+            eligible.add(Map.entry(p,c));
+        });
+        int count=Math.max(1,eligible.size());
+        for(var entry:eligible){
+            ServerPlayer p=entry.getKey();
+            Participant c=entry.getValue();
+            UUID id=p.getUUID();
+            sol.Sol.killXp(p,m,count);
             if(!c.power.isEmpty()&&c.power.equals(SolPlayerMagic.getPowerId(p))&&(c.assisted||c.powerDmg>0f)){
                 if(boss){
                     int pLv=SolPlayerMagic.getLevel(p);
@@ -207,7 +215,7 @@ public final class Training {
                     giveScaled(p,scaled);
                 }
             }
-        });
+        }
         return true;
     }
     static void defend(ServerPlayer p,Entity enemy,float amount){

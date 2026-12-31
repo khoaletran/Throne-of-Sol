@@ -22,6 +22,7 @@ final class SoulFight {
     final SoulTargets targets=new SoulTargets();
     final Map<UUID,SoulRules.Fighter> fighters=new HashMap<>();
     int party=1,phase=1;
+    double postureMult=1.0;
     boolean perfect,breached;
     final SoulRaid raid=new SoulRaid();
     long suppressed,opportunity;
@@ -52,15 +53,19 @@ final class SoulFight {
         p.displayClientMessage(Component.literal(msg),true);
         p.playNotifySound(sound,SoundSource.PLAYERS,.55f,1.2f);
     }
+    static final int DEF_NONE=0, DEF_BLOCK=1, DEF_PARRY=2, DEF_BREAK=3;
     // Epic Fight calls this during the real damage resolution, never on a key press.
     static boolean defense(ServerPlayer p,Entity attacker,boolean dodge,boolean precise){
+        return defenseResult(p,attacker,dodge,precise)!=DEF_NONE;
+    }
+    static int defenseResult(ServerPlayer p,Entity attacker,boolean dodge,boolean precise){
         var state=get(attacker);
-        if(state==null||!(attacker instanceof Mob m)||!member(m,p))return false;
+        if(state==null||!(attacker instanceof Mob m)||!member(m,p))return DEF_NONE;
         var cast=BossCombat.casts.get(m.getUUID());
-        if(cast==null||cast.move().support()||BossCombat.activeBossEldenDamage()<=0)return false;
+        if(cast==null||cast.move().support()||BossCombat.activeBossEldenDamage()<=0)return DEF_NONE;
         var d=persistent(m);
         String key="touch_"+p.getUUID();
-        if(d.getLong(key)==cast.start()||(!dodge&&SoulRules.cue(cast.move())==SoulRules.Cue.EVADE))return false;
+        if(d.getLong(key)==cast.start()||(!dodge&&SoulRules.cue(cast.move())==SoulRules.Cue.EVADE))return DEF_NONE;
         d.putLong(key,cast.start());
         long now=m.level().getGameTime();
         var f=state.fighter(p);
@@ -81,15 +86,38 @@ final class SoulFight {
                 signal(p,"§bNé hoàn hảo  §f•  +30% phá thế",SoundEvents.PLAYER_ATTACK_SWEEP);
                 ((ServerLevel)m.level()).sendParticles(ParticleTypes.CLOUD,p.xo,p.yo+.8,p.zo,7,.23,.4,.23,.01);
             }
+            return precise?DEF_PARRY:DEF_BLOCK;
         }else{
             f.counterUntil=now+(precise?24:14);
-            state.meter.add(now,precise?19:2,state.party);
+            state.meter.add(now,precise?19:2,state.party,state.postureMult);
             if(precise){
                 BossCombat.minds.get(m.getUUID()).memory(p.getUUID()).recordParry(now);
-                signal(p,"§6Đỡ hoàn hảo  §f•  Phản công!",SoundEvents.ANVIL_LAND);
-            }else signal(p,"§eĐòn phản công sẵn sàng",SoundEvents.SHIELD_BLOCK);
+                p.displayClientMessage(Component.literal("§6Đỡ hoàn hảo  §f•  Phản công!"),true);
+                return DEF_PARRY;
+            }else{
+                if(SoulRules.cue(cast.move())==SoulRules.Cue.HEAVY){
+                    float[] after=null;
+                    if(Sol.trainingEnabled()){
+                        float[] st=EpicFightCompat.playerStamina(p);
+                        float drain=Math.max(6f,(st[1]>0f?st[1]:25f)*0.30f);
+                        after=EpicFightCompat.drainStamina(p,drain,30);
+                    }
+                    boolean broken=(after!=null&&after[0]<=0.05f)||(!Sol.trainingEnabled()&&p.isBlocking());
+                    if(broken){
+                        if(p.isUsingItem()){
+                            p.getCooldowns().addCooldown(p.getUseItem().getItem(),40);
+                            p.stopUsingItem();
+                        }
+                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,24,1));
+                        persistent(p).putLong("solGuardBreakUntil",now+60);
+                        p.displayClientMessage(Component.literal("§c⚔ Vỡ Thế! (+25% sát thương đòn kế)"),true);
+                        return DEF_BREAK;
+                    }
+                }
+                p.displayClientMessage(Component.literal("§eĐòn phản công sẵn sàng"),true);
+                return DEF_BLOCK;
+            }
         }
-        return true;
     }
     static void attack(LivingDamageEvent.Pre e){
         var s=get(e.getEntity());
@@ -104,7 +132,7 @@ final class SoulFight {
         float dmg=e.getNewDamage();
         if(s.meter.broken(t)){
             if(melee&&p.distanceToSqr(m)<=49&&!s.meter.spent){
-                e.setNewDamage(s.meter.riposte(t,dmg,m.getMaxHealth()));
+                e.setNewDamage(s.meter.riposte(t,dmg,m.getMaxHealth(),s.party));
                 signal(p,"§6Phản kích chí mạng!",SoundEvents.PLAYER_ATTACK_CRIT);
                 ((ServerLevel)m.level()).sendParticles(ParticleTypes.CRIT,m.getX(),m.getEyeY(),m.getZ(),16,.55,.5,.55,.2);
             }
@@ -158,7 +186,7 @@ final class SoulFight {
         }
         e.setNewDamage(dmg);
         amount*=MythicCombat.pressure();
-        s.meter.add(t,amount,s.party);
+        s.meter.add(t,amount,s.party,s.postureMult);
         if(amount>0)SoulProgress.pressure(m,p,amount);
     }
     void expose(Mob m,long t){
@@ -203,8 +231,8 @@ final class SoulFight {
         int percent=s.meter.broken(now)?100:(int)s.meter.value;
         return skill+"|"+percent+"|"+s.phase+"|"+hint+"|"+cue.ordinal();
     }
-    boolean tick(ServerLevel l,Mob m,BossMind mind,int phase,int party,long t){
-        this.party=party;this.phase=phase;
+    boolean tick(ServerLevel l,Mob m,BossMind mind,int phase,int party,int partyLv,long t){
+        this.party=party;this.phase=phase;this.postureMult=BossBalance.overLevelPostureMult(id,partyLv);
         int duration=m.getTags().contains("sol_keeper")?40:mind.plan.tier()==BossMind.Tier.DEMON?30:36;
         var nativeState=SoulPosture.read(m);
         if(meter.tick(t,duration,party==1&&nativeState.broken(),nativeState.percent()*100f/SoulScale.posture(party))){

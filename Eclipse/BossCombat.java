@@ -140,6 +140,14 @@ final class BossCombat {
         Float v=ACTIVE_BOSS_ELDEN_DMG.get();
         return v==null?0f:v;
     }
+    static boolean hurtWithEldenDamage(ServerPlayer p,net.minecraft.world.damagesource.DamageSource src,float eldenDmg){
+        ACTIVE_BOSS_ELDEN_DMG.set(eldenDmg);
+        try{
+            return p.hurt(src,eldenDmg);
+        }finally{
+            ACTIVE_BOSS_ELDEN_DMG.remove();
+        }
+    }
     static void forget(Entity e){
         var old=minds.remove(e.getUUID());
         if(old!=null)old.soul.targets.clear();
@@ -203,14 +211,20 @@ final class BossCombat {
             :Threat.active(p);
     }
     static void vitality(Mob m,String id,int count){
+        vitality(m,id,count,BossBalance.baseLevel(id));
+    }
+    static void vitality(Mob m,String id,int count,int effectiveLevel){
         var d=persistent(m);
         int peak=BossBalance.peak(d.getInt("party19"),count);
-        if(peak==d.getInt("party19")&&d.getBoolean("v2Pool"))return;
+        int baseLv=BossBalance.baseLevel(id);
+        int peakLv=Math.max(Math.max(baseLv,d.getInt("partyLv19")),Math.clamp(effectiveLevel,1,50));
+        if(peak==d.getInt("party19")&&peakLv==d.getInt("partyLv19")&&d.getBoolean("v2Pool"))return;
         d.putBoolean("v2Pool",true);
         float fraction=m.getHealth()/m.getMaxHealth();
-        double pool=BossBalance.health(id,peak);
+        double pool=BossBalance.health(id,peak,peakLv,WorldRules.coopHp,WorldRules.overHp);
         d.putDouble("pool19",pool);
         d.putInt("party19",peak);
+        d.putInt("partyLv19",peakLv);
         m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.min(1024,pool));
         m.setHealth(fraction*m.getMaxHealth());
     }
@@ -267,8 +281,16 @@ final class BossCombat {
             BossSounds.playOpen(l,m,id);
         }
         d.remove("emptyAt");
-        vitality(m,id,players.size());
+        int maxLv=1,sumLv=0;
+        for(var q:players){
+            int qLv=Math.clamp(sol.magic.SolPlayerMagic.getLevel(q),1,50);
+            if(qLv>maxLv)maxLv=qLv;
+            sumLv+=qLv;
+        }
+        int effLv=BossBalance.effectivePartyLevel(maxLv,(double)sumLv/players.size());
+        vitality(m,id,players.size(),effLv);
         int party=d.getInt("party19");
+        int partyLv=Math.max(BossBalance.baseLevel(id),d.getInt("partyLv19"));
         if(d.getInt("size19")!=party&&!casts.containsKey(m.getUUID())&&
                 (!d.contains("retry19")||now>=d.getLong("retry19"))){
             resize(m,party);
@@ -281,10 +303,16 @@ final class BossCombat {
         players.forEach(bar::addPlayer);
         float hp=m.getHealth()/m.getMaxHealth();
         bar.setProgress(Math.clamp(hp,0,1));
+        var mind=minds.computeIfAbsent(m.getUUID(),k->new BossMind(id));
         int phase=BossTactics.phase(hp,d.getInt("solPhase"));
         if(phase>d.getInt("solPhase")){
             d.putInt("solPhase",phase);
             if(phase>1){
+                d.putLong("phaseArmorUntil",now+BossBalance.PHASE_ARMOR_TICKS);
+                d.putLong("phaseWaveAt",now+BossBalance.PHASE_WAVE_TICKS);
+                if(!mind.soul.meter.broken(now))mind.soul.meter.value*=0.50f;
+                Component warn=Component.literal("§6✦ Chuyển Pha "+phase+" • Lùi khỏi sóng chấn động!");
+                for(var q:players)q.displayClientMessage(warn,true);
                 l.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING,m.getX(),m.getY()+2,m.getZ(),48,1,1,1,.18);
                 BossSounds.playPhase(l,m,id,phase);
                 if(!m.getTags().contains("sol_keeper")&&(phase==2||phase==3)){
@@ -295,13 +323,49 @@ final class BossCombat {
                 if(!d.getBoolean("v2Disarmed"))BossMinions.onPhaseChange(l,m,id,phase,players);
             }
         }
+        long phaseWaveAt=d.getLong("phaseWaveAt");
+        if(phaseWaveAt>0L){
+            if(now<phaseWaveAt){
+                if((phaseWaveAt-now)%3==0){
+                    double r=2.0+5.0*(1.0-(phaseWaveAt-now)/(double)BossBalance.PHASE_WAVE_TICKS);
+                    for(int k=0;k<24;k++){
+                        double ang=k*Math.PI/12.0;
+                        l.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                            m.getX()+Math.cos(ang)*r,m.getY()+0.25,m.getZ()+Math.sin(ang)*r,1,0,0.02,0,0);
+                    }
+                }
+            }else{
+                d.remove("phaseWaveAt");
+                l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                    net.minecraft.sounds.SoundSource.HOSTILE,0.75f,1.0f);
+                l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER,m.getX(),m.getY()+0.8,m.getZ(),1,0,0,0,0);
+                double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
+                double waveAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),28,phase,d.getBoolean("rage21"),false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.65;
+                for(var q:players){
+                    double hDist=Math.hypot(q.getX()-m.getX(),q.getZ()-m.getZ());
+                    if(hDist<=7.0&&Math.abs(q.getY()-m.getY())<=3.5){
+                        int rpgLv=Math.max(1,sol.magic.SolPlayerMagic.getLevel(q));
+                        int shell=Math.max(0,Sol.score(q,"shell").get());
+                        var pd=persistent(q);
+                        double flatDef=BossBalance.playerFlatDef(rpgLv,shell,now<pd.getLong("solBossSunderUntil"));
+                        var resEff=q.getEffect(MobEffects.DAMAGE_RESISTANCE);
+                        double neg=BossBalance.negation(q.getArmorValue(),q.getAttributeValue(Attributes.ARMOR_TOUGHNESS),resEff!=null?resEff.getAmplifier():-1);
+                        float waveDmg=BossBalance.computeEldenBossDamage(waveAtk,flatDef,neg,now<pd.getLong("solBossFreezeUntil"));
+                        hurtWithEldenDamage(q,m.damageSources().mobAttack(m),waveDmg);
+                        var away=q.position().subtract(m.position()).multiply(1,0,1);
+                        if(away.lengthSqr()<1e-4)away=new Vec3(1,0,0);
+                        away=away.normalize().scale(1.25);
+                        q.push(away.x,0.38,away.z);q.hurtMarked=true;
+                    }
+                }
+            }
+        }
         if(now%10==0&&!d.getBoolean("v2Disarmed"))BossMinions.onTick(l,m,id,phase,hp,players);
         var cast=casts.get(m.getUUID());
         UUID focus=d.hasUUID("solFocus")?d.getUUID("solFocus"):null;
         boolean casting=cast!=null;
-        var mind=minds.computeIfAbsent(m.getUUID(),k->new BossMind(id));
         for(var p:players){SoulFight.engaged.put(p,p.tickCount);SoulProgress.enroll(m,p);}
-        boolean stalled=mind.soul.tick(l,m,mind,phase,party,now);
+        boolean stalled=mind.soul.tick(l,m,mind,phase,party,partyLv,now);
         if(stalled||cast==null)bar.setName(caption(m,id,""));
         if(mind.soul.breached&&id.equals("ares_varkhan"))d.putBoolean("v2Disarmed",true);
         SoulProgress.start(m,now);
@@ -317,6 +381,7 @@ final class BossCombat {
         mind.enraged=d.getBoolean("rage21");
         var target=players.stream().min(Comparator.comparingDouble(p->{
             if(casting&&p.getUUID().equals(focus))return -1000.;
+            if(!casting&&now<d.getLong("solSwitchUntil")&&d.hasUUID("solSwitchFocus")&&p.getUUID().equals(d.getUUID("solSwitchFocus")))return -500.;
             double threat=now-d.getLong("dealtAt"+p.getUUID())<80?d.getFloat("dealt"+p.getUUID()):0;
             return p.distanceTo(m)-mind.priority(p.getUUID(),now)-Math.min(10,threat*.6)+(p.getUUID().equals(focus)?2:0);
         })).orElseThrow();
@@ -330,7 +395,63 @@ final class BossCombat {
                 cast==null?-Math.toRadians(m.getYRot()):cast.angle(),range,target.isBlocking(),
                 target.isUsingItem()&&(use==net.minecraft.world.item.UseAnim.DRINK||use==net.minecraft.world.item.UseAnim.EAT));
         }
+        long gankWarnAt=d.getLong("gankWarnAt");
+        if(gankWarnAt==0L&&cast==null&&players.size()>=2&&now>=d.getLong("gankReady")){
+            int closeCnt=0,activeAtk=0;
+            for(var q:players){
+                if(q.distanceToSqr(m)<=30.25)closeCnt++;
+                if(now-d.getLong("dealtAt"+q.getUUID())<=50)activeAtk++;
+            }
+            if(closeCnt>=2&&activeAtk>=2){
+                gankWarnAt=now+BossBalance.GANK_WARN_TICKS;
+                d.putLong("gankWarnAt",gankWarnAt);
+                d.putLong("gankReady",now+BossBalance.GANK_COOLDOWN_TICKS);
+                l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.RAVAGER_ROAR,
+                    net.minecraft.sounds.SoundSource.HOSTILE,0.85f,1.25f);
+                Component gWarn=Component.literal("§c⚠ Sóng Phá Vây • Lùi ra hoặc nhảy né!");
+                for(var q:players)q.displayClientMessage(gWarn,true);
+            }
+        }
+        if(gankWarnAt>0L){
+            if(now<gankWarnAt){
+                if((gankWarnAt-now)%3==0){
+                    double r=6.2;
+                    for(int k=0;k<24;k++){
+                        double ang=k*Math.PI/12.0;
+                        l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                            m.getX()+Math.cos(ang)*r,m.getY()+0.2,m.getZ()+Math.sin(ang)*r,1,0,0.02,0,0);
+                    }
+                }
+            }else{
+                d.remove("gankWarnAt");
+                l.playSound(null,m.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                    net.minecraft.sounds.SoundSource.HOSTILE,0.7f,1.15f);
+                l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,m.getX(),m.getY()+0.4,m.getZ(),32,2.2,0.3,2.2,0.08);
+                double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
+                double gankAtk=BossBalance.bossAttackRating(id,kingIndex(id)>=0,isMinor(id),28,phase,mind.enraged,false,false,party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg)*0.72;
+                for(var q:players){
+                    double hDist=Math.hypot(q.getX()-m.getX(),q.getZ()-m.getZ());
+                    if(hDist<=6.2&&Math.abs(q.getY()-m.getY())<=3.5&&!(!q.onGround()&&q.getY()-m.getY()>1.1)){
+                        int rpgLv=Math.max(1,sol.magic.SolPlayerMagic.getLevel(q));
+                        int shell=Math.max(0,Sol.score(q,"shell").get());
+                        var pd=persistent(q);
+                        double flatDef=BossBalance.playerFlatDef(rpgLv,shell,now<pd.getLong("solBossSunderUntil"));
+                        var resEff=q.getEffect(MobEffects.DAMAGE_RESISTANCE);
+                        double neg=BossBalance.negation(q.getArmorValue(),q.getAttributeValue(Attributes.ARMOR_TOUGHNESS),resEff!=null?resEff.getAmplifier():-1);
+                        float gankDmg=BossBalance.computeEldenBossDamage(gankAtk,flatDef,neg,now<pd.getLong("solBossFreezeUntil"));
+                        hurtWithEldenDamage(q,m.damageSources().mobAttack(m),gankDmg);
+                        var away=q.position().subtract(m.position()).multiply(1,0,1);
+                        if(away.lengthSqr()<1e-4)away=new Vec3(1,0,0);
+                        away=away.normalize().scale(1.05);
+                        q.push(away.x,0.34,away.z);q.hurtMarked=true;
+                    }
+                }
+            }
+        }
         if(cast==null){
+            if(observed.noticedDrink(now)&&d.contains("restStart")&&d.getLong("next")>now+4){
+                d.putLong("next",now+4);
+            }
             mind.elevated=target.getY()-m.getY()>3;
             mind.surrounded=players.size()>1&&players.stream().filter(q->q.distanceToSqr(m)<36).limit(2).count()==2;
             double dx=target.getX()-m.getX(),dz=target.getZ()-m.getZ();
@@ -508,19 +629,21 @@ final class BossCombat {
                             p.getX(),p.getY()-cast.y(),p.getZ(),sweep?p.xo:p.getX(),(sweep?p.yo:p.getY())-cast.y(),
                             sweep?p.zo:p.getZ(),p.getBbWidth()/2,p.getBbHeight()))continue;
                     }else if(!region.contains(p.getX(),p.getZ()))continue;
-                    if(SoulRules.cue(a)!=SoulRules.Cue.EVADE&&p.isBlocking()&&a.hit()>=30&&mind.memory(p.getUUID()).count(BossMind.History.BLOCK)>=3){
+                    if(SoulRules.cue(a)==SoulRules.Cue.HEAVY&&p.isBlocking()&&p.getTicksUsingItem()>8&&mind.memory(p.getUUID()).count(BossMind.History.BLOCK)>=3){
                         // The shield absorbs this contact. A prolonged guard leaves the next attack open.
                         p.getCooldowns().addCooldown(p.getUseItem().getItem(),40);
                         p.stopUsingItem();
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,24,1));
+                        persistent(p).putLong("solGuardBreakUntil",now+60);
+                        p.displayClientMessage(Component.literal("§c⚔ Vỡ Thế! (+25% sát thương đòn kế)"),true);
                         d.putLong(hit,cast.start());
-                        l.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.SHIELD_BREAK,
-                            net.minecraft.sounds.SoundSource.HOSTILE,.8f,1);
+                        sol.magic.SolMagicNet.emitGuardFx(p,m,GuardFxRules.BREAK,true);
                         continue;
                     }
                     boolean isKingHit=kingIndex(id)>=0;
                     boolean isMinorHit=isMinor(id);
                     double worldDiff=WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
-                    double bossAtk=BossBalance.bossAttackRating(id,isKingHit,isMinorHit,a.hit(),cast.phase(),mind.enraged,d.getBoolean("counterStrike"),now<d.getLong("chargedUntil"),party,worldDiff);
+                    double bossAtk=BossBalance.bossAttackRating(id,isKingHit,isMinorHit,a.hit(),cast.phase(),mind.enraged,d.getBoolean("counterStrike"),now<d.getLong("chargedUntil"),party,worldDiff,partyLv,WorldRules.coopDmg,WorldRules.overDmg);
                     int rpgLv=Math.max(1,sol.magic.SolPlayerMagic.getLevel(p));
                     int shell=Math.max(0,Sol.score(p,"shell").get());
                     var pd=persistent(p);
@@ -529,13 +652,11 @@ final class BossCombat {
                     var resEff=p.getEffect(MobEffects.DAMAGE_RESISTANCE);
                     double neg=BossBalance.negation(p.getArmorValue(),p.getAttributeValue(Attributes.ARMOR_TOUGHNESS),resEff!=null?resEff.getAmplifier():-1);
                     float eldenDmg=BossBalance.computeEldenBossDamage(bossAtk,flatDef,neg,now<pd.getLong("solBossFreezeUntil"));
-                    boolean hitOk;
-                    ACTIVE_BOSS_ELDEN_DMG.set(eldenDmg);
-                    try{
-                        hitOk=p.hurt(SoulFight.source(m,a),eldenDmg);
-                    }finally{
-                        ACTIVE_BOSS_ELDEN_DMG.remove();
+                    if(now<pd.getLong("solGuardBreakUntil")){
+                        eldenDmg*=1.25f;
+                        pd.remove("solGuardBreakUntil");
                     }
+                    boolean hitOk=hurtWithEldenDamage(p,SoulFight.source(m,a),eldenDmg);
                     if(!hitOk||d.getLong(hit)==cast.start())continue;
                     BossSpecialEffects.applyOnHit(l,m,id,a,cast.phase(),p);
                     mind.struck=true;
@@ -565,6 +686,26 @@ final class BossCombat {
             casts.remove(m.getUUID());
             int rest=mind.recover(a,phase);
             if(now<d.getLong("hasteUntil")&&mind.chain>0)rest=Math.max(2,rest/2);
+            if(mind.chain>0&&players.size()>=2){
+                float curDealt=now-d.getLong("dealtAt"+target.getUUID())<80?d.getFloat("dealt"+target.getUUID()):0f;
+                ServerPlayer switchTo=null;
+                float bestScore=0f;
+                for(var other:players){
+                    if(other==target)continue;
+                    var oh=mind.history.get(other.getUUID());
+                    float od=now-d.getLong("dealtAt"+other.getUUID())<80?d.getFloat("dealt"+other.getUUID()):0f;
+                    boolean drinking=oh!=null&&oh.noticedDrink(now);
+                    boolean ranged=oh!=null&&oh.shotUntil>now;
+                    if(drinking||ranged||od>curDealt*1.15f){
+                        float sc=od+(drinking?40f:0f)+(ranged?15f:0f);
+                        if(sc>bestScore){bestScore=sc;switchTo=other;}
+                    }
+                }
+                if(switchTo!=null&&m.getRandom().nextFloat()<0.55f){
+                    d.putUUID("solSwitchFocus",switchTo.getUUID());
+                    d.putLong("solSwitchUntil",now+40);
+                }
+            }
             if(mind.chain>0&&!id.equals("gaia")&&!a.support()){
                 double distance=m.distanceTo(target)/range;
                 double side=observed.turn>=0?1:-1;
@@ -588,6 +729,7 @@ final class BossCombat {
             if("sol_aureon".equals(id)&&d.getInt("minionAlive")>0)rest=Math.max(4,(int)Math.round(rest*0.80));
             rest=SoulRules.rest(a,rest,mind.chain>0,!mind.struck);
             rest=SoulScale.rest(rest,party);
+            if(phase>=3)rest=Math.max(3,(int)Math.round(rest*0.88));
             rest=mind.soul.finish(m,mind,cast,now,rest);
             d.putLong("next",now+rest);
             d.putLong("restStart",now);

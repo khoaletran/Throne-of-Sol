@@ -125,6 +125,7 @@ public final class SolMagicClient {
                 V3PowersRenderer.reset();
                 SolVfxEngine.reset();
                 BossGearClient.reset();
+                GuardFxClient.reset();
                 MythicFilm.reset();
                 BeastModel.reset();
                 SpiritAnimState.reset();
@@ -140,6 +141,7 @@ public final class SolMagicClient {
                 GravityRenderer.reset();
                 V3PowersRenderer.reset();
                 SolVfxEngine.reset();
+                GuardFxClient.reset();
             }
             if(!mc.isPaused())SolSkillWheel.clientTick();
             ChargeFx.input(mc,castKey);
@@ -152,6 +154,7 @@ public final class SolMagicClient {
             FateRerollClientFx.clientTick();
             V3PowersRenderer.clientTick();
             SolVfxEngine.clientTick();
+            GuardFxClient.clientTick();
         });
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent ev) -> {
             if (ev.getStage() == (SolBlockModel.shaders()?RenderLevelStageEvent.Stage.AFTER_ENTITIES:RenderLevelStageEvent.Stage.AFTER_PARTICLES)) {
@@ -174,6 +177,7 @@ public final class SolMagicClient {
                     AwakenClientFx.renderWorld(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
                     FateRerollClientFx.renderWorld(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
                     V3PowersRenderer.render(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
+                    GuardFxClient.renderWorld(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
                 });
                 SolVfxEngine.render(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
                 BossGearClient.renderWorld(ev.getPoseStack(), ev.getCamera().getPosition(), pt);
@@ -230,5 +234,9 @@ public final class SolMagicClient {
 
     public static void onChargeCancel(SolMagicNet.MagicChargeCancelPayload msg) {
         ChargeFx.stop(msg);
+    }
+
+    public static void onGuardFx(SolMagicNet.GuardFxPayload msg) {
+        GuardFxClient.accept(msg);
     }
 }

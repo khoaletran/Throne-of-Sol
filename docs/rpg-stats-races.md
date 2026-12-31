@@ -131,3 +131,12 @@ Giữ XP lên cấp bằng 45 × cấp, tổng 55.125 XP từ 1 đến 50. Mỗi
   - `sol_gio`, `sol_loi`, `sol_dich_chuyen`, `sol_phan_than`, `sol_to_tuyen` → scale phụ theo **Trí lực** (`+1.0%/điểm`).
 - **4 Sách Phép Chúa Tể & Chuông Độc (`BossGear.deal(..., true)`):** Scale theo **Ma lực** qua `SolPlayerMagic.relicMagicPower(p)` (`1 + 1.5%/điểm`, trần `×1.75` ở 50 điểm). 8 Bảo Kiếm và vũ khí vật lý Boss giữ nguyên `weaponPower(p)` theo **Sức mạnh**.
 - **An toàn UI:** `Panel.init()` chặn sàn `zoom >= 0.25f` chống chia cho 0 khi thu nhỏ cửa sổ.
+
+## Chia XP Co-op & giảm lạm phát vùng thấp (2026-12-31)
+
+- **Boss / Hộ Vệ / Kẻ giữ ấn / Boss ngoài / FTB Quests:** Giữ nguyên **100%** XP cho mọi người tham chiến đủ điều kiện.
+- **Chia XP quái thường & động vật luyện tập khi đi chung (`Sol.killXp(p, m, participants)`, `Training.finish`, `CampaignXp.coopMobXpShare`):**
+  - Công thức: `max(0.35, n^(-log2(4/3)))` — `1P: 100%`, `2P: 75%` (tổng 150% chia 2), `3P: ~63,4%`, `4P: 56,25%`, ..., sàn `35%` mỗi người.
+  - Tổng XP cả đội vẫn tăng khi thêm người nhưng tránh lạm phát khi nhóm đông càn dungeon/Overworld.
+- **Giảm XP ở vùng cấp thấp (`CampaignXp.mobForPlayer` — `zoneDamp`):**
+  - Tính theo `rawOver = playerLevel - baseMobTier`: `<= 4` giữ `1,00×`, `<= 8` còn `0,70×`, `<= 14` còn `0,45×`, `> 14` còn `0,28×`. Khuyến khích tiến lên vùng/hành tinh cao hơn thay vì farm quái đầu game.

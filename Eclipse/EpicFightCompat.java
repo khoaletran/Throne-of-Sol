@@ -27,6 +27,12 @@ final class EpicFightCompat {
     private record DodgePayment(int tick,float cost){}
     private static final java.util.Map<ServerPlayer,DodgePayment> payments=new java.util.WeakHashMap<>();
     private static final java.util.Map<ServerPlayer,Integer> committed=new java.util.WeakHashMap<>();
+    private static final java.util.Map<ServerPlayer,Integer> guardConsumeTick=new java.util.WeakHashMap<>();
+    static void clearState(){
+        payments.clear();
+        committed.clear();
+        guardConsumeTick.clear();
+    }
     static void installServer() {
         EpicFightEventHooks.Player.CAST_SKILL.registerContextAwareEvent((ev,ctx)->{
             var patch=ev.getPlayerPatch();
@@ -58,6 +64,7 @@ final class EpicFightCompat {
                 if(ev.getSkill() instanceof yesman.epicfight.skill.dodge.DodgeSkill){
                     payments.put(p,new DodgePayment(p.tickCount,Math.max(0,ev.getAmount())));
                 }else if(ev.getSkill() instanceof yesman.epicfight.skill.guard.GuardSkill){
+                    guardConsumeTick.put(p,p.tickCount);
                     float mul=sol.magic.SupernaturalPowersServer.spiritGuardStaminaMul(p);
                     if(mul<1.0f)ev.setAmount(ev.getAmount()*mul);
                 }
@@ -93,9 +100,26 @@ final class EpicFightCompat {
             }
         });
         EpicFightEventHooks.Entity.TAKE_DAMAGE_INCOME.registerContextAwareEvent((ev, c) -> {
-            if((ev.isParried()||ev.getResult()==yesman.epicfight.api.utils.AttackResult.ResultType.BLOCKED)
-                && ev.getEntityPatch().getOriginal() instanceof ServerPlayer defender)
-                SoulFight.defense(defender,ev.getDamageSource().getEntity(),false,ev.isParried());
+            if (ev.getEntityPatch().getOriginal() instanceof ServerPlayer defender) {
+                var attacker = ev.getDamageSource().getEntity();
+                boolean isBoss = attacker instanceof net.minecraft.world.entity.Mob mob && BossCombat.custom(mob);
+                if (ev.isParried()) {
+                    SoulFight.defenseResult(defender, attacker, false, true);
+                    sol.magic.SolMagicNet.emitGuardFx(defender, attacker, GuardFxRules.PARRY, isBoss);
+                } else if (ev.getResult() == yesman.epicfight.api.utils.AttackResult.ResultType.BLOCKED) {
+                    int defRes = SoulFight.defenseResult(defender, attacker, false, false);
+                    boolean stamZero = ev.getEntityPatch() instanceof PlayerPatch<?> pp && pp.getStamina() <= 0.05f;
+                    byte fxKind = (defRes == SoulFight.DEF_BREAK || stamZero) ? GuardFxRules.BREAK : GuardFxRules.BLOCK;
+                    sol.magic.SolMagicNet.emitGuardFx(defender, attacker, fxKind, isBoss);
+                } else {
+                    Integer gt = guardConsumeTick.remove(defender);
+                    if (gt != null && gt == defender.tickCount
+                            && ev.getEntityPatch() instanceof PlayerPatch<?> pp && pp.getStamina() <= 0.05f
+                            && !ev.getDamageSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)) {
+                        sol.magic.SolMagicNet.emitGuardFx(defender, attacker, GuardFxRules.BREAK, isBoss);
+                    }
+                }
+            }
             if (ev.isParried()) {
                 reward(ev.getEntityPatch(), true);
                 if (ev.getEntityPatch().getOriginal() instanceof ServerPlayer p) {

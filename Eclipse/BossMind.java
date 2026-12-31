@@ -65,7 +65,7 @@ final class BossMind {
     double priority(UUID id,long tick){
         var h=history.get(id);
         if(h==null)return 0;
-        return (h.shotUntil>tick?7:0)+(h.spamUntil>tick?6:0)+(h.noticedDrink(tick)?5:0);
+        return (h.shotUntil>tick?7:0)+(h.spamUntil>tick?6:0)+(h.noticedDrink(tick)?14:0);
     }
     int previous,chain,casts,misses,wallSide=1,blocked;
     long evadeUntil,evadeReady,stepUntil,nextScan,heavyReady;
@@ -191,7 +191,7 @@ final class BossMind {
         if(target.count(History.BLOCK)>=3)score+=tracking||a.hit()>=30?15:0;
         if(target.count(History.RETREAT)>=3)score+=spread||tracking?12:0;
         if(target.count(History.CLOSE)>=3&&dist<5)score+=sweep?9:0;
-        if(target.noticedDrink(now))score+=a.rush()||a.hit()<=22?16:0;
+        if(target.noticedDrink(now))score+=(a.rush()||a.hit()<=24||tracking)?42:0;
         }
         if(misses>1)score+=tracking||sweep?8:0;
         score+=switch(plan.style()){

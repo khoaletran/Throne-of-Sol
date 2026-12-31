@@ -112,6 +112,15 @@ public final class Campaign116 extends SavedData {
         mod(m,Attributes.MAX_HEALTH,BUFF,.16*k,false);
         mod(m,Attributes.ARMOR,BUFF,Math.min(6,.65*k),true);
         mod(m,Attributes.KNOCKBACK_RESISTANCE,BUFF,Math.min(.25,.025*k),true);
+        boolean outsideSafe=m.level() instanceof ServerLevel && m.level().dimension()==Level.OVERWORLD && WorldRules.eligible(m)
+            &&!m.getTags().contains("sol_trainer")&&!m.getTags().contains("df_npc")&&!m.getTags().contains("sol_guard_add")
+            &&sol.magic.MagicDamage.hostile(m)&&!safe(m)&&size(m)<=1;
+        if(outsideSafe){
+            double spdBonus=Math.min(0.12,0.05+0.008*k+((m.getY()<0||m.level().isNight())?0.02:0.0));
+            mod(m,Attributes.MOVEMENT_SPEED,BUFF,spdBonus,false);
+        }else{
+            mod(m,Attributes.MOVEMENT_SPEED,BUFF,0.0,false);
+        }
     }
     public static int size(Mob m){
         for(String key:m.getTags())if(key.length()==7&&key.startsWith("keeper")&&key.charAt(6)>='0'&&key.charAt(6)<='8')

@@ -188,7 +188,7 @@ public final class SpellMotion {
         });
         bus.addListener((ViewportEvent.ComputeFov e)->{
             if(world!=null&&quality!=0&&zoom&&!SolMagicClient.reducedFlash&&e.usedConfiguredFov()&&!AwakenFilm.detached())
-                e.setFOV(e.getFOV()+Afterglow.punch(world.getGameTime()+e.getPartialTick()));
+                e.setFOV(e.getFOV()+Afterglow.punch(world.getGameTime()+e.getPartialTick())+GuardFxClient.fovOffset(world.getGameTime()+e.getPartialTick()));
         });
     }
     static int budget(int n){return SolMagicClient.reducedFlash||quality==0?Math.max(2,n/2):quality==2?n*3/2:n;}

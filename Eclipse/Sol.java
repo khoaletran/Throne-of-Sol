@@ -479,6 +479,8 @@ public class Sol {
                 frostReflectCd.remove(p.getUUID());
                 exhausted.remove(p.getUUID());
                 lastPos.remove(p.getUUID());
+                var pd=Conquest.persistent(p);
+                pd.remove("solEstusStacks");pd.remove("solEstusDecay");pd.remove("solGuardBreakUntil");
                 lockFood(p);
                 p.server.execute(() -> {
                     if (p.isAlive()) {
@@ -507,8 +509,22 @@ public class Sol {
                     boolean hasHarmful = isRotten || food.effects().stream().anyMatch(pe -> !pe.effect().getEffect().value().isBeneficial());
                     boolean hasHunger = p.hasEffect(MobEffects.HUNGER);
                     float healMult = StaminaFoodRules.foodHealMultiplier(isRotten, hasHarmful, hasHunger);
-                    float heal = food.nutrition() * (0.5f + p.getMaxHealth() * 0.025f) * healMult;
-                    if (heal > 0f && p.isAlive()) p.heal(heal);
+                    boolean inBossFight = p.tickCount - SoulFight.engaged.getOrDefault(p, -100) <= 40;
+                    var pd = Conquest.persistent(p);
+                    long now = p.level().getGameTime();
+                    int estusStacks = now >= pd.getLong("solEstusDecay") ? 0 : pd.getInt("solEstusStacks");
+                    float estusMult = inBossFight ? BossBalance.estusHealFactor(estusStacks) : 1.0f;
+                    float heal = food.nutrition() * (0.5f + p.getMaxHealth() * 0.025f) * healMult * estusMult;
+                    if (heal > 0f && p.isAlive()) {
+                        p.heal(heal);
+                        if (inBossFight) {
+                            pd.putInt("solEstusStacks", Math.min(4, estusStacks + 1));
+                            pd.putLong("solEstusDecay", now + 500L);
+                            if (estusStacks >= 1) {
+                                p.displayClientMessage(Component.literal("§6⚗ Chướng khí đấu trường • Hồi phục " + Math.round(estusMult * 100f) + "%"), true);
+                            }
+                        }
+                    }
                     if (isRotten && p.getRandom().nextFloat() < 0.80f) {
                         p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
                         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
@@ -530,6 +546,8 @@ public class Sol {
             BossMinions.reset();
             BossGear.reset();
             BossRevive.clearState();
+            sol.magic.SolMagicNet.clearGuardState();
+            if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) EpicFightCompat.clearState();
         });
 
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
@@ -804,6 +822,9 @@ public class Sol {
         return tier;
     }
     public static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m){
+        killXp(p,m,1);
+    }
+    public static void killXp(ServerPlayer p,net.minecraft.world.entity.Mob m,int participants){
         if(!ready(p))return;
         var tags=m.getTags();
         if(tags.contains("sol_trainer")||m instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID()!=null)return;
@@ -826,8 +847,9 @@ public class Sol {
         boolean dungeon=tags.contains("sol_chief")||tags.contains("sol_elite")||tags.contains("sol_force")||tags.contains("sol_raider");
         int source=Conquest.persistent(m).getInt("solXpSource");
         if(source<0&&!dungeon)return;
+        double share=CampaignXp.coopMobXpShare(participants);
         if(!dungeon&&!sol.magic.MagicDamage.hostile(m)&&!sol.magic.MagicDamage.nativeBoss(m)){
-            if(sol.magic.MagicDamage.trainingAnimal(m))reward(p,null,source==1?.6:2);
+            if(sol.magic.MagicDamage.trainingAnimal(m))reward(p,null,(source==1?.6:2)*share);
             return;
         }
         String dim=m.level().dimension().location().toString();
@@ -846,7 +868,7 @@ public class Sol {
             m.getMaxHealth()>=30||tags.contains("sol_force")?1:0;
         if(dim.equals("minecraft:overworld")&&Campaign116.elite(m,zone+1))grade=Math.min(3,grade+1);
         boolean spawner=source==1;
-        reward(p,null,CampaignXp.mobForPlayer(zone,level,grade,SolPlayerMagic.getLevel(p),spawner));
+        reward(p,null,CampaignXp.mobForPlayer(zone,level,grade,SolPlayerMagic.getLevel(p),spawner)*share);
     }
 
     static boolean trainingEnabled(){return net.neoforged.fml.ModList.get().isLoaded("epicfight");}
@@ -1374,13 +1396,20 @@ final class CampaignXp {
         double factor=delta<=-6?1.25:delta<=-3?1.1:delta<=2?1:delta<=4?.6:delta<=6?.25:delta<=8?.1:0;
         return MOB[zone+1][grade]*factor*(spawner?.3:1);
     }
+    private static final double COOP_EXP=Math.log(4.0/3.0)/Math.log(2.0);
+    static double coopMobXpShare(int participants){
+        if(participants<=1)return 1.0;
+        return Math.max(0.35,Math.pow(participants,-COOP_EXP));
+    }
     static double mobForPlayer(int baseZone,int baseMobTier,int grade,int playerLevel,boolean spawner){
         int effTier=MobBalance.effectiveLevel(baseMobTier,playerLevel);
         double base=4.0+(effTier-1)*0.72+Math.pow(effTier/50.0,1.8)*16.0;
         double gradeMult=switch(grade){case 3->5.5;case 2->3.0;case 1->1.8;default->1.0;};
         int delta=playerLevel-effTier;
         double factor=delta<=-6?1.40:delta<=-3?1.20:delta<=2?1.00:0.65;
-        return base*gradeMult*factor*(spawner?0.30:1.0);
+        int rawOver=playerLevel-Math.clamp(baseMobTier,1,50);
+        double zoneDamp=rawOver<=4?1.00:rawOver<=8?0.70:rawOver<=14?0.45:0.28;
+        return base*gradeMult*factor*zoneDamp*(spawner?0.30:1.0);
     }
     static double externalBossForPlayer(int baseZone,int baseMobTier,int bossTier,int playerLevel,boolean spawner){
         int effTier=MobBalance.externalBossEffectiveLevel(baseMobTier,playerLevel);

@@ -25,10 +25,12 @@ final class Threat {
         if(!(e.getEntity() instanceof Mob m)||!BossCombat.custom(m)
                 ||e.getNewDamage()<=0)return;
         var d=persistent(m);
-        double pool=d.getDouble("pool19")*WorldRules.hp[WorldRules.mode];
-        if(pool>0)e.setNewDamage(BossBalance.incoming(e.getNewDamage(),m.getMaxHealth(),pool));
-        if(!(e.getSource().getEntity() instanceof ServerPlayer p)||!BossCombat.eligible(m,p))return;
         long now=m.level().getGameTime();
+        float unscaledRaw=e.getNewDamage();
+        double pool=d.getDouble("pool19")*WorldRules.hp[WorldRules.mode];
+        if(pool>0)e.setNewDamage(BossBalance.incoming(unscaledRaw,m.getMaxHealth(),pool));
+        if(now<d.getLong("phaseArmorUntil"))e.setNewDamage(e.getNewDamage()*BossBalance.PHASE_ARMOR_MULT);
+        if(!(e.getSource().getEntity() instanceof ServerPlayer p)||!BossCombat.eligible(m,p))return;
         float raw=e.getNewDamage();
         if(d.getBoolean("in"+p.getUUID())){
             var mind=BossCombat.minds.get(m.getUUID());
@@ -38,19 +40,22 @@ final class Threat {
             int slot=sol.magic.Training.abilitySlot(source);
             boolean melee=source.getDirectEntity()==p&&!sol.magic.Training.isAbility(source)
                 &&source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK);
+            float behaviorMult=1f;
             if(slot>=0&&slot<5){
                 String skill=sol.magic.SolPlayerMagic.getPowerId(p)+"/"+slot;
-                raw*=history.spell(skill,sol.magic.SolPlayerMagic.castNumber(p,slot),now);
+                behaviorMult=history.spell(skill,sol.magic.SolPlayerMagic.castNumber(p,slot),now);
                 history.shotUntil=now+50;
             }else if(melee||source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile){
                 if(!melee)history.shotUntil=now+80;
                 boolean opening=d.contains("restStart")&&now<d.getLong("next")&&mind.chain==0;
-                raw*=history.stationary(p.getX(),p.getZ(),now,opening);
+                behaviorMult=history.stationary(p.getX(),p.getZ(),now,opening);
             }
+            raw*=behaviorMult;
+            float unscaledDealt=unscaledRaw*behaviorMult;
             e.setNewDamage(raw);
             String key=p.getStringUUID();
             long last=d.getLong("dealtAt"+key);
-            float dealtNow=(now-last<80?d.getFloat("dealt"+key)*.8f:0)+raw;
+            float dealtNow=(now-last<80?d.getFloat("dealt"+key)*.8f:0)+unscaledDealt;
             d.putFloat("dealt"+key,dealtNow);
             d.putLong("dealtAt"+key,now);
             boolean isKing=BossCombat.kingIndex(d.getString("art"))>=0;
@@ -58,7 +63,9 @@ final class Threat {
                 if(d.contains("swing"+key)&&now-d.getLong("swing"+key)<=24)d.putLong("pressUntil",now+64);
                 d.putLong("swing"+key,now);
             }
-            if(dealtNow>=(isKing?20f:24f)){
+            int party=Math.max(1,d.getInt("party19"));
+            float burstThresh=(isKing?24f:28f)*(1f+0.15f*Math.min(4,party-1));
+            if(dealtNow>=burstThresh){
                 d.putLong("burstPressUntil",now+40);
             }
             if((melee||slot>=0)&&p.distanceToSqr(m)<49
@@ -78,6 +85,8 @@ final class Threat {
     static void partyHit(LivingDamageEvent.Pre e){
         if(WorldRules.mode==0||e.getNewDamage()<=0)return;
         var source=e.getSource().getEntity();
+        if(source==null&&e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile proj)
+            source=proj.getOwner();
         boolean incoming=e.getEntity() instanceof Mob;
         if(!((incoming?e.getEntity():source) instanceof Mob m)||BossCombat.custom(m)||!WorldRules.eligible(m)
            ||!((incoming?source:e.getEntity()) instanceof ServerPlayer p)||!active(p)||p instanceof net.neoforged.neoforge.common.util.FakePlayer
@@ -92,15 +101,54 @@ final class Threat {
         var d=persistent(m);
         long now=l.getGameTime();
         var members=d.getCompound("solParty");
-        if(now-d.getLong("v2touch")>2400&&m.getHealth()>=m.getMaxHealth())members=new net.minecraft.nbt.CompoundTag();
+        var membersLv=d.getCompound("solPartyLv");
+        if(now-d.getLong("v2touch")>2400&&m.getHealth()>=m.getMaxHealth()){
+            members=new net.minecraft.nbt.CompoundTag();
+            membersLv=new net.minecraft.nbt.CompoundTag();
+        }
         d.putLong("v2touch",now);
-        if(members.size()<12||members.contains(p.getStringUUID()))members.putLong(p.getStringUUID(),now);
+        String pid=p.getStringUUID();
+        if(members.size()<12||members.contains(pid)){
+            members.putLong(pid,now);
+            membersLv.putInt(pid,Math.clamp(sol.magic.SolPlayerMagic.getLevel(p),1,50));
+        }
         d.put("solParty",members);
-        int n=0;
-        for(var q:l.players())if(members.contains(q.getStringUUID())&&now-members.getLong(q.getStringUUID())<=2400
-            &&active(q)&&q.distanceToSqr(m)<=4096)n++;
+        d.put("solPartyLv",membersLv);
+        int n=0,maxLv=Math.clamp(sol.magic.SolPlayerMagic.getLevel(p),1,50),sumLv=0;
+        for(var q:l.players()){
+            String qid=q.getStringUUID();
+            if(members.contains(qid)&&now-members.getLong(qid)<=2400&&active(q)&&q.distanceToSqr(m)<=4096){
+                n++;
+                int qLv=membersLv.contains(qid)?Math.clamp(membersLv.getInt(qid),1,50):Math.clamp(sol.magic.SolPlayerMagic.getLevel(q),1,50);
+                if(qLv>maxLv)maxLv=qLv;
+                sumLv+=qLv;
+            }
+        }
+        double avgLv=n>0?(double)sumLv/n:maxLv;
+        int effLv=BossBalance.effectivePartyLevel(maxLv,avgLv);
         n=SoulScale.size(n);
-        double scale=incoming?1/SoulScale.hp(grade,n):grade>=2?SoulScale.attack(n):MobBalance.partyDamage(n,false,grade==1);
+        int baseTier=Sol.mobTier(m);
+        var lv=MobBalance.overLevelRatio(baseTier,effLv,grade>=2,WorldRules.overHp,WorldRules.overDmg);
+        d.putInt("solScaledLv",lv.level());
+        double hpScale=SoulScale.hp(grade,n,WorldRules.coopHp)*lv.hp();
+        double dmgScale=(grade>=2?SoulScale.attack(n,WorldRules.coopDmg):MobBalance.partyDamage(n,false,grade==1))*lv.damage();
+        if(grade<=1&&l.dimension()==net.minecraft.world.level.Level.OVERWORLD&&!Campaign116.safe(m)){
+            boolean deepOrNight=m.getY()<0||l.isNight();
+            if(incoming){
+                double gearOff=Math.max(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+                    10.0*sol.magic.SolPlayerMagic.abilityPower(p,1)*0.65);
+                double owTargetHp=MobBalance.overworldTargetHp(m.getMaxHealth(),effLv,gearOff,grade,deepOrNight)*SoulScale.hp(grade,n,WorldRules.coopHp);
+                hpScale=Math.max(hpScale,owTargetHp/Math.max(1.0,m.getMaxHealth()));
+            }else{
+                float scaled=(float)(e.getNewDamage()*dmgScale);
+                float floor=MobBalance.overworldDamageFloor(p.getMaxHealth(),p.getArmorValue(),
+                    p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS),grade,deepOrNight)
+                    *(float)WorldRules.dmg[Math.clamp(WorldRules.mode,0,WorldRules.dmg.length-1)];
+                e.setNewDamage(Math.max(scaled,floor));
+                return;
+            }
+        }
+        double scale=incoming?1.0/hpScale:dmgScale;
         e.setNewDamage((float)(e.getNewDamage()*scale));
     }
     static void hit(LivingDamageEvent.Pre e){

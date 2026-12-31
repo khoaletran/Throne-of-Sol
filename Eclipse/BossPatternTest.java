@@ -56,13 +56,20 @@ public final class BossPatternTest {
         check(Math.abs(BossPattern.moveReachScale(1.0,30,true)-1.20)<1e-9,"med reach balanced");
         check(Math.abs(BossPattern.moveReachScale(1.0,52,true)-1.55)<1e-9,"heavy reach wide");
         check(BossBalance.moveMotionValue(16)==0.75&&BossBalance.moveMotionValue(30)==1.15&&BossBalance.moveMotionValue(52)==1.75,"mv tiers");
-        double[] expected={1,1,1.12,1.22,1.32,1.4,1.48,1.54,1.6,1.65,1.7,1.75,1.8};
+        double[] expected={1,1,1.18,1.35,1.50,1.62,1.72,1.80,1.88,1.95,2.02,2.09,2.15};
         for(double difficulty:new double[]{.78,1,1.22,1.42}){
             for(int count=0;count<expected.length;count++)
                 check(Math.abs(BossBalance.outgoing(difficulty,count)-difficulty*expected[count])<1e-9,
                     "encounter damage "+count);
-            check(Math.abs(BossBalance.outgoing(difficulty,BossBalance.peak(8,1))-difficulty*1.6)<1e-9,"party leave");
+            check(Math.abs(BossBalance.outgoing(difficulty,BossBalance.peak(8,1))-difficulty*1.88)<1e-9,"party leave");
         }
+        int baseLvM=BossBalance.baseLevel("mercurios");
+        check(BossBalance.overLevelHpMult("mercurios",baseLvM+2)==1.0,"grace buffer hp");
+        check(BossBalance.overLevelAtkMult("mercurios",baseLvM+2)==1.0,"grace buffer atk");
+        check(BossBalance.health("mercurios",1,baseLvM+12,1.0,1.0)>BossBalance.health("mercurios",1)*1.7,"overlevel hp +10");
+        check(BossBalance.bossAttackRating("mercurios",true,false,28,1,false,false,false,1,1.0,baseLvM+12,1.0,1.0)
+            >BossBalance.bossAttackRating("mercurios",true,false,28,1,false,false,false,1,1.0)*1.4,"overlevel atk +10");
+        check(BossBalance.overLevelHpMult("mercurios",50)<=4.0&&BossBalance.overLevelAtkMult("mercurios",50)<=2.10,"overlevel caps");
         for(String id:rigs.keySet())for(int n=1;n<=12;n++){
             double pool=BossBalance.health(id,n);
             check(pool>=320&&(n==1||pool>BossBalance.health(id,n-1)),"HP progression "+id);

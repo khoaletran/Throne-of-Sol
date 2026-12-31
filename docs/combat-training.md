@@ -351,3 +351,46 @@ Thay cơ chế Thời Hoàn V8. Z không gây sát thương khi quay lại hoặ
 ### Ngân Tốc V8.3 · Nhất Thiểm
 
 Z dịch chuyển ngang một lần đến điểm đáp an toàn xa nhất, tối đa 9 khối. Không có chỗ đáp hợp lệ thì không mất mana và không hồi chiêu. Xác định mục tiêu dọc đường đi khi bấm Z (bán kính 1,5), miễn sát thương thường 2 tick và chém một lần mỗi UUID sau 5 tick. Sát thương gốc 22, tiêu hao 50 mana, hồi 22 giây, khóa chung 8 giây. Khi đang có bổ trợ tốc độ từ 3 lông vũ, Z tiêu hao bổ trợ để tăng tầm lên 12, sát thương 28 và hệ số phá thế 1,5. Trần mỗi boss 4%. Bỏ hoàn hồi chiêu khi né.
+
+## Cân bằng Co-op, Over-level, Overworld & 4 cơ chế Soulsborne (2026-12-31)
+
+- **Sửa 2 lỗi nền Boss co-op (`Ritual.java`, `Threat.java`):**
+  - Chuyển `Threat::observeBoss` sang `EventPriority.LOW` để các cộng thêm sát thương phẳng/% của người chơi chạy trước khi nén theo bể HP boss.
+  - Tính `dealtNow` / `burstPressUntil` / aggro từ sát thương **chưa nén** (`unscaledRaw * behaviorMult`) trước khi chia theo tỷ lệ `pool / maxHealth`. Ngưỡng dồn sát thương `burstThresh` tăng `+15%` mỗi đồng đội (tối đa `+60%`).
+- **Tăng độ khó Co-op 2–12 người (`SoulScale.java`, `SoulRules.java`, `SoulRaid.java`, giữ nguyên 100% Solo 1P):**
+  - `SoulScale.POOL`: Chủ Điện (hạng 5) `1 / 2,60 / 4,50 / 6,60 / 8,80 / 11,00 / 15,40 / 19,80 / 24,20` (mốc `1/2/3/4/5/6/8/10/12` người); `attack` `1,00 / 1,18 / 1,35 / 1,50 / 1,62 / 1,72 / 1,80 / 1,88 / 1,95 / 2,02 / 2,09 / 2,15`.
+  - Ngưỡng phá thế `SoulScale.posture`: `100 / 210 / 340` rồi `+140` mỗi người (12P = `1600`). Thời gian nghỉ `SoulScale.rest`: `×1,00 / 0,90 / 0,80 / 0,72 / 0,65` (tối thiểu `3` tick).
+  - Trần sát thương phản kích (`SoulRules.Meter.riposte`): Solo `5,5%` HP tối đa, giảm theo đội `0,055 / (1 + 0,15 × (n - 1))`, sàn `3,0%`.
+  - `SoulRaid`: Kích hoạt từ **Pha 1** khi có `>= 3` người (Pha 2 khi 2 người), nhịp `210 / 152 / 116` tick (P1/P2/P3), số vòng đánh dấu `min(n, n<=2 ? 1 : n-1)` (trừ Kronar 1 vòng), chuyển sang công thức sát thương Elden (`BossCombat.hurtWithEldenDamage`, `0,90×`).
+- **Chống vượt cấp (Over-level Scaling — `BossBalance.java`, `BossCombat.java`, `MobBalance.java`, `Threat.java`):**
+  - 20 boss chiến dịch tính cấp hiệu dụng tổ đội `effLv = round(0,60 × maxLv + 0,40 × avgLv)` (giữ đỉnh trong `partyLv19`). Đệm an toàn `2` cấp so với `baseLevel(id)` (`LORD_LEVEL = {6,11,16,22,28,34,40,47,50}`, Kẻ giữ ấn `-1`, Hộ vệ `-2`).
+  - Vượt `ex` cấp: HP `1 + 0,08·ex + 0,0025·ex²` (trần `4,0×`), Công `1 + 0,045·ex` (trần `2,10×`), Phá thế `+2%·ex` (trần `1,40×`).
+  - Boss mod ngoài & quái ngoài chiến dịch trong `Threat.partyHit` dùng `MobBalance.overLevelRatio` (bổ sung fallback chủ đạn `Projectile.getOwner()`, lưu `solPartyLv`) kết hợp cùng `SoulScale`.
+- **Quái Overworld thích ứng (`MobBalance.java`, `Threat.java`, `Campaign116.java`):**
+  - Áp dụng cho quái thù địch (`grade <= 1`) tại `minecraft:overworld` ngoài vùng an toàn 128 khối (`!Campaign116.safe(m)`):
+    - HP mục tiêu (`overworldTargetHp`): `60%` công nền theo cấp + `40%` công trang bị/phép thực tế × số đòn mục tiêu (`4,2` / `6,0` / `9,0` / `14,0` theo bậc; `×1,15` khi dưới `Y < 0` hoặc ban đêm).
+    - Sàn sát thương sau giáp (`overworldDamageFloor`): tỉ lệ theo `player.getMaxHealth()` (`16% / 19% / 23% / 28%`; `×1,20` khi `Y < 0` hoặc ban đêm), giảm tối đa `38%` nhờ giáp và độ cứng giáp.
+    - Tốc độ di chuyển (`Campaign116.applyEarth`): cộng `+5%..+12%` (`+2%` nếu `Y < 0` hoặc ban đêm) ngay cả khi `stage == 0` ngoài vùng an toàn.
+- **Hồi sinh Co-op (`BossReviveRules.java`, `BossRevive.java`):**
+  - Giữ nguyên bộ hẹn giờ cũ (`DOWN=400`, `SAVE=80`, `GIVE_UP=40`, `RESET=6000`, `SHIELD=60`, `waitTicks = 200/300/400` tick, không giới hạn số lần hồi sinh).
+  - **Cứu bằng tay (`stand(q, true, false)`):** **KHÔNG dính debuff.**
+  - **Tự hồi sinh hết giờ (`spawnNear(p, q, true)`):** Dính **Chậm I + Yếu I trong 5 giây** (`100` tick). Cả đội ngã (`fallback`) và thắng boss (`won`) không dính debuff.
+  - **Boss hồi máu khi có người gục (co-op, không wipe):** `2P: 3%`, `3P: 4%`, `4P: 5%`, `5P: 6%`, `6P: 7%`, `7P+: 8%` HP tối đa (gửi thông báo cả actionbar lẫn chat để không bị đè bởi `solrpg.revive.alert`).
+- **4 cơ chế Soulsborne (`BossBalance.java`, `BossMind.java`, `BossCombat.java`, `SoulFight.java`, `Sol.java`):**
+  1. **Mệt mỏi Estus & Đọc hành động uống thuốc:** Trong trận boss (`SoulFight.engaged` trong 40 tick), hồi máu từ thức ăn giảm dần `100% / 70% / 45% / 25%` (tự phai sau `25s` / `500` tick, xóa khi hồi sinh). Boss tăng ưu tiên nhắm người đang ăn/uống (`5 → 14`), cộng `+42` điểm chọn chiêu truy kích/lướt (`16 → 42`) và cắt ngắn nghỉ hồi thế còn tối đa `4` tick.
+  2. **Đổi mục tiêu giữa combo & Sóng phá vây chống hội đồng:** Trong co-op (`chain > 0`, `party >= 2`), boss có `55%` xác suất chuyển hướng mục tiêu trong `40` tick (`solSwitchFocus`/`solSwitchUntil`) sang người đang uống thuốc, đánh xa hoặc gây sát thương vượt trội (`> 1,15×`). Khi `>= 2` người đứng trong `5,5` khối và `>= 2` người vừa gây sát thương trong `50` tick: cảnh báo `18` tick (vòng lửa đỏ + tiếng gầm) rồi nổ sóng `r=6,2` (`0,72×` ATK, có thể nhảy né nếu `!onGround && dy > 1,1`), hồi chiêu `320` tick.
+  3. **Chuyển pha Siêu giáp, Sóng chấn động & Cuồng nộ Pha 3:** Khi chuyển Pha 2/3, boss nhận giảm `-65%` sát thương nhận trong `35` tick (`PHASE_ARMOR_MULT = 0,35`), xóa `50%` thanh phá thế hiện có (nếu chưa vỡ thế), cảnh báo vòng lan rộng `22` tick rồi nổ `r=7,0` (`0,65×` ATK + hất văng). Pha 3 cắt thêm `×0,88` thời gian nghỉ hồi thế (tối thiểu `3` tick).
+  4. **Vỡ Thế khi đỡ thụ động (`Guard Break`):** Đỡ thường (không phải parry chuẩn) trước chiêu nặng (`hit >= 30`) rút `max(6, 30% maxStamina)` qua `EpicFightCompat`; nếu thể lực chạm `<= 0,05` (hoặc đỡ bằng khiên vanilla khi không có Epic Fight) thì vỡ thế: khóa vật phẩm `40` tick, Chậm II `24` tick và đánh dấu `solGuardBreakUntil` (`+60` tick) khiến đòn kế tiếp của boss gây thêm `+25%` sát thương.
+- **Tùy chỉnh trong `config/astra.properties` (`WorldRules.java`):** `coop.hp`, `coop.damage`, `overlevel.hp`, `overlevel.damage` (mặc định `1.0`, giới hạn `[0.25, 4.0]`).
+
+### Hiệu ứng 3 trạng thái Đỡ thường / Đỡ chuẩn / Vỡ Thế (dịu mắt, chống bloom)
+
+- **Phạm vi:** Áp dụng cho **cả 20 boss chiến dịch** (`BossCombat`, `SoulFight`), boss mod ngoài, quái thường và Kael sparring, trên **cả Epic Fight lẫn khiên vanilla** (`EpicFightCompat.TAKE_DAMAGE_INCOME` + `BossSpecialEffects.LivingShieldBlockEvent` + nhánh ôm khiên phá thế `> 8` tick ở `BossCombat.java`).
+- **Tài nguyên & chống chói (`GuardFxRules.java`, `GuardFxClient.java`):**
+  - Không thêm texture/asset mới, **bỏ hoàn toàn** nháy viền HUD, sao trắng additive và phản sáng sàn.
+  - Vẽ 3D bằng `RenderType.entityTranslucent` (tránh bloom gắt khi bật shader Photon/Iris), mặt phẳng 2 chiều thấy rõ cả từ góc nhìn đồng đội, tự làm dịu ở góc nhìn F1 qua `Ultra.clarity`.
+- **Phân biệt 3 trạng thái:**
+  - **Đỡ bình thường (`BLOCK`):** Cung thép mảnh nhỏ (`0.16 → 0.34b`, `4t`, `#8FA4B8`, alpha `0.40`) + `4–5` tia ngắn tạt ngang/rơi xuống + rung nhẹ (`0.20`, `3t`) + `SHIELD_BLOCK` trầm.
+  - **Đỡ chuẩn (`PARRY`):** Vòng vàng đồng mảnh (`0.18 → 0.72b`, `6t`, `#D9A441`, alpha `0.68`) + dấu xẹt `X` gọn (`#EBD28C`, `2.6t`) + `11–12` tia lửa tỏa 360° rơi xuống + rung gọn (`0.38`, `4t`) + nhịp FOV nhẹ (`-0.9° → +1.2°`, `4t`, tôn trọng `zoom`/`reducedFlash`) + âm "Keng!" 3 lớp (`ANVIL_LAND` + `AMETHYST_BLOCK_CHIME` + `PLAYER_ATTACK_CRIT`).
+  - **Vỡ Thế (`BREAK`):** Vòng đỏ gạch nứt làm **4 mảnh cung rời** (`0.22 → 0.62b`, `7t`, `#C94438`, alpha `0.65`) + `7` tia rơi xuống + rung đầm (`0.65`, `6t`) + `SHIELD_BREAK` + `GLASS_BREAK`. Nhánh ôm khiên `> 8` tick trước đòn nặng (`Cue.HEAVY`, gồm cả `hit >= 30` và chiêu lao `rush`) ở `BossCombat.java` giờ cũng áp đủ Chậm II `24t` + `solGuardBreakUntil` (`+60t`, `+25%` sát thương đòn kế) đồng nhất với `SoulFight`.
+- **Mạng & đồng bộ co-op (`SolMagicNet.GuardFxPayload`):** Broadcast bán kính `48` block, bảo vệ Dedicated Server bằng `FMLEnvironment.dist.isClient()`, chống phát trùng cùng 1 tick theo ưu tiên `BREAK > PARRY > BLOCK`, dọn sạch map khi `ServerStoppedEvent` và reset client khi đổi chiều/thoát world. Giảm số tia lửa xuống `45%` (tối thiểu `2`) khi `Low FX` hoặc `reducedFlash`.

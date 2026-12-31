@@ -295,7 +295,13 @@ final class BossSpecialEffects {
         SoulTargets.install();
         bus.addListener(EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent ev)->{
             if(!ev.getBlocked()||ev.getBlockedDamage()<=0||!(ev.getEntity() instanceof ServerPlayer p))return;
-            SoulFight.defense(p,ev.getDamageSource().getEntity(),false,p.isUsingItem()&&p.getTicksUsingItem()<=8);
+            net.minecraft.world.entity.Entity attacker = ev.getDamageSource().getEntity();
+            boolean precise = p.isUsingItem() && p.getTicksUsingItem() <= 8;
+            int res = SoulFight.defenseResult(p, attacker, false, precise);
+            boolean isBoss = attacker instanceof Mob mob && BossCombat.custom(mob);
+            boolean shieldDisabled = !precise && p.isUsingItem() && p.getCooldowns().isOnCooldown(p.getUseItem().getItem());
+            byte kind = (res == SoulFight.DEF_BREAK || shieldDisabled) ? GuardFxRules.BREAK : (precise ? GuardFxRules.PARRY : GuardFxRules.BLOCK);
+            sol.magic.SolMagicNet.emitGuardFx(p, attacker, kind, isBoss);
         });
         bus.addListener(EventPriority.HIGHEST, (LivingDamageEvent.Pre ev) -> {
             if (!(ev.getEntity() instanceof ServerPlayer p)) return;

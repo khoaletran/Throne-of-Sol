@@ -107,11 +107,49 @@ final class MobBalance {
     }
 
     static Stats scaleExternalBoss(Stats base,int playerLevel){
+        return scaleExternalBoss(base,playerLevel,1.0,1.0);
+    }
+
+    static Stats scaleExternalBoss(Stats base,int playerLevel,double overHpMult,double overDmgMult){
         int target=externalBossEffectiveLevel(base.level(),playerLevel);
         if(target<=base.level())return base;
         double extra=target-base.level();
-        double hpMult=Math.max(base.hp(),base.hp()*(1.0+0.032*extra));
-        double dmgMult=Math.max(base.damage(),base.damage()*(1.0+0.020*extra));
+        double hpMult=Math.max(base.hp(),base.hp()*Math.min(4.0,1.0+0.055*extra*Math.clamp(overHpMult,0.25,4.0)));
+        double dmgMult=Math.max(base.damage(),base.damage()*Math.min(2.20,1.0+0.032*extra*Math.clamp(overDmgMult,0.25,4.0)));
         return new Stats(target,hpMult,dmgMult);
+    }
+
+    static Stats overLevelRatio(int baseTier,int playerLevel,boolean boss,double overHpMult,double overDmgMult){
+        int baseLv=Math.clamp(baseTier,1,50);
+        int pl=Math.clamp(playerLevel,1,50);
+        int target=boss?externalBossEffectiveLevel(baseLv,pl):effectiveLevel(baseLv,pl);
+        if(target<=baseLv)return new Stats(baseLv,1.0,1.0);
+        double extra=target-baseLv;
+        double hpScale=Math.clamp(overHpMult,0.25,4.0);
+        double dmgScale=Math.clamp(overDmgMult,0.25,4.0);
+        if(boss){
+            double hp=Math.min(4.0,1.0+0.055*extra*hpScale);
+            double dmg=Math.min(2.20,1.0+0.032*extra*dmgScale);
+            return new Stats(target,hp,dmg);
+        }
+        double hp=Math.min(3.20,1.0+0.045*extra*hpScale);
+        double dmg=Math.min(1.85,1.0+0.025*extra*dmgScale);
+        return new Stats(target,hp,dmg);
+    }
+
+    static double overworldTargetHp(double nativeHp,int playerLevel,double playerOffense,int grade,boolean deepOrNight){
+        double lvOff=6.0+Math.clamp(playerLevel,1,50)*0.45;
+        double effOff=0.60*lvOff+0.40*Math.max(4.0,playerOffense);
+        double hits=switch(Math.clamp(grade,0,3)){case 3->14.0;case 2->9.0;case 1->6.0;default->4.2;};
+        if(deepOrNight)hits*=1.15;
+        return Math.max(Math.max(1.0,nativeHp),effOff*hits);
+    }
+
+    static float overworldDamageFloor(float playerMaxHp,double armor,double toughness,int grade,boolean deepOrNight){
+        double armorPct=Math.clamp(armor*0.012+toughness*0.008,0.0,0.38);
+        double armorFactor=1.0-armorPct;
+        double baseFrac=switch(Math.clamp(grade,0,3)){case 3->0.28;case 2->0.23;case 1->0.19;default->0.16;};
+        if(deepOrNight)baseFrac*=1.20;
+        return (float)Math.max(1.5,Math.max(10.0,playerMaxHp)*baseFrac*armorFactor);
     }
 }

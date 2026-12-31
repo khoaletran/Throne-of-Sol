@@ -71,12 +71,20 @@ final class MobBalanceTest {
         var extBoss=MobBalance.mob(2,Set.of(),"twilightforest:naga",false,false,true);
         var extScaled=MobBalance.scaleExternalBoss(extBoss,45);
         assert extScaled.level()==45 && extScaled.hp()>extBoss.hp() && extScaled.damage()>extBoss.damage();
+        var lvSame=MobBalance.overLevelRatio(15,15,true,1.0,1.0);
+        assert lvSame.level()==15 && lvSame.hp()==1.0 && lvSame.damage()==1.0;
+        var lvMob=MobBalance.overLevelRatio(1,30,false,1.0,1.0);
+        assert lvMob.level()==24 && lvMob.hp()>1.0 && lvMob.damage()>1.0;
+        var lvBoss=MobBalance.overLevelRatio(12,32,true,1.0,1.0);
+        assert lvBoss.level()==32 && lvBoss.hp()>2.0 && lvBoss.damage()>1.5;
+        assert MobBalance.overworldTargetHp(20,40,24,0,false)>MobBalance.overworldTargetHp(20,5,8.5,0,false);
+        assert MobBalance.overworldDamageFloor(100f,24,12,0,false)>MobBalance.overworldDamageFloor(30f,12,0,0,false);
         assert Sol.dimensionZone("minecraft:the_nether")==2;
         assert Sol.dimensionZone("twilightforest:twilight_forest")==3;
         assert Sol.dimensionZone("aether:the_aether")==4;
         assert Sol.dimensionZone("deeperdarker:otherside")==6;
         assert Sol.dimensionZone("minecraft:the_end")==7;
         assert Sol.dimensionZone("sol:nhat")==8;
-        System.out.println("PASS: Standard Earth, tiers, summons, legacy, 8 guardians, 9 bosses, co-op, 80% player cap, modpack-wide scaling");
+        System.out.println("PASS: Standard Earth, tiers, summons, legacy, 8 guardians, 9 bosses, co-op, over-level ratio, Overworld adaptive mobs");
     }
 }

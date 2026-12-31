@@ -25,6 +25,7 @@ final class WorldRules {
  static MinecraftServer server;
  static int mode,players=-1;
  static double health=1,damage=1;
+ static double coopHp=1,coopDmg=1,overHp=1,overDmg=1;
  static final Map<ServerPlayer,String> sent=new WeakHashMap<>();
  static final Map<Mob,Double> applied=new WeakHashMap<>();
  static final ArrayDeque<java.lang.ref.WeakReference<Mob>> pending=new ArrayDeque<>();
@@ -97,7 +98,7 @@ final class WorldRules {
     .executes(c->choose(c.getSource(),0))
     .then(Commands.argument("mode",IntegerArgumentType.integer(1,4)).executes(c->choose(c.getSource(),IntegerArgumentType.getInteger(c,"mode"))))));
   bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->{
-   server=null;mode=0;players=-1;sent.clear();applied.clear();pending.clear();health=damage=1;
+   server=null;mode=0;players=-1;sent.clear();applied.clear();pending.clear();health=damage=1;coopHp=coopDmg=overHp=overDmg=1;
   });
   bus.addListener((ServerTickEvent.Pre e)->{
    if(e.getServer().getScoreboard().getObjective("td")==null)return;
@@ -110,6 +111,10 @@ final class WorldRules {
      hp[i]=read(cfg,"hp."+i,new double[]{0,.8,1,1.3,1.65}[i]);
      dmg[i]=read(cfg,"damage."+i,new double[]{0,.78,1,1.22,1.42}[i]);
     }
+    coopHp=Math.clamp(read(cfg,"coop.hp",1.0),0.25,4.0);
+    coopDmg=Math.clamp(read(cfg,"coop.damage",1.0),0.25,4.0);
+    overHp=Math.clamp(read(cfg,"overlevel.hp",1.0),0.25,4.0);
+    overDmg=Math.clamp(read(cfg,"overlevel.damage",1.0),0.25,4.0);
    }
    refresh();
    for(int i=0;i<96&&!pending.isEmpty();i++){var m=pending.remove().get();if(m!=null)scale(m);}
@@ -129,9 +134,15 @@ final class WorldRules {
    if(owner instanceof Mob m&&eligible(m)){
     if(BossCombat.custom(m)&&BossCombat.activeBossEldenDamage()>0f)return;
     // Use the encounter peak instead of the server multiplier, including for projectiles.
-    double factor=BossCombat.custom(m)
-        ?BossBalance.outgoing(dmg[mode],Conquest.persistent(m).getInt("party19"))
-        :damage;
+    double factor;
+    if(BossCombat.custom(m)){
+     var bd=Conquest.persistent(m);
+     String art=bd.getString("art");
+     int partyLv=bd.contains("partyLv19")?bd.getInt("partyLv19"):BossBalance.baseLevel(art);
+     factor=BossBalance.outgoing(dmg[mode],bd.getInt("party19"),art,partyLv,coopDmg,overDmg);
+    }else{
+     factor=damage;
+    }
     e.setAmount((float)(e.getAmount()*factor));
    }
   });

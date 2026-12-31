@@ -6,6 +6,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
@@ -129,6 +131,29 @@ public final class BossRevive {
         if(list.isEmpty()&&p.serverLevel().players().stream().noneMatch(q->busy(q)&&matches(p,q))){
             clearScope(d);return false;
         }
+        Mob healBoss=m;
+        if(healBoss==null){
+            long nowTick=p.level().getGameTime();
+            healBoss=p.serverLevel().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(64),
+                cand->cand.isAlive()&&external(cand)&&persistent(cand).getLong("reviveHit_"+p.getUUID())>nowTick)
+                .stream().min(Comparator.comparingDouble(cand->cand.distanceToSqr(p))).orElse(null);
+        }
+        if(healBoss!=null&&healBoss.isAlive()&&!list.isEmpty()){
+            int partySize=BossCombat.custom(healBoss)
+                ?Math.max(list.size()+1,persistent(healBoss).getInt("party19"))
+                :Math.max(list.size()+1,SolParty.membersOf(p).size());
+            float pct=bossHealFraction(partySize);
+            if(pct>0f){
+                healBoss.heal(healBoss.getMaxHealth()*pct);
+                p.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    healBoss.getX(),healBoss.getY()+healBoss.getBbHeight()*0.5,healBoss.getZ(),22,0.8,0.8,0.8,0.06);
+                p.serverLevel().playSound(null,healBoss.blockPosition(),SoundEvents.WITHER_AMBIENT,SoundSource.HOSTILE,0.55f,1.15f);
+                var msg=net.minecraft.network.chat.Component.literal("§c☠ "+p.getScoreboardName()+" gục ngã • "+healBoss.getName().getString()+" hồi "+Math.round(pct*100f)+"% máu!");
+                p.displayClientMessage(msg,true);
+                p.sendSystemMessage(msg);
+                for(var q:list)q.sendSystemMessage(msg);
+            }
+        }
         d.putUUID("party",SolParty.partyOf(p.server,p.getUUID()).id);
         d.putString("dim",p.level().dimension().location().toString());
         d.putInt("mode",p.gameMode.getGameModeForPlayer().getId());
@@ -203,7 +228,7 @@ public final class BossRevive {
                 if(!canSave(p,q))stop(p);
                 else{
                     hold(q).assisted=Math.max(hold(q).assisted,++h.progress);
-                    if(h.progress>=SAVE){stand(q,true);stop(p);}
+                    if(h.progress>=SAVE){stand(q,true,false);stop(p);}
                 }
             }
             int shield=d.getInt("shield");
@@ -239,7 +264,7 @@ public final class BossRevive {
                 if(p.getCamera()!=q)p.setCamera(q);
                 else if(p.tickCount%10==0)p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCameraPacket(q));
                 if(left<=0){
-                    if(!spawnNear(p,q))fallback(p);
+                    if(!spawnNear(p,q,true))fallback(p);
                     return;
                 }
             }
@@ -258,7 +283,7 @@ public final class BossRevive {
         if(!l.getWorldBorder().isWithinBounds(b)||!Courts.walkable(l,b)||l.getBlockState(b.below()).is(Blocks.CACTUS))return false;
         return l.noCollision(p,p.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.atBottomCenterOf(b)));
     }
-    private static boolean spawnNear(ServerPlayer p,ServerPlayer q){
+    private static boolean spawnNear(ServerPlayer p,ServerPlayer q,boolean applyDebuff){
         var m=fight(p);var l=q.serverLevel();
         for(int r=1;r<=7;r++)for(int y:new int[]{0,1,-1,2,-2})for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++){
             if(Math.max(Math.abs(x),Math.abs(z))!=r)continue;
@@ -266,7 +291,7 @@ public final class BossRevive {
             if(!safe(p,l,b)||m!=null&&!Courts.inside(m,b.getCenter()))continue;
             restoreMode(p);
             p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+.5,Set.of(),q.getYRot(),0);
-            stand(p,false);return true;
+            stand(p,false,applyDebuff);return true;
         }
         return false;
     }
@@ -277,7 +302,7 @@ public final class BossRevive {
             p.setGameMode(d.getInt("mode")==GameType.ADVENTURE.getId()?GameType.ADVENTURE:GameType.SURVIVAL);
         p.setPose(Pose.STANDING);
     }
-    private static void stand(ServerPlayer p,boolean rescued){
+    private static void stand(ServerPlayer p,boolean rescued,boolean applyDebuff){
         restoreMode(p);
         var d=state(p);
         clearScope(d);stop(p);hold(p).assisted=0;
@@ -290,6 +315,10 @@ public final class BossRevive {
                 var patch=yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p,yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
                 if(patch!=null)patch.setStamina(patch.getMaxStamina()*.5f);
             }
+        }
+        if(applyDebuff){
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,REVIVE_DEBUFF_TICKS,0));
+            p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,REVIVE_DEBUFF_TICKS,0));
         }
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,1.2f,.85f);
         sync(p);
@@ -312,7 +341,7 @@ public final class BossRevive {
             var at=dest.pos();
             p.teleportTo(dest.newLevel(),at.x,at.y,at.z,Set.of(),dest.yRot(),dest.xRot());
         }
-        stand(p,false);
+        stand(p,false,false);
     }
     private static void resetCounter(ServerPlayer p){
         var d=state(p);d.remove("count");d.remove("alive");
@@ -326,7 +355,7 @@ public final class BossRevive {
                 resetCounter(p);
                 if(busy(p)&&!state(p).hasUUID("boss")){
                     var list=targets(p);
-                    if(!list.isEmpty()&&!spawnNear(p,list.getFirst()))fallback(p);
+                    if(!list.isEmpty()&&!spawnNear(p,list.getFirst(),false))fallback(p);
                 }
             }
             return;
@@ -336,8 +365,8 @@ public final class BossRevive {
             resetCounter(p);
             if(!busy(p)||!state(p).hasUUID("boss")||!m.getUUID().equals(state(p).getUUID("boss")))continue;
             var q=participants.stream().filter(a->Threat.active(a)&&matches(p,a)).findFirst().orElse(null);
-            if(q!=null&&spawnNear(p,q))continue;
-            if(safe(p,l,p.blockPosition()))stand(p,false);
+            if(q!=null&&spawnNear(p,q,false))continue;
+            if(safe(p,l,p.blockPosition()))stand(p,false,false);
             else fallback(p);
         }
     }

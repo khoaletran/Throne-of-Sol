@@ -14,6 +14,52 @@ final class BossBalance {
         Map.entry("jovian",1850),Map.entry("kronar",2400),Map.entry("ourion",3080),
         Map.entry("nereion",3850),Map.entry("gaia",4800),Map.entry("sol_aureon",6100));
     private static final double[] STAGE_HP={1.15,1.25,1.35,1.45,1.55,1.65,1.78,1.90,2.00};
+    private static final int[] LORD_LEVEL={6,11,16,22,28,34,40,47,50};
+    static final int GANK_WARN_TICKS=18;
+    static final int GANK_COOLDOWN_TICKS=320;
+    static final int PHASE_ARMOR_TICKS=35;
+    static final int PHASE_WAVE_TICKS=22;
+    static final float PHASE_ARMOR_MULT=0.35f; // -65% incoming damage during phase transition
+    static float estusHealFactor(int recentUses){
+        return switch(Math.max(0,recentUses)){
+            case 0 -> 1.00f;
+            case 1 -> 0.70f;
+            case 2 -> 0.45f;
+            default -> 0.25f;
+        };
+    }
+    static int baseLevel(String id){
+        int ch=chapterOf(id);
+        int goal=LORD_LEVEL[Math.clamp(ch,0,LORD_LEVEL.length-1)];
+        int rank=SoulScale.rank(id);
+        if(rank==5)return goal;
+        if(rank==3)return Math.max(3,goal-1);
+        return Math.max(3,goal-2);
+    }
+    static int effectivePartyLevel(int maxLevel,double avgLevel){
+        double eff=0.60*Math.clamp(maxLevel,1,50)+0.40*Math.clamp(avgLevel,1.0,50.0);
+        return Math.clamp((int)Math.round(eff),1,50);
+    }
+    static int overLevelExcess(String id,int effectivePlayerLevel){
+        return Math.max(0,Math.clamp(effectivePlayerLevel,1,50)-baseLevel(id)-2);
+    }
+    static double overLevelHpMult(String id,int effectivePlayerLevel){return overLevelHpMult(id,effectivePlayerLevel,1.0);}
+    static double overLevelHpMult(String id,int effectivePlayerLevel,double scale){
+        int ex=overLevelExcess(id,effectivePlayerLevel);
+        if(ex<=0)return 1.0;
+        return Math.min(4.0,1.0+(0.08*ex+0.0025*ex*ex)*Math.clamp(scale,0.25,4.0));
+    }
+    static double overLevelAtkMult(String id,int effectivePlayerLevel){return overLevelAtkMult(id,effectivePlayerLevel,1.0);}
+    static double overLevelAtkMult(String id,int effectivePlayerLevel,double scale){
+        int ex=overLevelExcess(id,effectivePlayerLevel);
+        if(ex<=0)return 1.0;
+        return Math.min(2.10,1.0+(0.045*ex)*Math.clamp(scale,0.25,4.0));
+    }
+    static double overLevelPostureMult(String id,int effectivePlayerLevel){
+        int ex=overLevelExcess(id,effectivePlayerLevel);
+        if(ex<=0)return 1.0;
+        return Math.min(1.40,1.0+0.02*ex);
+    }
     static int chapterOf(String id){
         return switch(id){
             case "mercury_door_keeper","mercurios" -> 0;
@@ -33,7 +79,15 @@ final class BossBalance {
     static double outgoing(double difficulty,int party){
         return difficulty*SoulScale.attack(party);
     }
-    static double health(String id,int n){return SOLO.getOrDefault(id,1000)*stageHpMult(id)*SoulScale.hp(SoulScale.rank(id),n);}
+    static double outgoing(double difficulty,int party,String id,int effectivePlayerLevel,double coopDmgMult,double overDmgMult){
+        return difficulty*SoulScale.attack(party,coopDmgMult)*overLevelAtkMult(id,effectivePlayerLevel,overDmgMult);
+    }
+    static double health(String id,int n){return health(id,n,baseLevel(id),1.0,1.0);}
+    static double health(String id,int n,int effectivePlayerLevel,double coopHpMult,double overHpMult){
+        return SOLO.getOrDefault(id,1000)*stageHpMult(id)
+            *SoulScale.hp(SoulScale.rank(id),n,coopHpMult)
+            *overLevelHpMult(id,effectivePlayerLevel,overHpMult);
+    }
     static float incoming(float hit,float maximum,double effective){
         return (float)(hit*maximum/effective);
     }
@@ -79,6 +133,9 @@ final class BossBalance {
         return moveHit>=40?1.75:moveHit>=25?1.15:0.75;
     }
     static double bossAttackRating(String id,boolean king,boolean minor,int moveHit,int phase,boolean enraged,boolean counterStrike,boolean charged,int party,double worldDifficulty){
+        return bossAttackRating(id,king,minor,moveHit,phase,enraged,counterStrike,charged,party,worldDifficulty,baseLevel(id),1.0,1.0);
+    }
+    static double bossAttackRating(String id,boolean king,boolean minor,int moveHit,int phase,boolean enraged,boolean counterStrike,boolean charged,int party,double worldDifficulty,int effectivePlayerLevel,double coopDmgMult,double overDmgMult){
         int ch=chapterOf(id);
         double base=king?KING_ATK[ch]:minor?MINOR_ATK[ch]:GUARD_ATK[ch];
         double atk=base*moveMotionValue(moveHit);
@@ -86,7 +143,8 @@ final class BossBalance {
         if(enraged)atk*=1.15;
         if(counterStrike)atk*=1.20;
         if(charged)atk*=1.12;
-        atk*=SoulScale.attack(party);
+        atk*=SoulScale.attack(party,coopDmgMult);
+        atk*=overLevelAtkMult(id,effectivePlayerLevel,overDmgMult);
         atk*=Math.max(0.5,worldDifficulty);
         return atk;
     }

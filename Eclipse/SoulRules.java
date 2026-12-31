@@ -110,9 +110,12 @@ final class SoulRules {
         boolean weak(long t){return t<weakUntil&&!broken(t);}
         void expose(long t,int duration){weakUntil=Math.max(weakUntil,t+duration);}
         void add(long t,float amount,int party){
+            add(t,amount,party,1.0);
+        }
+        void add(long t,float amount,int party,double postureMult){
             if(t<immuneUntil||amount<=0)return;
             last=t;
-            value=Math.min(100,value+amount/((SoulScale.posture(party)/100f)*(1+resistance)));
+            value=Math.min(100,value+amount/((SoulScale.posture(party)/100f)*(float)Math.max(1.0,postureMult)*(1+resistance)));
         }
         boolean tick(long t,int duration,boolean nativeBreak,float nativeProgress){
             boolean edge=nativeBreak&&!nativeBroken;
@@ -127,10 +130,14 @@ final class SoulRules {
             return true;
         }
         float riposte(long t,float damage,float hp){
+            return riposte(t,damage,hp,1);
+        }
+        float riposte(long t,float damage,float hp,int party){
             if(spent||!broken(t)||damage<=0)return damage;
             spent=true;
             brokenUntil=t+1;
-            return damage+Math.min(hp*.055f,damage*1.5f+hp*.01f);
+            float cap=party<=1?0.055f:Math.max(0.030f,0.055f/(1f+0.15f*(party-1)));
+            return damage+Math.min(hp*cap,damage*1.5f+hp*.01f);
         }
     }
     static final class Fighter {

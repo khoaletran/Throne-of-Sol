@@ -92,6 +92,8 @@ UNIT_TESTS = [
     ("sol.PartyQuestSyncTest", ECLIPSE / "PartyQuestSyncTest.java"),
     ("sol.BossSpecialEffectsTest", ECLIPSE / "BossSpecialEffectsTest.java"),
     ("sol.BossMinionsTest", ECLIPSE / "BossMinionsTest.java"),
+    ("sol.CoopBalanceTest", ECLIPSE / "CoopBalanceTest.java"),
+    ("sol.GuardFxTest", ECLIPSE / "GuardFxTest.java"),
 ]
 
 REQUIRED_ENTRIES = [

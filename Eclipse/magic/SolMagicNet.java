@@ -398,6 +398,80 @@ public final class SolMagicNet {
             target.getX(),target.getY(),target.getZ(),40,new Motion(p.getId(),SolPlayerMagic.getPowerId(p),0,target.getId()));
     }
 
+    public record GuardFxPayload(
+        int defenderId, int attackerId, byte kind, boolean bossHit,
+        double x, double y, double z, float nx, float ny, float nz
+    ) implements CustomPacketPayload {
+        public static final Type<GuardFxPayload> ID = new Type<>(ResourceLocation.parse("solrpg:guard_fx"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, GuardFxPayload> CODEC = StreamCodec.of(
+            (buf, p) -> {
+                buf.writeVarInt(p.defenderId); buf.writeVarInt(p.attackerId);
+                buf.writeByte(p.kind); buf.writeBoolean(p.bossHit);
+                buf.writeDouble(p.x); buf.writeDouble(p.y); buf.writeDouble(p.z);
+                buf.writeFloat(p.nx); buf.writeFloat(p.ny); buf.writeFloat(p.nz);
+            },
+            buf -> new GuardFxPayload(
+                buf.readVarInt(), buf.readVarInt(), buf.readByte(), buf.readBoolean(),
+                buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                buf.readFloat(), buf.readFloat(), buf.readFloat()
+            )
+        );
+        public Type<GuardFxPayload> type() { return ID; }
+    }
+
+    private static final java.util.Map<java.util.UUID, long[]> LAST_GUARD_FX = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void clearGuardState() {
+        LAST_GUARD_FX.clear();
+    }
+
+    public static void emitGuardFx(ServerPlayer defender, net.minecraft.world.entity.Entity attacker, byte kind, boolean bossHit) {
+        if (defender == null || !defender.isAlive()) return;
+        long now = defender.serverLevel().getGameTime();
+        java.util.UUID uid = defender.getUUID();
+        long[] prev = LAST_GUARD_FX.get(uid);
+        if (prev != null && !sol.GuardFxRules.shouldEmit(prev[0], (byte) prev[1], now, kind)) return;
+        if (LAST_GUARD_FX.size() > 256) {
+            LAST_GUARD_FX.entrySet().removeIf(e -> now - e.getValue()[0] > 40L || now < e.getValue()[0]);
+        }
+        LAST_GUARD_FX.put(uid, new long[]{now, kind});
+
+        net.minecraft.world.phys.Vec3 dir = defender.getLookAngle();
+        if (dir.lengthSqr() < 1e-4) dir = new net.minecraft.world.phys.Vec3(0.0, 0.0, 1.0);
+        else dir = dir.normalize();
+        net.minecraft.world.phys.Vec3 chest = defender.position().add(0.0, defender.getBbHeight() * 0.62, 0.0);
+        if (attacker != null && attacker != defender) {
+            net.minecraft.world.phys.Vec3 toAttacker = attacker.position().add(0.0, attacker.getBbHeight() * 0.5, 0.0).subtract(chest);
+            if (toAttacker.lengthSqr() > 1e-4) dir = toAttacker.normalize();
+        }
+        net.minecraft.world.phys.Vec3 impact = chest.add(dir.scale(0.65));
+
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(
+            defender.serverLevel(), null, impact.x, impact.y, impact.z, sol.GuardFxRules.BROADCAST_RANGE,
+            new GuardFxPayload(defender.getId(), attacker == null ? -1 : attacker.getId(), kind, bossHit,
+                impact.x, impact.y, impact.z, (float) dir.x, (float) dir.y, (float) dir.z)
+        );
+
+        var lvl = defender.serverLevel();
+        float jitter = defender.getRandom().nextFloat();
+        if (kind == sol.GuardFxRules.PARRY) {
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.36f, 1.85f + jitter * 0.08f);
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.50f, 1.48f + jitter * 0.08f);
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.38f, 1.35f);
+        } else if (kind == sol.GuardFxRules.BREAK) {
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.SHIELD_BREAK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.95f, 0.85f);
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.GLASS_BREAK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.40f, 0.75f);
+        } else {
+            lvl.playSound(null, impact.x, impact.y, impact.z, net.minecraft.sounds.SoundEvents.SHIELD_BLOCK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.80f, 0.95f + jitter * 0.10f);
+        }
+    }
+
     public static void interrupt(ServerPlayer p){ChargeSystem.cancel(p);}
     public static void register(PayloadRegistrar reg) {
         reg.playToServer(Wing.ID,Wing.CODEC,(msg,ctx)->{if(ctx.player() instanceof ServerPlayer p&&!sol.BossRevive.busy(p))BeastPowersServer.wing(p,msg.mode());});
@@ -407,6 +481,9 @@ public final class SolMagicNet {
             if(msg.slot()==11&&"sol_ho_linh".equals(msg.power())) SpiritAnimState.triggerCounter(msg.caster());
             if(msg.slot()==12&&"sol_ho_linh".equals(msg.power())) SpiritAnimState.triggerGuardTap(msg.caster());
             SpellMotion.accept(msg);
+        });
+        reg.playToClient(GuardFxPayload.ID, GuardFxPayload.CODEC, (msg, ctx) -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) SolMagicClient.onGuardFx(msg);
         });
         reg.versioned("6").playToClient(MagicStatePayload.ID, MagicStatePayload.CODEC, (msg, ctx) -> SolMagicClientState.apply(msg));
         reg.playToClient(MagicFailPayload.ID, MagicFailPayload.CODEC, (msg, ctx) -> SolMagicClientState.onFail(msg.message()));
